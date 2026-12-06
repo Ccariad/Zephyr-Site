@@ -20,3 +20,6 @@ Five public HTML pages: `index.html`, `financial-astrology.html`, `mathematical-
 
 ## Bootstrap status
 This repository begins with an import workflow that copies live production files and checks exact SHA-1 against the deployed Vercel source manifest. The Vercel Git connection and domain cutover must be verified separately. Do **not** connect a stale archive or unreleased v2.5 preview to production.
+
+## Verified Git-to-Vercel deployment
+A documentation-only commit is used to verify that edits in this repository trigger a fresh build in the connected Vercel project, with no changes to the public website content. The original domain remains on the older Vercel project until final cutover is verified.
