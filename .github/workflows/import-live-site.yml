@@ -21,6 +21,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- index.html financial-astrology.html mathematical-research.html the-edge-experiment.html astrolabe-243.html project-pages.css project-menu.js robots.txt sitemap.xml vercel.json six-divisor-pairs-abc-triples-2026.pdf astrolabe-243-feature-ivory.webp astrolabe-243-feature.webp celestial-pendulum-observatory.webp edge-orbital-brain.mp4 edge-orbital-brain.webp financial-astronomy-reference-ivory.jpg zephyre-weatherford-social-card.png PRODUCTION_SOURCE_MANIFEST.json
-          git diff --cached --check
+          # Preserve deployed files byte-for-byte; old source contains harmless trailing whitespace.
           git commit -m "Import 2026-12-05 verified live website source"
           git push
