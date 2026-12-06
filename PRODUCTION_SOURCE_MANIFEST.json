@@ -1,0 +1,108 @@
+{
+  "checkpoint": "2026-12-05",
+  "source_deployment": "dpl_4e7BfsMdzWLsqpfhwLcMqRUcvhAZ",
+  "files": {
+    "astrolabe-243-feature-ivory.webp": {
+      "bytes": 200322,
+      "sha1": "32a40746f15de1a97603af0e329d4d2ba5d07784",
+      "sha256": "fb7fcd2414a53abdf2b004b7b629eb51962ff8b1e8f1c6bfaa95bcc8d0cd284d",
+      "origin": "https://www.zephyreweatherford.com/astrolabe-243-feature-ivory.webp"
+    },
+    "astrolabe-243-feature.webp": {
+      "bytes": 108580,
+      "sha1": "1abf2b5624c8e83e4de38483a5d1d4060d01a6d4",
+      "sha256": "a7260a27b87008fd684a21c2f7ac5938d8fa602f6238c2bac94479ffeb31ebee",
+      "origin": "https://www.zephyreweatherford.com/astrolabe-243-feature.webp"
+    },
+    "astrolabe-243.html": {
+      "bytes": 16198,
+      "sha1": "8257994cd406539f62bc4c7fccdcf4d99c64f0fc",
+      "sha256": "07596f85d69363046e70073aee66a9989a598013c1c90728ac8f909b8960516c",
+      "origin": "https://www.zephyreweatherford.com/astrolabe-243.html"
+    },
+    "celestial-pendulum-observatory.webp": {
+      "bytes": 94314,
+      "sha1": "7da56124c705964e9b6a7d83286b80ef9c9fc881",
+      "sha256": "61e7b7fed278950ba72d348550c747b5521d969d5892f2cf14e9e0539e77b28e",
+      "origin": "https://www.zephyreweatherford.com/celestial-pendulum-observatory.webp"
+    },
+    "edge-orbital-brain.mp4": {
+      "bytes": 448037,
+      "sha1": "b8f69251609f0f157609c7af364d6851dfebe0a9",
+      "sha256": "9e20147f8e34b914c9a1fbeb580d878ec0d82ca70e30d14a37c088d8bb03c5d9",
+      "origin": "https://www.zephyreweatherford.com/edge-orbital-brain.mp4"
+    },
+    "edge-orbital-brain.webp": {
+      "bytes": 374408,
+      "sha1": "84d77d4eac83724743705774f8f87ac6b048e66d",
+      "sha256": "e8740c56dfacb26f49ad862b6a99d2e3461317b054f0efeb9f7bb0346a78f315",
+      "origin": "https://www.zephyreweatherford.com/edge-orbital-brain.webp"
+    },
+    "financial-astrology.html": {
+      "bytes": 63993,
+      "sha1": "780d25bc9836624a6ac997cb57acace9aa124452",
+      "sha256": "f2cba1706aab3114446fa0b1a2f6c673c15442189bda9c64b977af32c352e404",
+      "origin": "https://www.zephyreweatherford.com/financial-astrology.html"
+    },
+    "financial-astronomy-reference-ivory.jpg": {
+      "bytes": 289967,
+      "sha1": "accd88113e1df2942b8e5e846807243f22e6cfd9",
+      "sha256": "dcb545f6ac9f0d75477b56d316960bf5d186d33e3b6e66ad0147fec4504d2801",
+      "origin": "https://www.zephyreweatherford.com/financial-astronomy-reference-ivory.jpg"
+    },
+    "index.html": {
+      "bytes": 39628,
+      "sha1": "b01dbfa8ea4b05f43fc96b3e6624949f9b455ce5",
+      "sha256": "5f98d454d17e63a1f8e6a04b61fca49666339ccdc660676557ba6a50fa698d14",
+      "origin": "https://www.zephyreweatherford.com/index.html"
+    },
+    "mathematical-research.html": {
+      "bytes": 22488,
+      "sha1": "962682831f7b83e2900f8c60a228d32c0fc65704",
+      "sha256": "2c1362d67867b7f6c4d9da6e46f00ae89c1ff821aad715f4e6e05c4c1bdc4eb9",
+      "origin": "https://www.zephyreweatherford.com/mathematical-research.html"
+    },
+    "project-menu.js": {
+      "bytes": 357,
+      "sha1": "44254e334860b621976cb12c63d22a83a807876c",
+      "sha256": "fd973305eba2f75e36c76d11dddac4ff37bd54a1d7a61bbd9af119521dfb86cd",
+      "origin": "https://www.zephyreweatherford.com/project-menu.js"
+    },
+    "project-pages.css": {
+      "bytes": 8817,
+      "sha1": "789087f042029deff717af1f5eca2ab24c38cf10",
+      "sha256": "6a36430e45e1b20aaa85120558da6a0b20a742207f67468da6b1a455daba6a93",
+      "origin": "https://www.zephyreweatherford.com/project-pages.css"
+    },
+    "robots.txt": {
+      "bytes": 81,
+      "sha1": "70a899e19e0ac4317b32226ce9c0d422cbde38c6",
+      "sha256": "d248e06e0fdff240635f89481ba5c105054e73109d42f2f8f6787382926f52f6",
+      "origin": "https://www.zephyreweatherford.com/robots.txt"
+    },
+    "sitemap.xml": {
+      "bytes": 543,
+      "sha1": "6ca939fc6b08d9f8d3ed595157921137324032fd",
+      "sha256": "b5777e5326d95ec4a6111eea6e758f749ce12a24fc652c38b305754bdcec53ec",
+      "origin": "https://www.zephyreweatherford.com/sitemap.xml"
+    },
+    "the-edge-experiment.html": {
+      "bytes": 14723,
+      "sha1": "2dd7f0375b48375dacfd19fb6dfde99ba62b8178",
+      "sha256": "3c3c81a2c3f8f3120a61af3b26429d26a564a957adbc2dabcb7bbd453cff5fb1",
+      "origin": "https://www.zephyreweatherford.com/the-edge-experiment.html"
+    },
+    "zephyre-weatherford-social-card.png": {
+      "bytes": 1626613,
+      "sha1": "ed169d60cc4d9ad1115d795d80a76910a6afbde6",
+      "sha256": "d5715d9679d552166b842f9e1c24e257a4277b226dab37de6ce2d4447b69d5cc",
+      "origin": "https://www.zephyreweatherford.com/zephyre-weatherford-social-card.png"
+    },
+    "six-divisor-pairs-abc-triples-2026.pdf": {
+      "bytes": 590067,
+      "sha1": "7f58961593600f6f82637a592e9ac4e5d21730d6",
+      "sha256": "53a503d4f3c04abbf20b17e75d7325a989360c6fef2a1a6bd360c3c0a1a5134c",
+      "origin": "https://www.zephyreweatherford.com/six-divisor-pairs-abc-triples-2026.pdf"
+    }
+  }
+}

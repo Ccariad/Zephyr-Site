@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+  <title>Astrolabe 243 — Financial Astronomy for Bitcoin | Coming Soon</title>
+  <meta name="description" content="Astrolabe 243 is a financial astronomy research laboratory in development. Explore Moon phases, Mercury stations, and Venus cycles against historical Bitcoin prices.">
+  <link rel="canonical" href="https://www.zephyreweatherford.com/astrolabe-243.html">
+  <meta property="og:title" content="Astrolabe 243 — Coming Soon">
+  <meta property="og:description" content="Can the sky help you time a Bitcoin trade? Astrolabe 243 will let you test celestial cycles against what Bitcoin actually did.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.zephyreweatherford.com/astrolabe-243.html">
+  <style>
+    :root {
+      --ivory: #F7F5F0;
+      --paper: #FFFEFA;
+      --ink: #172329;
+      --blue: #174F70;
+      --crimson: #B35E47;
+      --muted: #526168;
+      --line: #D9D9D2;
+      --active: #B35E47;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 50% 40% at 90% 20%, rgba(223,224,218,.35), transparent 85%),
+        var(--ivory);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
+    .page { max-width: 1490px; min-height: 100vh; margin: auto; padding: 0 clamp(23px, 5.4vw, 100px); }
+    .masthead { height: 102px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); }
+    .wordmark { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: .16em; font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .wordmark .star { color: var(--crimson); font-size: 22px; line-height: 1; }
+    .wordmark strong { color: var(--crimson); font-weight: 650; }
+    .masthead-status { display: inline-flex; align-items: center; gap: 9px; font-size: 9px; font-weight: 710; letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+    .masthead-status::before { content: ""; width: 6px; height: 6px; background: var(--crimson); border-radius: 50%; }
+    main { padding-bottom: 26px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(20px, 4vw, 78px); align-items: center; min-height: 625px; }
+    .intro { position: relative; z-index: 2; padding: 46px 0 35px; }
+    .eyebrow { display: flex; align-items: center; gap: 13px; margin: 0 0 31px; color: var(--blue); text-transform: uppercase; font-size: 11px; font-weight: 740; letter-spacing: .2em; }
+    .eyebrow::before { content: ""; display: inline-block; width: 25px; height: 1px; background: var(--crimson); }
+    h1 { margin: 0 0 25px; max-width: 780px; font: normal clamp(45px, 5.05vw, 77px)/1.045 Georgia, "Times New Roman", serif; letter-spacing: -.052em; }
+    h1 em { font-style: italic; font-weight: normal; color: var(--crimson); }
+    .description { margin: 0; max-width: 555px; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.9; color: var(--muted); }
+    .description strong { color: var(--ink); font-weight: 670; }
+    .goal { margin: 16px 0 0; max-width: 540px; color: var(--ink); font-size: 15px; line-height: 1.8; }
+    .coming { margin-top: 37px; display: flex; align-items: stretch; gap: 19px; }
+    .coming-rule { width: 3px; background: var(--crimson); }
+    .coming-title { display: block; color: var(--crimson); font: normal 25px/1.12 Georgia, serif; letter-spacing: .045em; text-transform: uppercase; }
+    .coming-note { display: block; margin-top: 9px; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    .dial-section { width: 100%; padding: 23px 0 5px; }
+    .dial-wrap { position: relative; width: 100%; max-width: 630px; margin: 0 auto; display: grid; place-items: center; }
+    .dial-wrap::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(255,254,250,.6), transparent 69%); z-index: -1; }
+    .dial { position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center; }
+    .dial-guide { position: absolute; inset: 0; width: 100%; height: 100%; color: #95A5A7; opacity: .76; pointer-events: none; }
+    .dial-guide .accent { stroke: var(--crimson); }
+    .dial-guide .blue { stroke: var(--blue); }
+    .orbit { position: absolute; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+    .orbit i { position: absolute; display: block; border-radius: 50%; }
+    .orbit-a { width: 80%; border: 1px dashed rgba(23,79,112,.39); animation: rotate 70s linear infinite; }
+    .orbit-a i { width: 12px; height: 12px; left: calc(50% - 6px); top: -7px; background: var(--crimson); box-shadow: 0 0 0 6px rgba(179,94,71,.08); }
+    .orbit-b { width: 66%; border: 1px solid rgba(179,94,71,.49); animation: rotate 47s linear infinite reverse; }
+    .orbit-b i { width: 10px; height: 10px; left: -5px; top: 50%; background: var(--blue); box-shadow: 0 0 0 5px rgba(23,79,112,.09); }
+    .orbit-c { width: 52%; border: 1px solid rgba(23,79,112,.32); animation: rotate 92s linear infinite; }
+    .orbit-c i { width: 8px; height: 8px; left: calc(100% - 3px); top: 50%; background: var(--crimson); }
+    .dial-center { position: absolute; width: 31%; aspect-ratio: 1; z-index: 2; display: grid; align-content: center; justify-items: center; text-align: center; border-radius: 50%; border: 1px solid rgba(217,217,210,.9); background: rgba(255,254,250,.93); box-shadow: 0 10px 45px rgba(23,35,41,.035); }
+    .dial-center .center-star { color: var(--crimson); font-size: 20px; line-height: 1; }
+    .dial-center small { margin-top: 9px; font-size: clamp(6px, .6vw, 8px); font-weight: 770; letter-spacing: .19em; }
+    .dial-center strong { font: normal clamp(36px, 4.8vw, 66px)/1.1 Georgia, serif; color: var(--blue); }
+    .dial-center span:last-child { color: var(--crimson); text-transform: uppercase; font-size: clamp(8px, .78vw, 10px); font-weight: 760; letter-spacing: .22em; }
+    .dial-caption { margin: -2px 0 12px; text-align: center; font-size: 9px; text-transform: uppercase; color: var(--muted); letter-spacing: .17em; }
+    .dial-controls { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dial-controls button { padding: 9px 15px; border: 1px solid var(--line); background: rgba(255,254,250,.45); color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+    .dial-controls button:hover { border-color: var(--blue); color: var(--blue); }
+    .dial-controls button[aria-pressed="true"] { background: var(--blue); color: white; border-color: var(--blue); }
+    .dial-controls .motion-toggle { margin-left: 13px; background: transparent; border-color: transparent; text-transform: none; letter-spacing: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .dial-context { margin: 14px auto 0; max-width: 440px; min-height: 35px; color: var(--muted); line-height: 1.6; font-size: 12px; text-align: center; }
+    .divider { height: 1px; background: var(--line); margin-top: 4px; }
+    .research-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 38px; padding: 28px 0 41px; }
+    .research-step { display: block; }
+    .research-step h2 { margin: 0 0 6px; font: normal 21px/1.25 Georgia, serif; }
+    .research-step p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .footer { padding: 20px 0 29px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 13px; color: var(--muted); font-size: 11px; }
+    .footer a { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+    .paused .orbit { animation-play-state: paused; }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (max-width: 1000px) {
+      .hero { grid-template-columns: 1fr; gap: 3px; padding: 40px 0 15px; }
+      .intro { padding: 0; }
+      .description, .goal { max-width: 780px; }
+      .dial-section { padding-top: 4px; }
+      .dial-wrap { max-width: 545px; }
+      .research-steps { gap: 22px; }
+    }
+    @media (max-width: 630px) {
+      .page { padding: 0 22px; }
+      .masthead { height: 78px; }
+      .wordmark { font-size: 11px; }
+      .masthead-status { font-size: 8px; letter-spacing: .08em; }
+      .masthead-status::before { display: none; }
+      .eyebrow { font-size: 9px; margin-bottom: 25px; }
+      h1 { font-size: clamp(40px, 10.1vw, 58px); line-height: 1.08; }
+      .description { font-size: 14px; line-height: 1.8; }
+      .goal { font-size: 14px; }
+      .coming { margin-top: 25px; }
+      .coming-title { font-size: 22px; }
+      .dial-section { padding: 8px 0 12px; }
+      .dial-controls { gap: 7px; }
+      .dial-controls button { padding: 8px 11px; font-size: 9px; }
+      .dial-controls .motion-toggle { margin-left: 0; }
+      .research-steps { grid-template-columns: 1fr; gap: 22px; padding: 25px 0 30px; }
+      .research-step h2 { font-size: 20px; }
+      .dial-center strong { font-size: clamp(36px, 12vw, 52px); }
+      .footer { font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .orbit { animation: none !important; } html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="wordmark" aria-label="Astrolabe 243"><span class="star" aria-hidden="true">✦</span><span>ASTROLABE <strong>243</strong></span></div>
+      <div class="masthead-status">A NEW RESEARCH LABORATORY</div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="intro">
+          <p class="eyebrow">Financial astronomy · Bitcoin research</p>
+          <h1 id="hero-title">Can the sky help you <em>time a Bitcoin trade?</em></h1>
+          <p class="description"><strong>Astrolabe 243</strong> is an interactive research laboratory being built to find out. Choose a Moon phase, Mercury station, or Venus cycle, then examine what Bitcoin actually did around those dates.</p>
+          <p class="goal">The goal: discover repeatable timing patterns that could improve trade entries and exits—and rule out the ones that don't work.</p>
+          <div class="coming" aria-label="Coming soon">
+            <div class="coming-rule" aria-hidden="true"></div>
+            <div><span class="coming-title">Coming Soon</span><span class="coming-note">Research in development · Public launch to be announced</span></div>
+          </div>
+        </div>
+        <div class="dial-section" aria-label="Interactive illustrative celestial wheel">
+          <div class="dial-wrap">
+            <div class="dial">
+              <svg class="dial-guide" viewBox="0 0 560 560" fill="none" focusable="false" aria-hidden="true">
+                <circle cx="280" cy="280" r="246" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.6 7"/>
+                <circle cx="280" cy="280" r="220" stroke="currentColor" stroke-width=".65"/>
+                <circle cx="280" cy="280" r="184" stroke="currentColor" stroke-width=".5" stroke-dasharray="3 6"/>
+                <circle cx="280" cy="280" r="132" stroke="currentColor" stroke-width=".7"/>
+                <circle cx="280" cy="280" r="74" stroke="currentColor" stroke-width=".55"/>
+                <path d="M280 7v546M7 280h546M88 88l384 384M472 88L88 472" stroke="currentColor" stroke-width=".45"/>
+                <path d="M145 46l270 468M415 46L145 514M46 145l468 270M514 145L46 415" stroke="currentColor" stroke-width=".32"/>
+                <path d="M280 8v22M280 530v22M8 280h22M530 280h22" class="blue" stroke-width="1.25"/>
+                <circle cx="280" cy="34" r="3" fill="#B35E47"/><circle cx="526" cy="280" r="3" fill="#174F70"/><circle cx="280" cy="526" r="3" fill="#B35E47"/><circle cx="34" cy="280" r="3" fill="#174F70"/>
+                <g stroke="#B35E47" stroke-width=".9" opacity=".65"><path d="M280 52v12M280 496v12M52 280h12M496 280h12"/></g>
+                <path class="accent" d="M280 15l5 14-5 14-5-14z" stroke-width=".7" fill="none"/>
+                <path class="blue" d="M545 280l-12 4-12-4 12-4z" stroke-width=".7" fill="none"/>
+              </svg>
+              <div class="orbit orbit-a"><i></i></div>
+              <div class="orbit orbit-b"><i></i></div>
+              <div class="orbit orbit-c"><i></i></div>
+              <div class="dial-center"><span class="center-star">✦</span><small>ASTROLABE</small><strong>243</strong><span id="bodyLabel">VENUS</span></div>
+            </div>
+          </div>
+          <p class="dial-caption">Illustrative celestial orbits · Not to scale</p>
+          <div class="dial-controls" role="group" aria-label="Preview celestial research families">
+            <button type="button" class="cycle" data-body="venus" aria-pressed="true">♀ Venus</button>
+            <button type="button" class="cycle" data-body="moon" aria-pressed="false">☾ Moon</button>
+            <button type="button" class="cycle" data-body="mercury" aria-pressed="false">☿ Mercury</button>
+            <button type="button" class="motion-toggle" id="pause" aria-pressed="false">Pause motion</button>
+          </div>
+          <p class="dial-context" id="dialContext" aria-live="polite">Venus cycles · Explore whether recurring dates align with changes in Bitcoin behavior.</p>
+        </div>
+      </section>
+      <div class="divider" aria-hidden="true"></div>
+      <section class="research-steps" aria-label="What Astrolabe 243 is being built to do">
+        <div class="research-step"><div><h2>Choose a celestial event</h2><p>Select a lunar phase, a Mercury station, or a Venus cycle to investigate.</p></div></div>
+        <div class="research-step"><div><h2>See what Bitcoin did</h2><p>Travel through historical charts and measure the market moves around those dates.</p></div></div>
+        <div class="research-step"><div><h2>Test the timing</h2><p>Look for patterns that repeat—and find out which ones fail before trusting them in a trading decision.</p></div></div>
+      </section>
+    </main>
+    <footer class="footer"><span>© Zephyre Weatherford · An independent research project</span><span><a href="https://www.zephyreweatherford.com/">Back to Zephyre Weatherford</a></span></footer>
+  </div>
+  <script>
+    const families = {
+      venus: { label: 'VENUS', text: 'Venus cycles · Explore whether recurring dates align with changes in Bitcoin behavior.' },
+      moon: { label: 'MOON', text: 'Moon phases · Compare historical Bitcoin moves around new and full moons.' },
+      mercury: { label: 'MERCURY', text: 'Mercury stations · Investigate market behavior before and after station dates.' }
+    };
+    const bodyLabel = document.getElementById('bodyLabel');
+    const dialContext = document.getElementById('dialContext');
+    document.querySelectorAll('button[data-body]').forEach(button => {
+      button.addEventListener('click', () => {
+        const selected = families[button.dataset.body];
+        bodyLabel.textContent = selected.label;
+        dialContext.textContent = selected.text;
+        document.querySelectorAll('button[data-body]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      });
+    });
+    const pause = document.getElementById('pause');
+    pause.addEventListener('click', () => {
+      const paused = document.documentElement.classList.toggle('paused');
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.textContent = paused ? 'Resume motion' : 'Pause motion';
+    });
+  </script>
+</body>
+</html>

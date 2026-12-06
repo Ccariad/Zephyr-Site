@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>The Edge Experiment: Bitcoin Bot Backtest | Zephyre Weatherford</title>
+  <meta name="description" content="Zephyre Weatherford’s Bitcoin EMA255 bot backtest: 89 wins in 96 modeled trades, a 92.7% win rate, and $3,325 modeled net results from 2023–2026.">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Edge Experiment — 92.7% Modeled Bitcoin Bot Backtest">
+  <meta property="og:description" content="89 of 96 modeled trades won, with $3,325 modeled net. A Bitcoin EMA255 bounce strategy under continuing research.">
+  <meta property="og:url" content="https://www.zephyreweatherford.com/the-edge-experiment.html">
+  <meta property="og:site_name" content="Zephyre Weatherford">
+  <meta property="og:image" content="https://www.zephyreweatherford.com/zephyre-weatherford-social-card.png">
+  <meta property="og:image:width" content="1733">
+  <meta property="og:image:height" content="907">
+  <meta property="og:image:alt" content="Zephyre Weatherford — Quantitative Trader · Independent Researcher · Author. Discipline, by Design. Astronomical geometry in navy and crimson on ivory.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.zephyreweatherford.com/zephyre-weatherford-social-card.png">
+  <link rel="canonical" href="https://www.zephyreweatherford.com/the-edge-experiment.html">
+  <link rel="stylesheet" href="project-pages.css">
+  <style>
+    /* Edge Experiment — page-scoped artwork and layout; shared styles untouched. */
+    .edge-lead{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:55px;align-items:center;padding:58px 0 42px}
+    .edge-kicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .edge-kicker .eyebrow{margin:0}
+    .edge-tag{font-size:10px;letter-spacing:.11em;text-transform:uppercase;border:1px solid var(--line);padding:6px 9px;font-weight:750;color:var(--muted)}
+    .edge-lead h1{font-size:clamp(39px,4.7vw,63px);letter-spacing:-.048em;line-height:1.08;margin:0 0 23px}
+    .edge-intro{max-width:455px;color:var(--muted);font-size:16px;line-height:1.7;margin:0 0 23px}
+    .edge-big-number{font-family:Georgia,"Times New Roman",serif;font-size:clamp(78px,9vw,123px);letter-spacing:-.07em;line-height:.96;white-space:nowrap}
+    .edge-outcome-label{font-size:13px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:var(--accent);margin:12px 0 6px}
+    .edge-period{font-size:13px;color:var(--muted);margin:0;line-height:1.7}
+    .edge-brain-art{position:relative;min-width:0;width:112%;margin-left:-6%;aspect-ratio:3/2;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 57% 60% at center,#000 55%,transparent 97%);mask-image:radial-gradient(ellipse 57% 60% at center,#000 55%,transparent 97%)}
+    .edge-brain-art img,.edge-brain-art video{display:block;width:100%;height:100%;object-fit:cover}
+    .edge-brain-art video{position:absolute;inset:0}
+    .edge-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+    .edge-results-item{padding:24px 30px 24px;border-right:1px solid var(--line)}
+    .edge-results-item:last-child{border-right:0}
+    .edge-results-item strong{display:block;font-family:Georgia,serif;font-weight:400;font-size:clamp(33px,4vw,51px);letter-spacing:-.04em;line-height:1.1}
+    .edge-results-item span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+    .edge-disclosure{max-width:none;margin:14px 0 29px;font-size:12px;line-height:1.55;color:var(--muted)}
+    .edge-section{border-top:1px solid var(--line);padding:56px 0}
+    .edge-section-head{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:28px}
+    .edge-section-head h2{font-size:clamp(34px,4vw,49px);line-height:1.13;max-width:720px;margin:9px 0 0}
+    .edge-section-head p{max-width:330px;font-size:14px;line-height:1.6;color:var(--muted);margin:0}
+    .edge-process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .edge-process-item{padding:21px 20px 20px 0;border-right:1px solid var(--line);margin-right:20px}
+    .edge-process-item:last-child{border-right:0;margin-right:0;padding-right:0}
+    .edge-process-item .number{display:block;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:11px}
+    .edge-process-item h3{font-size:23px;letter-spacing:-.03em;margin:0 0 10px}
+    .edge-process-item p{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+    .edge-research{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:72px;align-items:start}
+    .edge-research h2{font-size:clamp(36px,4vw,50px);line-height:1.13;margin:9px 0 13px}
+    .edge-research p{font-size:15px;line-height:1.7;color:var(--muted)}
+    .edge-research .research-list li{padding:18px 0;grid-template-columns:110px 1fr;gap:16px}
+    .edge-research .research-list li:first-child{border-top:0}
+    .edge-research .research-list span{font-size:14px;line-height:1.6}
+    .edge-close{display:flex;justify-content:space-between;align-items:center;gap:35px;padding:43px 0 52px}
+    .edge-close h2{font-size:clamp(32px,3.4vw,45px);line-height:1.15;margin:10px 0 0}
+    .edge-close .actions{margin:0}
+    .edge-close .button{white-space:nowrap}
+    @media(max-width:920px){.edge-lead{grid-template-columns:1fr;gap:25px;padding-top:43px}.edge-brain-art{width:100%;margin:0 auto;max-width:720px}.edge-process{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:0}.edge-process-item:nth-child(2){border-right:0;margin-right:0}.edge-process-item:nth-child(-n+2){border-bottom:1px solid var(--line)}.edge-research{gap:32px}.edge-close{align-items:flex-start;flex-direction:column}}
+    @media(max-width:600px){.edge-lead{padding:33px 0 26px}.edge-lead h1{font-size:40px}.edge-intro{font-size:15px}.edge-big-number{font-size:clamp(65px,16vw,90px)}.edge-results-item{padding:16px 10px}.edge-results-item strong{font-size:clamp(26px,7vw,36px)}.edge-results-item span{font-size:9px;letter-spacing:.04em}.edge-disclosure{font-size:11px}.edge-section{padding:43px 0}.edge-section-head{align-items:start;flex-direction:column;gap:10px}.edge-section-head h2{font-size:36px}.edge-process-item{margin-right:12px;padding:16px 12px 17px 0}.edge-process-item h3{font-size:20px}.edge-process-item p{font-size:12px}.edge-research{grid-template-columns:1fr;gap:8px}.edge-research .research-list li{grid-template-columns:1fr;gap:4px}.edge-close{padding:35px 0 45px}.edge-close .actions{width:100%}.edge-close .button{flex:1}.edge-tag{font-size:9px}}
+    @media(prefers-reduced-motion:reduce){.button:hover{transform:none}.edge-brain-video{display:none!important}}
+  </style>
+  <script src="project-menu.js" defer></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","name":"The Edge Experiment — Quantitative Trading Research","url":"https://www.zephyreweatherford.com/the-edge-experiment.html","description":"Zephyre Weatherford's independent research into systematic trading and trading bot development.","author":{"@type":"Person","name":"Zephyre Weatherford","url":"https://www.zephyreweatherford.com/"}}
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="monogram" href="index.html" aria-label="Zephyre Weatherford, home">ZW</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel">
+          <a href="mathematical-research.html">Mathematical Research</a>
+          <a href="the-edge-experiment.html" aria-current="page">The Edge Experiment</a>
+          
+          <a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a>
+          <a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a>
+          <a href="index.html#book">Writing &amp; Books</a>
+        </div></details><a href="financial-astrology.html">Financial Astronomy</a>
+        <a href="mathematical-research.html">Research</a><a href="index.html#about">About</a>
+        <a href="index.html#links">Links</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="wrap edge-lead" aria-labelledby="page-title">
+      <div>
+        <div class="edge-kicker"><span class="eyebrow">Quantitative trading · Bot development</span><span class="edge-tag">Research file SC-004</span></div>
+        <h1 id="page-title">The Edge Experiment.</h1>
+        <p class="edge-intro">89 winning trades. Seven losses. A 92.7% modeled win rate. My Bitcoin EMA255 bounce backtest produced $3,325 in modeled net gains. The more interesting story lies inside those 96 trades: what triggered the winners, what went wrong in the losses, and which rules are worth building into a trading system.</p>
+        <div class="edge-big-number" aria-label="Plus three thousand three hundred twenty-five dollars">+$3,325</div>
+        <div class="edge-outcome-label">Modeled net result</div>
+        <p class="edge-period">Bitcoin · Long-period EMA research · Backtest period: January 2023–September 2026</p>
+      </div>
+      <div class="edge-brain-art" role="img" aria-label="An intricately drawn human brain surrounded by intersecting orbital rings, with blue and crimson electrical impulses moving through the geometry and neural pathways.">
+        <img src="edge-orbital-brain.webp" width="1536" height="1024" alt="" decoding="async" fetchpriority="high">
+        <video class="edge-brain-video" autoplay muted loop playsinline preload="metadata" poster="edge-orbital-brain.webp" aria-hidden="true">
+          <source src="edge-orbital-brain.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="edge-results" aria-label="Historical backtest summary">
+        <div class="edge-results-item"><strong>96</strong><span>Modeled trades</span></div>
+        <div class="edge-results-item"><strong>89</strong><span>Modeled winners</span></div>
+        <div class="edge-results-item"><strong>92.7%</strong><span>Modeled win rate</span></div>
+      </div>
+      <p class="edge-disclosure">Historical simulation, not live profit. The recorded baseline used $3,000 per trade, a fixed profit target, and a research-only diagnostic stop—not a proposed live risk setting. Fees and drawdown matter to interpreting the result.</p>
+    </div>
+    <section class="edge-section" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="edge-section-head">
+          <div><div class="eyebrow">From idea to evidence</div><h2 id="method-title">What the experiment does.</h2></div>
+          <p>Each market hypothesis is made executable, tested against history, and challenged under realistic constraints.</p>
+        </div>
+        <div class="edge-process">
+          <div class="edge-process-item"><span class="number">OBSERVE</span><h3>Find a setup</h3><p>Investigate Bitcoin price behavior around a long-period exponential moving average.</p></div>
+          <div class="edge-process-item"><span class="number">DEFINE</span><h3>Code the rules</h3><p>Specify the signal, entry conditions, and modeled exits.</p></div>
+          <div class="edge-process-item"><span class="number">REPLAY</span><h3>Test the history</h3><p>Record every trade, winner, loss, and modeled net result.</p></div>
+          <div class="edge-process-item"><span class="number">CHALLENGE</span><h3>Stress-test the edge</h3><p>Evaluate stops, fees, drawdowns, and independent periods.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="edge-section" id="research" aria-labelledby="research-title">
+      <div class="wrap edge-research">
+        <div><div class="eyebrow">Research in progress</div><h2 id="research-title">The seven losses are the clues.</h2><p>Winning trades show what a setup can do. Losing trades expose where it can fail. I reconstruct entry decisions, compare early signals with later confirmations, and test how risk and transaction costs change the outcome.</p></div>
+        <div>
+          <ul class="research-list">
+            <li><strong>Signal</strong><span>Check whether candidate entry signals remain reproducible across independent periods.</span></li>
+            <li><strong>Risk</strong><span>Test practical stops and trade-level loss caps without rewriting the original results.</span></li>
+            <li><strong>Execution</strong><span>Account for trading fees, loss size, and how the strategy behaves outside the baseline.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <div class="wrap edge-close">
+      <div><div class="eyebrow">Continuing work</div><h2>From a tested result<br>to a trading system.</h2></div>
+      <div class="actions"><a class="button primary" href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Explore MyCryptoCalc &rarr;</a><a class="button" href="index.html#work">All projects &rarr;</a></div>
+    </div>
+  </main>
+  <nav class="wrap project-switch" aria-label="Explore another project"><span>Explore another project</span><a href="mathematical-research.html">Mathematical Research</a><a href="the-edge-experiment.html" aria-current="page">The Edge Experiment</a><a href="financial-astrology.html">Financial Astronomy</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc</a></nav>
+  <footer class="wrap"><span>© 2026 Zephyre Weatherford · Discipline, by Design.</span><span>Quantitative research · Algorithmic trading · <a href="https://www.linkedin.com/in/zephyre-weatherford/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack</a> · <a href="https://www.instagram.com/cryptocariad/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://x.com/cryptocariad" target="_blank" rel="noopener noreferrer">X</a> · <a href="https://www.youtube.com/@cryptocariad" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="index.html#newsletter">Get Article Updates</a></span></footer>
+</body>
+</html>
