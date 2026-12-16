@@ -20,39 +20,40 @@
     <meta name="twitter:image" content="https://www.zephyreweatherford.com/zephyre-weatherford-social-card.png">
     <link rel="canonical" href="https://www.zephyreweatherford.com/">
     <meta name="robots" content="index,follow">
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "@id": "https://www.zephyreweatherford.com/#person",
-        "name": "Zephyre Weatherford",
-        "description": "Quantitative trader, independent researcher, and author.",
-        "url": "https://www.zephyreweatherford.com/",
-        "sameAs": [
-          "https://orcid.org/0009-0005-1621-4024",
-          "https://mathstodon.xyz/@Zephyre",
-          "https://oeis.org/A399632",
-          "https://zenodo.org/records/24131376",
-          "https://medium.com/@zephyreweatherford",
-          "https://substack.com/@zephyreweatherford",
-          "https://www.linkedin.com/in/zephyre-weatherford/",
-          "https://www.instagram.com/cryptocariad/",
-          "https://x.com/cryptocariad",
-          "https://www.youtube.com/@cryptocariad",
-          "https://www.mycryptocalc.com/"
-        ],
-        "knowsAbout": ["Number theory", "Quantitative trading", "Algorithmic trading", "Financial astrology", "Financial software"]
-      }
-    </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "@id": "https://www.zephyreweatherford.com/#website",
-        "url": "https://www.zephyreweatherford.com/",
-        "name": "Zephyre Weatherford"
-      }
-    </script>
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://www.zephyreweatherford.com/#person",
+  "name": "Zephyre Weatherford",
+  "description": "Independent mathematical researcher specializing in number theory and computational mathematics, quantitative trader, and author.",
+  "url": "https://www.zephyreweatherford.com/",
+  "sameAs": [
+    "https://orcid.org/0009-0005-1621-4024",
+    "https://mathstodon.xyz/@Zephyre",
+    "https://medium.com/@zephyreweatherford",
+    "https://substack.com/@zephyreweatherford",
+    "https://www.linkedin.com/in/zephyre-weatherford/",
+    "https://www.instagram.com/cryptocariad/",
+    "https://x.com/cryptocariad",
+    "https://www.youtube.com/@cryptocariad",
+    "https://www.mycryptocalc.com/",
+    "https://scholar.google.com/citations?user=z2N1IW0AAAAJ"
+  ],
+  "knowsAbout": [
+    "Number theory",
+    "Quantitative trading",
+    "Algorithmic trading",
+    "Financial astrology",
+    "Financial software"
+  ]
+}</script>
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://www.zephyreweatherford.com/#website",
+  "url": "https://www.zephyreweatherford.com/",
+  "name": "Zephyre Weatherford"
+}</script>
     <style>
       :root{--bg:#f7f5f0;--ink:#172329;--muted:#526168;--line:#d9d9d2;--accent:#b35e47;--blue:#174f70;--card:#fffefa;}
       *{box-sizing:border-box}
@@ -110,7 +111,7 @@
       .section-intro{display:flex;justify-content:space-between;gap:36px;align-items:end;margin-bottom:42px}
       h2{font-family:Georgia,serif;font-size:clamp(37px,5.3vw,67px);line-height:1.09;font-weight:400;letter-spacing:-.048em;margin:20px 0 0}
       .section-intro p{max-width:360px;color:var(--muted);margin-bottom:2px}
-      .work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+      .work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.work .research-feature{grid-column:1/-1;min-height:0}
       article{padding:35px 28px 31px;background:var(--card);border:1px solid var(--line);min-height:292px;display:flex;flex-direction:column}
       .card-num{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.13em}
       article h3{font-family:Georgia,serif;font-weight:400;font-size:29px;line-height:1.14;letter-spacing:-.03em;margin:28px 0 19px}
@@ -274,7 +275,7 @@
       </div>
       <section id="work" class="section"><div class="wrap"><div class="section-intro"><div><div class="eyebrow">Selected work</div><h2>From mathematical discovery<br>to practical application.</h2></div><p>Published number theory, quantitative experiments, and software projects—independent research connected by mathematical questions.</p></div>
         <div class="work">
-          <article><span class="card-num">NUMBER THEORY</span><h3>Mathematical research</h3><p>My number-theory paper examines six-divisor pairs, abc triples, prime powers, and the exceptional role of 243. Read the eight-page paper and OEIS context.</p><a class="plain-link" href="mathematical-research.html">Explore the mathematics &rarr;</a></article>
+          <article class="research-feature"><span class="card-num">NUMBER THEORY</span><h3>Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h3><p><strong>Zephyre Weatherford · Independent Researcher</strong></p><p>My theorem establishes that among consecutive integers n − 1 and n each with exactly six divisors, (1, n − 1, n) is an abc triple precisely when n = 243.</p><p><a href="https://doi.org/10.33774/coe-2026-3p7wd">Cambridge Open Engage working paper</a></p><a class="plain-link" href="mathematical-research.html">Explore the mathematics &rarr;</a></article>
           <article><span class="card-num">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>Real trading-bot experiments, including a 96-trade Bitcoin backtest and ongoing work on risk, execution, and reproducible results.</p><a class="plain-link" href="the-edge-experiment.html">See a bot test &rarr;</a></article>
           <article><span class="card-num">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Exploring astronomical cycles and financial markets, with tested findings separated from open hypotheses. The interactive project is in development.</p><a class="plain-link" href="financial-astrology.html">Explore the research &rarr;</a></article>
         </div>
@@ -310,8 +311,8 @@
         <div class="wrap about">
           <div><div class="eyebrow">About</div><h2>Mathematics, markets,<br>and systems.</h2></div>
           <div>
-            <p class="copy">My work connects mathematical reasoning, reproducible experiments, and software development.</p>
-            <p class="detail">I investigate divisor structures and Diophantine questions, design and backtest algorithmic trading systems, and build research tools for independent traders. Across these projects, formal results, computational evidence, and open questions are kept distinct.</p>
+            <p class="copy">Zephyre Weatherford is an independent mathematical researcher, quantitative trader, and published author specializing in number theory and computational mathematics.</p>
+            <p class="detail">She is the author of <a href="mathematical-research.html">Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</a> (2026), a working paper on <a href="https://doi.org/10.33774/coe-2026-3p7wd">Cambridge Open Engage</a>, and contributed sequence <a href="https://oeis.org/A399632">A399632</a> to OEIS. Her research focuses on prime powers, divisor structures, abc triples, Diophantine equations and the number 243.</p><p class="detail">Weatherford is also the creator of MyCryptoCalc and author of You’re Not Behind: Understanding Crypto Your Way. Her work encompasses algorithmic trading, artificial intelligence, AI-assisted software development, interactive web applications, SEO and interdisciplinary scientific research. Formal results, computational evidence and open questions are kept distinct.</p>
           </div>
         </div>
       </section>
@@ -323,7 +324,8 @@
             <div class="link-group">
               <h3>Research &amp; Publications</h3>
               <ul class="link-list">
-                <li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Mathematical Research Paper · Zenodo <span aria-hidden="true">&rarr;</span></a></li>
+                <li><a href="https://doi.org/10.33774/coe-2026-3p7wd">Mathematical Research Paper · Cambridge Open Engage</a></li>
+<li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Original research deposit · Zenodo <span aria-hidden="true">&rarr;</span></a></li>
                 <li><a href="https://oeis.org/A399632" target="_blank" rel="noopener noreferrer">OEIS A399632 <span aria-hidden="true">&rarr;</span></a></li>
                 <li><a href="https://scholar.google.com/citations?user=z2N1IW0AAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar Profile <span aria-hidden="true">&rarr;</span></a></li>
                 <li><a href="https://orcid.org/0009-0005-1621-4024" target="_blank" rel="noopener noreferrer">ORCID Researcher Profile <span aria-hidden="true">&rarr;</span></a></li>
