@@ -232,7 +232,18 @@ h1 { font-size: clamp(41px, 11vw, 56px); }
 <style>
 .research-manuscript-reader{margin:1.5rem 0}
 .research-manuscript-heading{margin-bottom:1rem}
-.research-manuscript-pages{display:grid;gap:1.75rem}
+#paper-view{max-width:850px;margin:auto}
+#paper-tools:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:6px 0;background:var(--bg);border-block:1px solid var(--line);font-size:14px;color:var(--ink)}
+#paper-tools button,#paper-tools select{font:inherit;font-weight:650;color:var(--ink);min-width:44px;min-height:44px;border:0;background:transparent;cursor:pointer;padding:4px}
+#paper-tools select{border:1px solid var(--line);background:white}
+#paper-tools button:hover,#paper-tools #paper-expand{color:var(--red)}
+#paper-tools button:disabled{opacity:.45;cursor:default}
+#paper-dialog{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0 12px;background:var(--bg);border:none;overscroll-behavior:contain}
+body:has(#paper-dialog[open]){overflow:hidden}
+#paper-dialog #paper-tools{position:sticky;top:0;z-index:1}
+#paper-dialog #paper-view{max-width:1150px}
+#research-manuscript-pages{margin:12px auto;touch-action:pan-y pinch-zoom}
+@media(max-width:620px){#paper-tools button span{display:none}#paper-tools #paper-expand{flex-basis:100%}#paper-tools{font-size:13px}}
 .research-manuscript-page{margin:0;min-width:0}
 .research-manuscript-page figcaption{font-size:.82rem;color:#536071;letter-spacing:.02em;margin:0 0 .4rem}
 .research-manuscript-page canvas{width:100%;height:auto;display:block;max-width:100%;border:1px solid rgba(16,47,70,.22);box-shadow:0 3px 15px rgba(16,47,70,.07);background:#fff}
@@ -300,12 +311,24 @@ h1 { font-size: clamp(41px, 11vw, 56px); }
 <span class="proof-label">Theorem 1 · In brief</span>
 <div class="formula">For integers n &gt; 1, if τ(n − 1) = τ(n) = 6, then (1, n − 1, n) is an abc triple if and only if <strong>n = 243.</strong></div>
 </div>
+<p><a class="textlink" href="six-divisor-numbers-prime-powers.html">How six-divisor numbers and prime powers work <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
+<p><a class="textlink" href="abc-triples-and-the-number-243.html">Understanding abc triples using the number 243 <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
 <div class="research-manuscript-reader" aria-label="Complete eight-page mathematical research manuscript">
 <p class="research-manuscript-heading"><strong>Read the complete eight-page manuscript</strong> · December 2026 revision</p>
 <p class="research-manuscript-download"><a class="textlink" href="/six-divisor-pairs-abc-triples-2026.pdf" download="Weatherford-Six-Divisor-Pairs-2026.pdf" type="application/pdf">Download the complete eight-page paper (PDF) <span class="arrow" aria-hidden="true">↓</span></a></p>
-<div class="research-manuscript-pages" id="research-manuscript-pages" aria-live="off">
-<p class="research-manuscript-loading" id="research-manuscript-loading">Loading all eight pages of the manuscript…</p>
+<dialog id="paper-dialog" aria-label="Expanded manuscript"></dialog>
+<div id="paper-home">
+<div id="paper-view" role="region" aria-label="Manuscript reader">
+<div id="paper-tools" hidden>
+<button type="button" id="paper-prev" aria-label="Previous page">← <span>Previous</span></button>
+<label>Page <select id="paper-select" aria-label="Go to page"></select> of 8</label>
+<button type="button" id="paper-next" aria-label="Next page"><span>Next</span> →</button>
+<button type="button" id="paper-expand" aria-pressed="false">Full screen</button>
 </div>
+<div class="research-manuscript-pages" id="research-manuscript-pages" aria-live="off">
+<p class="research-manuscript-loading" id="research-manuscript-loading">Loading manuscript…</p>
+</div>
+</div></div>
 <p class="research-manuscript-fallback">If the page viewer is unavailable, <a href="/six-divisor-pairs-abc-triples-2026.pdf" target="_blank" rel="noopener noreferrer">open the full eight-page PDF</a> in your browser.</p>
 </div>
 <p><a class="textlink" href="https://doi.org/10.33774/coe-2026-3p7wd">Historical record: Cambridge Version 1 · December 10, 2026 &rarr;</a></p>
@@ -327,8 +350,8 @@ h1 { font-size: clamp(41px, 11vw, 56px); }
 <p>Both 242 = 2 × 11<sup>2</sup> and 243 = 3<sup>5</sup> have six divisors. The distinct prime factors of 242 × 243 are 2, 3, and 11, giving rad(242 × 243) = 66 &lt; 243. Therefore (1, 242, 243) is an abc triple. Theorem 1 states a <em>conditional</em> uniqueness result: if n − 1 and n both have six divisors, then (1, n − 1, n) is an abc triple precisely when n = 243.</p>
 <h3>What else does the manuscript establish?</h3>
 <p>Its later results construct two-sided abc triples from selected powers of 243 and 2401, with simultaneous prime-power divisibility constraints and unbounded largest-entry-to-radical ratios. The manuscript does not establish abc qualities bounded away from 1, prove the abc conjecture, or address the Riemann hypothesis.</p>
-<p><a class="textlink" href="six-divisor-numbers-prime-powers.html">How six-divisor numbers and prime powers work <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
-<p><a class="textlink" href="abc-triples-and-the-number-243.html">Understanding abc triples using the number 243 <span class="arrow" aria-hidden="true">&rarr;</span></a></p>
+
+
 </div></div></section>
 <section class="section" aria-labelledby="more-heading">
 <div class="wrap">
@@ -375,33 +398,86 @@ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax
 try {
 const pdf=await window.pdfjsLib.getDocument('/six-divisor-pairs-abc-triples-2026.pdf').promise;
 if (pdf.numPages !== 8) throw new Error('Expected eight pages; received '+pdf.numPages);
-if (status) status.remove();
-for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
-const page=await pdf.getPage(pageNumber);
+const byId=id=>document.getElementById('paper-'+id);
+const prev=byId('prev'), next=byId('next'), select=byId('select');
+const dialog=byId('dialog'), view=byId('view'), expand=byId('expand');
 const figure=document.createElement('figure');
 figure.className='research-manuscript-page';
-const caption=document.createElement('figcaption');
-caption.textContent='Page '+pageNumber+' of '+pdf.numPages;
-const canvas=document.createElement('canvas');
-canvas.setAttribute('role','img');
-canvas.setAttribute('aria-label','Manuscript page '+pageNumber+' of '+pdf.numPages);
-figure.append(caption,canvas);
-root.appendChild(figure);
-const unscaled=page.getViewport({scale:1});
-const available=Math.max(240,Math.min(root.clientWidth||780,850));
-const scale=available/unscaled.width;
-const pixelRatio=Math.min(window.devicePixelRatio||1,1.8);
-const viewport=page.getViewport({scale:scale*pixelRatio});
-canvas.width=Math.round(viewport.width);
-canvas.height=Math.round(viewport.height);
-canvas.style.width=Math.round(available)+'px';
-canvas.style.height='auto';
-await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport:viewport}).promise;
+figure.setAttribute('aria-live','polite');
+for(let n=1;n<=pdf.numPages;n++) select.add(new Option(n,n));
+let current=1, version=0;
+async function show(n,align=false){
+  if(n<1 || n>pdf.numPages) return;
+  const request=++version;
+  current=n;
+  select.value=String(n);
+  prev.disabled=n===1;
+  next.disabled=n===pdf.numPages;
+  root.setAttribute('aria-busy','true');
+  try{
+    const page=await pdf.getPage(n);
+    if(request!==version)return;
+    const canvas=document.createElement('canvas');
+    const viewport=page.getViewport({scale:1800/page.getViewport({scale:1}).width});
+    canvas.width=Math.round(viewport.width);
+    canvas.height=Math.round(viewport.height);
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label','Manuscript page '+n+' of '+pdf.numPages);
+    await page.render({canvasContext:canvas.getContext('2d',{alpha:false}),viewport}).promise;
+    if(request!==version)return;
+    figure.replaceChildren(canvas);
+    root.replaceChildren(figure);
+    if(align){
+      if(dialog.open)dialog.scrollTop=0;
+      else {
+        const offset=view.getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().height-8;
+        if(offset<0)window.scrollBy(0,offset);
+      }
+    }
+  }catch(error){
+    if(request===version)root.textContent='Unable to display page '+n+'. Please open the full PDF below.';
+  }finally{
+    if(request===version)root.setAttribute('aria-busy','false');
+  }
 }
-const marker=document.createElement('p');
-marker.className='research-manuscript-loading';
-marker.textContent='End of manuscript — all eight pages shown.';
-root.appendChild(marker);
+prev.onclick=()=>show(current-1,true);
+next.onclick=()=>show(current+1,true);
+select.onchange=()=>show(Number(select.value),true);
+view.addEventListener('keydown',e=>{
+  if(e.target===select)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    show(current+(e.key==='ArrowLeft'?-1:1),true);
+  }
+});
+let start;
+root.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+root.addEventListener('touchcancel',()=>{start=null});
+root.addEventListener('touchend',e=>{
+  const first=start;
+  start=null;
+  if(!first||e.touches.length||window.visualViewport?.scale>1.01)return;
+  const end=e.changedTouches[0],dx=end.clientX-first.clientX,dy=end.clientY-first.clientY;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1),true);
+},{passive:true});
+expand.onclick=()=>{
+  if(dialog.open){dialog.close();return;}
+  dialog.append(view);
+  expand.textContent='Exit full screen';
+  expand.setAttribute('aria-pressed','true');
+  dialog.showModal();
+  dialog.scrollTop=0;
+  expand.focus({preventScroll:true});
+};
+dialog.onclose=()=>{
+  byId('home').append(view);
+  expand.textContent='Full screen';
+  expand.setAttribute('aria-pressed','false');
+  expand.focus({preventScroll:true});
+};
+if(!dialog.showModal) expand.hidden=true;
+byId('tools').hidden=false;
+await show(1);
 } catch(err) {
 root.textContent='The page viewer could not display the manuscript. Use the full-PDF link below.';
 console.error('Research manuscript viewer:',err);
