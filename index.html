@@ -267,142 +267,254 @@
 .research-feature .research-guides{display:grid;justify-items:start;gap:10px;margin:16px 0;font-size:14px;font-weight:650;line-height:1.5;text-underline-offset:4px}
       .research-guides a:hover{color:var(--accent)}
     </style>
-  </head>
+  <style>
+/* Homepage reading order and editorial scale */
+html{scroll-padding-top:100px}
+.nav{padding-block:16px}
+.hero{padding:34px 0 42px;min-height:0;grid-template-columns:1.25fr 1fr}
+.hero .lead{font:normal clamp(20px,2vw,26px)/1.42 Georgia,serif;max-width:36ch;color:var(--ink)}
+.hero .visual{min-height:0;width:min(100%,385px)}
+.hero .visual-caption{margin-top:0}
+.hero .visual-caption a,.editorial a,.about a{color:var(--blue);text-underline-offset:4px}
+.section:not(.newsletter-section){padding:clamp(32px,4.3vw,60px) 0}
+main h2,.book-spotlight h2{font:400 clamp(30px,3.25vw,44px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px}
+.editorial p,.about p{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted);margin:10px 0 15px}
+.editorial a:hover,.about a:hover,.link-list a:hover{color:#963e28}
+.discovery,.harmony-grid,.about{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.discovery .mystery-art{width:min(75%,245px);display:block;margin:auto}
+.discovery figure{margin:0;text-align:center}
+.discovery figcaption{font:italic 19px/1.5 Georgia,serif}
+.paper-summary{border-left:1px solid var(--line);padding-left:clamp(22px,3vw,50px)}
+.paper-summary h3,.lab h3{font:400 25px/1.2 Georgia,serif;letter-spacing:-.025em;margin:12px 0}
+.paper-summary a,.lab a,.story-link{font-size:15px;font-weight:650}
+.paper-summary .guides{display:grid;justify-items:start;margin-top:16px}
+.guides a{padding:10px 0;border-top:1px solid var(--line);width:100%;text-decoration:none}
+.guides a::after{content:' →';color:var(--accent)}
+#harmony{background:#152e40;color:#fffaf0}
+#harmony .eyebrow{color:#e5ad8b}
+#harmony p{color:#dee5e6}
+.chords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chords button{background:transparent;color:inherit;border:1px solid #718593;cursor:pointer;padding:18px 2px;font:14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+.chords button span{display:block;font:32px Georgia,serif;margin-bottom:8px;color:#f1c19f}
+.chords button:is(:hover,:focus-visible,.sounding){background:#29485d;border-color:#f1c19f}
+#notes{font-size:14px;text-align:center;margin:12px 0 0;min-height:24px}
+.lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.lab article{display:flex;flex-direction:column;border-top:1px solid var(--ink);padding-top:20px}
+.lab p{margin-top:0}
+.lab a{margin-top:auto;align-self:start}
+.about{grid-template-columns:1fr 2fr;align-items:start}
+.about p{margin:0 0 10px}
+.book-section .book-spotlight h2{margin-bottom:6px}
+#links{display:block;padding:30px 0 18px;color:var(--ink)}
+#links .link-groups{margin:0;grid-template-columns:1.32fr 1fr 1fr 1fr;gap:24px}
+#links .link-group{padding:12px 0 0;border-top:1px solid var(--ink)}
+#links h3{font-size:21px}
+#links li{border:0}
+#links .link-list a{font-size:14px;font-weight:500;display:block;padding:7px 0}
+#links li span{display:none}
+.colophon{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--muted);border-top:1px solid var(--line);margin-top:18px;padding-top:18px;font-size:13px}
+@media(max-width:900px){
+.hero{gap:16px;grid-template-columns:1.2fr 1fr}
+.hero .actions{gap:10px}
+#links .link-groups{grid-template-columns:1fr 1fr}
+.lab{gap:20px}
+}
+@media(max-width:720px){
+.hero,.discovery,.harmony-grid,.about,.lab,.book-spotlight{grid-template-columns:1fr;gap:22px}
+.hero{padding:32px 0 24px}
+.hero .visual{width:min(75%,245px)}
+.hero .visual .number{font-size:50px}
+.hero .eyebrow{line-height:1.7}
+.discovery .mystery-art{width:160px}
+.paper-summary{border:0;padding:0}
+.about{gap:0}
+#links .link-groups{gap:18px 12px}
+#links h3{font-size:19px}
+#links .link-list a{overflow-wrap:anywhere;padding:9px 0}
+#notes{min-height:44px}
+html{scroll-padding-top:130px}
+}
+@media(prefers-reduced-motion:reduce){.orbit-track,.orbit{animation:none!important}}
+.integers{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:22px 0 12px}
+.integers button{cursor:pointer;font:clamp(22px,2vw,30px) Georgia,serif;background:transparent;color:var(--ink);border:0;padding:14px 0}
+.integers button:hover{background:#ede9df}
+.integers button[aria-pressed=true]{background:var(--ink);color:white}
+.discovery .factors{font-size:14px;line-height:2;margin:12px 0 18px}
+.factors strong{font:normal clamp(18px,1.7vw,24px) Georgia,serif;color:var(--ink)}
+.hero .eyebrow{font-size:10px;letter-spacing:.14em}
+.lab article{padding:22px;min-height:0}
+@media(max-width:720px){.lab article{padding:18px}.hero .actions .button{flex:1 1 145px;text-align:center}}
+</style>
+</head>
   <body>
-    <header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
-    <main id="top">
-      <div class="wrap hero">
-        <div>
-          <div class="eyebrow">Independent Mathematical Researcher · Quantitative Trader · Author</div>
-          <h1><span>Zephyre</span><span>Weatherford</span></h1>
-          <p class="lead">The most useful thing you can do with a beautiful hypothesis is try to destroy it.<br><br>My investigation of 243 began with a question: what distinguishes it from its neighboring integers? That work led to my six-divisor theorem, published as a working paper on Cambridge Open Engage, and left me with rather more questions than I’d started with.<br><br>My current research, <em>The Architecture of Harmony</em>, explores connections between number theory, musical harmony and mathematical physics. I also develop and test trading algorithms and build interactive software using artificial intelligence.<br><br>Much of my work involves noticing something, wondering whether it matters, and finding a way to check.</p>
-          <p class="tagline">Discipline, by Design.</p>
-          <div class="actions"><a class="button primary" href="mathematical-research.html">Mathematical research &rarr;</a><a class="button secondary" href="#work">Explore my projects</a></div>
-        </div>
-        <div class="visual-shell"><div class="visual" aria-label="Abstract mathematical illustration featuring the integer 243 in concentric circles with two slowly orbiting markers" role="img"><div class="circle one"></div><div class="circle two"></div><div class="circle three"></div><div class="orbit-track" aria-hidden="true"><div class="orbit"></div></div><div class="orbit-track second" aria-hidden="true"><div class="orbit second"></div></div><div class="figure"><span class="number">243</span></div></div><p class="visual-label">Patterns in numbers</p><p class="visual-caption">Why 243? An exceptional integer in my published research.</p></div>
-      </div>
-      <section id="work" class="section"><div class="wrap"><div class="section-intro"><div><div class="eyebrow">Selected work</div><h2>From mathematical discovery<br>to practical application.</h2></div><p>Published number theory, quantitative experiments, and software projects—independent research connected by mathematical questions.</p></div>
-        <div class="work">
-          <article class="research-feature"><span class="card-num">NUMBER THEORY</span><h3>Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h3><p><strong>Zephyre Weatherford · Independent Researcher</strong></p><p>My theorem establishes that among consecutive integers n − 1 and n each with exactly six divisors, (1, n − 1, n) is an abc triple precisely when n = 243.</p><a class="plain-link" href="mathematical-research.html">Explore the mathematics &rarr;</a>
-<div class="research-guides">
-<a href="six-divisor-numbers-prime-powers.html">Why 243 Is Mathematically Special &rarr;</a>
-<a href="abc-triples-and-the-number-243.html">How 243 Connects to abc Triples &rarr;</a>
+<header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="#harmony">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
+<main id="top">
+<div class="wrap hero">
+<div>
+<div class="eyebrow">Independent Mathematical Researcher · Quantitative Trader · Author</div>
+<h1><span>Zephyre</span><span>Weatherford</span></h1>
+<p class="lead">The most useful thing you can do with a beautiful hypothesis is try to destroy it.</p>
+<p class="tagline">Discipline, by Design.</p>
+<div class="actions"><a class="button primary" href="mathematical-research.html">Mathematical research &rarr;</a><a class="button secondary" href="#experiments">Explore my projects</a></div>
 </div>
-<p><a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage working paper</a></p></article>
-          <article><span class="card-num">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>Real trading-bot experiments, including a 96-trade Bitcoin backtest and ongoing work on risk, execution, and reproducible results.</p><a class="plain-link" href="the-edge-experiment.html">See a bot test &rarr;</a></article>
-          <article><span class="card-num">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Exploring astronomical cycles and financial markets, with tested findings separated from open hypotheses. The interactive project is in development.</p><a class="plain-link" href="financial-astrology.html">Explore the research &rarr;</a></article>
-        </div>
-        <aside class="mystery-feature" aria-labelledby="mystery-title"><div class="mystery-wrap"><div class="mystery-kicker">A TRUE STORY · A CURIOUS CASE</div><svg class="mystery-art" viewBox="0 0 520 430" role="img" aria-label="Number 243 surrounded by subtle compass-like circles and golden markers"><g fill="none" stroke="#174f70"><circle cx="260" cy="212" r="175" stroke-width="2.5" stroke-dasharray="8 20" opacity=".55"/><circle cx="260" cy="212" r="135" stroke-width="2.5" opacity=".25"/><path d="M260 0V425M0 212H520M117 69L403 355M403 69L117 355" stroke-width="2" opacity=".13"/></g><g fill="#b35e47"><circle cx="85" cy="212" r="8"/><circle cx="403" cy="69" r="8"/><circle cx="260" cy="387" r="8"/></g><text x="260" y="260" fill="#172329" text-anchor="middle" font-family="Georgia,serif" font-size="150" font-weight="400" letter-spacing="-9">243</text></svg><h2 id="mystery-title">The Mystery of 243</h2><p class="mystery-hook">One number. A trail of clues. An extraordinary discovery.</p><div class="mystery-rule"></div><p class="mystery-description">Sometimes the most extraordinary discoveries begin with the smallest, most unexpected observations.</p><a class="mystery-action" href="https://medium.com/@zephyreweatherford/the-mystery-of-243-8dc5e9262daa" target="_blank" rel="noopener noreferrer">Enter the Mystery &rarr;</a></div></aside>
-        <div class="app-feature" aria-label="Featured application: MyCryptoCalc">
-          <div>
-            <div class="eyebrow">Featured application · Live platform</div>
-            <h3>MyCryptoCalc</h3>
-            <p>More than a calculator. MyCryptoCalc brings six trading tools, a trade-plan risk checker, Bitcoin volume and liquidity research, AstroMarkets, and a growing blog into one free platform.</p>
-            <div class="actions"><a class="button primary" href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Open MyCryptoCalc &rarr;</a><a class="button secondary" href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">Read the blog &rarr;</a></div>
-          </div>
-          <div class="app-map" aria-label="MyCryptoCalc platform features">
-            <div class="app-map-title">Inside the platform / Feature map</div>
-            <div class="app-map-row"><strong>Calculators</strong><span>Profit · Leverage · Risk · Fees</span></div>
-            <div class="app-map-row"><strong>Trade checker</strong><span>Plan · Reward:Risk · Costs</span></div>
-            <div class="app-map-row"><strong>Market intelligence</strong><span>BTC volume · Liquidity · Daily Bias</span></div>
-            <div class="app-map-row"><strong>Research</strong><span>AstroMarkets · Calendar · Blog</span></div>
-          </div>
-        </div>
-      </div></section>
-      <section id="book" class="section book-section" aria-labelledby="book-title">
-        <div class="wrap book-spotlight">
-          <div>
-            <div class="eyebrow">Published book · Cryptocurrency education</div>
-            <h2 id="book-title">You’re Not Behind</h2>
-            <p class="book-subtitle">Understanding Crypto Your Way</p>
-            <p class="book-byline">By Crypto Cariad · An accessible guide to cryptocurrency.</p>
-          </div>
-          <div class="actions"><a class="button primary" href="https://www.amazon.com/dp/B0HMJS8R37" target="_blank" rel="noopener noreferrer">View on Amazon &rarr;</a></div>
-        </div>
-      </section>
-      <section id="about" class="section">
-        <div class="wrap about">
-          <div><div class="eyebrow">About</div><h2>Mathematics, markets,<br>and systems.</h2></div>
-          <div>
-            <p class="copy">Zephyre Weatherford is an independent mathematical researcher, quantitative trader, and published author specializing in number theory and computational mathematics.</p>
-            <p class="detail">She is the author of <a href="mathematical-research.html">Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</a> (2026), a working paper on <a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage</a>, and contributed sequence <a href="https://oeis.org/A399632">A399632</a> to OEIS. Her research focuses on prime powers, divisor structures, abc triples, Diophantine equations and the number 243. Her current research, <em>The Architecture of Harmony</em>, explores the intersection of number theory, Pythagorean harmony, resonance, and mathematical physics.</p><p class="detail">Weatherford is also the creator of MyCryptoCalc and author of You’re Not Behind: Understanding Crypto Your Way. Her work encompasses algorithmic trading, artificial intelligence, AI-assisted software development (vibe coding), interactive web applications, search engine optimization (SEO) and interdisciplinary scientific research. Formal results, computational evidence and open questions are kept distinct.</p>
-          </div>
-        </div>
-      </section>
-      <section id="links" class="section" aria-labelledby="links-title">
-        <div class="wrap">
-          <div class="eyebrow">Research · Publications · Projects</div>
-          <h2 id="links-title">Selected links</h2>
-          <div class="link-groups">
-            <div class="link-group">
-              <h3>Research &amp; Publications</h3>
-              <ul class="link-list">
-                <li><a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Mathematical Research Paper · Cambridge Open Engage</a></li>
-<li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Original research deposit · Zenodo <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://oeis.org/A399632" target="_blank" rel="noopener noreferrer">OEIS A399632 <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://scholar.google.com/citations?user=z2N1IW0AAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar Profile <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://orcid.org/0009-0005-1621-4024" target="_blank" rel="noopener noreferrer">ORCID Researcher Profile <span aria-hidden="true">&rarr;</span></a></li>
-              </ul>
-            </div>
-            <div class="link-group">
-              <h3>Projects</h3>
-              <ul class="link-list">
-                <li><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog <span aria-hidden="true">&rarr;</span></a></li>
-                 <li><a href="astrolabe-243.html">Astrolabe 243 <span aria-hidden="true">&rarr;</span></a></li>
-              </ul>
-            </div>
-            <div class="link-group">
-              <h3>Writing</h3>
-              <ul class="link-list">
-                <li><a href="https://www.amazon.com/dp/B0HMJS8R37" target="_blank" rel="noopener noreferrer" aria-label="You’re Not Behind: Understanding Crypto Your Way — Book">You’re Not Behind · Book <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://medium.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Medium Articles <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack <span aria-hidden="true">&rarr;</span></a></li>
-              </ul>
-            </div>
-            <div class="link-group">
-              <h3>Social Media</h3>
-              <ul class="link-list">
-                <li><a href="https://www.linkedin.com/in/zephyre-weatherford/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://mathstodon.xyz/@Zephyre" target="_blank" rel="me noopener noreferrer">Mathstodon <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://www.instagram.com/cryptocariad/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — CryptoCariad">Instagram <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://x.com/cryptocariad" target="_blank" rel="noopener noreferrer" aria-label="X — CryptoCariad">X <span aria-hidden="true">&rarr;</span></a></li>
-                <li><a href="https://www.youtube.com/@cryptocariad" target="_blank" rel="noopener noreferrer" aria-label="YouTube — CryptoCariad">YouTube <span aria-hidden="true">&rarr;</span></a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="newsletter" class="section newsletter-section" aria-labelledby="newsletter-title">
-  <div class="wrap newsletter-panel">
-    <div class="newsletter-intro">
-      <div class="eyebrow">ZEPHYRE WEATHERFORD · ARTICLES &amp; RESEARCH</div>
-      <h2 id="newsletter-title">Follow the Discoveries.</h2>
-      <p class="newsletter-lead">Mathematics, Bitcoin, astronomical research, new articles, and unexpected connections.</p>
-      <p class="newsletter-copy">Join my mailing list to receive updates whenever I have something new to share.</p>
-    </div>
-    <div class="newsletter-form-wrap">
-      <div class="newsletter-direct">
-        <span class="newsletter-direct-label">Subscribe to my newsletter</span>
-        <a href="https://zephyreweatherford.substack.com/subscribe" target="_blank" rel="noopener noreferrer" aria-label="Join the mailing list on Substack (opens in a new tab)">Join the List <span aria-hidden="true">↗</span></a>
-        <p>Opens Substack to complete signup. Unsubscribe anytime.</p>
-      </div>
-    </div>
-  </div>
+<div class="visual-shell"><div class="visual" aria-label="Abstract mathematical illustration featuring the integer 243 in concentric circles with two slowly orbiting markers" role="img"><div class="circle one"></div><div class="circle two"></div><div class="circle three"></div><div class="orbit-track" aria-hidden="true"><div class="orbit"></div></div><div class="orbit-track second" aria-hidden="true"><div class="orbit second"></div></div><div class="figure"><span class="number">243</span></div></div><p class="visual-label">Patterns in numbers</p><p class="visual-caption"><a href="#work">Why 243? &darr;</a></p></div>
+</div>
+<section id="work" class="section editorial"><div class="wrap discovery">
+<div><div class="eyebrow">Number theory</div><h2>The Mystery of 243</h2>
+<p>What do 242, 243, 244 and 245 have in common? Each has exactly six divisors. Select a number to see its divisors. Can you spot what makes 243 different?</p>
+<figure>
+<div class="integers" role="group" aria-label="Select a number to see its six divisors">
+<button type="button" aria-pressed="false">242</button>
+<button type="button" aria-pressed="true">243</button>
+<button type="button" aria-pressed="false">244</button>
+<button type="button" aria-pressed="false">245</button>
+</div>
+<p class="factors" role="status">Divisors of 243<br><strong>1 · 3 · 9 · 27 · 81 · 243</strong></p><figcaption><a class="story-link" href="https://medium.com/@zephyreweatherford/the-mystery-of-243-8dc5e9262daa" target="_blank" rel="noopener noreferrer">Read the story on Medium &rarr;</a></figcaption></figure></div>
+<article class="paper-summary"><div class="eyebrow">The six-divisor theorem</div>
+<h3>Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h3><p>My theorem establishes that among consecutive integers n − 1 and n each with exactly six divisors, (1, n − 1, n) is an abc triple precisely when n = 243.</p><a  href="mathematical-research.html">Explore the mathematics &rarr;</a>
+<div class="guides"><a href="six-divisor-numbers-prime-powers.html">Why 243 Is Mathematically Special</a>
+<a href="abc-triples-and-the-number-243.html">How 243 Connects to abc Triples</a>
+<a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage working paper</a></div></article>
+</div></section>
+<section id="harmony" class="section editorial"><div class="wrap harmony-grid">
+<div><div class="eyebrow">Current research</div><h2>The Architecture of Harmony</h2>
+<p>I thought I would be finished with 243 once I had proved my six-divisor theorem. Then I came across it again in the mathematics of music.</p>
+<p>In Pythagorean tuning, the interval called a limma has a frequency ratio of 256 to 243. Listen to how close those two notes are, then compare them with a fifth or an octave.</p></div>
+<div><div class="chords" role="group" aria-label="Play a musical interval">
+<button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
+<button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
+<button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
+<p id="notes" role="status">Tap a ratio to hear the notes separately, then together.</p></div>
+</div></section>
+<section id="experiments" class="section editorial"><div class="wrap"><div class="eyebrow">Markets &amp; software</div><h2>Selected experiments</h2><div class="lab">
+<article><span class="eyebrow">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>Real trading-bot experiments, including a 96-trade Bitcoin backtest and ongoing work on risk, execution, and reproducible results.</p><a href="the-edge-experiment.html">See a bot test &rarr;</a></article>
+<article><span class="eyebrow">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Exploring astronomical cycles and financial markets, with tested findings separated from open hypotheses. The interactive project is in development.</p><a href="financial-astrology.html">Explore the research &rarr;</a></article>
+<article><span class="eyebrow">Trading tools</span><h3>MyCryptoCalc</h3><p>Calculate risk, check a trade plan and explore Bitcoin volume and liquidity across markets.</p><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Open MyCryptoCalc &rarr;</a></article>
+</div></div></section>
+<section id="book" class="section book-section" aria-labelledby="book-title">
+<div class="wrap book-spotlight">
+<div>
+<div class="eyebrow">Writing &amp; books</div>
+<h2 id="book-title">You’re Not Behind</h2>
+<p class="book-subtitle">Understanding Crypto Your Way</p>
+<p class="book-byline">By Crypto Cariad · An accessible guide to cryptocurrency.</p>
+</div>
+<div class="actions"><a class="button primary" href="https://www.amazon.com/dp/B0HMJS8R37" target="_blank" rel="noopener noreferrer">View on Amazon &rarr;</a></div>
+</div>
 </section>
-    </main>
-    <footer class="wrap"><span>© 2026 Zephyre Weatherford · Discipline, by Design.</span><span>Quantitative Trader · Independent Researcher · Author · <a href="https://orcid.org/0009-0005-1621-4024" target="_blank" rel="noopener noreferrer">ORCID</a> · <a href="https://mathstodon.xyz/@Zephyre" target="_blank" rel="me noopener noreferrer">Mathstodon</a> · <a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack</a> · <a href="https://www.instagram.com/cryptocariad/" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://x.com/cryptocariad" target="_blank" rel="noopener noreferrer">X</a> · <a href="https://www.youtube.com/@cryptocariad" target="_blank" rel="noopener noreferrer">YouTube</a> · <a href="#newsletter">Get Article Updates</a></span></footer>
-  <script>
-    const projectMenu = document.querySelector('.project-menu');
-    document.addEventListener('click', event => {
-      if (projectMenu && !projectMenu.contains(event.target)) projectMenu.open = false;
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && projectMenu?.open) {
-        projectMenu.open = false;
-        projectMenu.querySelector('summary').focus();
-      }
-    });
-  </script>
+<section id="about" class="section"><div class="wrap about"><div><div class="eyebrow">About</div><h2>Zephyre Weatherford</h2></div>
+<div><p>Much of my work involves noticing something, wondering whether it matters, and finding a way to check.</p>
+<p>I’m an independent mathematical researcher, quantitative trader and author. My investigation of 243 led to a <a href="mathematical-research.html">working paper on six-divisor pairs</a> and left me with rather more questions than I’d started with.</p>
+<p>I also develop and test trading algorithms and build interactive software using artificial intelligence.</p></div></div></section>
+<section id="newsletter" class="section newsletter-section" aria-labelledby="newsletter-title">
+<div class="wrap newsletter-panel">
+<div class="newsletter-intro">
+<div class="eyebrow">ZEPHYRE WEATHERFORD · ARTICLES &amp; RESEARCH</div>
+<h2 id="newsletter-title">Follow the Discoveries.</h2>
+<p class="newsletter-lead">Mathematics, Bitcoin, astronomical research, new articles, and unexpected connections.</p>
+<p class="newsletter-copy">Join my mailing list to receive updates whenever I have something new to share.</p>
+</div>
+<div class="newsletter-form-wrap">
+<div class="newsletter-direct">
+<span class="newsletter-direct-label">Subscribe to my newsletter</span>
+<a href="https://zephyreweatherford.substack.com/subscribe" target="_blank" rel="noopener noreferrer" aria-label="Join the mailing list on Substack (opens in a new tab)">Join the List <span aria-hidden="true">↗</span></a>
+<p>Opens Substack to complete signup. Unsubscribe anytime.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap" id="links" aria-label="Selected links">
+<div class="link-groups">
+<div class="link-group">
+<h3>Research</h3>
+<ul class="link-list">
+<li><a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage</a></li>
+<li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Zenodo · Original deposit <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://oeis.org/A399632" target="_blank" rel="noopener noreferrer">OEIS A399632 <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://scholar.google.com/citations?user=z2N1IW0AAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar Profile <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://orcid.org/0009-0005-1621-4024" target="_blank" rel="noopener noreferrer">ORCID Researcher Profile <span aria-hidden="true">&rarr;</span></a></li>
+</ul>
+</div>
+<div class="link-group">
+<h3>Projects</h3>
+<ul class="link-list">
+<li><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="astrolabe-243.html">Astrolabe 243 <span aria-hidden="true">&rarr;</span></a></li>
+</ul>
+</div>
+<div class="link-group">
+<h3>Writing</h3>
+<ul class="link-list">
+<li><a href="https://www.amazon.com/dp/B0HMJS8R37" target="_blank" rel="noopener noreferrer" aria-label="You’re Not Behind: Understanding Crypto Your Way — Book">You’re Not Behind · Book <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://medium.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Medium Articles <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack <span aria-hidden="true">&rarr;</span></a></li>
+</ul>
+</div>
+<div class="link-group">
+<h3>Social media</h3>
+<ul class="link-list">
+<li><a href="https://www.linkedin.com/in/zephyre-weatherford/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://mathstodon.xyz/@Zephyre" target="_blank" rel="me noopener noreferrer">Mathstodon <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://www.instagram.com/cryptocariad/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — CryptoCariad">Instagram <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://x.com/cryptocariad" target="_blank" rel="noopener noreferrer" aria-label="X — CryptoCariad">X <span aria-hidden="true">&rarr;</span></a></li>
+<li><a href="https://www.youtube.com/@cryptocariad" target="_blank" rel="noopener noreferrer" aria-label="YouTube — CryptoCariad">YouTube <span aria-hidden="true">&rarr;</span></a></li>
+</ul>
+</div>
+</div>
+<div class="colophon"><span>© 2026 Zephyre Weatherford · Discipline, by Design.</span><a href="#newsletter">Get article updates</a><a href="#top">Back to top ↑</a></div></footer>
+<script>
+const projectMenu = document.querySelector('.project-menu');
+document.addEventListener('click', event => {
+if (projectMenu && !projectMenu.contains(event.target)) projectMenu.open = false;
+});
+document.addEventListener('keydown', event => {
+if (event.key === 'Escape' && projectMenu?.open) {
+projectMenu.open = false;
+projectMenu.querySelector('summary').focus();
+}
+});
+const choices=document.querySelectorAll('.integers button');
+choices.forEach(choice=>choice.addEventListener('click',()=>{
+  const n=Number(choice.textContent);
+  const factors=[];
+  for(let i=1;i<=n;i++) if(n%i===0)factors.push(i);
+  choices.forEach(el=>el.setAttribute('aria-pressed',String(el===choice)));
+  const list=document.querySelector('.factors');
+  list.firstChild.textContent='Divisors of '+n;
+  list.querySelector('strong').textContent=factors.join(' · ');
+}));
+let context, bus, timer;
+const notes=document.getElementById('notes');
+document.querySelectorAll('.chords button').forEach(button=>button.addEventListener('click',async()=>{
+  try{
+    context ||= new (window.AudioContext || window.webkitAudioContext)();
+    await context.resume();
+    if(bus) bus.disconnect();
+    clearTimeout(timer);
+    document.querySelector('.sounding')?.classList.remove('sounding');
+    button.classList.add('sounding');
+    bus=context.createGain();
+    bus.connect(context.destination);
+    const [a,b]=button.dataset.ratio.split('/').map(Number);
+    const base=243, upper=base*a/b, now=context.currentTime+.03;
+    notes.textContent=base+' Hz and '+upper+' Hz';
+    function tone(hz,offset,length){
+      const osc=context.createOscillator(), env=context.createGain(), start=now+offset;
+      osc.frequency.value=hz;
+      env.gain.setValueAtTime(0,start);
+      env.gain.linearRampToValueAtTime(.11,start+.035);
+      env.gain.exponentialRampToValueAtTime(.0001,start+length);
+      osc.connect(env).connect(bus);
+      osc.start(start);
+      osc.stop(start+length);
+    }
+    tone(base,0,.85);tone(upper,.68,.85);
+    tone(base,1.5,1.65);tone(upper,1.5,1.65);
+    timer=setTimeout(()=>button.classList.remove('sounding'),3200);
+  }catch{notes.textContent='Audio unavailable. Try opening this page in Safari or Chrome.'}
+}));
+</script>
 </body>
 </html>
