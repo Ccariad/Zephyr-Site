@@ -326,7 +326,49 @@ html{scroll-padding-top:130px}
 @media(max-width:550px){.references{grid-template-columns:1fr}.wrap{width:calc(100% - 36px)}}
 .formula strong{white-space:nowrap}.directories .textlink{font-weight:400}.paper .textlink{display:inline;color:var(--ink)}
 </style>
-</head>
+<style>
+.drawing{mask-image:radial-gradient(ellipse closest-side,black 85%,transparent 99%)} #harmony .drawing,body:has(#guide) .drawing{mask-image:linear-gradient(to right,transparent,black 7%,black 93%,transparent),linear-gradient(transparent,black 10%,black 90%,transparent);mask-composite:intersect}
+:root{--ink:#132e43;--bg:#fdfcf7;--paper:transparent;--muted:#415868;--line:#18354d30;--accent:#9d2330;--red:#9d2330;--blue:#18384e}
+body,header,main,main section,#guide,#harmony,.book-section,footer,.newsletter-section .newsletter-panel,.lab article,.paper-summary,.paper,.research-manuscript-reader{background:var(--bg)!important;color:var(--ink)!important;box-shadow:none!important}
+.paper,.lab article,.paper-summary,.newsletter-section .newsletter-panel{border:0!important;border-radius:0;padding:0!important}
+.newsletter-panel:before{display:none}
+main .eyebrow,#guide .eyebrow,#harmony .eyebrow,.card-num,#harmony .chords button span,.tagline,.meta,.proof-label{color:var(--red)}
+#guide p:last-child,#harmony p{color:var(--muted)}
+h1,h2,h3{color:var(--ink);font-weight:400}
+.hero .drawing,.hero-diagram img{width:100%;max-width:430px}
+.drawing{display:block;margin:auto;mix-blend-mode:multiply;width:100%}
+.hero-diagram{display:block}
+.visual-shell{--accent:#b35e47;--blue:#174f70;--ink:#172329;--line:#d9d9d2;--bg:#f7f5f0}
+
+.hero-grid{grid-template-columns:1.15fr 1fr}
+.hero-grid .drawing{max-width:500px}
+.hero{padding:22px 0 32px}
+.discovery .paper-summary,.proof-row{padding-left:0;border:none}
+.button.primary,.button.secondary,.newsletter-direct a,#toggle-reader,#close-reader{background:transparent;color:var(--ink);border:0;border-bottom:1px solid #9d233080;padding:4px 0;min-height:38px;border-radius:0}
+.actions{gap:25px}
+.hero .actions .button{flex:none}
+.integers,.guides a,.comparison td,.comparison th,.tile,.lab article,#links .link-group{border-color:var(--line)!important}
+.integers button[aria-pressed=true]{color:var(--red);background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+#harmony .chords button{border:0;border-radius:0;color:var(--ink);padding:6px 0;line-height:1.4}
+#harmony .chords button span{font:normal 28px Georgia,serif;color:var(--ink)}
+#harmony .chords button span:before{content:'▷';font-size:13px;color:var(--red);vertical-align:middle;margin-right:6px}
+.chords button:is(:focus-visible,:hover,.sounding){background:none;text-decoration:underline}
+#harmony .drawing{max-width:350px;margin-bottom:6px}
+#harmony{padding:24px 0 32px}
+.comparison tbody tr:first-child{color:var(--red)}
+.comparison tbody{font:21px Georgia,serif}
+.comparison th,.comparison td{border-bottom:1px solid var(--line)}
+.lab,.directories,#links .link-groups{gap:32px}
+.lab article,.directories>div,#links .link-group{border:none!important}
+.lab .card-num,.lab .eyebrow{border-bottom:1px solid var(--line);padding-bottom:12px}
+.section:not(.newsletter-section){padding-block:38px}
+#publication{padding-top:24px}
+#links,footer{border-top:1px solid var(--line)}
+.newsletter-section{padding:30px 0!important}
+.newsletter-section .newsletter-panel{border:none!important}
+#harmony .sounding span{color:var(--red)!important}
+@media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
+</style></head>
 <body id="top">
 <div class="topline" aria-hidden="true"></div>
 <header>
@@ -356,17 +398,7 @@ html{scroll-padding-top:130px}
 <nav class="jump" aria-label="Research sections"><a href="#publication">The paper ↓</a><a href="#guide">Compare the pairs ↓</a><a href="#more">Essays &amp; OEIS ↓</a></nav>
 </div>
 <div class="hero-diagram" aria-hidden="true">
-<svg viewBox="0 0 300 300" role="presentation" xmlns="http://www.w3.org/2000/svg">
-<g fill="none" stroke="#152a42" stroke-width=".7" opacity=".65">
-<circle cx="150" cy="150" r="98"/><circle cx="150" cy="150" r="76"/><circle cx="150" cy="150" r="43"/>
-<path d="M32 150h236M150 32v236"/><path d="M69 69l162 162M231 69L69 231" opacity=".3"/>
-<ellipse cx="150" cy="150" rx="136" ry="55" transform="rotate(-24 150 150)"/>
-<path d="M150 9v21M150 270v21M9 150h21M270 150h21"/>
-</g>
-<circle cx="239" cy="111" r="5" fill="#a83235"/>
-<circle cx="150" cy="150" r="2.5" fill="#152a42"/>
-<text x="150" y="161" font-family="Georgia, serif" font-size="31" fill="#152a42" text-anchor="middle">243</text>
-</svg>
+<img class="drawing" alt="" src="number-theory-spiral.webp" width="1536" height="809" style="height:auto">
 </div>
 </div>
 </section>

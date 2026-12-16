@@ -343,7 +343,49 @@ html{scroll-padding-top:130px}
 .lab article{padding:22px;min-height:0}
 @media(max-width:720px){.lab article{padding:18px}.hero .actions .button{flex:1 1 145px;text-align:center}}
 </style>
-</head>
+<style>
+.drawing{mask-image:radial-gradient(ellipse closest-side,black 85%,transparent 99%)} #harmony .drawing,body:has(#guide) .drawing{mask-image:linear-gradient(to right,transparent,black 7%,black 93%,transparent),linear-gradient(transparent,black 10%,black 90%,transparent);mask-composite:intersect}
+:root{--ink:#132e43;--bg:#fdfcf7;--paper:transparent;--muted:#415868;--line:#18354d30;--accent:#9d2330;--red:#9d2330;--blue:#18384e}
+body,header,main,main section,#guide,#harmony,.book-section,footer,.newsletter-section .newsletter-panel,.lab article,.paper-summary,.paper,.research-manuscript-reader{background:var(--bg)!important;color:var(--ink)!important;box-shadow:none!important}
+.paper,.lab article,.paper-summary,.newsletter-section .newsletter-panel{border:0!important;border-radius:0;padding:0!important}
+.newsletter-panel:before{display:none}
+main .eyebrow,#guide .eyebrow,#harmony .eyebrow,.card-num,#harmony .chords button span,.tagline,.meta,.proof-label{color:var(--red)}
+#guide p:last-child,#harmony p{color:var(--muted)}
+h1,h2,h3{color:var(--ink);font-weight:400}
+.hero .drawing,.hero-diagram img{width:100%;max-width:430px}
+.drawing{display:block;margin:auto;mix-blend-mode:multiply;width:100%}
+.hero-diagram{display:block}
+.visual-shell{--accent:#b35e47;--blue:#174f70;--ink:#172329;--line:#d9d9d2;--bg:#f7f5f0}
+
+.hero-grid{grid-template-columns:1.15fr 1fr}
+.hero-grid .drawing{max-width:500px}
+.hero{padding:22px 0 32px}
+.discovery .paper-summary,.proof-row{padding-left:0;border:none}
+.button.primary,.button.secondary,.newsletter-direct a,#toggle-reader,#close-reader{background:transparent;color:var(--ink);border:0;border-bottom:1px solid #9d233080;padding:4px 0;min-height:38px;border-radius:0}
+.actions{gap:25px}
+.hero .actions .button{flex:none}
+.integers,.guides a,.comparison td,.comparison th,.tile,.lab article,#links .link-group{border-color:var(--line)!important}
+.integers button[aria-pressed=true]{color:var(--red);background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px}
+#harmony .chords button{border:0;border-radius:0;color:var(--ink);padding:6px 0;line-height:1.4}
+#harmony .chords button span{font:normal 28px Georgia,serif;color:var(--ink)}
+#harmony .chords button span:before{content:'▷';font-size:13px;color:var(--red);vertical-align:middle;margin-right:6px}
+.chords button:is(:focus-visible,:hover,.sounding){background:none;text-decoration:underline}
+#harmony .drawing{max-width:350px;margin-bottom:6px}
+#harmony{padding:24px 0 32px}
+.comparison tbody tr:first-child{color:var(--red)}
+.comparison tbody{font:21px Georgia,serif}
+.comparison th,.comparison td{border-bottom:1px solid var(--line)}
+.lab,.directories,#links .link-groups{gap:32px}
+.lab article,.directories>div,#links .link-group{border:none!important}
+.lab .card-num,.lab .eyebrow{border-bottom:1px solid var(--line);padding-bottom:12px}
+.section:not(.newsletter-section){padding-block:38px}
+#publication{padding-top:24px}
+#links,footer{border-top:1px solid var(--line)}
+.newsletter-section{padding:30px 0!important}
+.newsletter-section .newsletter-panel{border:none!important}
+#harmony .sounding span{color:var(--red)!important}
+@media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
+</style></head>
   <body>
 <header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="#harmony">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
 <main id="top">
@@ -378,7 +420,7 @@ html{scroll-padding-top:130px}
 <div><div class="eyebrow">Current research</div><h2>The Architecture of Harmony</h2>
 <p>I thought I would be finished with 243 once I had proved my six-divisor theorem. Then I came across it again in the mathematics of music.</p>
 <p>In Pythagorean tuning, the interval called a limma has a frequency ratio of 256 to 243. Listen to how close those two notes are, then compare them with a fifth or an octave.</p></div>
-<div><div class="chords" role="group" aria-label="Play a musical interval">
+<div><img class="drawing" alt="" src="harmony-spiral.webp" width="1536" height="809" style="height:auto"><div class="chords" role="group" aria-label="Play a musical interval">
 <button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
 <button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
 <button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
