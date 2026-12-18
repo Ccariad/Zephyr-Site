@@ -1118,12 +1118,29 @@ body #stage{grid-template-columns:minmax(0,1fr);overflow:visible}
 body header #greeting,body header .brand,body header nav a{color:#132e43}
 body header #greeting em,#stage #position,#instrumentPanel select{color:#9d2330}
 body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
+#reading #readingTitle em{color:#9d2330;font-weight:400}
+@media screen{
+#readingMenu{margin-top:20px}
+#readingMenu #readingLinks{display:grid;gap:9px}
+#readingMenu #readingLinks :is(#learn,#lab,#jumpReading){border:none}
+#readingMenu #readingLinks #jumpReading,#readingMenu #readingLinks :is(#lab,#learn)>summary{
+ box-sizing:border-box;width:100%;padding:13px 16px;min-height:60px;gap:10px;
+ border:1px solid #a6bac9;border-radius:8px;background:#f4f8fc;color:#132e43;
+ font:600 clamp(19px,1.65vw,25px)/1.24 Georgia,serif;text-align:left;text-wrap:balance}
+#readingMenu #readingLinks #jumpReading{background:#922539;color:white;border-color:#922539;font-size:clamp(23px,2vw,30px);min-height:66px}
+#readingMenu #readingLinks #jumpReading:before,#readingMenu #readingLinks #jumpReading:after{color:inherit}
+#readingMenu #readingLinks :is(#learn,#lab)>summary:after{color:#922539;font-size:23px}
+#readingMenu #readingLinks :is(summary,#jumpReading):focus-visible{outline:3px solid #b5893f;outline-offset:2px}
+#readingMenu #readingLinks :is(#learn,#lab)>summary:hover{background:#e6f0fa}
+#readingMenu #readingLinks #jumpReading:hover{background:#751927}
+@media(max-width:719px){#readingMenu #readingLinks :is(#lab,#learn)>summary{padding:12px 10px;gap:6px;font-size:18px}}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><p class="guide"><span>Over 2,000 years ago, the Pythagoreans found music in numbers.<br><em>Can you hear 243 in LOVE?</em></span><button type="button" data-example="LOVE">♪ LOVE</button><button type="button" data-example="243">♪ 243</button></p><div class="tag" id="plate"></div><div id="pairs"></div><div id="position" aria-live="polite"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="A name, date or numbers" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
 </form><div id="readingTools"><button type="button" id="sendReading" aria-haspopup="dialog">Send my reading</button></div><div class="quick" id="instrumentPanel">
-<div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="2">Flute</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="25">Timpani</option><option value="11">Tuning Fork</option><option value="3">Violin</option></select></span><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div>
+<div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="27">Felt Piano</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="28">Steel Bells</option><option value="13">Tibetan Singing Bowls</option><option value="25">Timpani</option><option value="11">Tuning Fork</option></select></span><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div>
 <div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div>
 </div>
@@ -1220,4 +1237,4 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony30-1.js"></script></html>
+<script src="/harmony/harmony31-1.js"></script></html>
