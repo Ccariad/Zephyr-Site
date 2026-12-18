@@ -1248,7 +1248,47 @@ body #reading #readingRight #strings .petalCopy summary{min-height:44px;padding:
 
 body #stage #pairs b[role]:nth-of-type(odd) small,body #reading #listenKeys button[data-number]:nth-of-type(odd)::after{color:#9d2330}
 body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys button[data-number]:nth-of-type(even)::after{color:#174a70}
-</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
+
+body #reading #readingRight #star{margin-top:0;padding-top:0;border-top:0}
+body #reading #readingRight #quickComposer{margin:18px 0 22px;padding:12px 0;border-block:1px solid var(--line);text-align:left;min-width:0}
+body :is(#reading,#readingMenu) #quickComposer #keysLink{display:inline-flex;align-items:center;color:#174a70;font:italic clamp(26px,2.7vw,33px)/1.18 Baskerville,Palatino,Georgia,serif;border:none;background:none;text-underline-offset:5px;text-decoration-thickness:1px;min-height:48px;padding:0;margin:0}
+body #reading #quickComposer #keysLink:after{content:'+';font:normal 21px Georgia,serif;margin-left:14px}
+body #reading #quickComposer #keysLink[aria-expanded=true]:after{content:'−'}
+body #reading #quickComposer #composer{text-align:left}
+body #readingMenu:has(>#readingLinks:only-child){grid-template-columns:minmax(0,1fr);max-width:720px}
+body #intervalStudies .origin #intervalTitle{font:normal 24px/1.25 Baskerville,Palatino,Georgia,serif;color:#132e43;margin:0 0 9px;letter-spacing:-.01em;text-align:left}
+body #intervalStudies .origin #mirrorTune{min-height:44px;font-size:18px}
+body #intervalStudies .origin #mirrorNotice:empty{display:none}
+body #reading .colorLine span{white-space:normal}
+@media(min-width:761px){body #intervalStudies #beats{grid-column:1/-1}}
+
+body #reading #readingRight #quickComposer{border-bottom:0;margin-bottom:0}
+body #reading #readingRight #star{padding-inline:0;margin-inline:0}
+body #reading #readingRight #star #starResult .playRow{column-gap:10px}
+body #reading #readingRight #quickComposer #keysLink{text-decoration:none}
+body #reading #readingRight #quickComposer #keysLink:hover{text-decoration:underline}
+body #intervalStudies .origin>p{font-size:18px;line-height:1.4}
+
+body #stage #pairs b[role]{min-height:44px}
+#letterMath{font:21px/1.3 Baskerville,Palatino,Georgia,serif;letter-spacing:.02em;color:#174a70;text-align:center;margin:0 auto 8px;white-space:pre-wrap}
+#letterMath em,#letterMath strong{color:#9d2330;font-weight:normal}
+#letterMath:empty,#pairs[hidden]+#letterMath{display:none}
+body #reading.folded :is(#rangeNotes,#readingRight,.flowerPlay,.layerCounts){display:none!important}
+body #reading #nameStory #readingTools #jumpReading{scroll-margin-top:14px}
+body main #reading #nameStory #readingTools #jumpReading[aria-expanded=true]::after{content:'↑'}
+body #reading #listenKeys button[data-number]{position:relative;display:flex;align-items:center;justify-content:center;height:68px;min-height:68px;padding:0 0 25px;margin:0;border:none;border-radius:0;background:transparent;box-shadow:none}
+body #reading #listenKeys button[data-number]::before{color:inherit;content:'';display:block;position:absolute;inset:0 0 auto;height:42px;border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
+body #reading #listenKeys button[data-number]::after{display:none}
+body #reading #listenKeys button[data-number][aria-pressed=true]::before{box-shadow:0 0 0 2px currentColor;background:#82b8dd22}
+body #reading #listenKeys button .numberHit{position:absolute;bottom:0;left:0;width:100%;font:17px/24px Baskerville,Georgia,serif;letter-spacing:0;color:#9d2330;text-align:center}
+body #reading #listenKeys button:nth-of-type(even) .numberHit{color:#174a70}
+@media print{body #reading.folded :is(#rangeNotes,#readingRight,.flowerPlay,.layerCounts){display:block!important}}
+
+body #reading.folded #readingRight{display:block!important;border:none;margin:0;padding:0}
+body #reading.folded #readingRight :is(#star,#strings){display:none}
+body #reading.folded #readingRight #quickComposer{margin:0}
+@media print{body #reading.folded #readingRight :is(#star,#strings){display:block}}
+</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
@@ -1263,14 +1303,13 @@ body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys but
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
-<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><div id="afterReading"><button type="button" id="sendReading" aria-haspopup="dialog">Send my reading</button></div><div id="readingMenu"><div id="readingLinks">
+<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><div id="readingMenu"><div id="readingLinks">
 
 <details id="learn"><summary>How do my numbers become music?</summary><div id="mathKey"><div id="position" aria-live="polite"></div>
 <p>Tap a letter and you’ll hear two notes. The first gives you somewhere to start. The second is where the fun begins. Will it tiptoe up or drop a whole octave?</p>
 <p>Your name supplies the letters. The harmonies I found hidden in numbers give them music. I assign each letter a number that determines how far the music moves. I bring each pair into earshot by moving both notes together, an octave at a time.</p>
 <p>Your melody opens with 243 and 256. In the second round, each pair of notes turns around.</p>
-<p id="earExample">Each letter or digit gives you two notes. Play your melody to hear how it begins.</p>
-<button id="exampleNote" type="button" hidden></button>
+
 <p>LIAM and MILA share four letters and 23 petals. Listen for the octave drop on A. In LIAM, you hear it on the third letter. In MILA, it closes the melody.</p>
 <div class="nameExamples"><button type="button" data-demo="LIAM" aria-pressed="false">♪ Play LIAM</button><button type="button" data-demo="MILA" aria-pressed="false">♪ Play MILA</button></div>
 <p id="demoStatus" role="status"></p>
@@ -1283,7 +1322,7 @@ body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys but
 </details></div><div id="classicKey"><p>Every five letters, the notes repeat. Try changing A to F and listen for the same note.</p></div><div id="score"></div></details>
 <details id="lab"><summary>What does 243 mean?</summary><p class="about243">In my research, 243 is a number with six divisors. In this tuning, 243 vibrations per second give you the note E. Listen for the small step from E to F at 256.</p><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
 </details>
-</div><div id="quickComposer"><button id="keysLink" type="button" aria-expanded="false" aria-controls="composer">Compose a melody</button><section class="composer" hidden id="composer" aria-labelledby="composeTitle">
+</div><div id="quickComposer"><button id="keysLink" type="button" aria-expanded="false" aria-controls="composer">Compose My Melody</button><section class="composer" hidden id="composer" aria-labelledby="composeTitle">
 <div class="composeHeading"><h3 id="composeTitle">Compose by number</h3><button id="toggleKeys" type="button" aria-controls="numberKeys">Use letters</button></div>
 <p id="composeHint">Tap a number to add two notes. Each pair lasts six seconds.</p>
 
@@ -1303,11 +1342,7 @@ body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys but
 <p id="stringIntro"></p>
 <div class="row"><button type="button" id="hearInterval" aria-pressed="false">♪ Hear the two notes</button></div>
 <p id="intervalStatus" role="status"></p>
-<div class="origin">
-<h2 id="intervalTitle">243 and 3072</h2>
-<p>Listen for the same small step in opposite directions.</p>
-<button id="mirrorTune">♪ Hear 243 rise and 3072 fall</button>
-</div>
+
 <details id="commaLesson"><summary>The note that almost comes back</summary>
 <p>Follow a circle of notes in Pythagorean tuning and you end up just a little higher than you started. That tiny gap is the Pythagorean comma.</p>
 <p id="commaNumbers"></p>
@@ -1326,6 +1361,11 @@ body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys but
 <div id="puzzleBoard" hidden><p id="puzzleClue" role="status"></p><div id="puzzleKeys"></div><button id="puzzleReplay" hidden>♪ Replay the hidden melody</button><p id="puzzleNotice" role="status"></p></div>
 
 </div>
+<div class="origin">
+<h2 id="intervalTitle">243 and 3072</h2>
+<p>Listen for the same small step in opposite directions.</p>
+<button id="mirrorTune">♪ Hear 243 rise and 3072 fall</button>
+<p id="mirrorNotice" role="status"></p></div>
 <div id="beats">
 <h3>Where the waves meet</h3>
 <p>Here’s a little trick you can do with two notes. Play them at exactly the same frequency and you’ll hear one steady sound. Move one just slightly away from the other and something curious happens.</p>
@@ -1351,4 +1391,4 @@ body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys but
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony44-1.js"></script></html>
+<script src="/harmony/harmony47-1.js"></script></html>
