@@ -1245,6 +1245,9 @@ body #reading .colorLine span{font-size:15px}
 body #reading #readingLeft #rangeNotes .frequency p,body #reading #readingLeft #star #starResult summary{font-size:18px;line-height:1.4}
 body #reading #readingRight #strings .petalCopy summary{min-height:44px;padding:10px 0}
 }
+
+body #stage #pairs b[role]:nth-of-type(odd) small,body #reading #listenKeys button[data-number]:nth-of-type(odd)::after{color:#9d2330}
+body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys button[data-number]:nth-of-type(even)::after{color:#174a70}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
