@@ -1212,18 +1212,51 @@ body main #reading #nameStory #readingTools #jumpReading{font-weight:525;-webkit
 #readingShare #written{padding:10px;border:1px solid #becfda;resize:vertical}
 #readingShare #readingShareTitle{margin-bottom:12px}
 #send .ways{justify-content:center}
+
+body #stage #pairs b[role] small{display:block;font:normal 14px/1.2 Baskerville,Georgia,serif;color:#173d5a;letter-spacing:0;margin-top:3px}
+body #stage #pairs b[role]{height:auto;min-height:48px}
+body .hero #instrumentPanel #mixSettings #actions,body .hero #instrumentPanel #mixSettings #dateBox{grid-column:1/-1;grid-row:auto;justify-self:center}
+body .hero #instrumentPanel #mixSettings #actions{margin:0}
+body .hero #instrumentPanel #mixSettings #extras{gap:18px}
+body .hero #instrumentPanel #mixSettings #extras button{font:normal 17px Baskerville,Georgia,serif;padding:0;min-height:44px}
+body .hero #instrumentPanel #mixSettings #dateBox{margin:0 0 8px;font-size:15px;gap:5px}
+body #reading #petalStory #rangeNotes{margin:16px 0}
+
+body #reading #star #starTitle{font:italic  clamp(30px,3.2vw,39px)/1.15 Baskerville,Palatino,Georgia,serif;color:#8c2536;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance;margin:0 0 10px}
+body #reading #readingLeft #rangeNotes{padding-top:18px;border-top:1px solid var(--line);margin:12px 0 16px}
+body #reading #readingRight #strings .petalCopy{margin:14px 0 0;padding:18px 0 4px;border-top:1px solid var(--line);text-align:left}
+body #reading #readingRight #strings .petalCopy h3{font:normal 25px/1.2 Baskerville,Palatino,Georgia,serif;margin:0 0 8px;color:var(--ocean)}
+body #reading #readingRight #strings .petalCopy .echoListen{background:none;color:#922539;border:0;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:44px}
+body #readingMenu .about243{font:19px/1.45 Baskerville,Palatino,Georgia,serif;text-align:left}
+@media(max-width:760px){
+body #reading :is(#rangeNotes,#star,#strings) :is(p,li),body #reading #readingRight #strings .petalCopy p,body #reading #nameStory p,body #readingMenu :is(#learn,#lab,#composer) p{font-size:19px;line-height:1.43}
+body #reading #rangeNotes .readingBody p:is(.chakraLine,.elementLine),body #reading #rangeNotes .readingBody p strong,body #reading #rangeNotes .frequency h4,body #reading #star #starResult :is(.matchLine,.skyPicker,select,button),body #reading #strings :is(button,summary),body #reading #rangeNotes :is(.earMenu,.exploreSound)>summary,body #reading #petalStory .layerCounts>summary{font-size:18px;line-height:1.35}
+body #reading #rangeNotes .mantraWords{font-size:25px}
+body #reading #rangeNotes .mantraLabel,body #reading #rangeNotes .meaningTitle{font-size:14px}
+body #reading #readingRight #strings #intervalTitle,body #reading #readingRight #stringsTitle,body #reading #rangeNotes>h3{font-size:25px}
+body #reading #star #starResult :is(.skyPicker,.playRow){flex-wrap:wrap;row-gap:3px}
+body #reading #star #starResult select{max-width:100%;min-width:0}
+body #readingMenu #readingLinks :is(#lab,#learn)>summary,body #readingMenu #quickComposer #keysLink,body #afterReading #sendReading{font-size:21px;line-height:1.25;min-height:48px;white-space:normal}
+body #reading #shareReadingTop{font-size:18px}
+body #reading #listenKeys button:after,body #stage #pairs b[role] small{font-size:16px}
+body #reading .colorLine span{font-size:15px}
+}
+@media(max-width:760px){
+body #reading #readingLeft #rangeNotes .frequency p,body #reading #readingLeft #star #starResult summary{font-size:18px;line-height:1.4}
+body #reading #readingRight #strings .petalCopy summary{min-height:44px;padding:10px 0}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
 </form><div class="quick" id="instrumentPanel">
 <div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="27">Felt Piano</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="28">Steel Bells</option><option value="13">Tibetan Singing Bowls</option><option value="25">Timpani</option><option value="11">Tuning Fork</option></select></span></div>
-<button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button>
+<button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed, volume, dates and duets"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button>
 <div id="mixSettings" hidden><div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div></div>
 </div>
 <div id="views" role="group" aria-label="Artwork and movement"><button data-view="music">Rose</button><button data-view="loops">Musical loops</button><button data-view="waves">Waves</button></div>
-<div id="actions"><div id="additions"><div id="extras"><button type="button" id="birthday" aria-expanded="false" aria-controls="dateBox">Add a date</button><button type="button" id="duet" aria-expanded="false" aria-controls="secondBox">Add a second name</button></div></div></div>
+<div id="actions"><div id="additions"><div id="extras"><button type="button" id="birthday" aria-expanded="false" aria-controls="dateBox">Add a date</button><button type="button" id="duet" aria-expanded="false" aria-controls="secondBox">Add a duet</button></div></div></div>
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
@@ -1245,7 +1278,7 @@ body main #reading #nameStory #readingTools #jumpReading{font-weight:525;-webkit
 <div id="proofSlot"></div>
 <p><button type="button" class="link" id="limma">♪ Play 243</button></p>
 </details></div><div id="classicKey"><p>Every five letters, the notes repeat. Try changing A to F and listen for the same note.</p></div><div id="score"></div></details>
-<details id="lab"><summary>What does 243 sound like?</summary><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
+<details id="lab"><summary>What does 243 mean?</summary><p class="about243">In my research, 243 is a number with six divisors. In this tuning, 243 vibrations per second give you the note E. Listen for the small step from E to F at 256.</p><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
 </details>
 </div><div id="quickComposer"><button id="keysLink" type="button" aria-expanded="false" aria-controls="composer">Compose a melody</button><section class="composer" hidden id="composer" aria-labelledby="composeTitle">
 <div class="composeHeading"><h3 id="composeTitle">Compose by number</h3><button id="toggleKeys" type="button" aria-controls="numberKeys">Use letters</button></div>
@@ -1315,4 +1348,4 @@ body main #reading #nameStory #readingTools #jumpReading{font-weight:525;-webkit
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony42-1.js"></script></html>
+<script src="/harmony/harmony44-1.js"></script></html>
