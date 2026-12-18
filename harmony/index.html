@@ -1135,12 +1135,42 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 #readingMenu #readingLinks #jumpReading:hover{background:#751927}
 @media(max-width:719px){#readingMenu #readingLinks :is(#lab,#learn)>summary{padding:12px 10px;gap:6px;font-size:18px}}
 }
-</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><p class="guide"><span>Over 2,000 years ago, the Pythagoreans found music in numbers.<br><em>Can you hear 243 in LOVE?</em></span><button type="button" data-example="LOVE">♪ LOVE</button><button type="button" data-example="243">♪ 243</button></p><div class="tag" id="plate"></div><div id="pairs"></div><div id="position" aria-live="polite"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
-<label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="A name, date or numbers" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
+
+@media screen{
+body #readingTools{display:flex;align-items:center;justify-content:center;width:100%;margin:4px 0}
+body main #readingTools #jumpReading{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#922539;color:white;border:0;border-radius:8px;font:600 clamp(21px,2vw,25px)/1.2 Georgia,serif;width:100%;min-height:52px;padding:10px 17px}
+body main #readingTools #jumpReading:hover{background:#751927}
+body #readingTools #jumpReading:after{content:'↓';font:22px Georgia;color:white}
+#reading[hidden]+#afterReading{display:none}
+#afterReading{text-align:center;margin:10px auto 26px}
+#afterReading #sendReading{background:transparent;color:#922539;border:1px solid currentColor;border-radius:24px;font:18px Georgia;padding:10px 22px}
+body #stage #pairs b[role] small,body #stage #caption{display:none}
+body #mathKey #position{font:italic 17px/1.5 Georgia;color:#922539;display:block;position:static;height:auto;overflow-wrap:anywhere}
+body #mathKey #position:empty{display:none}
+body #themeSample{display:flex;align-items:center;gap:10px;margin:16px 0}
+#themeSample label,#themeSample>span{display:none}
+#themeSample button{border:1px solid #922539;padding:7px 16px;border-radius:22px;color:#922539}
+#themeSample button:after{content:' · Movement 243'}
+body #first::placeholder{text-transform:none;letter-spacing:normal;opacity:1;color:#566c81;font:17px Georgia}
+body #stage figcaption:has(#pairs[hidden]){min-height:0;margin:0;padding:0}
+body #readingMenu #readingLinks #learn>summary:before,body #readingMenu #readingLinks #lab>summary:before{display:none}
+body #readingMenu{margin-bottom:18px}
+body #reading{scroll-margin-top:15px}
+@media(max-width:719px){
+body .hero .invitation #readingTools{grid-area:3/1}
+body .hero .invitation #views{grid-area:4/1}
+body .hero .invitation #instrumentPanel{grid-area:5/1}
+body #instrumentPanel .soundSetting{min-height:36px}
+body #entry .row #first::placeholder{font-size:clamp(14px,4.25vw,17px)}
+}
+}
+@media print{#afterReading{display:none}}
+</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
+<label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
-</form><div id="readingTools"><button type="button" id="sendReading" aria-haspopup="dialog">Send my reading</button></div><div class="quick" id="instrumentPanel">
-<div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="27">Felt Piano</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="28">Steel Bells</option><option value="13">Tibetan Singing Bowls</option><option value="25">Timpani</option><option value="11">Tuning Fork</option></select></span><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div>
+</form><div id="readingTools"><button type="button" id="jumpReading" aria-controls="reading">See my reading</button></div><div class="quick" id="instrumentPanel">
+<div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="27">Felt Piano</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="28">Steel Bells</option><option value="13">Tibetan Singing Bowls</option><option value="25">Timpani</option><option value="11">Tuning Fork</option></select></span></div>
 <div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div>
 </div>
@@ -1149,25 +1179,25 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
-<div id="readingMenu"><div id="readingLinks">
-<button type="button" id="jumpReading" aria-controls="reading">See my reading</button>
-<details id="learn"><summary>How do my numbers become music?</summary><div id="mathKey">
+<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><div id="afterReading"><button type="button" id="sendReading" aria-haspopup="dialog">Send my reading</button></div><div id="readingMenu"><div id="readingLinks">
+
+<details id="learn"><summary>How do my numbers become music?</summary><div id="mathKey"><div id="position" aria-live="polite"></div>
 <p>Tap a letter and you’ll hear two notes. The first gives you somewhere to start. The second is where the fun begins. Will it tiptoe up or drop a whole octave?</p>
 <p>Your name supplies the letters. The harmonies I found hidden in numbers give them music. I assign each letter a number that determines how far the music moves. I bring each pair into earshot by moving both notes together, an octave at a time.</p>
-<p>Choose a piano number and tap Listen to hear its piece. Tap Play to hear your name with that piano theme.</p>
+<p>Your melody opens with 243 and 256. In the second round, each pair of notes turns around.</p>
 <p id="earExample">Each letter or digit gives you two notes. Play your melody to hear how it begins.</p>
 <button id="exampleNote" type="button" hidden></button>
 <p>LIAM and MILA share four letters and 23 petals. Listen for the octave drop on A. In LIAM, you hear it on the third letter. In MILA, it closes the melody.</p>
 <div class="nameExamples"><button type="button" data-demo="LIAM" aria-pressed="false">♪ Play LIAM</button><button type="button" data-demo="MILA" aria-pressed="false">♪ Play MILA</button></div>
 <p id="demoStatus" role="status"></p>
 
-<div id="myMath"></div><details id="mathDetail"><summary>See the numbers behind my music</summary>
+<p class="guide"><span>Over 2,000 years ago, the Pythagoreans found music in numbers.<br><em>Can you hear 243 in LOVE?</em></span><button type="button" data-example="LOVE">♪ LOVE</button><button type="button" data-example="243">♪ 243</button></p><div id="myMath"></div><details id="mathDetail"><summary>See the numbers behind my music</summary>
 <h3 id="whose"></h3><h3 id="tally"></h3><div id="breakdown"></div>
 
 <div id="proofSlot"></div>
 <p><button type="button" class="link" id="limma">♪ Play 243</button></p>
 </details></div><div id="classicKey"><p>Every five letters, the notes repeat. Try changing A to F and listen for the same note.</p></div><div id="score"></div></details>
-<details id="lab"><summary>What does 243 sound like?</summary><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
+<details id="lab"><summary>What does 243 sound like?</summary><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:var(--red)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
 </details>
 </div><div id="quickComposer"><button id="keysLink" type="button" aria-expanded="false" aria-controls="composer">Compose a melody</button><section class="composer" hidden id="composer" aria-labelledby="composeTitle">
 <div class="composeHeading"><h3 id="composeTitle">Compose by number</h3><button id="toggleKeys" type="button" aria-controls="numberKeys">Use letters</button></div>
@@ -1179,7 +1209,7 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 <ol id="phrase" aria-label="Your melody"></ol>
 <div class="scoreTools"><button id="playPhrase">♪ Play melody</button><button id="backKey">Undo</button><button id="eraseKeys">Clear</button></div>
 <p id="keyNotice" role="status"></p></section></div></div>
-<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section>
+
 <dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send my reading</h2><textarea aria-label="Your reading" id="written"></textarea><button id="nativeSend">Share…</button><button id="copyWritten">Copy text</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
 <dialog id="send"><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="72" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><button id="mail" hidden>Email this tune</button><div class="row"><button id="linkTune">Share replay link</button><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p><button id="closeTune">Close</button></dialog>
 <div class="skyAndStrings" id="skyHome"><section id="star" hidden aria-labelledby="starTitle"><h2 id="starTitle">Your closest musical match</h2><div id="starResult"></div></section>
@@ -1237,4 +1267,4 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony31-1.js"></script></html>
+<script src="/harmony/harmony32-1.js"></script></html>
