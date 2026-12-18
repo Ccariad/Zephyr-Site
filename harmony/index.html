@@ -1165,12 +1165,6 @@ body #entry .row #first::placeholder{font-size:clamp(14px,4.25vw,17px)}
 }
 }
 @media print{#afterReading{display:none}}
-@media screen {
-body .hero #views{display:flex;flex-wrap:nowrap;gap:0;justify-content:space-evenly}
-body .hero #views button[data-view]{font-size:clamp(12px,1.26vw,17px);padding-inline:5px;white-space:nowrap}
-@media(max-width:719px){body .hero #views button[data-view]{font-size:clamp(12px,3.42vw,15px);padding-inline:4px}}
-@media(max-width:360px),(min-width:720px) and (max-width:820px){body .hero #views{display:grid;grid-template-columns:1fr 1fr;border-radius:19px}}
-}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
@@ -1180,10 +1174,10 @@ body .hero #views button[data-view]{font-size:clamp(12px,1.26vw,17px);padding-in
 <div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div>
 </div>
-<div id="views" role="group" aria-label="Artwork and movement"><button data-view="music">Rose</button><button data-view="loops">Musical loops</button><button data-view="waves">Waves</button><button data-view="spiral">Celestial Spiral</button></div>
+<div id="views" role="group" aria-label="Artwork and movement"><button data-view="music">Rose</button><button data-view="loops">Musical loops</button><button data-view="waves">Waves</button></div>
 <div id="actions"><div id="additions"><div id="extras"><button type="button" id="birthday" aria-expanded="false" aria-controls="dateBox">Add a date</button><button type="button" id="duet" aria-expanded="false" aria-controls="secondBox">Add a second name</button></div></div></div>
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
-<div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option><option value="spiral">Celestial Spiral</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
+<div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
 <section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><div id="afterReading"><button type="button" id="sendReading" aria-haspopup="dialog">Send my reading</button></div><div id="readingMenu"><div id="readingLinks">
 
@@ -1273,4 +1267,4 @@ body .hero #views button[data-view]{font-size:clamp(12px,1.26vw,17px);padding-in
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony33-1.js"></script></html>
+<script src="/harmony/harmony34-1.js"></script></html>
