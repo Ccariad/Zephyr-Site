@@ -169,12 +169,16 @@ body:has(#select-bitcoin:not(:checked)) #observation-bitcoin{display:none}
 body:has(#select-number:not(:checked)) #observation-number{display:none}
 body:has(#tab-venus:not(:checked)) #study-venus{display:none}
 body:has(#tab-future:not(:checked)) #study-future{display:none}
-</style></head><body>  <header>
+</style><style>
+.nav-links .project-menu-panel{left:auto;right:0}
+@media(max-width:540px){.nav-links{position:relative}.nav-links .project-menu{position:static}.nav-links .project-menu-panel{top:calc(100% + 10px)}}
+</style>
+</head><body>  <header>
     <div class="wrap nav">
       <a class="monogram" href="/" aria-label="Zephyre Weatherford, home">ZW</a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="/">Home</a><a href="https://www.zephyreweatherford.com/mathematical-research.html">Mathematical Research</a>
-        <details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="https://www.zephyreweatherford.com/financial-astrology.html" aria-current="page">Financial Astronomy</a>
+        <details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="https://www.zephyreweatherford.com/financial-astrology.html" aria-current="page">Financial Astronomy</a>
           
           <a href="https://www.zephyreweatherford.com/the-edge-experiment.html">The Edge Experiment</a>
           
@@ -221,7 +225,7 @@ body:has(#tab-future:not(:checked)) #study-future{display:none}
 <details id="bitcoin-response"><summary>How I compared the dates</summary><p>I used Venus’s rotation to calculate the dates and measured Bitcoin’s price in USDT. For each pair, I checked which period had the higher return.</p><p>The largest fall was 19.2% around December 5, 2018. The largest gain was 19.9% around August 5, 2019.</p></details></div>
 <div class="lab-study" id="study-future" role="region" aria-labelledby="tab-future"><p>The November 29 experiment asked whether Bitcoin would fall in the preceding seven days and rebound in the following seven. The thresholds were −1.00 and +1.00 log percentage points, respectively.</p><p>The observation period ended December 6, 2026 UTC. A verified result is pending here.</p></div></div></div>
 <div class="record"><div><div class="eyebrow">The instrument</div><h2 id="vib-title">Astrolabe 243</h2></div><div><p>Astrolabe 243 is my laboratory for testing astronomical patterns against ordinary market behavior. Venus is the first investigation. The interactive application is in private development.</p><a href="https://www.zephyreweatherford.com/astrolabe-243.html">Explore Astrolabe 243 →</a></div></div>
-</main>  <nav class="wrap project-switch" aria-label="Continue exploring"><span>Continue exploring</span><a href="https://www.zephyreweatherford.com/the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc</a></nav>
+</main>  <nav class="wrap project-switch" aria-label="Continue exploring"><span>Continue exploring</span><a href="/harmony/">The Architecture of Harmony</a><a href="https://www.zephyreweatherford.com/the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc</a></nav>
   <footer class="wrap"><span>© 2026 Zephyre Weatherford · Discipline, by Design.</span><span>Astronomical cycles · Market research · <a href="https://www.linkedin.com/in/zephyre-weatherford/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack</a> · <a href="https://x.com/Zephyre243" target="_blank" rel="noopener noreferrer">X</a> · <a href="/#newsletter">Get Article Updates</a></span><small class="astro-bottom-qualifier">Research in progress. No validated trading advantage has been established.</small></footer><script>document.querySelectorAll('.project-menu').forEach(menu => {
   document.addEventListener('click', event => {
     if (!menu.contains(event.target)) menu.open = false;

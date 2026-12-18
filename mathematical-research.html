@@ -373,7 +373,21 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 .newsletter-section .newsletter-panel{border:none!important}
 #harmony .sounding span{color:var(--red)!important}
 @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
-</style></head>
+</style><style>
+#harmony-feature{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.math-music{display:grid;grid-template-columns:150px 1fr;gap:clamp(22px,4vw,56px);align-items:center;padding-block:22px}
+.math-music img{display:block;width:100%;height:auto}
+.math-music h2{font:normal clamp(25px,3vw,35px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:4px 0 8px}
+.math-music h2 a{color:inherit;text-decoration:none}
+.math-music h2 a:hover{text-decoration:underline}
+.math-music p{margin:0 0 8px;max-width:74ch;line-height:1.45}
+.math-music .textlink{color:var(--red)}
+@media(max-width:620px){.math-music{display:block;padding-block:19px}.math-music>a{float:right;margin:0 0 8px 12px;width:26%}.math-music .eyebrow{font-size:10px}.math-music h2{margin-bottom:12px}}
+
+.nav-links .project-menu-panel{left:auto;right:0}
+@media(max-width:540px){.nav-links{position:relative}.nav-links .project-menu{position:static}.nav-links .project-menu-panel{top:calc(100% + 10px)}}
+</style>
+</head>
 <body id="top">
 <div class="topline" aria-hidden="true"></div>
 <header>
@@ -381,7 +395,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <a class="monogram" href="index.html" aria-label="Zephyre Weatherford, home">ZW</a>
 <nav class="nav-links" aria-label="Main navigation">
 <a href="index.html">Home</a><a href="mathematical-research.html" aria-current="page">Mathematical Research</a>
-<details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="index.html#harmony">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a>
+<details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a>
 
 <a href="the-edge-experiment.html">The Edge Experiment</a>
 <a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a>
@@ -407,6 +421,13 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 </div>
 </div>
 </section>
+<section id="harmony-feature" aria-labelledby="harmony-heading"><div class="wrap math-music">
+<a href="/harmony/" aria-label="Play Your Name in Numbers"><img src="/love-orbit.svg" width="150" height="150" alt="The rose drawn by the notes in LOVE"></a>
+<div><p class="eyebrow">Featured · Mathematics &amp; music</p>
+<h2 id="harmony-heading"><a href="/harmony/">The Architecture of Harmony</a></h2>
+<p>Three of the six divisors of 243 are 1, 3 and 9. Add those three to 243 and you get 256. In Pythagorean tuning, you can hear that small step in the O of LOVE.</p>
+<a class="textlink" href="/harmony/">Play Your Name in Numbers &rarr;</a></div>
+</div></section>
 <section class="section" id="publication" aria-labelledby="paper-heading"><div class="wrap">
 <article class="paper">
 <div class="summary-grid"><div><p class="meta">Working paper · Cambridge Open Engage · Version 2 · December 15, 2026</p>
@@ -470,7 +491,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <footer><div class="wrap"><div class="directories">
 <div><h3>Publication history</h3><a class="textlink" href="https://doi.org/10.33774/coe-2026-3p7wd">Cambridge · Version 1</a><a class="textlink" href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Original Zenodo deposit</a><a class="textlink" href="https://doi.org/10.5281/zenodo.24131376" target="_blank" rel="noopener noreferrer">Zenodo DOI</a></div>
 <div><h3>Research profiles</h3><a class="textlink" href="https://orcid.org/0009-0005-1621-4024" target="_blank" rel="noopener noreferrer">ORCID</a><a class="textlink" href="https://scholar.google.com/citations?user=z2N1IW0AAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a><a href="https://www.linkedin.com/in/zephyre-weatherford/" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>
-<div><h3>Projects &amp; writing</h3><a href="https://mycryptocalc.com" target="_blank" rel="noopener noreferrer">MyCryptoCalc</a><a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://x.com/Zephyre243" target="_blank" rel="noopener noreferrer">X</a><a href="index.html#newsletter">Get Article Updates</a></div>
+<div><h3>Projects &amp; writing</h3><a href="/harmony/">The Architecture of Harmony</a><a href="https://mycryptocalc.com" target="_blank" rel="noopener noreferrer">MyCryptoCalc</a><a href="https://substack.com/@zephyreweatherford" target="_blank" rel="noopener noreferrer">Substack</a><a href="https://x.com/Zephyre243" target="_blank" rel="noopener noreferrer">X</a><a href="index.html#newsletter">Get Article Updates</a></div>
 <div><h3>Elsewhere</h3><a href="https://mathstodon.xyz/@Zephyre" target="_blank" rel="me noopener noreferrer">Mathstodon</a><a href="index.html">Main website</a></div>
 </div><p>© 2026 Zephyre Weatherford · Discipline, by Design.</p><a href="#top">Back to top ↑</a></div></footer>
 <script>

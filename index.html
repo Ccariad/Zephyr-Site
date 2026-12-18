@@ -387,9 +387,20 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 .newsletter-section .newsletter-panel{border:none!important}
 #harmony .sounding span{color:var(--red)!important}
 @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
-</style></head>
+</style><style>
+.hero .actions{row-gap:9px;column-gap:21px}
+.hero .actions .harmony-top{color:var(--red)}
+.featured-project{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;margin:0 0 22px}
+#experiments .featured-project a{color:var(--red);font:normal 23px/1.25 Georgia,serif;text-decoration:none}
+#experiments .featured-project a:hover{text-decoration:underline}
+@media(max-width:720px){.hero .actions .harmony-top{margin-right:12vw}.featured-project{display:grid}}
+
+.nav-links .project-menu-panel{left:auto;right:0}
+@media(max-width:540px){.nav-links{position:relative}.nav-links .project-menu{position:static}.nav-links .project-menu-panel{top:calc(100% + 10px)}}
+</style>
+</head>
   <body>
-<header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="#harmony">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
+<header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
 <main id="top">
 <div class="wrap hero">
 <div>
@@ -397,10 +408,20 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <h1><span>Zephyre</span><span>Weatherford</span></h1>
 <p class="lead">The most useful thing you can do with a beautiful hypothesis is try to destroy it.</p>
 <p class="tagline">Discipline, by Design.</p>
-<div class="actions"><a class="button primary" href="mathematical-research.html">Mathematical research &rarr;</a><a class="button secondary" href="#experiments">Explore my projects</a></div>
+<div class="actions"><a class="button primary harmony-top" href="/harmony/">The Architecture of Harmony &rarr;</a><a class="button primary" href="mathematical-research.html">Mathematical research &rarr;</a><a class="button secondary" href="#experiments">Explore my projects</a></div>
 </div>
 <div class="visual-shell"><div class="visual" aria-label="Abstract mathematical illustration featuring the integer 243 in concentric circles with two slowly orbiting markers" role="img"><div class="circle one"></div><div class="circle two"></div><div class="circle three"></div><div class="orbit-track" aria-hidden="true"><div class="orbit"></div></div><div class="orbit-track second" aria-hidden="true"><div class="orbit second"></div></div><div class="figure"><span class="number">243</span></div></div><p class="visual-label">Patterns in numbers</p><p class="visual-caption"><a href="mathematical-research.html#guide-title">Why 243? &rarr;</a></p></div>
 </div>
+<section id="harmony" class="section editorial"><div class="wrap harmony-grid">
+<div><div class="eyebrow">Featured · Mathematics &amp; music</div><h2>The Architecture of Harmony</h2>
+<p>I thought I would be finished with 243 once I had proved <a href="#work">my six-divisor theorem</a>. Then I came across it again in the mathematics of music.</p>
+<p>What does your name sound like? Try LOVE. The O plays two notes, 243 and 256 Hz. In Pythagorean tuning, that small step is called a limma.</p><p><a class="button secondary" href="/harmony/">Your Name in Numbers →</a></p></div>
+<div><a class="orbit-link" href="/harmony/" aria-label="Try Your Name in Numbers"><img class="drawing" alt="The musical rose for LOVE, with 243 in the letter O" src="/love-orbit.svg" width="350" height="350" loading="lazy"></a><div class="chords" role="group" aria-label="Play a musical interval">
+<button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
+<button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
+<button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
+<p id="notes" role="status">Tap a ratio to hear the notes separately, then together.</p></div>
+</div></section>
 <section id="work" class="section editorial"><div class="wrap discovery">
 <div><div class="eyebrow">Number theory</div><h2>The Mystery of 243</h2>
 <p>What do 242, 243, 244 and 245 have in common? Each has exactly six divisors. Select a number to see its divisors. Can you spot what makes 243 different?</p>
@@ -418,17 +439,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <a href="abc-triples-and-the-number-243.html">What Makes 243 Special?</a>
 <a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage working paper</a></div></article>
 </div></section>
-<section id="harmony" class="section editorial"><div class="wrap harmony-grid">
-<div><div class="eyebrow">Current research</div><h2>The Architecture of Harmony</h2>
-<p>I thought I would be finished with 243 once I had proved my six-divisor theorem. Then I came across it again in the mathematics of music.</p>
-<p>In Pythagorean tuning, the interval called a limma has a frequency ratio of 256 to 243. Listen to how close those two notes are, then compare them with a fifth or an octave.</p><p><a class="button secondary" href="/harmony/">Your Name in Numbers →</a></p></div>
-<div><a class="orbit-link" href="/harmony/" aria-label="Try Your Name in Numbers"><img class="drawing" alt="The musical rose for LOVE, with 243 in the letter O" src="/love-orbit.svg" width="350" height="350" loading="lazy"></a><div class="chords" role="group" aria-label="Play a musical interval">
-<button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
-<button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
-<button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
-<p id="notes" role="status">Tap a ratio to hear the notes separately, then together.</p></div>
-</div></section>
-<section id="experiments" class="section editorial"><div class="wrap"><div class="eyebrow">Markets &amp; software</div><h2>Selected experiments</h2><div class="lab">
+<section id="experiments" class="section editorial"><div class="wrap"><div class="eyebrow">Mathematics, markets &amp; software</div><h2>Selected projects</h2><p class="featured-project"><a href="/harmony/">The Architecture of Harmony &rarr;</a> <span>Hear your name in numbers.</span></p><div class="lab">
 <article><span class="eyebrow">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>Real trading-bot experiments, including a 96-trade Bitcoin backtest and ongoing work on risk, execution, and reproducible results.</p><a href="the-edge-experiment.html">See a bot test &rarr;</a></article>
 <article><span class="eyebrow">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Exploring astronomical cycles and financial markets, with tested findings separated from open hypotheses. The interactive project is in development.</p><a href="financial-astrology.html">Explore the research &rarr;</a></article>
 <article><span class="eyebrow">Trading tools</span><h3>MyCryptoCalc</h3><p>Calculate risk, check a trade plan and explore Bitcoin volume and liquidity across markets.</p><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Open MyCryptoCalc &rarr;</a></article>
@@ -471,6 +482,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="link-group">
 <h3>Research</h3>
 <ul class="link-list">
+<li><a href="/harmony/">The Architecture of Harmony</a></li>
 <li><a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage</a></li>
 <li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Zenodo · Original deposit <span aria-hidden="true">&rarr;</span></a></li>
 <li><a href="https://oeis.org/A399632" target="_blank" rel="noopener noreferrer">OEIS A399632 <span aria-hidden="true">&rarr;</span></a></li>
@@ -481,6 +493,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="link-group">
 <h3>Projects</h3>
 <ul class="link-list">
+<li><a href="/harmony/">The Architecture of Harmony</a></li>
 <li><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc <span aria-hidden="true">&rarr;</span></a></li>
 <li><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog <span aria-hidden="true">&rarr;</span></a></li>
 <li><a href="astrolabe-243.html">Astrolabe 243 <span aria-hidden="true">&rarr;</span></a></li>
