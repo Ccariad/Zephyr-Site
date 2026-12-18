@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>Your Name in Numbers · Zephyre Weatherford</title><link rel="canonical" href="https://www.zephyreweatherford.com/harmony/"><meta name="description" content="Hear your name, a date or two names together as music. Watch your melody draw a rose, explore your reading and share your song.">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="harmony-release" content="49"><title>Your Name in Numbers · Zephyre Weatherford</title><link rel="canonical" href="https://www.zephyreweatherford.com/harmony/"><meta name="description" content="Hear your name, a date or two names together as music. Watch your melody draw a rose, explore your reading and share your song.">
 <style>:root{--ink:#132e49;--red:#9f202b;--rule:#bdb5a3;--paper:#f8f9fb}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -14,8 +14,8 @@ main{width:min(1140px,94%);margin:auto}
 h1,.tag,small,#plate{font:600 12px/1.5 Arial;letter-spacing:.23em;text-transform:uppercase;color:var(--red)}
 h1{margin:0}h1 em{font-style:normal}
 h2,summary{font:normal 32px/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:10px 0 16px;letter-spacing:-.03em}
-#greeting{font:normal clamp(40px,5.6vw,78px)/1.06 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.046em;margin:12px auto 24px;text-wrap:balance}
-#greeting em{color:var(--red)}
+#siteTitle{font:normal clamp(40px,5.6vw,78px)/1.06 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.046em;margin:12px auto 24px;text-wrap:balance}
+#siteTitle em{color:var(--red)}
 button,input,select,.controls a,dialog a{color:inherit;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px;min-height:44px;font:16px Arial}
 button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
 button:hover,a:hover,summary:hover,button[aria-pressed=true]{color:var(--red);border-color:var(--red)}
@@ -62,7 +62,7 @@ audio{width:100%;height:44px}
 @media(max-width:700px){
 header{padding:12px 4%;gap:4px}.brand{font-size:17px;gap:8px}.seal{width:30px;height:30px;font-size:12px}.seal:before{width:39px;height:14px}
 nav{font-size:12px;gap:10px}nav a:last-child{display:none}
-.hero{padding-top:24px}h1{font-size:10px}#greeting{max-width:13em;margin:12px auto 18px}
+.hero{padding-top:24px}h1{font-size:10px}#siteTitle{max-width:13em;margin:12px auto 18px}
 #first{font-size:17px}#first::placeholder{font-size:15px}
 #hint button{font-size:13px}
 #transport button{padding:0 6px}
@@ -72,13 +72,13 @@ article{display:block;padding:30px 0}article>div+div{margin-top:18px}
 #pairs b{font-size:18px}
 }
 body{--ink:#402f2a;--red:#93384b;--paper:#fbf2df;--rule:#c7aa7d;background:#f8f9fb}
-.hero{padding-top:16px}#greeting{font-size:clamp(34px,4vw,53px);margin:6px auto 12px}
+.hero{padding-top:16px}#siteTitle{font-size:clamp(34px,4vw,53px);margin:6px auto 12px}
 #drawing,#drawing.idle{display:block;max-width:min(1140px,125vh);margin:auto}
 #play{background:#853448;color:#fff;border:none;padding:0 30px}
 #pairs b.active,#pairs .active i{background:var(--lit);color:white}
 #pairs b.active{box-shadow:0 0 16px color-mix(in srgb,var(--lit) 40%,transparent)}
 #hint button{min-height:32px}.guide{font-size:13px}figure{margin:0 auto}
-@media(max-width:650px){ #drawing{width:100%;margin:auto}.art{overflow:hidden}#greeting{max-width:12em}#play{padding:0 15px}}
+@media(max-width:650px){ #drawing{width:100%;margin:auto}.art{overflow:hidden}#siteTitle{max-width:12em}#play{padding:0 15px}}
 #pairs b{min-width:2.6em}#mathKey,#classicKey{max-width:680px;margin:auto}#numberList{color:var(--red);font:19px/1.7 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#score span,#breakdown span{white-space:normal}#score{overflow-wrap:anywhere}
 #drawing.rose{width:min(100%,680px,79vh);max-width:100%}
 #plate{overflow-wrap:anywhere}#score span,#breakdown span{display:block;line-height:1.6;margin:6px auto}#score{max-width:700px;margin:auto}
@@ -92,8 +92,8 @@ body{--ink:#202f59;--paper:#f8fcff;--red:#7e193c;background:#f8f9fb}
 #pairs b{padding:3px 0;min-width:min(12.8vw,56px)}
 #entry>.row{max-width:480px}
 .controls select{max-width:100%}
-@media(max-width:650px){.hero{padding-top:12px}#greeting{font-size:30px}#hint button{padding:2px}#pairs i{font-size:14px}#drawing.rose{width:min(100%,46svh)}.guide{font-size:12px}figure{margin:4px auto}#transport button{font-size:16px}}
-@media(min-width:960px) and (max-height:920px){.hero{display:grid;grid-template-columns:44% 56%;align-items:center}#drawing.rose{width:min(100%,62svh)}#greeting{margin:20px auto}}
+@media(max-width:650px){.hero{padding-top:12px}#siteTitle{font-size:30px}#hint button{padding:2px}#pairs i{font-size:14px}#drawing.rose{width:min(100%,46svh)}.guide{font-size:12px}figure{margin:4px auto}#transport button{font-size:16px}}
+@media(min-width:960px) and (max-height:920px){.hero{display:grid;grid-template-columns:44% 56%;align-items:center}#drawing.rose{width:min(100%,62svh)}#siteTitle{margin:20px auto}}
 
 header{padding:8px 4%;border:0}nav a{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 body{--size:min(94vw,max(270px,calc(100svh - 246px)));overflow-x:clip}
@@ -110,8 +110,8 @@ body:not(.waiting) .intro,.waiting #drawing{visibility:hidden}
 .dial:before{background:repeating-conic-gradient(#ab7d3abd 0deg .22deg,transparent .22deg 5deg);mask:radial-gradient(closest-side,transparent 97%,black 97%)}
 .dial:after{inset:5%;border-style:dotted;border-color:#bb8b4388}
 .intro h1{font-size:clamp(9px,calc(var(--size)*.024),14px);letter-spacing:.14em}
-body .hero #greeting{font:normal clamp(30px,calc(var(--size)*.113),84px)/1.06 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.046em;margin:12px 0 0}
-#greeting em{display:block}
+body .hero #siteTitle{font:normal clamp(30px,calc(var(--size)*.113),84px)/1.06 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.046em;margin:12px 0 0}
+#siteTitle em{display:block}
 figcaption{width:min(96vw,850px);height:56px;display:grid;place-content:center;overflow:auto}
 #pairs>div{margin:0 auto;flex-wrap:nowrap;width:max-content}
 #pairs b{padding:0;min-width:clamp(38px,12vw,58px);font-size:18px}
@@ -140,8 +140,8 @@ figcaption{width:min(96vw,850px);height:56px;display:grid;place-content:center;o
 body{--size:min(94vw,max(242px,calc(100svh - 233px)));background:#f8f9fb;overflow-anchor:none}
 header{display:grid;grid-template-columns:1fr auto 1fr;padding:5px 3%;gap:0;height:57px;border-bottom:1px solid #ae8a493b}
 .brand{justify-self:start;font-size:18px}.seal{transform:scale(.8)}nav{justify-self:end}
-header #greeting{font:normal 29px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.035em;text-transform:none;color:#132e43;margin:0;max-width:none}
-header #greeting em{display:inline;color:#9d2330}
+header #siteTitle{font:normal 29px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.035em;text-transform:none;color:#132e43;margin:0;max-width:none}
+header #siteTitle em{display:inline;color:#9d2330}
 .art{padding-top:4px}
 .sky,.heart{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:var(--size);height:var(--size);pointer-events:none}
 .heart{display:grid;place-items:center}.heart svg{width:26%}
@@ -161,8 +161,8 @@ figcaption{height:51px}
 #slow:before{display:inline-block;content:'◇';margin-right:7px;color:#9d2330}
 #slow[aria-pressed=true]:before{content:'◆'}
 #options summary{padding:5px;font-size:16px}
-@media(max-width:830px){header{grid-template-columns:auto 1fr auto}.brand{font-size:0;gap:0}header #greeting{font-size:24px;justify-self:center}nav a{font-size:14px}nav a:last-child{display:none}}
-@media(max-width:560px){header #greeting{font-size:20px}nav a{font-size:12px}.brand{width:33px}#entry>.row{grid-template-columns:minmax(0,1fr) 79px 53px}#entry #play,#entry #pause,#stop{font-size:17px}#first{padding:6px;font-size:16px}#first::placeholder{font-size:14px}#slow,#tone{font-size:15px}#tone{max-width:55vw}#slow{width:100px}.guide{font-size:14px}#pairs b{min-width:38px}}
+@media(max-width:830px){header{grid-template-columns:auto 1fr auto}.brand{font-size:0;gap:0}header #siteTitle{font-size:24px;justify-self:center}nav a{font-size:14px}nav a:last-child{display:none}}
+@media(max-width:560px){header #siteTitle{font-size:20px}nav a{font-size:12px}.brand{width:33px}#entry>.row{grid-template-columns:minmax(0,1fr) 79px 53px}#entry #play,#entry #pause,#stop{font-size:17px}#first{padding:6px;font-size:16px}#first::placeholder{font-size:14px}#slow,#tone{font-size:15px}#tone{max-width:55vw}#slow{width:100px}.guide{font-size:14px}#pairs b{min-width:38px}}
 @media(max-height:520px){body{--size:max(172px,calc(100svh - 152px))}header{display:none}figcaption{height:42px}}
 #options{max-width:740px}.buttons,.sliders,.sliders label{display:flex;align-items:center;justify-content:center;gap:5px 14px;flex-wrap:wrap}
 .buttons button,.quick label{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:var(--red)}.quick label{margin-right:8px;font-style:italic}#tone{width:235px;border-bottom:1px solid var(--rule)}
@@ -712,7 +712,7 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
 #stage .guide button:hover,#stage .guide button:focus-visible{color:#9d2330;border-color:currentColor;text-decoration:none}
 #stage #pairs b[role] small{display:block;font:12px/1.1 var(--ui);color:#132e43;font-variant-numeric:tabular-nums}
 #reading .flowerPlay button{margin:3px 5px}
-@media(max-width:980px){header #greeting{text-align:center;font-size:clamp(19px,3vw,26px);text-wrap:balance}}
+@media(max-width:980px){header #siteTitle{text-align:center;font-size:clamp(19px,3vw,26px);text-wrap:balance}}
 @media(max-width:520px){#stage .guide{line-height:1.28}#echoBar{gap:0 12px}}
 #readingTools{display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;grid-column:2;grid-row:2;min-width:0}
 #jumpReading{display:inline-flex;align-items:center;justify-content:center;margin:0;border:0;padding:6px 12px;min-height:46px;color:#9d2330;background:transparent;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
@@ -1030,7 +1030,7 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #readingTools #sendReading:hover{text-decoration:underline}
 @media(max-width:520px){#instrumentPanel .soundSetting:first-child{display:grid;grid-template-columns:auto 1fr auto}#instrumentPanel .soundSetting:first-child label[for=tone]{grid-column:1;margin:0}#instrumentPanel .pickTone{justify-self:start}}
 </style>
-<header><a class="brand" href="https://www.zephyreweatherford.com/#harmony"><i class="seal">ZW</i> Zephyre Weatherford</a><h1 id="greeting">The Architecture of <em>Harmony</em></h1><nav><a href="#learn">How it works</a><a href="/harmony/faq.html" target="_blank" rel="noopener">FAQ</a><a href="#story">How it began</a></nav></header>
+<header><a class="brand" href="https://www.zephyreweatherford.com/#harmony"><i class="seal">ZW</i> Zephyre Weatherford</a><h1 id="siteTitle">The Architecture of <em>Harmony</em></h1><h1 id="greeting" hidden>The Architecture of <em>Harmony</em></h1><nav><a href="#learn">How it works</a><a href="/harmony/faq.html" target="_blank" rel="noopener">FAQ</a><a href="#story">How it began</a></nav></header>
 <style>
 @media screen {
  body:not(.waiting):has(#stage #drawing) {
@@ -1076,8 +1076,8 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
  #instrumentPanel label[for=tempo],#instrumentPanel label[for=level]{width:60px}
  }
 }
-header #greeting{overflow-wrap:anywhere;text-align:center;min-width:0} @media screen{
-body header #greeting{font:normal clamp(21px,2.7vw,36px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.025em}
+header #siteTitle{overflow-wrap:anywhere;text-align:center;min-width:0} @media screen{
+body header #siteTitle{font:normal clamp(21px,2.7vw,36px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.025em}
 body #entry #play,body #entry #play:hover{background:#811c43;color:white;border-radius:24px;padding:0 19px;min-height:42px;font:normal 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;box-shadow:0 3px 10px #60133d19}
 body #views{align-self:center;align-items:center;justify-content:space-evenly;border:1px solid #b3a17973;border-radius:26px;background:#fffaf655;padding:3px;box-sizing:border-box}
 body #views button,body #views button[aria-pressed=true]{font:normal clamp(13px,1.37vw,17px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;border-radius:22px;padding:0 9px;min-height:38px;text-decoration:none}
@@ -1115,8 +1115,8 @@ body #stage{grid-template-columns:minmax(0,1fr);overflow:visible}
 #strings .origin p{font:16px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:5px 0 0}
 #strings .origin button{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px}
 :root,body{--ink:#132e43;--ocean:#132e43;--plum:#9d2330;--red:#9d2330}
-body header #greeting,body header .brand,body header nav a{color:#132e43}
-body header #greeting em,#stage #position,#instrumentPanel select{color:#9d2330}
+body header #siteTitle,body header .brand,body header nav a{color:#132e43}
+body header #siteTitle em,#stage #position,#instrumentPanel select{color:#9d2330}
 body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
 #reading #readingTitle em{color:#9d2330;font-weight:400}
 @media screen{
@@ -1288,8 +1288,166 @@ body #reading.folded #readingRight{display:block!important;border:none;margin:0;
 body #reading.folded #readingRight :is(#star,#strings){display:none}
 body #reading.folded #readingRight #quickComposer{margin:0}
 @media print{body #reading.folded #readingRight :is(#star,#strings){display:block}}
+</style>
+<style id="movement49">
+/* Movement 243 · the reading opens where the music leaves off. */
+:root{--book:Baskerville,"Palatino Linotype",Palatino,Georgia,"Liberation Serif",serif;--wine49:#93213b;--blue49:#184a70}
+#editName{display:none}
+@media screen{
+ body:not(.waiting) #entry:not(.editing) #first{position:absolute;width:1px;opacity:0;clip-path:inset(50%);pointer-events:none}
+ body:not(.waiting) #entry:not(.editing) #first:focus{position:static;width:100%;opacity:1;clip-path:none;pointer-events:auto}
+ body:not(.waiting) #entry:not(.editing):not(:focus-within) #editName,
+ body:not(.waiting) #entry:not(.editing):not(:has(#first:focus)) #editName{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;border:0;background:none;color:var(--blue49);padding:0 6px;font:italic 20px var(--book);text-transform:none;letter-spacing:0}
+ body:not(.waiting) #entry:not(.editing) #editName:before{content:'';border:1px solid currentColor;display:inline-block;width:13px;height:3px;transform:rotate(-43deg);border-radius:0 2px 2px 0}
+ body:not(.waiting) #entry:not(.editing) .row{border-color:transparent;display:flex;justify-content:space-between;align-items:center}
+ body:not(.waiting) #entry:not(.editing) .row:focus-within{border-color:var(--line)}
+ body .hero .invitation #views{display:grid;grid-template-columns:.75fr 1.45fr .8fr 1.25fr;gap:0;width:100%;max-width:none}
+ body .hero .invitation #views button{width:100%;padding:2px 3px;letter-spacing:0;white-space:nowrap;min-width:0;margin:0;font-size:clamp(14px,1.58vw,17px)}
+ body .hero .invitation #views button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #26315f28;background:#e6edf5;color:#16385b}
+ body:not(.waiting) #stage.alternate[data-artwork=resonance],
+ body:not(.waiting) #stage.alternate[data-artwork=loops]{--size:min(var(--rose-side),610px)}
+ body:not(.waiting) #stage.alternate[data-artwork=waves]{--size:clamp(185px,52vw,400px)}
+ body:not(.waiting) #stage.alternate[data-artwork=loops] #drawing{height:calc(var(--size)*.88)}
+ body #stage.alternate[data-artwork=resonance] #drawing{width:var(--size);max-width:100vw}
+ body #stage #pairs{margin-top:2px}
+ body main #reading:has(#readingLeft){
+  border:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "left" "right" "listen";gap:0;
+  width:var(--spread);max-width:1050px;padding:0 clamp(6px,1.6vw,20px);margin:12px auto 0;text-align:left
+ }
+ body main #reading .orbitHeader{border-bottom:1px solid var(--line);justify-content:space-between;padding:0 0 10px;margin:0;gap:0 8px;align-items:center}
+ body main #reading .orbitHeader #readingTools{display:flex;grid-area:auto;justify-content:flex-start;width:auto;margin:0}
+ body main #reading #readingTools #jumpReading{display:inline-flex;gap:6px;align-items:center;border:0;background:transparent;box-shadow:none;width:auto;text-align:left;font:italic clamp(23px,2.3vw,29px)/1.25 var(--book);color:var(--wine49);padding:0;min-height:46px;letter-spacing:-.02em;scroll-margin:14px}
+ body main #reading #readingTools #jumpReading[aria-expanded=true]:after{content:'↑'}
+ body main #reading .orbitHeader #shareReadingTop{font:normal clamp(17px,1.6vw,20px) var(--book);margin:0}
+ body main #reading .orbitHeader #readingTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body main #reading #readingLeft,body main #reading #readingRight{border:0;min-width:0;margin:0;padding:0}
+ body main #reading.folded:has(#readingLeft) #readingLeft,body main #reading.folded:has(#readingLeft) #readingRight{display:none!important}
+ body #reading #portrait{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;padding:22px 0 0;column-gap:14px}
+ body #reading #portrait .portraitWords h3{font:italic clamp(30px,3.2vw,39px)/1.18 var(--book);color:var(--wine49);margin:0 0 10px;text-align:left;letter-spacing:-.02em}
+ body #reading #portrait .portraitWords p,body #reading #star #starResult p.skyInvitation{font:normal clamp(20px,1.8vw,23px)/1.42 var(--book);letter-spacing:0;margin:0 0 10px;text-align:left;color:#142f46;max-width:42em}
+ body #reading #portrait .portraitWords p:last-child{font-style:italic;color:#27536c}
+ body #reading #portrait .flowerPlay{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:none;gap:2px;margin:6px auto}
+ body #reading #portrait .flowerPlay svg{width:clamp(132px,30vw,168px);max-width:100%;height:auto;display:block}
+ body #reading #portrait .flowerPlay button{min-height:40px;font:normal 17px var(--book);color:var(--wine49);background:none;border:0;text-decoration:underline;text-underline-offset:4px;margin:0;padding:0}
+ body #reading #portrait .layerCounts{grid-column:1/-1}
+ body #reading details.moreMusic,body main details.moreMusic{min-width:0;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0;padding:0;text-align:left}
+ body #reading details.moreMusic>summary,body main details.moreMusic>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:48px;gap:10px;padding:6px 0;color:var(--blue49);font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);cursor:pointer;text-align:left}
+ body main details.moreMusic>summary::-webkit-details-marker{display:none}
+ body main details.moreMusic>summary:after,body #reading details.moreMusic>summary:after{content:'+';font:normal 22px var(--book);color:var(--wine49);margin-left:auto}
+ body main details.moreMusic[open]>summary:after,body #reading details.moreMusic[open]>summary:after{content:'−'}
+ body main details.moreMusic[open]{padding-bottom:10px}
+ body #reading #readingLeft #rangeNotes{border:0;margin:0;padding:4px 0 10px}
+ body #reading #readingLeft #rangeNotes>h3,body #reading #readingRight #stringsTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body #reading #rangeNotes .frequency .reflection{font:italic 20px/1.34 var(--book);color:var(--wine49);margin:10px 0 12px}
+ body #reading #rangeNotes .readingBody .meaningTitle{clip-path:none;position:static;width:auto;height:auto;text-transform:uppercase;letter-spacing:.1em;font:normal 12px Arial,sans-serif;color:#7f3145;margin:14px 0 6px}
+ body #reading #readingRight #star{padding:20px 0 0;border-top:1px solid var(--line);margin:0}
+ body #reading #star #starResult .playRow{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:2px 18px;margin:0 0 8px}
+ body #reading #star #starResult .playRow button{font:normal clamp(17px,1.5vw,19px) var(--book);padding:0;margin:0;letter-spacing:0;min-height:44px;white-space:normal;text-align:left}
+ body #reading #star #starResult .playRow button.sing{color:var(--wine49);font-style:italic}
+ body #star #starResult .starPortrait{margin:6px 0}
+ body #star #starResult .skyPicker{margin:10px 0}
+ body #star #starResult .matchLine{font-style:italic}
+ body #star #starResult small:empty{display:none}
+ body #reading #listenTray{grid-area:listen;min-width:0;display:grid;align-items:center;gap:12px;border-top:1px solid var(--line);margin:4px 0 0;padding:17px 0 8px}
+ body #reading.folded #listenTray{border-top:0}
+ body #reading #listenTray #nameStory,body #reading #listenTray .roseColors{padding:0;min-width:0;margin:0;grid-area:auto;border:none;overflow-wrap:anywhere}
+ body #reading #listenTray #nameStory>h3{font:normal 23px var(--book);text-align:left;margin:0 0 3px}
+ body #reading #listenTray #nameStory>p{font:normal 18px/1.4 var(--book);text-align:left;margin:0 0 10px}
+ body #reading #listenTray .roseColors h3{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body #reading #listenTray .roseColors{border-top:1px solid var(--line);padding:12px 0 0}
+ body #reading #listenTray .colorRibbon{display:flex;justify-content:space-evenly;gap:8px;flex-wrap:wrap;max-width:100%;margin:auto}
+ body #reading #listenTray .colorLine{margin:0;padding-inline:0;max-width:120px}
+ body #reading #listenTray .colorLine strong{font:normal 16px var(--book)}
+ body #reading #listenTray .colorLine span{display:block;font-size:13px}
+ body main #story{display:block;width:min(92%,740px);padding:16px 0 0;margin:12px auto 0;text-align:center;border-top:1px solid var(--line)}
+ body main #story>div:first-child{display:flex;gap:8px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+ body main #story>div:first-child .tag{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body main #story>div:first-child h2{font:normal 17px var(--book);letter-spacing:0;margin:0;color:var(--blue49)}
+ body main #story>div:first-child em{font:italic 16px var(--book);color:var(--blue49)}
+ body main #story>div:first-child em:before{content:'·  ';padding-right:5px}
+ body main #story>div:nth-child(2)>p{font:normal clamp(19px,2vw,24px)/1.31 var(--book);text-align:center;max-width:33em;margin:11px auto 0;letter-spacing:-.01em}
+ body main #story>div:nth-child(2)>p+p{font-style:italic;margin-top:3px;color:var(--wine49);font-size:clamp(21px,2.1vw,26px)}
+ body main #story #originStory{margin:17px auto 0}
+ body main #story #originStory p{font:normal 19px/1.45 var(--book)}
+ body main #readingMenu{display:flex;flex-direction:column;gap:0;width:min(92%,740px);padding:0;margin:0 auto;align-items:stretch}
+ body main #readingMenu #quickComposer{order:-1;border-top:1px solid var(--line);margin:0;padding:2px 0;text-align:left}
+ body main #readingMenu #quickComposer #keysLink{font-size:22px;margin:0;text-decoration:none;display:flex;justify-content:space-between;width:100%}
+ body main #readingMenu #quickComposer #keysLink:after{content:'+';font:normal 22px var(--book);color:var(--wine49)}
+ body main #readingMenu #quickComposer #keysLink[aria-expanded=true]:after{content:'−'}
+ body main #readingMenu #readingLinks{gap:0;display:block;width:100%}
+ body main #readingMenu #readingLinks :is(#learn,#lab)>summary{border-radius:0;border:0;border-top:1px solid var(--line);padding:0;font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);background:none;color:var(--blue49);min-height:49px}
+ body main #readingEnd #inside, body main #experiments{width:min(92%,740px);margin:0 auto;padding:0}
+ body main #experiments #intervalStudies{width:100%;grid-template-columns:1fr;gap:18px;padding-inline:0;text-align:left}
+ body main #experiments #intervalStudies>div{grid-area:auto;max-width:none;width:100%;padding-inline:0;border-left:0}
+ body main #finishActions:has(#endActions:not([hidden])){margin:8px auto;padding:12px 0}
+ body main #finishActions button{font:normal 17px var(--book);border:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;color:var(--blue49);background:none}
+ body main #finishActions #share{color:var(--wine49);background:none}
+ body #readingShare #showFullLetter{font:normal 16px var(--book);margin:0;min-height:40px}
+ body #readingShare #written{font:normal 18px/1.35 var(--book);min-height:200px;max-height:44svh}
+ body #reading #viewStory #petalStory{display:block}
+ body main #reading :is(button,summary):focus-visible, #editName:focus-visible{outline:2px solid #174a70;outline-offset:3px}
+ @media(min-width:720px){
+  body main #reading:has(#readingLeft){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "left right" "listen listen";column-gap:clamp(22px,4vw,48px)}
+  body main #reading #readingRight #star{border-top:0}
+  body #reading #listenTray{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(22px,4vw,48px)}
+  body #reading #listenTray .roseColors{border-top:0;padding:0}
+ }
+ @media(max-width:719px){
+  body main #reading:has(#readingLeft){width:min(95%,540px);padding:0 7px}
+  body #reading #portrait:has(.flowerPlay){grid-template-columns:minmax(0,1fr) 100px;column-gap:10px}
+  body #reading #portrait .portraitWords{display:contents}
+  body #reading #portrait .portraitWords h3,body #reading #portrait .portraitWords p:last-child{grid-column:1/-1}
+  body #reading #portrait .flowerPlay{grid-column:2;grid-row:2;margin:0;align-self:center}
+  body #reading #portrait .flowerPlay button{font-size:16px}
+  body .hero .invitation #views button{font-size:clamp(13px,3.78vw,16px);padding-inline:1px}
+  body #reading #star #starResult .playRow button{font-size:clamp(15px,4.33vw,18px)}
+ }
+ @media(max-width:365px){
+  body main #reading .orbitHeader #readingTools #jumpReading{font-size:21px}
+  body main #reading .orbitHeader #shareReadingTop{font-size:15px}
+  body #reading #portrait:has(.flowerPlay){grid-template-columns:minmax(0,1fr) 85px}
+  body #reading #portrait .portraitWords p{font-size:18px}
+  body #reading #listenTray .colorLine strong{font-size:15px}
+ }
+}
+@media print{
+ #editName,#readingTools,#experiments,#originStory,#showFullLetter{display:none!important}
+ #reading #portrait,.starPortrait{break-inside:avoid}
+ #reading #portrait .flowerPlay svg{width:110px}
+ #reading .moreMusic{display:block!important}
+ #reading .moreMusic>summary{display:none!important}
+}
+@media screen{
+ body:not(.waiting) main #entry:not(.editing) .row #editName{white-space:nowrap;flex:0 0 auto;padding:0;margin-right:auto;text-align:left}
+ body:not(.waiting) main #entry:not(.editing) .row #play{width:auto;min-width:114px;flex:0 0 auto;padding-inline:19px}
+ body:not(.waiting) main #entry:not(.editing) .row #editName:before{content:none}
+ body:not(.waiting) main #entry:not(.editing) .row #editName{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+ body:not(.waiting) main #entry:not(.editing) .row #first:not(:focus){visibility:hidden}
+ body:not(.waiting) #entry:not(.editing) .row{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:nowrap}
+ body main #story>div:nth-child(2)>p{text-wrap:balance}
+ body main #reading #readingTools #jumpReading{font-weight:normal;-webkit-text-stroke:0;}
+ body main #reading #listenTray #nameStory>#listenKeys{margin:4px 0}
+ body main #reading #starResult .playRow button{min-height:44px}
+ body #reading #star #starResult p.skyInvitation{text-wrap:pretty}
+ body #reading #portrait .portraitWords p{text-wrap:pretty}
+ body #reading #listenTray #nameStory>.poem,body #reading #listenTray #nameStory>.portrait{display:none}
+ body #reading #listenTray .colorRibbon{justify-content:center;gap:10px 16px}
+ body #reading #listenTray .colorLine{align-items:center;text-align:center}
+ body #reading #listenTray .colorLine span{width:auto;white-space:normal}
+ @media (min-width:900px){
+  body #reading #portrait:has(.flowerPlay){grid-template-columns:minmax(0,1fr) 128px;column-gap:14px}
+  body #reading #portrait .portraitWords{display:contents}
+  body #reading #portrait .portraitWords h3,body #reading #portrait .portraitWords p:last-child{grid-column:1/-1}
+  body #reading #portrait .flowerPlay{grid-column:2;grid-row:2;margin:0;align-self:center}
+ }
+ @media(max-width:500px){
+  body #reading #listenTray .colorRibbon{gap:12px 6px}
+  body #reading #listenTray .colorLine{min-width:0;max-width:110px}
+  body #reading #listenTray .colorLine strong{font-size:15px}
+ }
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
-<label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
+<label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
 </form><div class="quick" id="instrumentPanel">
@@ -1298,12 +1456,19 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 <div id="mixSettings" hidden><div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div></div>
 </div>
-<div id="views" role="group" aria-label="Artwork and movement"><button data-view="music">Rose</button><button data-view="loops">Musical loops</button><button data-view="waves">Waves</button></div>
+<div id="views" role="group" aria-label="Artwork and movement"><button data-view="music">Rose</button><button data-view="loops">Musical loops</button><button data-view="waves">Waves</button><button data-view="resonance">Resonance</button></div>
 <div id="actions"><div id="additions"><div id="extras"><button type="button" id="birthday" aria-expanded="false" aria-controls="dateBox">Add a date</button><button type="button" id="duet" aria-expanded="false" aria-controls="secondBox">Add a duet</button></div></div></div>
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
-<div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
+<div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option><option value="resonance">Resonance</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
-<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><div id="readingMenu"><div id="readingLinks">
+<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><article id="story"><div><div class="tag">A note from the author</div><h2>It began with 243</h2><em>Zephyre Weatherford</em></div><div><p>When I finished the proof of my six-divisor theorem, I thought I was through with 243.</p>
+<p>Then it gave me the next note.</p>
+<details id="originStory" class="moreMusic"><summary>How it began</summary><p>The three smallest numbers that divide 243 evenly are 1, 3 and 9. They add up to 13. Add those 13 to 243 and you get 256.</p>
+<p>In this tuning, 243 vibrations a second give you E and 256 give you F. Thirteen more vibrations a second, one small step in the music. And there was my first rose, with thirteen petals.</p>
+<details><summary>The Patience of Numbers</summary>
+<p>The moment I spot a pattern, I’m already wondering what it might mean. Unfortunately, that’s usually the moment I have to stop and try to break it.</p>
+<p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
+</details></div></article><div id="readingMenu"><div id="readingLinks">
 
 <details id="learn"><summary>How do my numbers become music?</summary><div id="mathKey"><div id="position" aria-live="polite"></div>
 <p>Tap a letter and you’ll hear two notes. The first gives you somewhere to start. The second is where the fun begins. Will it tiptoe up or drop a whole octave?</p>
@@ -1333,7 +1498,7 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 <div class="scoreTools"><button id="playPhrase">♪ Play melody</button><button id="backKey">Undo</button><button id="eraseKeys">Clear</button></div>
 <p id="keyNotice" role="status"></p></section></div></div>
 
-<dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send this reading</h2><textarea aria-label="Your reading" id="written"></textarea><div class="ways"><button id="textReading">Text</button><button id="waReading">WhatsApp</button><button id="emailReading">Email</button><button id="nativeSend">More…</button></div><button id="copyWritten">Copy message</button><button id="sendThis" hidden>Share music</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
+<dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send this reading</h2><textarea aria-label="Your reading" id="written"></textarea><button type="button" id="showFullLetter" aria-pressed="false">Include all the numbers and symbols</button><div class="ways"><button id="textReading">Text</button><button id="waReading">WhatsApp</button><button id="emailReading">Email</button><button id="nativeSend">More…</button></div><button id="copyWritten">Copy message</button><button id="sendThis" hidden>Share music</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
 <dialog id="send"><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p><button id="closeTune">Close</button></dialog>
 <div class="skyAndStrings" id="skyHome"><section id="star" hidden aria-labelledby="starTitle"><h2 id="starTitle">Your closest musical match</h2><div id="starResult"></div></section>
 
@@ -1351,7 +1516,7 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 </section>
 </div>
 <div id="readingEnd"></div>
-<section id="intervalStudies" aria-label="Musical experiments">
+<details class="moreMusic" id="experiments"><summary>Musical puzzles &amp; experiments</summary><section id="intervalStudies" aria-label="Musical experiments">
 
 
 <div>
@@ -1382,13 +1547,6 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 </div>
 <p id="musicNotice" role="status"></p>
 </section>
-<article id="story"><div><div class="tag">A note from the author</div><h2>It began with 243</h2><em>Zephyre Weatherford</em></div><div><p>When I finished the proof of my six-divisor theorem, I thought I was through with 243.</p>
-<p>Then it gave me the next note.</p>
-<p>The three smallest numbers that divide 243 evenly are 1, 3 and 9. They add up to 13. Add those 13 to 243 and you get 256.</p>
-<p>In this tuning, 243 vibrations a second give you E and 256 give you F. Thirteen more vibrations a second, one small step in the music. And there was my first rose, with thirteen petals.</p>
-<details><summary>The Patience of Numbers</summary>
-<p>The moment I spot a pattern, I’m already wondering what it might mean. Unfortunately, that’s usually the moment I have to stop and try to break it.</p>
-<p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
-</div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
+</details><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony47-1.js"></script></html>
+<script src="/harmony/harmony49-1.js"></script></html>
