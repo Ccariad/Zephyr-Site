@@ -1198,13 +1198,20 @@ body main #reading #nameStory #readingTools #jumpReading:after{font-size:21px;fo
 @media(max-width:430px){#instrumentPanel>.soundSetting:has(.pickTone[data-title="Tibetan Singing Bowls"]) label[for=voice]{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
 }
 
-body #reading #nameStory #readingTools{gap:clamp(12px,3vw,26px);justify-content:flex-start}
-body main #reading #nameStory #readingTools #jumpReading{flex:0 0 auto;margin:0}
-#readingTools #sendThis{flex:none;font:600 17px/1.2 Baskerville,Palatino,"Liberation Serif",serif;color:#153d61;background:transparent;border:1px solid currentColor;border-radius:25px;min-height:44px;padding:6px 15px;white-space:nowrap;letter-spacing:0;text-transform:none}
-#readingTools #sendThis:hover{background:#edf5fd}
-#readingTools #sendThis:focus-visible{outline:2px solid #153d61;outline-offset:3px}
-@media(max-width:355px){body main #reading #nameStory #readingTools #jumpReading{font-size:7vw}#readingTools #sendThis{font-size:16px;padding:5px 10px}}
-@media print{#sendThis{display:none}}
+
+#reading>.orbitHeader{grid-area:title;display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+#reading .orbitHeader h2{font:normal clamp(33px,4vw,54px)/1.08 Baskerville,"Palatino Linotype",Palatino,"Liberation Serif",serif;color:var(--ocean);letter-spacing:-.035em;text-align:left;margin:0;max-width:100%}
+#reading #shareReadingTop,#afterReading #sendReading{border:0;background:none;box-shadow:none;padding:0;margin:0;min-height:44px;font:normal 17px/1.25 Baskerville,Palatino,"Liberation Serif",serif;color:#174a70;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;letter-spacing:0;text-transform:none}
+body main #reading #nameStory #readingTools #jumpReading{font-weight:525;-webkit-text-stroke:.35px currentColor;flex:0 0 auto;margin:0}
+@media print{#shareReadingTop{display:none}}
+
+:is(#readingShare,#send) .ways{display:flex;flex-wrap:wrap;gap:0 15px;justify-content:flex-start;border-block:1px solid #ccd8e1;margin:12px 0 6px}
+:is(#readingShare,#send) .ways button,#readingShare>button{font:normal 17px Georgia,serif;min-height:44px;letter-spacing:0;text-transform:none;padding:0;border:0;background:none;color:#164b71;text-decoration:underline;text-underline-offset:4px;margin:0}
+#readingShare>button{margin-right:14px;font-size:16px;color:#8c2536}
+#readingShare{padding:18px;max-height:90dvh;overflow:auto}
+#readingShare #written{padding:10px;border:1px solid #becfda;resize:vertical}
+#readingShare #readingShareTitle{margin-bottom:12px}
+#send .ways{justify-content:center}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
@@ -1251,8 +1258,8 @@ body main #reading #nameStory #readingTools #jumpReading{flex:0 0 auto;margin:0}
 <div class="scoreTools"><button id="playPhrase">♪ Play melody</button><button id="backKey">Undo</button><button id="eraseKeys">Clear</button></div>
 <p id="keyNotice" role="status"></p></section></div></div>
 
-<dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send my reading</h2><textarea aria-label="Your reading" id="written"></textarea><button id="nativeSend">Share…</button><button id="copyWritten">Copy text</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
-<dialog id="send"><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="72" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><button id="mail" hidden>Email this tune</button><div class="row"><button id="linkTune">Share replay link</button><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p><button id="closeTune">Close</button></dialog>
+<dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send this reading</h2><textarea aria-label="Your reading" id="written"></textarea><div class="ways"><button id="textReading">Text</button><button id="waReading">WhatsApp</button><button id="emailReading">Email</button><button id="nativeSend">More…</button></div><button id="copyWritten">Copy message</button><button id="sendThis" hidden>Share music</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
+<dialog id="send"><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p><button id="closeTune">Close</button></dialog>
 <div class="skyAndStrings" id="skyHome"><section id="star" hidden aria-labelledby="starTitle"><h2 id="starTitle">Your closest musical match</h2><div id="starResult"></div></section>
 
 <section id="strings" aria-labelledby="stringsTitle" hidden>
@@ -1308,4 +1315,4 @@ body main #reading #nameStory #readingTools #jumpReading{flex:0 0 auto;margin:0}
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony41-1.js"></script></html>
+<script src="/harmony/harmony42-1.js"></script></html>
