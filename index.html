@@ -370,7 +370,9 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 #harmony .chords button span{font:normal 28px Georgia,serif;color:var(--ink)}
 #harmony .chords button span:before{content:'▷';font-size:13px;color:var(--red);vertical-align:middle;margin-right:6px}
 .chords button:is(:focus-visible,:hover,.sounding){background:none;text-decoration:underline}
-#harmony .drawing{max-width:350px;margin-bottom:6px}
+#harmony .orbit-link{display:block;margin:0 auto 10px;width:min(100%,340px);border:0;border-radius:50%;line-height:0}
+#harmony .orbit-link:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+#harmony .orbit-link .drawing{display:block;width:100%;height:auto;margin:0;mask-image:none;-webkit-mask-image:none}
 #harmony{padding:24px 0 32px}
 .comparison tbody tr:first-child{color:var(--red)}
 .comparison tbody{font:21px Georgia,serif}
@@ -420,7 +422,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div><div class="eyebrow">Current research</div><h2>The Architecture of Harmony</h2>
 <p>I thought I would be finished with 243 once I had proved my six-divisor theorem. Then I came across it again in the mathematics of music.</p>
 <p>In Pythagorean tuning, the interval called a limma has a frequency ratio of 256 to 243. Listen to how close those two notes are, then compare them with a fifth or an octave.</p><p><a class="button secondary" href="/harmony/">Your Name in Numbers →</a></p></div>
-<div><img class="drawing" alt="" src="harmony-spiral.webp" width="1536" height="809" style="height:auto"><div class="chords" role="group" aria-label="Play a musical interval">
+<div><a class="orbit-link" href="/harmony/" aria-label="Try Your Name in Numbers"><img class="drawing" alt="The musical rose for LOVE, with 243 in the letter O" src="/love-orbit.svg" width="350" height="350" loading="lazy"></a><div class="chords" role="group" aria-label="Play a musical interval">
 <button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
 <button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
 <button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
