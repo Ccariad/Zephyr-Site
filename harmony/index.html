@@ -1197,6 +1197,14 @@ body main #reading #nameStory #readingTools #jumpReading:after{font-size:21px;fo
 @media(max-width:680px){body .hero #instrumentPanel #mixSettings:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){#instrumentPanel>.soundSetting:has(.pickTone[data-title="Tibetan Singing Bowls"]) label[for=voice]{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
 }
+
+body #reading #nameStory #readingTools{gap:clamp(12px,3vw,26px);justify-content:flex-start}
+body main #reading #nameStory #readingTools #jumpReading{flex:0 0 auto;margin:0}
+#readingTools #sendThis{flex:none;font:600 17px/1.2 Baskerville,Palatino,"Liberation Serif",serif;color:#153d61;background:transparent;border:1px solid currentColor;border-radius:25px;min-height:44px;padding:6px 15px;white-space:nowrap;letter-spacing:0;text-transform:none}
+#readingTools #sendThis:hover{background:#edf5fd}
+#readingTools #sendThis:focus-visible{outline:2px solid #153d61;outline-offset:3px}
+@media(max-width:355px){body main #reading #nameStory #readingTools #jumpReading{font-size:7vw}#readingTools #sendThis{font-size:16px;padding:5px 10px}}
+@media print{#sendThis{display:none}}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
@@ -1300,4 +1308,4 @@ body main #reading #nameStory #readingTools #jumpReading:after{font-size:21px;fo
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony39-1.js"></script></html>
+<script src="/harmony/harmony41-1.js"></script></html>
