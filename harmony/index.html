@@ -1172,11 +1172,19 @@ body #entry .row #first::placeholder{font-size:clamp(14px,4.25vw,17px)}
 }
 }
 @media print{#afterReading{display:none}}
+@media screen {
+body #reading #nameStory #readingTools{display:flex;justify-content:flex-start;align-items:center;margin:4px 0 8px;grid-area:auto}
+body main #reading #nameStory #readingTools #jumpReading{width:auto;padding:6px 0;min-height:44px;letter-spacing:0;text-decoration:none;background:none;color:#8c2536;font:italic 22px/1.25 Baskerville,Palatino,"Liberation Serif",serif;border:0;box-shadow:none}
+#reading #nameStory #detail:empty{display:none}
+body #reading #rangeNotes{scroll-margin-top:24px}
+body #reading #rangeNotes:focus{outline:none}
+body #reading #rangeNotes:focus-visible{outline:1px dotted #8c2536;outline-offset:4px}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
-</form><div id="readingTools"><button type="button" id="jumpReading" aria-controls="reading">See my reading</button></div><div class="quick" id="instrumentPanel">
+</form><div class="quick" id="instrumentPanel">
 <div class="soundSetting"><label for="voice">Instrument</label><span class="pickTone" data-title="Piano"><select id="voice"><option value="15">Celesta</option><option value="20">Clarinet</option><option value="14">Crystal Chimes</option><option value="27">Felt Piano</option><option value="23">Harp</option><option value="5">Music box</option><option value="24">Oboe</option><option value="0" selected>Piano</option><option value="28">Steel Bells</option><option value="13">Tibetan Singing Bowls</option><option value="25">Timpani</option><option value="11">Tuning Fork</option></select></span></div>
 <div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="100"><output for="tempo" id="speedText">100% · 17.25s</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div>
@@ -1274,4 +1282,4 @@ body #entry .row #first::placeholder{font-size:clamp(14px,4.25vw,17px)}
 <p>One number that refuses to cooperate can undo a perfectly lovely idea. I’m always a little put out when I find it. Then I want to know what’s so special about that number.</p></details>
 </div></article><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/harmony30-0.js"></script>
-<script src="/harmony/harmony35-1.js"></script></html>
+<script src="/harmony/harmony36-1.js"></script></html>
