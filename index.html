@@ -389,39 +389,61 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
 </style><style>
 .hero .actions{row-gap:9px;column-gap:21px}
-.hero .actions .harmony-top{color:var(--red)}
+.hero .actions .research-top{color:var(--red)}
+.hero .introduction{max-width:56ch;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted);text-wrap:pretty}
+.hero .introduction p{margin:0 0 .72em}
+.hero .introduction .question{font:normal clamp(20px,1.65vw,23px)/1.3 Georgia,serif;color:var(--ink);margin:0;text-wrap:balance}
+.hero .introduction .question strong{font-weight:600}
+.hero .actions{margin-top:20px}
+.hero .lead{text-wrap:balance;margin-bottom:18px}
+.hero .eyebrow span{white-space:nowrap}
+@media(max-width:720px){
+  .hero{grid-template-columns:minmax(0,1fr) 37%;gap:0 10px}
+  .hero>div:first-child{display:contents}
+  .hero .eyebrow,.hero .lead,.hero .introduction,.hero .tagline,.hero .actions{grid-column:1/-1}
+  .hero .eyebrow{margin-bottom:18px}
+  .hero h1{grid-column:1;grid-row:2;font-size:clamp(32px,10.7vw,56px);margin:0}
+  .hero .visual-shell{grid-column:2;grid-row:2}
+  .hero .visual-shell .visual{width:min(94%,174px)}
+  .hero .visual .number{font-size:clamp(22px,7.4vw,42px)}
+  .hero .orbit{width:8px;height:8px}
+  .hero .orbit.second{width:6px;height:6px}
+  .hero .visual-label{font-size:clamp(7px,2.05vw,10px);padding:0;letter-spacing:.06em}
+  .hero .visual-caption{margin:0;padding:0;font-size:14px}
+  .hero .lead{margin-top:20px}
+  .hero .actions{align-items:flex-start;flex-direction:column;row-gap:2px}
+}
+@media(max-width:349px){
+  .hero{grid-template-columns:minmax(0,1fr) 34%}
+  .hero h1{font-size:10vw}
+}
 .featured-project{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;margin:0 0 22px}
 #experiments .featured-project a{color:var(--red);font:normal 23px/1.25 Georgia,serif;text-decoration:none}
 #experiments .featured-project a:hover{text-decoration:underline}
-@media(max-width:720px){.hero .actions .harmony-top{margin-right:12vw}.featured-project{display:grid}}
+@media(max-width:720px){.featured-project{display:grid}}
 
 .nav-links .project-menu-panel{left:auto;right:0}
 @media(max-width:540px){.nav-links{position:relative}.nav-links .project-menu{position:static}.nav-links .project-menu-panel{top:calc(100% + 10px)}}
 </style>
-</head>
+<style>.about p{max-width:64ch}.newsletter-panel .newsletter-lead{line-height:1.55}.lab .eyebrow{letter-spacing:.07em}</style></head>
   <body>
 <header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
 <main id="top">
 <div class="wrap hero">
 <div>
-<div class="eyebrow">Independent Mathematical Researcher · Quantitative Trader · Author</div>
+<div class="eyebrow">Independent Mathematical Researcher · <span>Quantitative Trader · Author</span></div>
 <h1><span>Zephyre</span><span>Weatherford</span></h1>
 <p class="lead">The most useful thing you can do with a beautiful hypothesis is try to destroy it.</p>
+<div class="introduction">
+<p>I was studying Bitcoin charts when I noticed something curious about the daily closes on four consecutive days. One of those days, the 243rd, eventually led me to my first mathematical theorem.</p>
+<p>These days, I’m particularly interested in a different question.</p>
+<p class="question"><strong>How much of a pattern do we need to see before we can predict the rest?</strong></p>
+</div>
 <p class="tagline">Discipline, by Design.</p>
-<div class="actions"><a class="button primary harmony-top" href="/harmony/">The Architecture of Harmony &rarr;</a><a class="button primary" href="mathematical-research.html">Mathematical research &rarr;</a><a class="button secondary" href="#experiments">Explore my projects</a></div>
+<div class="actions"><a class="button primary research-top" href="mathematical-research.html">Mathematical Research &rarr;</a><a class="button primary" href="/harmony/">The Architecture of Harmony &rarr;</a><a class="button secondary" href="#experiments">My projects</a></div>
 </div>
 <div class="visual-shell"><div class="visual" aria-label="Abstract mathematical illustration featuring the integer 243 in concentric circles with two slowly orbiting markers" role="img"><div class="circle one"></div><div class="circle two"></div><div class="circle three"></div><div class="orbit-track" aria-hidden="true"><div class="orbit"></div></div><div class="orbit-track second" aria-hidden="true"><div class="orbit second"></div></div><div class="figure"><span class="number">243</span></div></div><p class="visual-label">Patterns in numbers</p><p class="visual-caption"><a href="mathematical-research.html#guide-title">Why 243? &rarr;</a></p></div>
 </div>
-<section id="harmony" class="section editorial"><div class="wrap harmony-grid">
-<div><div class="eyebrow">Featured · Mathematics &amp; music</div><h2>The Architecture of Harmony</h2>
-<p>I thought I would be finished with 243 once I had proved <a href="#work">my six-divisor theorem</a>. Then I came across it again in the mathematics of music.</p>
-<p>What does your name sound like? Try LOVE. The O plays two notes, 243 and 256 Hz. In Pythagorean tuning, that small step is called a limma.</p><p><a class="button secondary" href="/harmony/">Your Name in Numbers →</a></p></div>
-<div><a class="orbit-link" href="/harmony/" aria-label="Try Your Name in Numbers"><img class="drawing" alt="The musical rose for LOVE, with 243 in the letter O" src="/love-orbit.svg" width="350" height="350" loading="lazy"></a><div class="chords" role="group" aria-label="Play a musical interval">
-<button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
-<button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
-<button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
-<p id="notes" role="status">Tap a ratio to hear the notes separately, then together.</p></div>
-</div></section>
 <section id="work" class="section editorial"><div class="wrap discovery">
 <div><div class="eyebrow">Number theory</div><h2>The Mystery of 243</h2>
 <p>What do 242, 243, 244 and 245 have in common? Each has exactly six divisors. Select a number to see its divisors. Can you spot what makes 243 different?</p>
@@ -434,15 +456,25 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 </div>
 <p class="factors" role="status">Divisors of 243<br><strong>1 · 3 · 9 · 27 · 81 · 243</strong></p><figcaption><a class="story-link" href="https://medium.com/@zephyreweatherford/the-mystery-of-243-8dc5e9262daa" target="_blank" rel="noopener noreferrer">Read the story on Medium &rarr;</a></figcaption></figure></div>
 <article class="paper-summary"><div class="eyebrow">The six-divisor theorem</div>
-<h3>Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h3><p>My theorem establishes that among consecutive integers n − 1 and n each with exactly six divisors, (1, n − 1, n) is an abc triple precisely when n = 243.</p><a  href="mathematical-research.html">Explore the mathematics &rarr;</a>
-<div class="guides"><a href="six-divisor-numbers-prime-powers.html">Why 243 Is Mathematically Special</a>
-<a href="abc-triples-and-the-number-243.html">What Makes 243 Special?</a>
+<h3>Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h3><p>My theorem establishes that among consecutive integers n − 1 and n each with exactly six divisors, (1, n − 1, n) is an abc triple precisely when n = 243.</p><a  href="mathematical-research.html">Read the theorem &rarr;</a>
+<div class="guides"><a href="six-divisor-numbers-prime-powers.html">How six divisors work</a>
+<a href="abc-triples-and-the-number-243.html">Why 243 stands out</a>
 <a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage working paper</a></div></article>
 </div></section>
-<section id="experiments" class="section editorial"><div class="wrap"><div class="eyebrow">Mathematics, markets &amp; software</div><h2>Selected projects</h2><p class="featured-project"><a href="/harmony/">The Architecture of Harmony &rarr;</a> <span>Hear your name in numbers.</span></p><div class="lab">
-<article><span class="eyebrow">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>Real trading-bot experiments, including a 96-trade Bitcoin backtest and ongoing work on risk, execution, and reproducible results.</p><a href="the-edge-experiment.html">See a bot test &rarr;</a></article>
-<article><span class="eyebrow">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Exploring astronomical cycles and financial markets, with tested findings separated from open hypotheses. The interactive project is in development.</p><a href="financial-astrology.html">Explore the research &rarr;</a></article>
-<article><span class="eyebrow">Trading tools</span><h3>MyCryptoCalc</h3><p>Calculate risk, check a trade plan and explore Bitcoin volume and liquidity across markets.</p><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Open MyCryptoCalc &rarr;</a></article>
+<section id="harmony" class="section editorial"><div class="wrap harmony-grid">
+<div><div class="eyebrow">Featured · Mathematics &amp; music</div><h2>The Architecture of Harmony</h2>
+<p>I thought I would be finished with 243 once I had proved <a href="#work">my six-divisor theorem</a>. Then I came across it again in the mathematics of music.</p>
+<p>What does your name sound like? Try LOVE. The O plays two notes, 243 and 256 Hz. In Pythagorean tuning, that small step is called a limma.</p><p><a class="button secondary" href="/harmony/">Your Name in Numbers →</a></p></div>
+<div><a class="orbit-link" href="/harmony/" aria-label="Try Your Name in Numbers"><img class="drawing" alt="The musical rose for LOVE, with 243 in the letter O" src="/love-orbit.svg" width="350" height="350" loading="lazy"></a><div class="chords" role="group" aria-label="Play a musical interval">
+<button type="button" data-ratio="256/243"><span>256:243</span>Limma</button>
+<button type="button" data-ratio="3/2"><span>3:2</span>Perfect fifth</button>
+<button type="button" data-ratio="2/1"><span>2:1</span>Octave</button></div>
+<p id="notes" role="status">Tap a ratio to hear the notes separately, then together.</p></div>
+</div></section>
+<section id="experiments" class="section editorial"><div class="wrap"><div class="eyebrow">Mathematics, markets &amp; software</div><h2>Selected projects</h2><div class="lab">
+<article><span class="eyebrow">QUANTITATIVE TRADING</span><h3>The Edge Experiment</h3><p>My Bitcoin trading algorithm won 89 of its 96 simulated trades. I’m considerably more interested in the seven it lost.</p><a href="the-edge-experiment.html">Examine the seven losses &rarr;</a></article>
+<article><span class="eyebrow">FINANCIAL ASTRONOMY</span><h3>Astrolabe 243</h3><p>Venus takes approximately 243 Earth days to rotate once. When I came across that number again, I decided to investigate.</p><a href="financial-astrology.html">Read the Venus study &rarr;</a></article>
+<article><span class="eyebrow">Trading tools</span><h3>MyCryptoCalc</h3><p>How much would I lose if the price hit my stop? MyCryptoCalc helps me work that out before I trade.</p><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">Open MyCryptoCalc &rarr;</a></article>
 </div></div></section>
 <section id="book" class="section book-section" aria-labelledby="book-title">
 <div class="wrap book-spotlight">
@@ -450,28 +482,31 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="eyebrow">Writing &amp; books</div>
 <h2 id="book-title">You’re Not Behind</h2>
 <p class="book-subtitle">Understanding Crypto Your Way</p>
-<p class="book-byline">By Crypto Cariad · An accessible guide to cryptocurrency.</p>
+<p class="book-byline">By Crypto Cariad</p><p>I wrote <em>You’re Not Behind</em> for people who suspect they’ve arrived rather late to cryptocurrency.</p>
 </div>
 <div class="actions"><a class="button primary" href="https://www.amazon.com/dp/B0HMJS8R37" target="_blank" rel="noopener noreferrer">View on Amazon &rarr;</a></div>
 </div>
 </section>
 <section id="about" class="section"><div class="wrap about"><div><div class="eyebrow">About</div><h2>Zephyre Weatherford</h2></div>
-<div><p>Much of my work involves noticing something, wondering whether it matters, and finding a way to check.</p>
-<p>I’m an independent mathematical researcher, quantitative trader and author. My investigation of 243 led to a <a href="mathematical-research.html">working paper on six-divisor pairs</a> and left me with rather more questions than I’d started with.</p>
-<p>I also develop and test trading algorithms and build interactive software using artificial intelligence.</p></div></div></section>
+<div><p>I have always been rather suspicious of coincidences.</p>
+<p>While studying Bitcoin price charts, I built a calendar to track the daily closing times of different trading time frames. I noticed that four consecutive days, 242 through 245, each had exactly six time frames closing on them.</p>
+<p>I wanted to know why.</p>
+<p>I certainly hadn’t expected to find myself writing a <a href="mathematical-research.html">mathematical paper</a> about them. Each of those day numbers has exactly six divisors. Following that observation led me to prove a theorem about consecutive integers.</p>
+<p>Since then, I’ve become particularly interested in the relationship between numbers and musical harmony, and in how much we can discover about a number from knowing only part of it.</p>
+<p>I also trade cryptocurrency, develop trading algorithms, build interactive software and write fiction and nonfiction.</p>
+<p>There is one question I keep coming back to.</p>
+<p><em>Is it a coincidence, a synchronicity, or is there a mathematical explanation?</em></p>
+<p>Finding out has become something of an occupation.</p></div></div></section>
 <section id="newsletter" class="section newsletter-section" aria-labelledby="newsletter-title">
 <div class="wrap newsletter-panel">
 <div class="newsletter-intro">
 <div class="eyebrow">ZEPHYRE WEATHERFORD · ARTICLES &amp; RESEARCH</div>
-<h2 id="newsletter-title">Follow the Discoveries.</h2>
-<p class="newsletter-lead">Mathematics, Bitcoin, astronomical research, new articles, and unexpected connections.</p>
-<p class="newsletter-copy">Join my mailing list to receive updates whenever I have something new to share.</p>
-</div>
+<h2 id="newsletter-title">Follow the Discoveries</h2>
+<p class="newsletter-lead">Occasionally, I come across something sufficiently interesting to write about. If you’d like to hear from me when I do, you’re welcome to join my mailing list.</p></div>
 <div class="newsletter-form-wrap">
 <div class="newsletter-direct">
-<span class="newsletter-direct-label">Subscribe to my newsletter</span>
-<a href="mailto:ccariad222@gmail.com?subject=Newsletter%20signup&amp;body=Please%20add%20me%20to%20your%20free%20newsletter." aria-label="Request free newsletter signup by email">Join the Newsletter <span aria-hidden="true">↗</span></a>
-<p>Free newsletter. Send an email to request signup. No payment or pledge required.</p>
+<a href="mailto:ccariad222@gmail.com?subject=Newsletter%20signup&amp;body=Please%20add%20me%20to%20your%20free%20newsletter." aria-label="Request free newsletter signup by email">Join my mailing list <span aria-hidden="true">↗</span></a>
+<p>Free. Opens your email to request signup.</p>
 </div>
 </div>
 </div>
@@ -482,7 +517,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="link-group">
 <h3>Research</h3>
 <ul class="link-list">
-<li><a href="/harmony/">The Architecture of Harmony</a></li>
+<li><a href="mathematical-research.html">Mathematical Research</a></li>
 <li><a href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Cambridge Open Engage</a></li>
 <li><a href="https://zenodo.org/records/24131376" target="_blank" rel="noopener noreferrer">Zenodo · Original deposit <span aria-hidden="true">&rarr;</span></a></li>
 <li><a href="https://oeis.org/A399632" target="_blank" rel="noopener noreferrer">OEIS A399632 <span aria-hidden="true">&rarr;</span></a></li>

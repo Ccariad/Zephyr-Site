@@ -374,20 +374,70 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 #harmony .sounding span{color:var(--red)!important}
 @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.hero-diagram{display:none}.visual-shell .drawing{max-width:245px}.comparison tbody{font-size:16px}.hero .actions{flex-wrap:wrap}.hero .actions .button{flex:initial}.lab,.directories,#links .link-groups{gap:16px}#harmony .chords button span{font-size:20px}}
 </style><style>
-#harmony-feature{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.math-music{display:grid;grid-template-columns:150px 1fr;gap:clamp(22px,4vw,56px);align-items:center;padding-block:22px}
-.math-music img{display:block;width:100%;height:auto}
-.math-music h2{font:normal clamp(25px,3vw,35px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:4px 0 8px}
-.math-music h2 a{color:inherit;text-decoration:none}
-.math-music h2 a:hover{text-decoration:underline}
-.math-music p{margin:0 0 8px;max-width:74ch;line-height:1.45}
-.math-music .textlink{color:var(--red)}
-@media(max-width:620px){.math-music{display:block;padding-block:19px}.math-music>a{float:right;margin:0 0 8px 12px;width:26%}.math-music .eyebrow{font-size:10px}.math-music h2{margin-bottom:12px}}
-
+/* Research overview */
+.hero .eyebrow{margin:0 0 12px}
+.hero .intro,.research-areas .question{font:400 clamp(21px,2.05vw,27px)/1.35 Georgia,serif;letter-spacing:-.015em;color:var(--ink);text-wrap:pretty}
+.hero .intro{max-width:40ch}
+.hero .origin,.research-areas p:not(.status,.question){font-size:16px;line-height:1.6;color:var(--muted);text-wrap:pretty;margin:12px 0}
+.hero .origin{max-width:59ch}
+.jump a,.research-areas a{text-underline-offset:5px;text-decoration-color:var(--red)}
+.jump a{font-size:14px}
+.research-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(40px,6vw,90px)}
+.research-areas section{padding:30px 0 32px}
+.research-areas section:nth-child(n+3){border-top:1px solid var(--line)}
+.research-areas h2{font:400 clamp(27px,2.68vw,37px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:11px 0 15px;text-wrap:balance}
+.research-areas .status{display:flex;align-items:center;gap:12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.16em;font-weight:700;color:var(--red);margin:0}
+.status span{display:inline-flex;align-items:center;gap:12px;font:italic 18px/1.1 Georgia,serif;letter-spacing:.02em}
+.status span::after{content:"";display:block;width:36px;height:1px;background:currentColor;opacity:.5}
+.research-areas a:hover{color:var(--red)}
+.research-areas .textlink{padding-block:4px}
+.research-areas .question{max-width:34ch;margin:22px 0 0}
+.interpretation{display:flex;gap:16px;align-items:center;margin-top:16px}
+.interpretation img{display:block;width:clamp(80px,7.5vw,102px);height:auto}
+.research-areas .interpretation p:not(.status,.question){font-size:14px;line-height:1.45;margin:4px 0 0}
+.divisor-lists{width:100%;max-width:450px;border-collapse:collapse;table-layout:fixed;margin:16px 0;color:var(--ink);font:20px/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+.divisor-lists th,.divisor-lists td{padding:6px 0;border-block:1px solid var(--line);text-align:center}
+.divisor-lists th{border-right:1px solid var(--line);text-align:left;font-weight:400;color:var(--red);width:14%}
+#publication{border-top:1px solid var(--line);padding-top:36px}
+@media(max-width:850px){
+  .research-areas{grid-template-columns:1fr}
+  .research-areas section+section{border-top:1px solid var(--line)}
+  .research-areas section{padding:24px 0}
+  .research-areas h2{font-size:clamp(28px,6vw,34px)}
+  .research-areas .question{max-width:44ch}
+  .hero .jump{column-gap:18px;row-gap:8px}
+  .hero .jump a{font-size:13px}
+}
+@media(max-width:720px){
+  .hero{padding:24px 0 22px}
+  .hero .eyebrow{font-size:10px;letter-spacing:.15em}
+  .hero .intro{font-size:21px}
+  .hero .jump{column-gap:15px}
+  .research-areas .interpretation{gap:10px}
+  .interpretation img{width:clamp(64px,20vw,90px)}
+  .research-areas .textlink{font-size:14px}
+  .research-areas .question{margin-top:14px}
+  .research-areas h2{margin-bottom:12px}
+  .formula,.paper,.fold,.guides,.summary-grid>div{min-width:0;overflow-wrap:anywhere}
+  .comparison th,.comparison td{padding-right:6px}
+  .comparison td:last-child,.comparison th:last-child{padding-right:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .nav-links .project-menu-panel{left:auto;right:0}
 @media(max-width:540px){.nav-links{position:relative}.nav-links .project-menu{position:static}.nav-links .project-menu-panel{top:calc(100% + 10px)}}
 </style>
-</head>
+<style>.research-areas .status span{display:none}#six-divisor-theorem,#prediction{grid-column:1/-1;max-width:78ch}#six-divisor-theorem{padding-bottom:10px}#publication{padding-top:18px}.research-areas #prediction{max-width:none}.research-areas #prediction p{max-width:70ch}</style><style>
+#harmony-feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);column-gap:6%;border-bottom:1px solid var(--line)}
+#harmony-feature :is(h2,.status){grid-column:1/-1}
+#harmony-feature .harmony-copy{max-width:68ch}
+#harmony-feature .heard{font:italic clamp(23px,2.2vw,31px)/1.3 Georgia,serif;color:var(--red)}
+#harmony-feature .interpretation{display:flex;flex-direction:column;text-align:center;align-self:center;margin:0 auto;max-width:275px}
+#harmony-feature .interpretation img{width:min(230px,60vw);height:auto}
+#hear-limma{padding:8px 0;background:none;color:var(--red);border:none;border-bottom:1px solid currentColor;cursor:pointer;text-align:left;font-weight:600;font-family:inherit;font-size:16px;line-height:1.4}
+#limma-status{display:block;font-size:14px;color:var(--muted);margin:7px 0 21px}
+@media(min-width:861px){.research-areas #prediction{grid-column:auto;border-top:none}}
+@media(max-width:860px){#harmony-feature{display:block}#harmony-feature .interpretation{flex-direction:row;text-align:left;max-width:none}#harmony-feature .interpretation img{width:min(115px,25vw)}}
+</style></head>
 <body id="top">
 <div class="topline" aria-hidden="true"></div>
 <header>
@@ -412,8 +462,9 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="wrap hero-grid">
 <div>
 <p class="eyebrow">Independent research · Number theory</p>
-<h1 id="page-title">Number Theory Research</h1>
-<p class="intro">The numbers 242, 243, 244 and 245 each have six divisors. Why does only one neighboring pair form an abc triple with 1?</p>
+<h1 id="page-title">Mathematical Research</h1>
+<p class="intro">If I told you a number had exactly six divisors, how much would you know about it?</p>
+<p class="origin">Take 242, 243, 244 and 245. All four have six divisors. Yet only 243 can be built by multiplying a single prime by itself. I wanted to know how unusual that was.</p>
 <nav class="jump" aria-label="Research sections"><a href="#publication">The paper ↓</a><a href="#guide">Compare the pairs ↓</a><a href="#more">Essays &amp; OEIS ↓</a></nav>
 </div>
 <div class="hero-diagram" aria-hidden="true">
@@ -421,14 +472,15 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 </div>
 </div>
 </section>
-<section id="harmony-feature" aria-labelledby="harmony-heading"><div class="wrap math-music">
-<a href="/harmony/" aria-label="Play Your Name in Numbers"><img src="/love-orbit.svg" width="150" height="150" alt="The rose drawn by the notes in LOVE"></a>
-<div><p class="eyebrow">Featured · Mathematics &amp; music</p>
-<h2 id="harmony-heading"><a href="/harmony/">The Architecture of Harmony</a></h2>
-<p>Three of the six divisors of 243 are 1, 3 and 9. Add those three to 243 and you get 256. In Pythagorean tuning, you can hear that small step in the O of LOVE.</p>
-<a class="textlink" href="/harmony/">Play Your Name in Numbers &rarr;</a></div>
-</div></section>
-<section class="section" id="publication" aria-labelledby="paper-heading"><div class="wrap">
+<div class="wrap research-areas">
+<section id="six-divisor-theorem" aria-labelledby="theorem-heading">
+<p class="status"><span aria-hidden="true">01</span> Working paper</p>
+<h2 id="theorem-heading">The Six-Divisor Theorem</h2>
+<p>I proved that among all consecutive pairs with six divisors each, only 242 and 243 form what mathematicians call an <em>abc triple</em> with 1.</p>
+<p>I also showed how to construct infinitely many powers of 243 and infinitely many powers of 2401 that each belong to two related <em>abc</em> triples at once.</p>
+
+</section>
+</div><section class="section" id="publication" aria-labelledby="paper-heading"><div class="wrap">
 <article class="paper">
 <div class="summary-grid"><div><p class="meta">Working paper · Cambridge Open Engage · Version 2 · December 15, 2026</p>
 <h2 id="paper-heading">Six-Divisor Pairs, abc Triples, and the Square Nagell–Ljunggren Equation</h2><p><strong>Zephyre Weatherford</strong> · Independent Researcher</p><p><a class="textlink" href="https://doi.org/10.33774/coe-2026-3p7wd-v2">Read Version 2 on Cambridge Open Engage &rarr;</a></p>
@@ -458,7 +510,46 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <p class="research-manuscript-fallback">If the page viewer is unavailable, <a href="/six-divisor-pairs-abc-triples-2026.pdf" target="_blank" rel="noopener noreferrer">open the full eight-page PDF</a> in your browser.</p>
 <p class="close-line"><button type="button" id="close-reader" hidden>Close reader ↑</button></p>
 </div></div>
-</article></div></section>
+</article></div></section><div class="wrap research-areas"><section id="harmony-feature" aria-labelledby="harmony-heading">
+<p class="status">Ongoing mathematical research</p>
+<h2 id="harmony-heading">The Architecture of Harmony</h2>
+<div class="harmony-copy">
+<p>I thought I had finished with 243 when I proved my six-divisor theorem.</p>
+<p class="heard"><em>Then I discovered I could hear it.</em></p>
+<p>The three smallest divisors of 243 are 1, 3 and 9. Add them to 243 and you arrive at 256. Played as frequencies, 243 and 256 Hz give you a small musical interval called the <em>Pythagorean limma</em>.</p>
+<button type="button" id="hear-limma" aria-describedby="limma-status">Hear the relationship between 243 and 256 <span aria-hidden="true">♪</span></button>
+<span id="limma-status" role="status">First separately, then together.</span>
+<p>That left me wondering how many other numbers might contain similar musical relationships within their divisors.</p>
+<p>Under the musical conditions I chose for my original investigation, exactly seventeen numbers qualified. Among them were 6 and 28, two perfect numbers. Each is equal to the sum of all its positive divisors smaller than itself.</p>
+<p>I began to wonder whether the relationships that make certain combinations of notes pleasing to the ear might reveal something more fundamental about the structure of numbers themselves.</p>
+<p>That investigation became <em>The Architecture of Harmony</em>.</p>
+</div>
+<div class="interpretation">
+<a href="/harmony/" aria-label="Play Your Name in Numbers"><img src="/love-orbit.svg" width="150" height="150" alt="The rose drawn by the notes in LOVE"></a>
+<div><a class="textlink" href="/harmony/">Play Your Name in Numbers <span class="arrow" aria-hidden="true">→</span></a>
+<p>The tuning comes from mathematics. The way I give each letter a sound is a creative choice.</p></div>
+</div>
+</section>
+<section id="divisor-structure" aria-labelledby="divisor-heading">
+<p class="status"><span aria-hidden="true">03</span> Ongoing research</p>
+<h2 id="divisor-heading">The Hidden Structure of Divisors</h2>
+<p>If I told you that 12 and 18 have the same number of divisors, you probably wouldn’t find that terribly exciting. Have a look at where those divisors fall.</p>
+<table class="divisor-lists" aria-label="The six positive divisors of 12 and 18">
+<tbody>
+<tr><th scope="row">12</th><td>1</td><td>2</td><td>3</td><td>4</td><td>6</td><td>12</td></tr>
+<tr><th scope="row">18</th><td>1</td><td>2</td><td>3</td><td>6</td><td>9</td><td>18</td></tr>
+</tbody>
+</table>
+<p>The first three are identical. Then the two lists begin to part company. I’m interested in what we can learn from those differences.</p>
+</section>
+<section id="prediction" aria-labelledby="prediction-heading">
+<p class="status"><span aria-hidden="true">04</span> Open question</p>
+<h2 id="prediction-heading">The Mathematics of Prediction</h2>
+<p>Suppose I gave you the largest prime factor of a number and told you very little else about it.</p>
+<p class="question">How much of the original number could you reconstruct?</p><p>I’m investigating this question for integers that set a record for the sum of their divisors relative to their size.</p>
+</section>
+</div>
+
 <section class="section" id="guide" aria-labelledby="guide-title"><div class="wrap comparison">
 <div><p class="eyebrow">Understanding the paper</p><h2 id="guide-title">Why does 243 stand out?</h2>
 <p>For each pair, multiply the distinct primes in the two numbers, counting each prime once. This gives the radical. For an abc triple of the form (1, n − 1, n), the radical must be smaller than n.</p></div>
@@ -471,7 +562,7 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 <div class="context"><div><h2 id="more-heading">Explore the mathematics</h2>
 <details class="fold"><summary>What does it mean for a number to have six divisors?</summary><p>The divisor function τ(n) counts a positive integer’s positive divisors. An integer has exactly six divisors when its prime factorization is either p<sup>5</sup> or p<sup>2</sup>q, for distinct primes p and q. For example, 243 = 3<sup>5</sup> has the divisors 1, 3, 9, 27, 81, and 243.</p></details>
 <details class="fold"><summary>Why are 242 and 243 important?</summary><p>Both 242 = 2 × 11<sup>2</sup> and 243 = 3<sup>5</sup> have six divisors. The distinct prime factors of 242 × 243 are 2, 3, and 11, giving rad(242 × 243) = 66 &lt; 243. Therefore (1, 242, 243) is an abc triple. Theorem 1 states a <em>conditional</em> uniqueness result: if n − 1 and n both have six divisors, then (1, n − 1, n) is an abc triple precisely when n = 243.</p></details>
-<details class="fold"><summary>What else does the manuscript establish?</summary><p>Its later results construct two-sided abc triples from selected powers of 243 and 2401, with simultaneous prime-power divisibility constraints and unbounded largest-entry-to-radical ratios. The manuscript does not establish abc qualities bounded away from 1, prove the abc conjecture, or address the Riemann hypothesis.</p></details>
+<details class="fold"><summary>What else does the manuscript establish?</summary><p>Its later results construct two-sided abc triples from selected powers of 243 and 2401, with simultaneous prime-power divisibility constraints and unbounded largest-entry-to-radical ratios. The manuscript does not establish abc qualities bounded away from 1 or prove the abc conjecture.</p></details>
 </div>
 <div class="references"><article class="tile">
 <p class="tile-index">Integer sequences</p>
@@ -610,5 +701,30 @@ console.error('Research manuscript viewer:',err);
 }
 });
 </script>
-</body>
+<script>
+(()=>{
+const button=document.getElementById('hear-limma'), cue=document.getElementById('limma-status');
+let ctx,bus,timer;
+button.addEventListener('click',async()=>{
+ try{
+ ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+ await ctx.resume();
+ clearTimeout(timer);
+ bus?.disconnect();
+ bus=ctx.createGain();bus.connect(ctx.destination);
+ const now=ctx.currentTime+.04;
+ for(const [hz,delay,duration] of [[243,0,.82],[256,.94,.82],[243,1.98,1.7],[256,1.98,1.7]]){
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
+ osc.frequency.value=hz;
+ gain.gain.setValueAtTime(0,start);
+ gain.gain.linearRampToValueAtTime(.1,start+.035);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ osc.connect(gain).connect(bus);osc.start(start);osc.stop(start+duration);
+ }
+ cue.textContent='Playing 243 Hz, then 256 Hz, then both together.';
+ timer=setTimeout(()=>cue.textContent='First separately, then together.',3800);
+ }catch{cue.textContent='Audio unavailable. Try opening this page in Safari or Chrome.'}
+});
+})();
+</script></body>
 </html>

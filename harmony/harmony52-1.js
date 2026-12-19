@@ -3319,6 +3319,9 @@ function personalStory(events,duet,top,rose,total){
    moment=firstWord(who(first))+' gives you two notes '+noteShape(first)+'. The first time through, the second note '+(up(first)?'rises':'falls')+'. On its return, it goes the other way.'
    reflection='Try humming just the first note. See if you can still hear it in your head when the other one arrives.'
   }
+ }else if(natural&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&Math.abs(Math.log2(heard(last)[1]/heard(last)[0]))>Math.abs(Math.log2(heard(first)[1]/heard(first)[0]))+1e-8){
+  moment='Listen to the first '+(count-1)+' letters. You hear the same pair of notes '+times(count-1)+'. Then the '+last.c+' '+turn(last)+'.'
+  reflection='I rather like that little hesitation before the leap. I’d call this one “A Moment of Courage.”'
  }else if(count>2&&events.every((e,i)=>same(e,events[count-i-1]))&&!events.every(e=>same(e,first))){
   moment='Start at either end of '+(natural?'your name':'your sequence')+' and play the pairs one at a time. The same little tune is waiting for you in both directions.'
   reflection='I wonder how many times you’ve looked at those '+(natural?'letters':'numbers')+' without seeing the mirror.'
