@@ -438,8 +438,8 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 .hero .lead{margin-bottom:22px}
 .hero .roseHolder{width:min(100%,480px);margin:auto;text-align:center;min-width:0}
 .hero .orbit-link{display:block;line-height:0}.hero .orbit-link .drawing{max-width:none;margin:auto}
-.hero .love-note{font:italic 19px/1.4 Georgia,serif;color:var(--ink);margin:10px 0 0}
-.hero .love-note strong{color:#0062a5}
+.hero .love-note{font:italic 19px/1.4 Georgia,serif;color:var(--red);margin:10px 0 0}
+.hero .love-note strong{color:inherit}
 .hero .actions{column-gap:16px}
 #work .visual{width:min(100%,335px);min-height:0}
 #work .circle.three{background:#e8f5fb}
@@ -469,6 +469,22 @@ h1,h2,h3{color:var(--ink);font-weight:400}
 @keyframes orbitTurn{to{transform:rotate(360deg)}}
 @media(min-width:721px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px}}
 @media(max-width:720px){.hero h1{grid-column:1/-1}.hero h1 span{display:inline}.hero h1 span+span:before{content:" "}.hero .orbit-link{grid-area:3/1/4/-1;margin-top:18px}.hero .love-note{grid-row:4}.hero #roseControl{grid-row:5}}
+</style><style>
+body :is(header,footer,main section,main article,main .hero,.research-areas,.paper-summary,.guides,.guides a,.integers,.lab .eyebrow,.colophon,.footer-updates,.fold,.fold summary,.tile,.proof-row,.link-group,.link-list li,.jump a,.read-row,.newsletter-panel,.references,.summary-grid,.abstract-block,main th,main td,main table,#links,#publication,#work .paper-summary,#harmony-feature,#six-divisor-theorem,#hear-limma,#toggle-reader,#close-reader){border:0!important;box-shadow:none!important}
+body :is(main,footer,header) a:not(.monogram),body #roseControl,.integers button[aria-pressed=true]{text-decoration:none!important;border:0!important}
+body :is(main,footer,header) a:not(.monogram):is(:hover,:focus-visible),body #roseControl:is(:hover,:focus-visible){text-decoration:underline!important;text-underline-offset:4px}
+body :is(a,button,summary):focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.inquiry article{padding:0;min-height:0;background:none;display:block}
+.inquiry h2{margin:0 0 18px;text-wrap:balance}
+.inquiry h2 a::after{content:" →";color:var(--red);font-size:.57em;vertical-align:middle}
+.inquiry article p:last-child{margin-bottom:0}
+.inquiry{row-gap:36px}
+.lab article .eyebrow{padding-bottom:0}
+#work .paper-summary .guides{display:flex;flex-wrap:wrap;gap:0 32px;align-items:center}
+#work .paper-summary .guides a{width:auto}
+.integers button[aria-pressed=true]{font-weight:bold}
+main .textlink,main .story-link,main .guides a,main .lab article a,main .about a{color:var(--blue)}
+@media(max-width:760px){#work .paper-summary .guides{align-items:flex-start;flex-direction:column}}
 </style></head>
   <body>
 <header><div class="wrap nav"><a class="monogram" href="#top" aria-label="Zephyre Weatherford, top of page">ZW</a><nav class="nav-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="mathematical-research.html">Mathematical Research</a><details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="financial-astrology.html">Financial Astronomy</a><a href="the-edge-experiment.html">The Edge Experiment</a><a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a><a href="https://www.mycryptocalc.com/blog" target="_blank" rel="noopener noreferrer">MyCryptoCalc Blog &rarr;</a><a href="astrolabe-243.html">Astrolabe 243 · Coming Soon</a><a href="#book">Writing &amp; Books</a></div></details><a href="#about">About</a><a href="#links">Links</a></nav></div></header>
