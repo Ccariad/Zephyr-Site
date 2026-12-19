@@ -46,7 +46,6 @@ function scoreMotion(plan,pcm){
   add(resolution+[0,1,2.28][i]*beat,i,'closing');events.at(-1).pitch=pitch
  })
  events.sort((a,b)=>a.time-b.time)
- plan.roseTimes=null
  plan.motion=events
  // Energy in the preceding 20 ms, measured from the same PCM sent to the player.
  const block=480,env=new Float32Array(Math.ceil(pcm.length/block)+1)
@@ -329,167 +328,156 @@ function phraseLight(t){
  pearl.setAttribute('opacity',.28+.72*strength)
  pearl.firstElementChild.setAttribute('transform','scale('+(.95+1.12*strength)+')')
 }
-// Walk around each voice in the same direction as the pen leaves its petals.
-// The short connections are temporary. The original petals retain their SVG
-// order, so overlapping colors, the finished artwork and exports stay intact.
+// The pen follows one outline per pair of notes. Petals belonging to that
+// same pair echo the stroke in parallel, with no change to SVG stacking.
 function planBloom(paths){
  const list=paths.filter(s=>s.opal!=null)
  if(!box?.twoPass||!list.length)return
- const tau=2*Math.PI
- const start=Math.atan2(list[0].x-540,210-list[0].y)
- for(const s of list){
+ const layers=new Map(),slots=[]
+ for(const [order,s] of list.entries()){
+  s.order=order
   s.angle=Math.atan2(s.x-540,210-s.y)
-  s.turn=(tau+(start-s.angle))%tau
   s.radius=Math.hypot(s.x-540,s.y-210)
-  s.length=s.node.getTotalLength()
+  if(!layers.has(s.opal))layers.set(s.opal,[])
+  layers.get(s.opal).push(s)
  }
- // Travel by the score, keeping SVG stacking independent of pen order.
- const groups=new Map()
- for(const s of list){
-  if(!groups.has(s.opal))groups.set(s.opal,[])
-  groups.get(s.opal).push(s)
+ for(const q of box.performance){
+  if(q.answer)continue
+  if(slots.at(-1)?.time!==q.time)slots.push({time:q.time,items:[]})
+  const slot=slots.at(-1)
+  const answer=box.performance.find(r=>r.answer&&r.id===q.id&&r.stage===q.stage)
+  slot.turn=answer?.time??q.time+box.beat
+  const layer=layers.get(q.id)
+  // Alternate around the ring so each pass spreads out evenly.
+  slot.items.push(...layer.filter((s,i)=>i%2===Number(q.stage==='second')))
  }
- const slots=[]
- list.length=0
- for(const cue of box.performance){
-  if(cue.answer)continue
-  const layer=groups.get(cue.id)
-  const split=Math.ceil(layer.length/2)
-  const part=cue.stage==='second'?layer.slice(split):layer.slice(0,split)
-  if(slots.at(-1)?.time!==cue.time)slots.push({time:cue.time,index:list.length})
-  list.push(...part)
- }
-
- const svg=$('drawing'),ns=svg.namespaceURI
- const guide=document.createElementNS(ns,'g')
+ const svg=$('drawing'),guide=document.createElementNS(svg.namespaceURI,'g')
  guide.id='roseGuide'
  guide.setAttribute('fill','none')
  guide.setAttribute('pointer-events','none')
  guide.setAttribute('aria-hidden','true')
  svg.append(guide)
- const path=d=>{
-  const node=document.createElementNS(ns,'path')
-  node.setAttribute('d',d)
-  node.setAttribute('pathLength',1)
-  node.setAttribute('stroke-dasharray','1 1')
-  node.setAttribute('stroke-linecap','round')
-  node.setAttribute('visibility','hidden')
+ function path(d,width,color){
+  const node=document.createElementNS(svg.namespaceURI,'path')
+  for(const [k,v] of Object.entries({d,pathLength:1,'stroke-dasharray':'1 1','stroke-linecap':'round','stroke-width':width,stroke:color,visibility:'hidden'}))node.setAttribute(k,v)
   guide.append(node)
   return node
  }
- const tip=path('M0 0')
- tip.setAttribute('stroke-width',2.05)
- // Measure every outline and join in SVG units for a steady drawing speed.
- let distance=0
- list.forEach((s,i)=>{
-  s.order=i
-  s.begin=distance
-  distance+=s.length
-  s.closed=distance
-  const next=list[i+1]
-  if(next){
-   const delta=next.angle-s.angle
-   const sweep=Math.atan2(Math.sin(delta),Math.cos(delta))
-   const steps=Math.max(2,Math.ceil(Math.abs(sweep)*16))
-   const p=s.node.getPointAtLength(0)
-   let d='M'+p.x+' '+p.y
-   for(let j=1;j<=steps;j++){
-    const u=j/steps,a=s.angle+sweep*u
-    const r=s.radius+(next.radius-s.radius)*u*u*(3-2*u)
-    d+='L'+(540+r*Math.sin(a)).toFixed(2)+' '+(210-r*Math.cos(a)).toFixed(2)
+ // Minimize long sweeps between successive bases, including the reprise.
+ let prev=[]
+ for(const slot of slots){
+  const candidates=slot.items.filter(s=>s.v===slot.items[0].v)
+  const row=[]
+  for(const s of candidates){
+   let best={s,cost:prev.length?Infinity:0}
+   for(const p of prev){
+    const cost=p.cost+(p.s.x-s.x)**2+(p.s.y-s.y)**2
+    if(cost<best.cost)best={s,cost,back:p}
    }
-   s.join=path(d)
-   s.join.setAttribute('stroke',s.node.getAttribute('stroke'))
-   s.join.setAttribute('stroke-width',1.35)
-   distance+=s.join.getTotalLength()
+   row.push(best)
   }
-  s.end=distance
-  s.wash=Math.min(25,s.length*.18)
- })
- paths.rosePen={list,slots,tip,span:distance+list.at(-1).wash}
-}
-// Use distinct score attacks, counting simultaneous duet notes only once.
-function roseTimes(score){
- if(score.roseTimes)return score.roseTimes
- return score.roseTimes=[...new Set((score.motion||score.performance).map(e=>e.time))].sort((a,b)=>a-b)
-}
-// Only the rose uses the sustain after the final attack. Keep one continuous pen.
-function roseFinish(score){
- const times=roseTimes(score),first=times[0],last=times.at(-1)
- if(!Number.isFinite(score.end))return last
- return Math.max(last,Math.min(first+(last-first)/.85,score.end-.15*(score.stretch||1)))
-}
-// Each name pass has its own note-pair onsets. Simultaneous duet voices
-// share one window. The opening and final sustain extend the outer windows.
-function roseDistance(t,score,pen){
- const first=roseTimes(score)[0],end=roseFinish(score)
- if(t<first)return -1
- if(t>=end)return pen.span
- const i=Math.max(0,pen.slots.findLastIndex(q=>q.time<=t))
- const slot=pen.slots[i],next=pen.slots[i+1]
- const a=i?slot.time:first,b=next?.time??end
- const from=pen.list[slot.index].begin,to=next?pen.list[next.index].begin:pen.span
- const u=clamp((t-a)/(b-a))
- return from+(to-from)*(u+.012*Math.sin(4*Math.PI*u))
-}
-function roseFinal(t,score){
- const age=t-roseFinish(score)
- const glow=age>=0&&age<2.2?Math.exp(-age*2.2):0
- const g=$('melody')
- if(glow)g.style.filter='brightness('+(1+.33*glow)+') drop-shadow(0 0 '+(4*glow)+'px rgba(254,182,63,'+(.76*glow)+'))'
- else if(g.style.filter)g.style.removeProperty('filter')
-}
-// Color follows the pen, including while it travels to the next outline.
-function inkRose(pen,distance){
- const {list,tip}=pen,pearl=$('phrasePearl')
- let active=null
- for(const s of list){
-  const trace=clamp((distance-s.begin)/s.length)
-  const wash=distance>=s.closed+s.wash?1:clamp((distance-s.closed)/s.wash)
-  if(trace!==s.trace||wash!==s.washed){
-   s.trace=trace
-   s.washed=wash
-   s.node.style.opacity=trace?s.alpha:0
-   s.node.style.strokeDashoffset=1-trace
-   s.node.style.fillOpacity=Number(s.node.getAttribute('fill-opacity'))*wash*wash*(3-2*wash)
-  }
-  if(s.join){
-   const fade=clamp((distance-s.end)/s.wash)
-   const amount=s.end>s.closed?clamp((distance-s.closed)/(s.end-s.closed)):0
-   if(amount!==s.amount||fade!==s.fade){
-    s.amount=amount
-    s.fade=fade
-    s.join.setAttribute('visibility',amount>0&&fade<1?'visible':'hidden')
-    s.join.style.strokeDashoffset=1-amount
-    s.join.style.opacity=.84*(1-fade)
-   }
-  }
-  if(distance>=s.begin&&distance<s.end)active=s
+  prev=row
  }
- pen.active=active
- const s=active||list.at(-1)
- const drawing=active&&distance<s.closed
+ let pick=prev.reduce((a,b)=>a.cost<=b.cost?a:b)
+ for(let i=slots.length-1;i>=0;i--){slots[i].lead=pick.s;pick=pick.back}
+ function connect(s,next){
+  const delta=next.angle-s.angle
+  const arc=Math.atan2(Math.sin(delta),Math.cos(delta))
+  let d='M'+s.x+' '+s.y
+  const steps=Math.max(2,Math.ceil(Math.abs(arc)*24))
+  for(let i=1;i<=steps;i++){
+   const u=i/steps,a=s.angle+arc*u,r=s.radius+(next.radius-s.radius)*u*u*(3-2*u)
+   d+='L'+(540+r*Math.sin(a)).toFixed(2)+' '+(210-r*Math.cos(a)).toFixed(2)
+  }
+  return path(d,1.35,s.node.getAttribute('stroke'))
+ }
+ for(const [i,slot] of slots.entries()){
+  const s=slot.lead,next=slots[i+1]
+  slot.end=next?.time??box.resolution
+  slot.length=s.node.getTotalLength()
+  if(next){
+   slot.join=connect(s,next.lead)
+   slot.travel=slot.join.getTotalLength()
+  }
+  const back=slot.end-slot.turn
+  const move=Math.min(back*.51,back*(slot.travel||0)/(slot.length*.5+(slot.travel||0)))
+  slot.closed=slot.end-Math.max(move,Math.min(.16*box.stretch,back*.18))
+  slot.wash=Math.min(.23*box.stretch,back*.28)
+ }
+ const first=slots[0].lead,a=first.angle-1.65,r=first.radius
+ const intro=connect({...first,angle:a,x:540+r*Math.sin(a),y:210-r*Math.cos(a)},first)
+ paths.rosePen={list,slots,intro,tip:path('M0 0',2.05,'none')}
+}
+function inkRose(pen,t){
+ const {slots,tip,intro}=pen
+ const pearl=$('phrasePearl')
+ const i=slots.findLastIndex(slot=>slot.time<=t)
+ const active=slots[i],first=slots[0]
+ const start=box.motion?.[0]?.time??box.lead
+ const opening=i<0&&t>=start
+ const u=opening?clamp((t-start)/(first.time-start)):i<0?0:1
+ intro.setAttribute('visibility',opening?'visible':'hidden')
+ intro.style.strokeDashoffset=1-u
+ intro.style.opacity=.7*(1-u*u)
+ for(const slot of slots){
+  const f=t<slot.turn?.5*clamp((t-slot.time)/(slot.turn-slot.time)):
+   .5+.5*clamp((t-slot.turn)/(slot.closed-slot.turn))
+  const w=clamp((t-slot.closed)/slot.wash)
+  if(slot.trace!==f||slot.fill!==w){
+   slot.trace=f;slot.fill=w
+   for(const s of slot.items){
+    s.node.style.opacity=f?s.alpha:0
+    s.node.style.strokeDashoffset=1-f
+    s.node.style.fillOpacity=Number(s.node.getAttribute('fill-opacity'))*w*w*(3-2*w)
+    if(f>0&&w<1)s.node.style.strokeWidth=String(1.6*(1-w)+Number(s.node.getAttribute('stroke-width'))*w)
+    else s.node.style.removeProperty('stroke-width')
+   }
+  }
+  if(slot.join){
+   const amount=clamp((t-slot.closed)/(slot.end-slot.closed))
+   const fade=clamp((t-slot.end)/slot.wash)
+   if(slot.amount!==amount||slot.fade!==fade){
+    slot.amount=amount;slot.fade=fade
+    slot.join.setAttribute('visibility',amount>0&&fade<1?'visible':'hidden')
+    slot.join.style.strokeDashoffset=1-amount
+    slot.join.style.opacity=.75*(1-fade)
+   }
+  }
+ }
+ const live=active&&t<active.end
+ const s=live?active.lead:first.lead
+ pen.active=live?s:null
+ const drawing=live&&t<active.closed
  tip.setAttribute('visibility',drawing?'visible':'hidden')
  if(!pearl)return
- const visible=distance>=0&&distance<pen.span
- pearl.setAttribute('visibility',visible?'visible':'hidden')
- if(!visible)return
+ pearl.setAttribute('visibility',opening||live?'visible':'hidden')
+ if(!opening&&!live)return
  if(drawing){
   if(pen.current!==s){
    pen.current=s
    tip.setAttribute('d',s.outline)
    tip.setAttribute('stroke',s.node.getAttribute('stroke'))
   }
-  tip.style.strokeDashoffset=1-s.trace
+  tip.style.strokeDashoffset=1-active.trace
  }
- const p=drawing?s.node.getPointAtLength(distance-s.begin):
-  active?s.join.getPointAtLength(distance-s.closed):s.node.getPointAtLength(s.length)
+ const p=opening?intro.getPointAtLength(u*intro.getTotalLength()):
+  drawing?s.node.getPointAtLength(active.length*active.trace):
+  active.join?active.join.getPointAtLength(active.travel*active.amount):s.node.getPointAtLength(0)
  pearl.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.60)')
- pearl.setAttribute('opacity',active?1:1-s.washed)
+ pearl.setAttribute('opacity',opening?1:!active.join&&!drawing?1-active.fill:1)
  pearl.firstElementChild.removeAttribute('transform')
  pearl.children[1].setAttribute('fill','url(#opal'+s.opal+')')
  pearl.children[1].setAttribute('stroke','#fff')
  pearl.children[1].setAttribute('stroke-width','1.7')
+}
+function roseFinal(t,score){
+ const g=$('melody')
+ if(!Number.isFinite(t)||t<score.resolution){
+  if(g.style.filter)g.style.removeProperty('filter')
+  return
+ }
+ const glow=score.strength?.(t)||0
+ g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
 function reveal(t,withIntro=false){
  const pen=strokes.rosePen
@@ -503,8 +491,7 @@ function reveal(t,withIntro=false){
  if(t===Infinity)$('drawing').classList.add('finished')
  for(const v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
  if(pen){
-  const distance=roseDistance(t,box,pen)
-  inkRose(pen,distance)
+  inkRose(pen,t)
   roseFinal(t,box)
  }
  for(const s of strokes){
