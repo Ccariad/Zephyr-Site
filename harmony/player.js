@@ -397,26 +397,25 @@ function roseTimes(score){
  if(score.roseTimes)return score.roseTimes
  return score.roseTimes=[...new Set((score.motion||score.performance).map(e=>e.time))].sort((a,b)=>a-b)
 }
-// One recording contains both rounds. The second starts at the first
-// returning note. Keep the v52 opening pace and finish during the last sustain.
+// Only the rose uses the sustain after the final attack. Keep one continuous pen.
 function roseFinish(score){
- return score.end-.15*score.stretch
+ const times=roseTimes(score),first=times[0],last=times.at(-1)
+ if(!Number.isFinite(score.end))return last
+ return Math.max(last,Math.min(first+(last-first)/.85,score.end-.15*(score.stretch||1)))
 }
 function bloomPosition(t,score,total){
- const first=roseTimes(score)[0],end=roseFinish(score)
- if(t<=first)return 0
+ if(!Number.isFinite(t))return t
+ const times=roseTimes(score),last=times.at(-1),end=roseFinish(score)
+ if(t<=times[0])return 0
  if(t>=end)return total
- const slow=.90/(2*score.end-.15*score.stretch-first)
- const elapsed=t-first
- if(t<=score.coda)return total*slow*elapsed
- // Integrate a smooth change of speed over one beat. Position and speed
- // are continuous at both ends of the transition, even after a seek.
- const remaining=end-score.coda
- const ramp=Math.min(score.beat,remaining/2)
- const dt=t-score.coda,u=clamp(dt/ramp)
- const extraTime=dt>=ramp?dt-ramp/2:ramp*u*u*u*(1-u/2)
- const extraRate=(1-slow*(end-first))/(remaining-ramp/2)
- return total*clamp(slow*elapsed+extraRate*extraTime)
+ const i=times.findLastIndex(at=>at<=t)
+ const beat=(times[i+1]??end)-times[i]
+ const u=clamp((t-times[i])/beat)
+ const span=end-times[0],speedRatio=(last-times[0])/span
+ // Soften the per-note acceleration if the recording leaves less than 15% extra time.
+ const tau=2*Math.PI
+ const accent=Number.isFinite(score.end)?Math.max(0,(.85*(1+.028*tau)/speedRatio-1)/tau):.028
+ return total*(t-times[0]+beat*accent*Math.sin(tau*u))/span
 }
 function roseFinal(t,score){
  const age=t-roseFinish(score)
