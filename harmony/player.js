@@ -2476,6 +2476,7 @@ function switchTone(event){
  fitInstrument()
  prepareVoice(+$('voice').value)?.catch(()=>{})
  if(audition)return $('hearStudy').click()
+ if(event?.target===$('voice')&&$('stage').classList.contains('finale'))return startArtwork()
  if(event?.target===$('voice')&&!playing&&!pendingStart)return
 
  showSpeed(+($('tempo').value))
