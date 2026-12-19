@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="harmony-release" content="54"><title>Your Name in Numbers · Zephyre Weatherford</title><link rel="canonical" href="https://www.zephyreweatherford.com/harmony/"><meta name="description" content="Hear your name, a date or two names together as music. Watch your melody draw a rose, explore your reading and share your song.">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="harmony-release" content="55"><title>Your Name in Numbers · Zephyre Weatherford</title><link rel="canonical" href="https://www.zephyreweatherford.com/harmony/"><meta name="description" content="Hear your name, a date or two names together as music. Watch your melody draw a rose, explore your reading and share your song.">
 <style>:root{--ink:#132e49;--red:#9f202b;--rule:#bdb5a3;--paper:#f8f9fb}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -1446,7 +1446,57 @@ body #reading.folded #readingRight #quickComposer{margin:0}
   body #reading #listenTray .colorLine strong{font-size:15px}
  }
 }
-</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
+#orbitEnd,#opening55,#gift55{display:none}
+@media screen{
+body.waiting:not(:has(#received)) #opening55{display:block;font:italic clamp(17px,2vw,22px)/1.18 var(--book);color:#183e56;text-wrap:balance;margin:4px auto 12px;max-width:94%}
+body #gift55{display:block;text-align:center;margin:14px auto 0;max-width:660px;padding:15px 8px;border-block:1px solid #b99c696e}
+body #gift55 button,body #send .giftHeading{font:italic clamp(23px,3vw,30px)/1.2 var(--book);color:#971832;background:none;border:0;padding:0 3px;margin:0;min-height:40px}
+body #gift55 p{font:normal clamp(16px,1.8vw,19px)/1.35 var(--book);text-wrap:balance;margin:2px auto 0;color:#173756}
+body #gift55 button:hover{text-decoration:underline;text-underline-offset:5px}
+body #gift55 button:after{content:' ↗';font:18px Georgia}
+body #send .giftHeading{margin:0 0 10px;text-align:center}
+body #stage.finale #orbitEnd{display:block;order:-1;width:min(94vw,600px);margin:4px auto 0;text-align:center;color:#112f49}
+body #stage.finale #endTitle{font:italic clamp(26px,3.6vw,36px)/1.2 var(--book);color:#941735;overflow-wrap:anywhere;margin:0}
+body #stage.finale #endFacts{font:normal clamp(16px,2vw,20px)/1.45 var(--book);letter-spacing:.012em;margin:3px 0 12px}
+body #orbitEnd .endButtons{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,22px);border-top:1px solid #b99c696e;padding-top:9px}
+body #stage #orbitEnd button{min-height:44px;padding:0 2px;border:0;background:transparent;color:#113756;font:normal clamp(15px,4.25vw,20px) var(--book);white-space:nowrap}
+body #stage #orbitEnd #endGift{background:#9c1934;color:white;border-radius:30px;padding:0 clamp(10px,3vw,19px)}
+body #stage #orbitEnd #endRead{color:#941735;font-style:italic}
+body #stage #orbitEnd #endOptions{font-size:16px;color:#395670}
+body #stage #orbitEnd #endOptions:after{content:' ＋'}
+body #stage #orbitEnd #endOptions[aria-expanded=true]:after{content:' −'}
+body #stage #orbitEnd button:hover{text-decoration:underline;text-underline-offset:3px}
+body #stage.finale #letterMath,body #stage.finale:not(.expanded55) :is(#pairs,#echoBar),body #stage.finale:not(.expanded55)~.invitation,body:has(#stage.finale) #reading.folded .orbitHeader,body:has(#stage.finale) #share{display:none!important}
+body #stage.finale.expanded55~.invitation #play{display:none!important}
+body #stage.finale.expanded55~.invitation #entry .row{justify-content:center}
+body #stage.finale~.invitation #editName{font-size:17px}
+body main #reading #portrait .portraitWords p:only-of-type{grid-column:1;font-style:normal;color:#173756;margin-block:8px}
+body main #story{margin-top:18px}
+body #story #storyLove{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#971832;padding:0 4px;font:inherit}
+@media(prefers-reduced-motion:no-preference){
+ body #stage.finale #drawing.rose{animation:roseLight 1.4s ease-out 1}
+ body #stage.finale #endTitle,body #stage.finale #endFacts{animation:roseWords .6s ease-out 1}
+ @keyframes roseLight{0%,100%{filter:none}35%{filter:brightness(1.08) drop-shadow(0 0 6px #f5ba665e)}}
+ @keyframes roseWords{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+}
+@media screen{
+body #gift55 #giftStart{display:inline-flex;align-items:center;justify-content:center;font:normal 17px var(--book);color:#164769;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+body #gift55 button:after{content:none}
+body #gift55{border:0;margin-top:4px;padding-bottom:0}
+body #gift55 #makeGift{font-size:clamp(22px,3vw,30px)}
+body #stage.finale #endOptions{min-height:44px}
+body #stage.finale.expanded55~.invitation #entry.editing #play{display:inline-flex!important}
+}
+@media screen{
+ body #send #closeTune{position:absolute;top:2px;right:2px;width:44px;min-height:44px;border:0;background:transparent;color:#143d58;font:26px/1 Georgia;padding:0}
+ body #send .giftHeading{padding:0 18px;font-size:clamp(21px,3vw,26px)}
+ body #send .ways:not(:has(button:not([hidden]))){display:none}
+ body #send #feedback{font:normal 15px/1.35 var(--book);color:#365168}
+ body #send #mini svg.rose{height:min(27svh,285px)}
+ body #send #gift{max-width:58%}
+}
+</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button><button id="endRead">See my reading</button><button id="endGift" aria-haspopup="dialog">Share my Orbit</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry instrumentPanel views echoBar">Change name or settings</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><p id="opening55">Hidden inside your name is a melody, a flower and a little mathematics.</p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Enter a name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
@@ -1461,8 +1511,8 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Rose</option><option value="loops">Musical loops</option><option value="waves">Waves</option><option value="resonance">Resonance</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div></section>
-<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><article id="story"><div><div class="tag">A note from the author</div><h2>It began with 243</h2><em>Zephyre Weatherford</em></div><div><p>Try LOVE. Listen to the O, then watch the rose take shape.</p>
-<p>Can you hear the little step from E to F?</p>
+<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><aside id="gift55"><button type="button" id="makeGift">Give someone their name in music</button><p>Create a flower they can watch unfold and a melody they can hear.</p><button type="button" id="giftStart">Enter their name</button></aside><article id="story"><div><div class="tag">A note from the author</div><h2>It began with 243</h2><em>Zephyre Weatherford</em></div><div><p>I was studying a number when I discovered I could hear it.</p>
+<p>Then I wondered what your name might sound like.</p><p><button id="storyLove" data-example="LOVE">♪ Try LOVE</button> and listen for the O.</p>
 <details id="originStory" class="moreMusic"><summary>How it began</summary><p>I wanted to hear what 243 and 256 sounded like together.</p>
 <p>In this tuning, 243 vibrations a second give you E and 256 give you F. Thirteen more vibrations a second, one small step in the music. And there was my first rose, with thirteen petals.</p>
 <details><summary>The Patience of Numbers</summary>
@@ -1499,7 +1549,7 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 <p id="keyNotice" role="status"></p></section></div></div>
 
 <dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send this reading</h2><textarea aria-label="Your reading" id="written"></textarea><button type="button" id="showFullLetter" aria-pressed="false">Include all the numbers and symbols</button><div class="ways"><button id="textReading">Text</button><button id="waReading">WhatsApp</button><button id="emailReading">Email</button><button id="nativeSend">More…</button></div><button id="copyWritten">Copy message</button><button id="sendThis" hidden>Share music</button><button id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
-<dialog id="send"><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p><button id="closeTune">Close</button></dialog>
+<dialog id="send" aria-labelledby="giftHeading"><button type="button" id="closeTune" aria-label="Close gift" autofocus>×</button><h2 class="giftHeading" id="giftHeading">Give someone their name in music</h2><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p></dialog>
 <div class="skyAndStrings" id="skyHome"><section id="star" hidden aria-labelledby="starTitle"><h2 id="starTitle">Your closest musical match</h2><div id="starResult"></div></section>
 
 <section id="strings" aria-labelledby="stringsTitle" hidden>

@@ -343,7 +343,23 @@ function planBloom(paths){
   s.radius=Math.hypot(s.x-540,s.y-210)
   s.length=s.node.getTotalLength()
  }
- list.sort((a,b)=>a.v-b.v||a.turn-b.turn||a.radius-b.radius)
+ // Travel by the score, keeping SVG stacking independent of pen order.
+ const groups=new Map()
+ for(const s of list){
+  if(!groups.has(s.opal))groups.set(s.opal,[])
+  groups.get(s.opal).push(s)
+ }
+ const slots=[]
+ list.length=0
+ for(const cue of box.performance){
+  if(cue.answer)continue
+  const layer=groups.get(cue.id)
+  const split=Math.ceil(layer.length/2)
+  const part=cue.stage==='second'?layer.slice(split):layer.slice(0,split)
+  if(slots.at(-1)?.time!==cue.time)slots.push({time:cue.time,index:list.length})
+  list.push(...part)
+ }
+
  const svg=$('drawing'),ns=svg.namespaceURI
  const guide=document.createElementNS(ns,'g')
  guide.id='roseGuide'
@@ -390,7 +406,7 @@ function planBloom(paths){
   s.end=distance
   s.wash=Math.min(25,s.length*.18)
  })
- paths.rosePen={list,tip,span:distance+list.at(-1).wash}
+ paths.rosePen={list,slots,tip,span:distance+list.at(-1).wash}
 }
 // Use distinct score attacks, counting simultaneous duet notes only once.
 function roseTimes(score){
@@ -403,19 +419,18 @@ function roseFinish(score){
  if(!Number.isFinite(score.end))return last
  return Math.max(last,Math.min(first+(last-first)/.85,score.end-.15*(score.stretch||1)))
 }
-function bloomPosition(t,score,total){
- if(!Number.isFinite(t))return t
- const times=roseTimes(score),last=times.at(-1),end=roseFinish(score)
- if(t<=times[0])return 0
- if(t>=end)return total
- const i=times.findLastIndex(at=>at<=t)
- const beat=(times[i+1]??end)-times[i]
- const u=clamp((t-times[i])/beat)
- const span=end-times[0],speedRatio=(last-times[0])/span
- // Soften the per-note acceleration if the recording leaves less than 15% extra time.
- const tau=2*Math.PI
- const accent=Number.isFinite(score.end)?Math.max(0,(.85*(1+.028*tau)/speedRatio-1)/tau):.028
- return total*(t-times[0]+beat*accent*Math.sin(tau*u))/span
+// Each name pass has its own note-pair onsets. Simultaneous duet voices
+// share one window. The opening and final sustain extend the outer windows.
+function roseDistance(t,score,pen){
+ const first=roseTimes(score)[0],end=roseFinish(score)
+ if(t<first)return -1
+ if(t>=end)return pen.span
+ const i=Math.max(0,pen.slots.findLastIndex(q=>q.time<=t))
+ const slot=pen.slots[i],next=pen.slots[i+1]
+ const a=i?slot.time:first,b=next?.time??end
+ const from=pen.list[slot.index].begin,to=next?pen.list[next.index].begin:pen.span
+ const u=clamp((t-a)/(b-a))
+ return from+(to-from)*(u+.012*Math.sin(4*Math.PI*u))
 }
 function roseFinal(t,score){
  const age=t-roseFinish(score)
@@ -451,6 +466,7 @@ function inkRose(pen,distance){
   }
   if(distance>=s.begin&&distance<s.end)active=s
  }
+ pen.active=active
  const s=active||list.at(-1)
  const drawing=active&&distance<s.closed
  tip.setAttribute('visibility',drawing?'visible':'hidden')
@@ -487,7 +503,7 @@ function reveal(t,withIntro=false){
  if(t===Infinity)$('drawing').classList.add('finished')
  for(const v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
  if(pen){
-  const distance=t<roseTimes(box)[0]?-1:bloomPosition(t,box,pen.span)
+  const distance=roseDistance(t,box,pen)
   inkRose(pen,distance)
   roseFinal(t,box)
  }
@@ -1292,6 +1308,10 @@ function readingJump(){
   const open=link.getAttribute('aria-expanded')!=='true';readingOpen49=open
   const y=link.getBoundingClientRect().top
   toggle(open)
+  if(!open&&$('stage').classList.contains('finale')){
+   $('endRead').focus({preventScroll:true})
+   $('stage').scrollIntoView({block:'start',behavior:'instant'})
+  }
   if(open&&(y<0||y>innerHeight*.32))tools.scrollIntoView({block:'start',behavior:'instant'})
  }
  tools.append(link)
@@ -1311,6 +1331,44 @@ function waitForPlay(){
  $('letterMath').replaceChildren();$('drawing').replaceChildren();$('pairs').replaceChildren();$('breakdown').replaceChildren();$('score').replaceChildren();$('tally').textContent=''
  $('plate').textContent='';$('caption').textContent='';illuminate=null;strokes=[]
 }
+function showOrbitEnd(){
+ const n=seq.length,count=seq.reduce((sum,e)=>sum+petals[e.k],0)
+ const letters=seq.every(e=>/^[a-z]$/i.test(e.c))
+ const title=$('greeting').textContent
+ $('first').placeholder='Enter a name, date or number'
+ $('endTitle').textContent=title
+ const small=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve']
+ const amount=(i,noun)=>(small[i]||i)+' '+noun+(i===1?'':'s')
+ const facts=[amount(n,letters?'letter':'note pair')]
+ if(letters)facts.push(amount(n*2,'note'))
+ if(strokes.rosePen)facts.push(amount(count,'petal'))
+ else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
+ $('endFacts').textContent=facts.join(' · ')
+ $('endGift').disabled=!latestFile
+ $('endOptions').setAttribute('aria-expanded','false')
+ $('stage').classList.remove('expanded55')
+ $('stage').classList.add('finale')
+}
+$('endPlay').onclick=()=>toggle()
+$('endGift').onclick=()=>openTuneShare(false)
+$('endOptions').onclick=()=>{
+ const open=$('stage').classList.toggle('expanded55')
+ $('endOptions').setAttribute('aria-expanded',String(open))
+}
+$('endRead').onclick=()=>{
+ const link=$('jumpReading')
+ if(!link)return
+ if(link.getAttribute('aria-expanded')!=='true')link.click()
+ $('reading').scrollIntoView({block:'start',behavior:'instant'})
+ link.focus({preventScroll:true})
+}
+$('makeGift').onclick=$('giftStart').onclick=()=>{
+ if(incoming||!document.body.classList.contains('waiting'))resetPlayer()
+ $('first').placeholder='Enter their name'
+ $('first').focus()
+ $('first').select()
+}
+
 function complete(){
  reveal(Infinity);stop();$('play').textContent='Replay';$('caption').textContent=''
  if($('hear'))$('hear').textContent='♪ Replay'
@@ -1335,7 +1393,7 @@ function complete(){
  if(heading&&!$('reading').hidden){
   $('position').textContent=box?.idea?.caption||heading.textContent
   $('position').classList.add('revealed')
-  $('reading').classList.add('unveiled');$('stage').classList.add('finale')
+  $('reading').classList.add('unveiled');showOrbitEnd()
  }
 }
 function release(){
@@ -2462,6 +2520,13 @@ for(let v of [0,1]){
  showCalculation(seq[e.id])
  $('pair'+e.id).style.setProperty('--lit',inkFor(e));$('pair'+e.id).classList.add('active');words.push(direct()?box.keys[e.keyIndex].f+' Hz':(e.answer?(Number($('tone').value)===9?'Piano answers ':'Reply ' ):e.c+' plays ')+notes[e.k]);$('key'+e.id).classList.add('on')
 }
+const owner=strokes.rosePen?.active?.opal
+if(owner!=null){
+ const item=$('pair'+owner)
+ item.style.setProperty('--lit',inkFor(seq[owner]))
+ item.classList.add('active')
+ showCalculation(seq[owner])
+}
 if(box?.anchors?.length&&t>=box.coda)words=['Both tones together']
 let msg=words.join('     +     ')||(box?(t<box.cues[0].time?'Introduction':t>=box.coda?(Number($('tone').value)>=7?'Last letters':'Final chords'):'♪'):'·')
 if($('caption').textContent!==$('position').textContent)$('caption').textContent=$('position').textContent
@@ -2736,7 +2801,7 @@ $('share').onclick=()=>openTuneShare(false)
 function openTuneShare(fromReading){
  if(!latestFile)return
  if(fromReading&&player&&!lab){if(!paused)pauseNow()}
- else {stop();reveal(Infinity)}
+ else if(player){stop();reveal(Infinity)}
  $('feedback').textContent='Anyone with the link can see the optional dedication.'
  editedNote=false
  $('gift').value=orbitName()
@@ -2744,8 +2809,13 @@ function openTuneShare(fromReading){
  $('textTune').hidden=$('waTune').hidden=!publicPage
  $('linkTune').textContent=navigator.share?'More…':'Copy link'
  previewGift();$('mail').hidden=!publicPage
- const mini=$('drawing').cloneNode(true);mini.removeAttribute('id');mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
- $('description').textContent=$('tone').selectedOptions[0].text
+ const mini=$('drawing').cloneNode(true);mini.removeAttribute('id');
+ for(const node of mini.querySelectorAll('#roseGuide,#phrasePearl'))node.remove()
+ if(strokes.rosePen)for(const path of mini.querySelectorAll('#melody path[pathLength]')){
+  path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
+ }
+ mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
+ $('description').textContent=$('voice').selectedOptions[0].text
  previewURL=URL.createObjectURL(latestFile)
  $('sample').src=$('saveTune').href=previewURL
  $('linkTune').hidden=!publicPage
@@ -3348,7 +3418,25 @@ function personalStory(events,duet,top,rose,total){
  const day=!incoming&&!!($('dateInput').value||/\d[./-]\d/.test(entryText()))
  if(day&&!duet&&natural)reflection+=' The date you chose sets the rhythm.'
  if(day&&!natural&&!duet)reflection='I used the month and day for the notes. You’re the only one who knows what was happening while the calendar was quietly writing music.'
- return {title,moment,reflection}
+ const tiny=events.filter(e=>e.k===2)
+ const name=natural&&orbitName()
+ if(rose&&!duet&&natural&&tiny.length===1&&count>1){
+  const letter=tiny[0].c
+  const step=up(tiny[0])?'E to F':'F to E'
+  moment=(letters==='LOVE'?'The O in LOVE':(name?name+', the ':'The ')+letter)+' barely moves from '+step+', yet it draws 13 of your '+total+' petals.'
+ }else if(rose&&!duet&&natural&&tiny.length>1&&tiny.every(e=>e.c===tiny[0].c)){
+  moment='Each '+tiny[0].c+' moves just one small step from '+(up(tiny[0])?'E to F':'F to E')+'. Together they draw '+(13*tiny.length)+' of your '+total+' petals.'
+ }else if(count===1){
+  moment=tiny.length?(up(first)?'E takes one small step up to F.':'F takes one small step down to E.')+(rose?' That step draws all 13 petals.':' Listen for it in reverse the second time.'):'Your two notes are '+noteShape(first)+'. Listen for them in reverse the second time.'
+ }else if(natural&&!duet&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&!same(first,last)){
+  moment='After '+(count-1)+' letters singing the same two notes, the '+last.c+' '+turn(last)+'.'+(petals[last.k]===2?' I’d call that “A Moment of Courage.”':'')
+ }else if(!duet&&natural&&repeated&&moment.length>125){
+  moment='Listen for the '+repeated.c+' in your name. It '+turn(repeated)+' each time it returns in the first round.'
+ }else if(day&&!natural&&!duet){
+  moment='Your month and day supply the notes. Listen for the pairs to turn around in the second round.'
+ }
+ const sentences=moment.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[moment]
+ return {title,moment:sentences.slice(0,2).join('').trim(),reflection:''}
 }
 function foldSection(label,id){
  const section=document.createElement('details')
@@ -3369,7 +3457,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  const words=document.createElement('div')
  words.className='portraitWords'
  words.append(title)
- for(const phrase of [story.moment,story.reflection]){
+ for(const phrase of [story.moment,story.reflection].filter(Boolean)){
   const line=document.createElement('p');line.textContent=phrase;words.append(line)
  }
  portrait.append(words)
@@ -3411,7 +3499,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  const original=field.value
  const salutation=duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
  const basic=[salutation,story.moment,story.reflection,replayLine].filter(Boolean).join('\n\n')
- const options=[basic,original.replace('\n\n','\n\n'+story.moment+'\n\n'+story.reflection+'\n\n')]
+ const options=[basic,original.replace('\n\n','\n\n'+story.moment+'\n\n')]
  let mode=0
  field.value=options[0]
  button.textContent='Include all the numbers and symbols'
