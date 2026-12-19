@@ -395,13 +395,9 @@ function planBloom(paths){
   const s=slot.lead,next=slots[i+1]
   slot.end=next?.time??box.resolution
   slot.length=s.node.getTotalLength()
-  if(next){
-   slot.join=connect(s,next.lead)
-   slot.travel=slot.join.getTotalLength()
-  }
+  // Give each half of the petal a full note. Hold through phrase breaks.
   const back=slot.end-slot.turn
-  const move=Math.min(back*.51,back*(slot.travel||0)/(slot.length*.5+(slot.travel||0)))
-  slot.closed=slot.end-Math.max(move,Math.min(.16*box.stretch,back*.18))
+  slot.closed=slot.turn+Math.min(back,slot.turn-slot.time)
   slot.wash=Math.min(.23*box.stretch,back*.28)
  }
  const first=slots[0].lead,a=first.angle-1.65,r=first.radius
@@ -420,7 +416,7 @@ function inkRose(pen,t){
  intro.style.strokeDashoffset=1-u
  intro.style.opacity=.7*(1-u*u)
  for(const slot of slots){
-  const f=t<slot.turn?.5*clamp((t-slot.time)/(slot.turn-slot.time)):
+  const f=t<slot.turn ? .5*clamp((t-slot.time)/(slot.turn-slot.time)):
    .5+.5*clamp((t-slot.turn)/(slot.closed-slot.turn))
   const w=clamp((t-slot.closed)/slot.wash)
   if(slot.trace!==f||slot.fill!==w){
@@ -431,16 +427,6 @@ function inkRose(pen,t){
     s.node.style.fillOpacity=Number(s.node.getAttribute('fill-opacity'))*w*w*(3-2*w)
     if(f>0&&w<1)s.node.style.strokeWidth=String(1.6*(1-w)+Number(s.node.getAttribute('stroke-width'))*w)
     else s.node.style.removeProperty('stroke-width')
-   }
-  }
-  if(slot.join){
-   const amount=clamp((t-slot.closed)/(slot.end-slot.closed))
-   const fade=clamp((t-slot.end)/slot.wash)
-   if(slot.amount!==amount||slot.fade!==fade){
-    slot.amount=amount;slot.fade=fade
-    slot.join.setAttribute('visibility',amount>0&&fade<1?'visible':'hidden')
-    slot.join.style.strokeDashoffset=1-amount
-    slot.join.style.opacity=.75*(1-fade)
    }
   }
  }
@@ -461,10 +447,11 @@ function inkRose(pen,t){
   tip.style.strokeDashoffset=1-active.trace
  }
  const p=opening?intro.getPointAtLength(u*intro.getTotalLength()):
-  drawing?s.node.getPointAtLength(active.length*active.trace):
-  active.join?active.join.getPointAtLength(active.travel*active.amount):s.node.getPointAtLength(0)
+  s.node.getPointAtLength(active.length*active.trace)
  pearl.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.60)')
- pearl.setAttribute('opacity',opening?1:!active.join&&!drawing?1-active.fill:1)
+ // Soften the handoff at the base without moving the second-note tip.
+ const fade=opening?1:Math.min(i===0?1:clamp(active.trace*10),clamp((1-active.trace)*10))
+ pearl.setAttribute('opacity',fade*fade*(3-2*fade))
  pearl.firstElementChild.removeAttribute('transform')
  pearl.children[1].setAttribute('fill','url(#opal'+s.opal+')')
  pearl.children[1].setAttribute('stroke','#fff')
@@ -975,7 +962,7 @@ showCalculation(events[0])
 $('pairs').innerHTML=[0,1].map(v=>{
  const part=events.filter(e=>e.v===v)
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
- return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
+ return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
 $('caption').textContent=incoming?'Play the tune or make your own.':''
 }
@@ -983,6 +970,8 @@ function showCalculation(e){
  const target=$('letterMath')
  if(!e||!catalog[e.source]){target.textContent='';return}
  const text=e.c+'  ·  '+calculation(e)
+ const color=$('pattern').value==='music'?inkFor(e):''
+ if(target.dataset.ink!==color){target.style.color=color;target.dataset.ink=color}
  if(target.textContent!==text)target.textContent=text
 }
 $('pairs').addEventListener('click',event=>{
