@@ -1183,11 +1183,12 @@ function dressRose(events,tones){
 function quickOpen(){return $('keysLink').getAttribute('aria-expanded')==='true'}
 $('keysLink').onclick=()=>{
  const open=!quickOpen()
+ if(open&&!$('numberKeys').classList.contains('alphabet'))$('toggleKeys').click()
  $('keysLink').setAttribute('aria-expanded',String(open))
  $('composer').hidden=!open
 }
 function parkSections(){
- $('readingMenu').append($('quickComposer'))
+ $('originStory').before($('quickComposer'))
  $('skyHome').append($('star'),$('strings'))
 }
 function resetExplanation(){
@@ -3476,7 +3477,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  $('reading').append(tray)
  const strings=foldSection('A little Pythagorean history','historyNotes')
  strings.append($('strings'));right.append(strings)
- $('readingMenu').prepend($('quickComposer'))
+ $('originStory').before($('quickComposer'))
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
   const viewInfo=$('viewStory')
   if(viewInfo)viewInfo.append(original)
@@ -3994,7 +3995,7 @@ function reading(events){
  left.className=right.className='skyAndStrings'
  if(!rose)left.append(leadSection)
  left.append(petalSection,range)
- right.append($('star'),$('quickComposer'),$('strings'))
+ right.append($('star'),$('strings'))
  panel.append(left,right)
 
  personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine})
@@ -4353,7 +4354,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
 ;(()=>{
  const makePair=([n,m])=>({n,m,hz:[n,m],up:m>n,sign:m>n?'↑':'↓'})
  const choices=tunes.slice(0,5).map(t=>[makePair(t)])
- let score=[],current=null,letters=false
+ let score=[],current=null,letters=true
  const notice=$('keyNotice')
  const explain=q=>(q.letter?q.letter+' · ':'')+q.n+' Hz'+(q.up?' rises to ':' falls to ')+q.m+' Hz.'
  function play(btn,notes,beat=false){
@@ -4444,3 +4445,15 @@ if(!/^#t[1234]-/.test(location.hash)){
   if(e.key==='Escape'&&!panel.hidden){show(false);trigger.focus()}
  })
 })()
+
+;(()=>{
+ const btn=$('move243'),listen=$('hearStudy')
+ btn.onclick=()=>listen.click()
+ new MutationObserver(()=>{
+  const active=listen.textContent!=='Listen'
+  btn.textContent=(active?'Stop':'♪')+' Movement 243'
+  btn.setAttribute('aria-pressed',String(active))
+ }).observe(listen,{childList:true})
+})()
+
+$('originStory').before($('quickComposer'))
