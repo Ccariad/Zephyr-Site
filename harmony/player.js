@@ -1,5 +1,6 @@
+let legacyBowl=false
 let composerMix=false
-function choiceId(){return composerMix?'17':$('instrumentStyle').value}
+function choiceId(){return legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
 let classicRose=false
 let oldArrangement=false
 
@@ -207,9 +208,42 @@ function continuousArt(svg,plan,waves,events){
  const wavePaths=el('g',{},active)
  const waveRect=el('rect',{x:30,y:0,width:0,height:420},el('clipPath',{id:'waveWindow'}))
  wavePaths.setAttribute('clip-path','url(#waveWindow)')
+ const attacks=(plan.events||[]).slice().sort((a,b)=>a.time-b.time)
+ const echoes=[{color:'#147675',sx:-.77,sy:.76,phase:0},{color:'#a33255',sx:.57,sy:-.61,phase:1}]
+ const markers=echoes.map(({color})=>el('circle',{r:6,stroke:'#fff','stroke-width':2,fill:color,visibility:'hidden'},active))
+ if(!waves){
+  for(const part of parts){
+   part.echoes=echoes.map(({color,sx,sy})=>{
+    const transform='translate(540 210) scale('+sx+' '+sy+') translate(-540 -210)'
+    const node=el('path',{d:part.p.node.getAttribute('d'),transform,stroke:color,'stroke-width':3.1,fill:'none',pathLength:1,'stroke-dasharray':'1 1','stroke-linecap':'round'},group)
+    return {node,alpha:.74}
+   })
+  }
+ }
+ const sparks=[]
+ function accents(t,points){
+  let used=0
+  if(Number.isFinite(t))for(let n=attacks.findLastIndex(a=>a.time<=t);n>=0;n--){
+   const a=attacks[n],age=t-a.time
+   if(age>.34)break
+   const lane=a.f<205?1:a.f>340?2:0
+   const life=Math.min(.34,Math.max(.095,a.d*.4))
+   if(age>=life)continue
+   const u=age/life
+   const [px,py,color]=points[lane]
+   const ring=sparks[used]??(sparks[used]=el('circle',{fill:'none','stroke-width':2.4},active))
+   ring.setAttribute('cx',px);ring.setAttribute('cy',py)
+   ring.setAttribute('stroke',color)
+   ring.setAttribute('r',5+u*(11+12*a.level))
+   ring.style.opacity=.92*(1-u)**2
+   used++
+  }
+  for(let i=used;i<sparks.length;i++)sparks[i].style.opacity=0
+ }
  let slots=[],built=null
  function build(marks){
   built=marks;slots=[]
+  if(waves&&attacks.length&&marks[0]?.time>attacks[0].time)marks=[{...marks[0],time:attacks[0].time},...marks.slice(1)]
   for(const m of marks){
    if(slots.length&&Math.abs(slots.at(-1).time-m.time)<.00001){slots.at(-1).notes.push(m);continue}
    slots.push({time:m.time,notes:[m]})
@@ -219,6 +253,35 @@ function continuousArt(svg,plan,waves,events){
   const start=slots[0].time,stop=Math.max(end,slots.at(-1).time+plan.beat)
   const voices=[...new Set(events.map(e=>e.v))]
   wavePaths.replaceChildren()
+  // Sample the score once. Smaller ripples begin exactly at each note onset.
+  if(waves){
+   const N=Math.min(6200,Math.max(1300,Math.ceil((stop-start)*90)))
+   const paths=echoes.map(()=>new Float32Array(N+1))
+   for(const a of attacks){
+    const lane=a.f<245?0:1
+    const span=Math.min(.78,Math.max(.17,a.d*.42))
+    const index=(a.time-start)*N/(stop-start)
+    for(let r=Math.max(0,Math.ceil(index));r<=N;r++){
+     const age=(r-index)*(stop-start)/N
+     if(age>span)break
+     const u=age/span
+     paths[lane][r]+=(.35+a.level)*Math.sin(u*Math.PI*(lane?3:2))*Math.exp(-u*2.8)
+    }
+   }
+   echoes.forEach((line,j)=>{
+    const data=paths[j],side=j?1:-1
+    for(let r=0;r<=N;r++){
+     const u=r/N,a=u*Math.PI*2
+     data[r]=210+side*(66+35*Math.sin(2*a+j)+23*Math.sin(a*4+.5*j))+52*Math.tanh(2*data[r])
+    }
+    line.y=x=>{
+     const q=clamp((x-42)/996)*N,i=Math.floor(q)
+     return data[i]+((data[i+1]??data[i])-data[i])*(q-i)
+    }
+    const d='M'+Array.from(data,(v,i)=>(42+996*i/N).toFixed(2)+' '+v.toFixed(2)).join('L')
+    for(const [width,opacity] of [[10,.085],[2.8,.92]])el('path',{d,fill:'none',stroke:line.color,'stroke-width':width,opacity},wavePaths)
+   })
+  }
   parts.forEach(part=>part.at=Infinity)
   slots.forEach((slot,i)=>{
    slot.until=slots[i+1]?.time??stop
@@ -226,7 +289,7 @@ function continuousArt(svg,plan,waves,events){
    slot.w=996*(slot.until-slot.time)/(stop-start)
    const m=slot.notes[0]
    if(!waves){
-    const hits=parts.filter(part=>Math.abs(part.p.start-(m.time-(m.stage==='second'?plan.coda-plan.opening:0)))<.0001)
+    const hits=parts.filter(part=>Math.abs(part.p.start-((i===0?built[0].time:m.time)-(m.stage==='second'?plan.coda-plan.opening:0)))<.0001)
     slot.parts=hits.length?hits:[parts[i%parts.length]]
     slot.parts.forEach(part=>part.at=Math.min(part.at,i))
     return
@@ -259,11 +322,11 @@ function continuousArt(svg,plan,waves,events){
     const hue=jewelEdge(e)
     const pathAt=(u,k)=>(slot.x+slot.w*u).toFixed(3)+' '+point(u,k).toFixed(2)
     const strand=k=>Array.from({length:31},(_,n)=>pathAt(n/30,k))
-    const lines=slots.length>84?4:8
+    const lines=slots.length>84?2:4
     for(let w=-lines;w<lines;w++){
      const k=w/lines
      const ribbon=[...strand(k),...strand(k+1/lines).reverse()]
-     el('path',{d:'M'+ribbon.join('L')+'Z',fill:jewel(e),opacity:.12+.18*(1-Math.abs(k))},wavePaths)
+     el('path',{d:'M'+ribbon.join('L')+'Z',fill:jewel(e),opacity:.07+.11*(1-Math.abs(k))},wavePaths)
      if(w)el('path',{d:'M'+strand(k).join('L'),fill:'none',stroke:w===-lines?'#a17843':jewelEdge(e),'stroke-width':w===-lines?1.4:.9,opacity:w===-lines?.8:.48},wavePaths)
     }
     el('path',{d:'M'+strand(1).join('L'),fill:'none',stroke:hue,'stroke-width':1.3,opacity:.76},wavePaths)
@@ -294,7 +357,7 @@ function continuousArt(svg,plan,waves,events){
   }else{
    for(const part of parts){
     const u=finished||i>part.at?1:i===part.at?f:0
-    for(const item of [part.p,part.parallel]){
+    for(const item of [part.p,part.parallel,...part.echoes]){
      if(!item||item.last===u)continue
      item.last=u
      item.node.style.opacity=u?(item.alpha??1):0
@@ -313,6 +376,21 @@ function continuousArt(svg,plan,waves,events){
     tracer.style.strokeDashoffset=(i%2?-1:1)*(1-f)
    }
   }
+  const points=[[x,y,col]]
+  echoes.forEach(({color,sx,sy,y:ordinate},j)=>{
+   const marker=markers[j]
+   marker.setAttribute('visibility',slot&&!finished?'visible':'hidden')
+   if(!slot||finished)return
+   const px=waves?x:540+sx*(x-540),py=waves?ordinate(x):210+sy*(y-210)
+   marker.setAttribute('cx',px);marker.setAttribute('cy',py)
+   points.push([px,py,color])
+  })
+  if(!waves&&i<0&&attacks.length&&t>=attacks[0].time){
+   const p=parts[0].p.node.getPointAtLength(0)
+   points[0]=[p.x,p.y,col]
+   for(const a of echoes)points.push([540+a.sx*(p.x-540),210+a.sy*(p.y-210),a.color])
+  }
+  accents(points.length===3&&!finished?t:Infinity,points)
   pen.setAttribute('visibility',slot&&!finished?'visible':'hidden')
   if(!slot||finished)return
   pen.setAttribute('opacity',1)
@@ -2271,7 +2349,7 @@ function tuningFork(mix,rate,at,f,len,g){
 // 16 kHz mono PCM. Decode the closest recorded pitch only when needed.
 const loads=new Map()
 function loadSound(mode){
- if(![2,3,20,23,24,25].includes(mode)||recorded.has(mode))return null
+ if(![2,3,20,23,24,25,29,30,31].includes(mode)||recorded.has(mode))return null
  if(!loads.has(mode))loads.set(mode,fetch('/harmony/samples-'+mode+'.json').then(r=>{
   if(!r.ok)throw Error('Tap Play again to load the instrument.')
   return r.json()
@@ -2655,7 +2733,7 @@ function renderComposer(out,rate,plan){
    v=src;cache.set(id,v)
   }
   const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
-  const attack=Math.min(rate*(k===3?.18:k===2?.09:k===23?.018:k===24?.03:.006),len*.46),fade=Math.min(rate*(k===3?.78:.92),len*.46)
+  const attack=Math.min(rate*(k===3?.18:k===2?.09:k===23?.018:k===24?.03:k>=29?.035:.006),len*.46),fade=Math.min(rate*(k===3?.78:.92),len*.46)
   for(let i=0;i<len;i++){
    let y
    if(k===-1){
@@ -3273,6 +3351,7 @@ function startArtwork(){
  })
 }
 function setInstrument(){
+ legacyBowl=false
  const value=$('instrumentStyle').value
  $('voice').value=value==='17'?'0':value
  fitInstrument()
@@ -3330,7 +3409,7 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
 new MutationObserver(choiceButtons).observe($('hearStudy'),{childList:true})
 $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
-function resetPlayer(){composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+function resetPlayer(){legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
@@ -3345,7 +3424,7 @@ function forgetTune(){
  if($('send').open)$('send').close()
 }
 function encodeTune(){
- const flags=2*Number($('pattern').value==='resonance')+16*[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value)+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
+ const flags=2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -3375,13 +3454,14 @@ function readTune(hash){
  if(!oldArrangement){
   if((packedFlags>>4)>7)throw Error()
   $('composerStyle').value=String(packedFlags>>4)
-  composerMix=![0,3,13,23].includes(instrument)
-  if(!composerMix)$('instrumentStyle').value=String(instrument)
+  legacyBowl=instrument===13
+  composerMix=![0,3,2,13,23,24,29,30,31].includes(instrument)
+  if(!composerMix&&!legacyBowl)$('instrumentStyle').value=String(instrument)
  }else{
   $('composerStyle').disabled=true; $('composerStyle').add(new Option('Original','original',false,true))
   if(voice&&!$('voice').querySelector('option[value="'+voice+'"]'))$('voice').add(new Option('Original',voice))
  }
- $('voice').value=String([0,2,3,5,11,14,15,20,23,24,25,13,27,28].includes(instrument)?instrument:oldArrangement?voice:0)
+ $('voice').value=String([0,2,3,5,11,14,15,20,23,24,25,13,27,28,29,30,31].includes(instrument)?instrument:oldArrangement?voice:0)
  if(!$('voice').value)$('voice').value='0'
  if(!$('tone').value)$('tone').value='17'
  tune()
@@ -3465,7 +3545,7 @@ function openTuneShare(fromReading){
   path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
  }
  mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
- $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text+(choiceId()==='17'?'':' · '+$('instrumentStyle').selectedOptions[0].text)
+ $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text+(choiceId()==='17'||legacyBowl?'':' · '+$('instrumentStyle').selectedOptions[0].text)
  previewURL=URL.createObjectURL(latestFile)
  $('sample').src=$('saveTune').href=previewURL
  $('linkTune').hidden=!publicPage
