@@ -57,7 +57,7 @@ $('hearStudy').onclick=async()=>{
  let flower
  function followStudy(){
   if(sample!==handle)return
-  flower.paint(clip.currentTime)
+  flower.paint(clip.currentTime,clip.duration)
   anim=requestAnimationFrame(followStudy)
  }
  const clip=new Audio()
