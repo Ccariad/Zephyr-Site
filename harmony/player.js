@@ -340,6 +340,26 @@ function roseAccent(now,onset,life){
  if(!(age>0&&age<1))return 0
  return Math.sin(Math.PI*age)*Math.exp(-3*age)*2.94
 }
+// Integrate a short acceleration at each piano attack, then glide into the next.
+function strokeClock(start,end,accents){
+ const ticks=80,dist=new Float64Array(ticks+1)
+ const taps=accents.filter(p=>p.time>start&&p.time<end)
+ for(let j=1;j<=ticks;j++){
+  const u=(j-.5)/ticks,t=start+u*(end-start)
+  let speed=.58+.35*Math.sin(Math.PI*u)
+  for(const a of taps){
+   const age=(t-a.time)/Math.min(.125,.21*(end-start))
+   speed+=Math.min(1,a.level*3)*Math.exp(-((age-.45)**2))
+  }
+  dist[j]=dist[j-1]+speed
+ }
+ return u=>{
+  if(u<=0||u>=1)return u
+  const i=Math.floor(u*ticks),x=u*ticks-i
+  const p=(dist[i]*(1-x)+dist[i+1]*x)/dist[ticks]
+  return p+.52*(p*p*(3-2*p)-p)
+ }
+}
 function planBloom(paths){
  const list=paths.filter(s=>s.opal!=null)
  if(!box?.twoPass||!list.length)return
@@ -422,10 +442,10 @@ function planBloom(paths){
   for(const slot of slots){
    const {time,turn,end,lead}=slot
    const duration=end-time
-   slot.closed=end-Math.min((end-turn)*.21,.26*box.stretch)
+   slot.closed=end-Math.min((end-turn)*.34,(.15+Math.min(.36,(slot.travel||0)/510))*box.stretch)
    slot.wash=Math.min((end-slot.closed)*.96,.19*box.stretch)
-   slot.life=Math.min([.34,.60,.46,.40][style]*box.stretch,.44*duration)
-   slot.gain=[1.12,.74,.96,.84][style]
+   slot.life=Math.min([.34,.60,.46,.40,.47,.52,.32,.49][style]*box.stretch,.44*duration)
+   slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91][style]
    slot.accents=[]
    for(const note of strikes){
     if(note.time<=time+.075||note.time>=end-.06||Math.abs(note.time-turn)<.1)continue
@@ -440,6 +460,8 @@ function planBloom(paths){
     const mark=starts[Math.floor(frac*starts.length)]
     p.begins=idx&&mark?mark.time:time
     p.ends=idx&&ends.length?ends[Math.floor(frac*ends.length)].time:slot.closed
+    p.rise=strokeClock(p.begins,turn,slot.accents)
+    p.fall=strokeClock(turn,p.ends,slot.accents)
     p.split=.5
     if(style===3){
      scratch.setAttribute('d',p.crown)
@@ -478,12 +500,12 @@ function inkRose(pen,t){
     for(const s of slot.items){
      const out=t<slot.turn
      const u=out?clamp((t-s.begins)/(slot.turn-s.begins)):clamp((t-slot.turn)/(s.ends-slot.turn))
-     const ease=u+.48*(u*u*(3-2*u)-u)
+     const ease=out?s.rise(u):s.fall(u)
      const f=out?s.split*ease:s.split+(1-s.split)*ease
      const wash=clamp((t-slot.turn)/(s.ends-slot.turn))
      const fill=wash*wash*(3-2*wash)
      const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
-     const scale=1+.072*kick
+     const scale=1+.053*kick
      if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
      s.node.style.opacity=f?s.alpha:0
      s.node.style.strokeDashoffset=1-f
@@ -513,7 +535,8 @@ function inkRose(pen,t){
   }
   }
   if(slot.join){
-   const amount=clamp((t-slot.closed)/(slot.end-slot.closed))
+   const linear=clamp((t-slot.closed)/(slot.end-slot.closed))
+   const amount=box.events?linear*linear*(3-2*linear):linear
    const fade=clamp((t-slot.end)/slot.wash)
    if(slot.amount!==amount||slot.fade!==fade){
     slot.amount=amount;slot.fade=fade
@@ -775,9 +798,6 @@ function labelPlate(svg,events){
   const y=(i-(rows.length-1)/2)*24*scale
   return Math.min(32,24*scale+(rows.length===1?10:0),Math.min(maxWidth,2*Math.sqrt(radius**2-y**2)-16)/length)
  })
- // Bind individual occurrences, so repeated letters light on their own notes.
- const glyphs=[],lanes=[0,1].map(v=>events.filter(e=>e.v===v&&e.c!=='✧'))
- let lane=0,index=0
  const lineHeight=Math.min(24*scale,Math.max(...sizes)*1.34)
  rows.forEach((t,i)=>{
   const text=document.createElementNS(ns,'text'),amp=t==='&'
@@ -787,36 +807,12 @@ function labelPlate(svg,events){
   text.setAttribute('font-size',size);text.setAttribute('letter-spacing',size*.045)
   text.setAttribute('y',(i-(rows.length-1)/2)*lineHeight+size*.34)
   if(amp)text.setAttribute('font-style','italic')
-  if(amp){
-   text.textContent=t;lane=1;index=0
-  }else if(!box?.events||incoming&&!sharedName){
-   text.textContent=t
-  }else{
-   for(const ch of t){
-    const letter=ch.normalize('NFD').replace(/\p{M}/gu,'')
-    const e=lanes[lane][index]
-    if(!e||!/[A-Z0-9]/.test(letter)){text.append(ch);continue}
-    const span=document.createElementNS(ns,'tspan')
-    span.textContent=ch
-    span.setAttribute('fill',ink)
-    text.append(span)
-    glyphs.push({span,time:e.time,color:jewel(e),lit:false})
-    if(e.c!=='243'||letter==='3')index++
-   }
-  }
-  g.append(text)
+  text.textContent=t;g.append(text)
  })
  if(rows.length<4){
   for(const sign of [-1,1]){
    const y=sign*(rows.length===1?34:rows.length===2?44:54)
    g.insertAdjacentHTML('beforeend','<path d="M-25 '+y+'h19m12 0h19" fill="none" stroke="'+edge+'" stroke-width=".55"/><circle cy="'+y+'" r="1.9" fill="'+edge+'"/>')
-  }
- }
- if(box&&glyphs.length)box.paintName=now=>{
-  for(const p of glyphs){
-   const lit=now>=p.time
-   if(p.lit===lit)continue
-   p.lit=lit;p.span.setAttribute('fill',lit?p.color:ink)
   }
  }
  svg.setAttribute('aria-label','Orbital drawing for '+words)
@@ -955,22 +951,39 @@ function draw(events,perform=false){
   const same=chain.filter(q=>q.k===e.k)
   const phase=band*.37+tau/count*(.5+same.indexOf(e)/same.length)
   for(let j=0;j<count;j++){
-   const angle=phase+tau*j/count+([.06,-.115,0,.18][style]||0)*i
-   const tip=peak+([j%2?-6:3,-4,0,j%2?-11:1][style]||0)
+   const angle=phase+tau*j/count+([.034,-.13,0,.23,-.09,.16,-.23,.075][style]||0)*i
+   const reach=outer-root
+   // Staggered rays, nested cups, a traditional rose and a swept pinwheel.
+   const tip=style===0?root+reach*((j+i)%2?.55:1.06):
+     style===1?root+reach*(.96-.20*(i%3)):
+     style===3?root+reach*(.99-.24*rank):peak
    const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))
-   const pt=(h,w)=>point(540+(root+h*(tip-root))*sin(angle)+w*width*cos(angle),210-(root+h*(tip-root))*cos(angle)+w*width*sin(angle))
+   const pt=(h,w)=>{
+    const a=angle+(style===3?.61*h*(.8+.2*h):0)
+    const r=root+h*(tip-root)
+    return point(540+r*sin(a)+w*width*cos(a),210-r*cos(a)+w*width*sin(a))
+   }
    // Each half runs from the base to the crown or back. The crown is the second note.
    const start='M'+pt(0,0),C=(a,b,c,d,e,f)=>'C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
    let outward,back
-   if(style===0){
-    outward=C(.19,-.10,.33,-.68,.55,-.63)+C(.71,-.43,.81,-.13,1,0)
-    back=C(.81,.13,.71,.43,.55,.63)+C(.33,.68,.19,.10,0,0)
+   if(style>=4){
+    const profile=[
+     [[.29,-.09,.48,-.92,.8,-.73],[.98,-.62,1,-.19,1,0]],
+     [[.2,-.64,.56,-.28,.75,-.63],[.96,-.92,1.04,-.38,1,0]],
+     [[.25,-.48,.47,-.26,.7,-.16],[.84,-.09,.94,-.22,1,0]],
+     [[.15,-.48,.49,-.68,.69,-.39],[.84,-.16,.91,-.05,1,0]]
+    ][style-4]
+    outward=profile.map(z=>C(...z)).join('')
+    back=profile.map(([a,b,c,d],k)=>C(c,-d,a,-b,k?profile[0][4]:0,k?-profile[0][5]:0)).reverse().join('')
+   }else if(style===0){
+    outward=C(.12,-.15,.23,-.42,.38,-.4)+C(.53,-.26,.77,-.12,1,0)
+    back=C(.77,.12,.53,.26,.38,.4)+C(.23,.42,.12,.15,0,0)
    }else if(style===1){
-    outward=C(.29,-.06,.4,-.72,.73,-.66)+C(.99,-.62,1.08,-.25,.91,0)
-    back=C(1.08,.25,.99,.62,.73,.66)+C(.4,.72,.29,.06,0,0)
+    outward=C(.18,-.22,.28,-1.01,.68,-.85)+C(.97,-.86,1.05,-.52,.86,-.29)+C(.98,-.18,.99,-.07,1,0)
+    back=C(.99,.07,.98,.18,.86,.29)+C(1.05,.52,.97,.86,.68,.85)+C(.28,1.01,.18,.22,0,0)
    }else if(style===3){
-    outward=C(.34,-.15,.64,-.42,1,.34)
-    back=C(.61,.13,.45,.61,0,0)
+    outward=C(.21,-.24,.43,-.63,.64,-.52)+C(.82,-.43,.94,-.21,1,0)
+    back=C(.78,.02,.66,.26,.48,.39)+C(.25,.56,.13,.14,0,0)
    }else{
     outward=C(.32,-.24,.45,-.99,1,0)
     back=C(.45,.99,.32,.24,0,0)
@@ -1116,6 +1129,18 @@ $('pairs').innerHTML=[0,1].map(v=>{
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
  return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
+if(rose&&box?.events){
+ const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false}))
+ for(const {node} of letters){node.classList.add('roseLetter');node.style.setProperty('--petal-ink',node.style.getPropertyValue('--lit'))}
+ box.paintName=now=>{
+  for(const letter of letters){
+   const lit=now>=letter.time
+   if(letter.lit===lit)continue
+   letter.lit=lit
+   letter.node.classList.toggle('sounded',lit)
+  }
+ }
+}
 $('caption').textContent=incoming?'Play the tune or make your own.':''
 }
 function showCalculation(e){
@@ -2288,22 +2313,22 @@ function phrasePath(line,roots,shape){
  return [...dp.values()].sort((a,b)=>a.cost-b.cost||a.path.flat().reduce((c,x,i)=>c||x-b.path.flat()[i],0))[0].path
 }
 function composerScore(keys,cues,idea,stretch){
- const s=+$('composerStyle').value, D=[3.88,3.96,3.84,3.16][s]
- const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4]][s]
- const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3]][s]
+ const s=+$('composerStyle').value, D=[3.88,3.96,3.84,3.16,3,3,3,3][s]
+ const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1]][s]
+ const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3],[6,3,5,8,10,5],[7,3,2,5,9,4],[9,4,3,9,10,6],[5,1,0,4,6,3]][s]
  const events=[],groups=idea.times.map(t=>seq.filter(e=>e.t===t)),N=groups.length
  const placement=new Map()
  for(const v of [0,1]){
   const line=seq.filter(e=>e.v===v),path=phrasePath(line,roots,shape)
   // Keep the original demonstration of the 243–256 step in its home octave.
   const home=line.length===1||line.map(e=>e.source).join(',')==='11,14,21,4'
-  line.forEach((e,i)=>{if(e.source===14)path[i]=home?[-5,-4]:[2,3]})
+  line.forEach((e,i)=>{if(e.source===14&&(home||s<4))path[i]=home?[-5,-4]:[2,3]})
   line.forEach((e,i)=>placement.set(e,[...path[i],path[i+1]?.[0]]))
  }
  const unit=Math.min(stretch,Math.min(44*stretch,100)/(D*N)),opening=.1*stretch
  let t=opening,scale=unit,gain=1
- function n(u,i,v,d=2,k=0){
-  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:[1750,1230,2050,960][s]+v*2750})
+ function n(u,i,v,d=2,k=0,pan){
+  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:pan??Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:[1750,1230,2050,960,1750,1230,2050,1400][s]+v*(s>=4?3000:2750)})
  }
  function block(u,notes,v,d=2,k=0,roll=.015){notes.forEach((i,m)=>n(u+roll*m,i,v,d,k))}
  for(const [j,group] of groups.entries()){
@@ -2314,7 +2339,24 @@ function composerScore(keys,cues,idea,stretch){
   scale=unit*(1+Math.min(.28,(delta-4)*.038)+((group[0].t%4)*.018))
   gain=1
   const rise=.53+.09*q
-  if(s===0){
+  const v=[.74,.63,.77,.91,1,.66][q]
+  if(s===4){
+   block(0,[b-7,b],.4*v,3.2)
+   ;[b+4,a,h,l,a+7,h+7,a+7,l,h].forEach((z,m)=>n(.23+m*.27,z,.29*v,1.7))
+   block(2.2,mid,.29*v,1.26)
+  }else if(s===5){
+   n(0,b,.42,2.35)
+   for(const u of [1,2])block(u,mid,.21*v,1.27)
+   n(2.1,h,.36,1,24,-.25)
+  }else if(s===6){
+   n(0,b,.44,2.9)
+   ;[a,h,l,a+7,h+7,l+7,h+7,a+7,l,h].forEach((z,m)=>n(.22+.112*m,z,v*(.19+.14*Math.sin(m*.35)),1.09))
+   ;[l+7,h+7,a+7,l].forEach((z,m)=>n(1.88+m*.16,z,.25*v,1.12))
+  }else if(s===7){
+   block(0,[b,b+4],.32,3.08,0,.03)
+   ;[a,l,h,a,l].forEach((z,m)=>n(.3+.54*m,z,.25*v,1.45,23,-.25))
+   n(1.85,a+7,.19,1.4,2,.26)
+  }else if(s===0){
    block(0,[b,b+7],.47*dyn,3.8)
    for(let m=0;m<12;m++)n(.027+D*m/12,mid[m%3],dyn*(m%3?.185:.27),1.29)
    if([2,3,4].includes(q))block(D*.75,[b,b+7],.42*dyn,1.18)
@@ -2336,7 +2378,16 @@ function composerScore(keys,cues,idea,stretch){
    gain=1/Math.sqrt(group.length)
    const [X,Y,Z]=placement.get(e),x=X-7*e.v,y=Y-7*e.v
    let u,w
-   if(s===0){
+   if(s===4){
+    u=.13;w=1.67;block(.09,[x-7,x],.62*v,2.2,0,.04);n(w,y,.81*v,1.8)
+   }else if(s===5){
+    u=.06;w=1.15;n(u,x,.78*v,1.68);n(w,y,.7*v,1.59)
+    n(.01,x,.31*v,1.64,3,.25);n(1.09,y,.36*v,1.95,3,.26)
+   }else if(s===6){
+    u=.045;w=1.44;n(u,x,.87*v,1.56);n(w,y,.82*v,1.63)
+   }else if(s===7){
+    u=.14;w=1.49;n(u,x,.8*v,1.76);n(w,y,.70*v,1.84)
+   }else if(s===0){
     u=.14;w=D*.51;n(u,x,.94*dyn,2.4);n(w,y,.83*dyn,2)
     if(q===4)n(.14,x-7,.41,2.3)
    }else if(s===1){
@@ -2368,7 +2419,13 @@ function composerScore(keys,cues,idea,stretch){
  }
  gain=1;scale=stretch
  const resolution=t,closingIndex=events.length
- if(s===0){
+ if(s>=4){
+  const r=roots[0]
+  block(0,[r-17,r-8,r-6,r-3],.22,1.65)
+  n(.1,r+1,.44,1.28);n(.78,r-1,.35,1.1)
+  block(1.48,[r-14,r-7,r-5,r-3,r],.29,3.74,0,.045)
+  if(s===4||s===6)n(1.85,r+7,.23,3.65)
+ }else if(s===0){
   block(0,[-19,-12,-8,-5,2],.35,2.14);block(1.64,[-16,-9,-5,-2,5],.36,3.99,0,.037)
  }else if(s===1){
   n(0,-17,.32,2.64);block(.36,[-9,-6,-3],.167,1.92,0,.055)
@@ -2420,7 +2477,7 @@ function renderComposer(out,rate,plan){
    v=src;cache.set(id,v)
   }
   const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
-  const attack=Math.min(rate*(k===3?.18:.006),len*.46),fade=Math.min(rate*(k===3?.78:.92),len*.46)
+  const attack=Math.min(rate*(k===3?.18:k===2?.09:k===23?.018:k===24?.03:.006),len*.46),fade=Math.min(rate*(k===3?.78:.92),len*.46)
   for(let i=0;i<len;i++){
    let y
    if(k===-1){
@@ -2826,7 +2883,8 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const loading=loadSound(!oldArrangement&&$('composerStyle').value==='3'?3:+$('voice').value)
+ const banks=!oldArrangement&&({3:[3],5:[3,24],7:[23,2]})[$('composerStyle').value]
+ const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
   await loading
@@ -3036,7 +3094,7 @@ function readTune(hash){
  legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!hash.startsWith('#t6-')
  if(!oldArrangement){
-  if((packedFlags>>4)>3)throw Error()
+  if((packedFlags>>4)>7)throw Error()
   $('composerStyle').value=String(packedFlags>>4)
  }else{
   $('composerStyle').disabled=true; $('composerStyle').add(new Option('Original','original',false,true))
