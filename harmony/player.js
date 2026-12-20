@@ -334,6 +334,12 @@ function phraseLight(t){
 }
 // The pen follows one outline per pair of notes. Petals belonging to that
 // same pair echo the stroke in parallel, with no change to SVG stacking.
+// Envelopes are evaluated on the audio clock, including pause, seek and replay.
+function roseAccent(now,onset,life){
+ const age=(now-onset)/life
+ if(!(age>0&&age<1))return 0
+ return Math.sin(Math.PI*age)*Math.exp(-3*age)*2.94
+}
 function planBloom(paths){
  const list=paths.filter(s=>s.opal!=null)
  if(!box?.twoPass||!list.length)return
@@ -353,7 +359,7 @@ function planBloom(paths){
   slot.turn=answer?.time??q.time+box.beat
   const layer=layers.get(q.id)
   // Alternate around the ring so each pass spreads out evenly.
-  slot.items.push(...layer.filter((s,i)=>i%2===Number(q.stage==='second')))
+  slot.items.push(...box.events?layer:layer.filter((s,i)=>i%2===Number(q.stage==='second')))
  }
  const svg=$('drawing'),guide=document.createElementNS(svg.namespaceURI,'g')
  guide.id='roseGuide'
@@ -408,6 +414,43 @@ function planBloom(paths){
   slot.closed=slot.end-Math.max(move,Math.min(.16*box.stretch,back*.18))
   slot.wash=Math.min(.23*box.stretch,back*.28)
  }
+ if(box.events){
+  const style=+$('composerStyle').value
+  const strikes=box.events.filter(q=>q.k===0).sort((a,b)=>a.time-b.time)
+  const scratch=document.createElementNS(svg.namespaceURI,'path')
+  guide.append(scratch)
+  for(const slot of slots){
+   const {time,turn,end,lead}=slot
+   const duration=end-time
+   slot.closed=end-Math.min((end-turn)*.21,.26*box.stretch)
+   slot.wash=Math.min((end-slot.closed)*.96,.19*box.stretch)
+   slot.life=Math.min([.34,.60,.46,.40][style]*box.stretch,.44*duration)
+   slot.gain=[1.12,.74,.96,.84][style]
+   slot.accents=[]
+   for(const note of strikes){
+    if(note.time<=time+.075||note.time>=end-.06||Math.abs(note.time-turn)<.1)continue
+    if(note.time-(slot.accents.at(-1)?.time??time)<Math.min(.17,.13*duration))continue
+    slot.accents.push(note)
+   }
+   const starts=slot.accents.filter(p=>p.time<time+.55*(turn-time))
+   const ends=slot.accents.filter(p=>p.time>turn+.46*(slot.closed-turn)&&p.time<slot.closed)
+   const ordered=[lead,...slot.items.filter(p=>p!==lead)]
+   for(const [idx,p] of ordered.entries()){
+    const frac=idx/ordered.length
+    const mark=starts[Math.floor(frac*starts.length)]
+    p.begins=idx&&mark?mark.time:time
+    p.ends=idx&&ends.length?ends[Math.floor(frac*ends.length)].time:slot.closed
+    p.split=.5
+    if(style===3){
+     scratch.setAttribute('d',p.crown)
+     p.split=scratch.getTotalLength()/p.node.getTotalLength()
+    }
+    p.baseAlpha=Number(p.node.getAttribute('fill-opacity'))
+    p.baseWidth=Number(p.node.getAttribute('stroke-width'))
+   }
+  }
+  scratch.remove()
+ }
  const first=slots[0].lead,a=first.angle-1.65,r=first.radius
  const intro=connect({...first,angle:a,x:540+r*Math.sin(a),y:210-r*Math.cos(a)},first)
  paths.rosePen={list,slots,intro,tip:path('M0 0',2.05,'none')}
@@ -424,6 +467,37 @@ function inkRose(pen,t){
  intro.style.strokeDashoffset=1-u
  intro.style.opacity=.7*(1-u*u)
  for(const slot of slots){
+  if(box.events){
+   const state=t<slot.time?-1:t>=slot.end?1:0
+   if(!state||slot.state!==state){
+    slot.state=state
+    const beat=roseAccent(t,slot.time,slot.life)+roseAccent(t,slot.turn,slot.life)
+    let echo=0
+    if(!state)for(const a of slot.accents)echo=Math.max(echo,Math.min(.52,a.level)*roseAccent(t,a.time,slot.life*.68))
+    slot.lift=slot.gain*(beat+echo)
+    for(const s of slot.items){
+     const out=t<slot.turn
+     const u=out?clamp((t-s.begins)/(slot.turn-s.begins)):clamp((t-slot.turn)/(s.ends-slot.turn))
+     const ease=u+.48*(u*u*(3-2*u)-u)
+     const f=out?s.split*ease:s.split+(1-s.split)*ease
+     const wash=clamp((t-slot.turn)/(s.ends-slot.turn))
+     const fill=wash*wash*(3-2*wash)
+     const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
+     const scale=1+.072*kick
+     if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
+     s.node.style.opacity=f?s.alpha:0
+     s.node.style.strokeDashoffset=1-f
+     s.node.style.fillOpacity=s.baseAlpha*fill
+     if(state===0&&f){
+      s.node.style.strokeWidth=String((1-fill)*1.47+s.baseWidth*fill+.55*kick)
+      s.node.setAttribute('transform','translate('+s.x+' '+s.y+') scale('+scale+') translate('+(-s.x)+' '+(-s.y)+')')
+     }else{
+      s.node.removeAttribute('transform')
+      s.node.style.removeProperty('stroke-width')
+     }
+    }
+   }
+  }else{
   const f=t<slot.turn?.5*clamp((t-slot.time)/(slot.turn-slot.time)):
    .5+.5*clamp((t-slot.turn)/(slot.closed-slot.turn))
   const w=clamp((t-slot.closed)/slot.wash)
@@ -436,6 +510,7 @@ function inkRose(pen,t){
     if(f>0&&w<1)s.node.style.strokeWidth=String(1.6*(1-w)+Number(s.node.getAttribute('stroke-width'))*w)
     else s.node.style.removeProperty('stroke-width')
    }
+  }
   }
   if(slot.join){
    const amount=clamp((t-slot.closed)/(slot.end-slot.closed))
@@ -467,7 +542,12 @@ function inkRose(pen,t){
  const p=opening?intro.getPointAtLength(u*intro.getTotalLength()):
   drawing?s.node.getPointAtLength(active.length*active.trace):
   active.join?active.join.getPointAtLength(active.travel*active.amount):s.node.getPointAtLength(0)
- pearl.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.60)')
+ if(box.events&&drawing){
+  tip.setAttribute('transform',s.node.getAttribute('transform')||'')
+ }
+ const z=drawing&&active.zoom||1
+ const radius=.60*(1+.32*(live&&active.lift||0))
+ pearl.setAttribute('transform','translate('+(s.x+(p.x-s.x)*z)+' '+(s.y+(p.y-s.y)*z)+') scale('+radius+')')
  pearl.setAttribute('opacity',opening?1:!active.join&&!drawing?1-active.fill:1)
  pearl.firstElementChild.removeAttribute('transform')
  pearl.children[1].setAttribute('fill','url(#opal'+s.opal+')')
@@ -477,10 +557,19 @@ function inkRose(pen,t){
 function roseFinal(t,score){
  const g=$('melody')
  if(!Number.isFinite(t)||t<score.resolution){
+  if(score.events)g.removeAttribute('transform')
   if(g.style.filter)g.style.removeProperty('filter')
   return
  }
  const glow=score.strength?.(t)||0
+ if(score.events){
+  let pulse=0
+  for(let i=score.closingIndex;i<score.events.length;i++){
+   const q=score.events[i]
+   pulse=Math.max(pulse,roseAccent(t,q.time,.53*score.stretch)*Math.min(1,q.level*2.6))
+  }
+  g.setAttribute('transform','translate(540 210) scale('+(1+.024*pulse)+') translate(-540 -210)')
+ }
  g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
 function reveal(t,withIntro=false){
@@ -495,6 +584,7 @@ function reveal(t,withIntro=false){
  if(t===Infinity)$('drawing').classList.add('finished')
  for(const v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
  if(pen){
+  box.paintName?.(t)
   inkRose(pen,t)
   roseFinal(t,box)
  }
@@ -685,6 +775,9 @@ function labelPlate(svg,events){
   const y=(i-(rows.length-1)/2)*24*scale
   return Math.min(32,24*scale+(rows.length===1?10:0),Math.min(maxWidth,2*Math.sqrt(radius**2-y**2)-16)/length)
  })
+ // Bind individual occurrences, so repeated letters light on their own notes.
+ const glyphs=[],lanes=[0,1].map(v=>events.filter(e=>e.v===v&&e.c!=='✧'))
+ let lane=0,index=0
  const lineHeight=Math.min(24*scale,Math.max(...sizes)*1.34)
  rows.forEach((t,i)=>{
   const text=document.createElementNS(ns,'text'),amp=t==='&'
@@ -694,12 +787,36 @@ function labelPlate(svg,events){
   text.setAttribute('font-size',size);text.setAttribute('letter-spacing',size*.045)
   text.setAttribute('y',(i-(rows.length-1)/2)*lineHeight+size*.34)
   if(amp)text.setAttribute('font-style','italic')
-  text.textContent=t;g.append(text)
+  if(amp){
+   text.textContent=t;lane=1;index=0
+  }else if(!box?.events||incoming&&!sharedName){
+   text.textContent=t
+  }else{
+   for(const ch of t){
+    const letter=ch.normalize('NFD').replace(/\p{M}/gu,'')
+    const e=lanes[lane][index]
+    if(!e||!/[A-Z0-9]/.test(letter)){text.append(ch);continue}
+    const span=document.createElementNS(ns,'tspan')
+    span.textContent=ch
+    span.setAttribute('fill',ink)
+    text.append(span)
+    glyphs.push({span,time:e.time,color:jewel(e),lit:false})
+    if(e.c!=='243'||letter==='3')index++
+   }
+  }
+  g.append(text)
  })
  if(rows.length<4){
   for(const sign of [-1,1]){
    const y=sign*(rows.length===1?34:rows.length===2?44:54)
    g.insertAdjacentHTML('beforeend','<path d="M-25 '+y+'h19m12 0h19" fill="none" stroke="'+edge+'" stroke-width=".55"/><circle cy="'+y+'" r="1.9" fill="'+edge+'"/>')
+  }
+ }
+ if(box&&glyphs.length)box.paintName=now=>{
+  for(const p of glyphs){
+   const lit=now>=p.time
+   if(p.lit===lit)continue
+   p.lit=lit;p.span.setAttribute('fill',lit?p.color:ink)
   }
  }
  svg.setAttribute('aria-label','Orbital drawing for '+words)
@@ -832,20 +949,38 @@ function draw(events,perform=false){
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
   const rank=(i+.5)/chain.length
-  const tip=outer-24*rank+4
+  const style=box?.events?+$('composerStyle').value:-1
+  const peak=outer-24*rank+4
   const root=81+10*rank+(band?0:voices.length===2?22:0)
   const same=chain.filter(q=>q.k===e.k)
   const phase=band*.37+tau/count*(.5+same.indexOf(e)/same.length)
   for(let j=0;j<count;j++){
-   const angle=phase+tau*j/count
+   const angle=phase+tau*j/count+([.06,-.115,0,.18][style]||0)*i
+   const tip=peak+([j%2?-6:3,-4,0,j%2?-11:1][style]||0)
    const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))
    const pt=(h,w)=>point(540+(root+h*(tip-root))*sin(angle)+w*width*cos(angle),210-(root+h*(tip-root))*cos(angle)+w*width*sin(angle))
-   const d='M'+pt(0,0)+'C'+pt(.32,-.24)+' '+pt(.45,-.99)+' '+pt(1,0)+'C'+pt(.45,.99)+' '+pt(.32,.24)+' '+pt(0,0)+'Z'
+   // Each half runs from the base to the crown or back. The crown is the second note.
+   const start='M'+pt(0,0),C=(a,b,c,d,e,f)=>'C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
+   let outward,back
+   if(style===0){
+    outward=C(.19,-.10,.33,-.68,.55,-.63)+C(.71,-.43,.81,-.13,1,0)
+    back=C(.81,.13,.71,.43,.55,.63)+C(.33,.68,.19,.10,0,0)
+   }else if(style===1){
+    outward=C(.29,-.06,.4,-.72,.73,-.66)+C(.99,-.62,1.08,-.25,.91,0)
+    back=C(1.08,.25,.99,.62,.73,.66)+C(.4,.72,.29,.06,0,0)
+   }else if(style===3){
+    outward=C(.34,-.15,.64,-.42,1,.34)
+    back=C(.61,.13,.45,.61,0,0)
+   }else{
+    outward=C(.32,-.24,.45,-.99,1,0)
+    back=C(.45,.99,.32,.24,0,0)
+   }
+   const d=start+outward+back+'Z'
    const dur=box?.twoPass?e.len*1.15/(count+.15):Math.max(.07,(u-t)*1.75/count)
    const delay=box?.twoPass?e.len*j/(count+.15):(u-t)*1.55*j/count
    const weight=Math.min(1,7/events.length)
    layer('<path pathLength="1" stroke-dasharray="1 1" stroke-linejoin="round" stroke-width="'+(.42+.36*weight)+'" d="'+d+'" stroke="'+jewelEdge(e)+'" fill="url(#glass'+e.id+')" fill-opacity="'+((digitOf(e)===0?.96:.83)*(.25+.75*weight))+'"/>',t+delay,dur,true)
-   Object.assign(layers.at(-1),{alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
+   Object.assign(layers.at(-1),{alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
   }
  })
  continue
@@ -1101,7 +1236,8 @@ function weave(svg,events,plan){
    const on=lit.has(p.e.id)
    const x=p.x+(p.offset?(p.partner.x-p.x)*p.offset/2:0)
    const y=p.y+(p.offset?(p.partner.y-p.y)*p.offset/2:0)
-   p.g.setAttribute('transform','translate('+x+' '+y+')')
+   const pulse=plan.events&&on?roseAccent(t,plan.performance.findLast(q=>q.time<=t&&q.id===p.e.id)?.time,.38*plan.stretch):0
+   p.g.setAttribute('transform','translate('+x+' '+y+') scale('+(1+.17*pulse)+')')
    p.g.setAttribute('opacity',t<p.t?0:1)
    p.halo.setAttribute('opacity',on?.92:p.partner?.44:0)
   }
@@ -1364,7 +1500,7 @@ function release(){
  if(track){URL.revokeObjectURL(track);track=null}
 }
 function stop(keep=false){
- if(playing&&!lab&&!$('reading').hidden&&!$('drawing').classList.contains('finished'))reveal(Infinity)
+ if(playing&&!lab&&!$('reading').hidden&&!$('drawing').classList.contains('finished')&&!box?.restarting)reveal(Infinity)
  $('stage').classList.remove('finale');$('position').classList.remove('revealed')
  $('reading').classList.remove('unveiled')
  sample?.stop?.()
@@ -2846,7 +2982,16 @@ function startArtwork(){
 $('composerStyle').onchange=()=>{
  sample?.stop()
  if($('composerStyle').value==='3')loadSound(3)?.catch(()=>{})
- if(playing||pendingStart||$('stage').classList.contains('finale')||!document.body.classList.contains('waiting')&&entryText())startArtwork()
+ if(!incoming&&!entryText())return
+ // Clear the previous stroke before any wait for a new composer's sounds.
+ requestedSeek=0;pendingOpening=null;pendingName=false;wantPause=false
+ if(box&&!lab&&strokes.rosePen){
+  box.restarting=true
+  $('drawing').classList.remove('finished')
+  reveal(-1)
+ }
+ $('position').textContent=''
+ startArtwork()
 }
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
