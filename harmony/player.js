@@ -1,4 +1,5 @@
 
+
 let sharedName='',melodyPCM=null,incoming=null,latestFile=null,replay="",previewURL="",score=[],player,track,frame,playing=false,paused=false,epoch,run=0,seq=[],step,finish,lab=false
 const navy='#132e43',red='#9d2330',teal='#14716e'
 let recipient='',strokes=[],plateSeed,sharedSeed=null
@@ -395,9 +396,13 @@ function planBloom(paths){
   const s=slot.lead,next=slots[i+1]
   slot.end=next?.time??box.resolution
   slot.length=s.node.getTotalLength()
-  // Give each half of the petal a full note. Hold through phrase breaks.
+  if(next){
+   slot.join=connect(s,next.lead)
+   slot.travel=slot.join.getTotalLength()
+  }
   const back=slot.end-slot.turn
-  slot.closed=slot.turn+Math.min(back,slot.turn-slot.time)
+  const move=Math.min(back*.51,back*(slot.travel||0)/(slot.length*.5+(slot.travel||0)))
+  slot.closed=slot.end-Math.max(move,Math.min(.16*box.stretch,back*.18))
   slot.wash=Math.min(.23*box.stretch,back*.28)
  }
  const first=slots[0].lead,a=first.angle-1.65,r=first.radius
@@ -416,7 +421,7 @@ function inkRose(pen,t){
  intro.style.strokeDashoffset=1-u
  intro.style.opacity=.7*(1-u*u)
  for(const slot of slots){
-  const f=t<slot.turn ? .5*clamp((t-slot.time)/(slot.turn-slot.time)):
+  const f=t<slot.turn?.5*clamp((t-slot.time)/(slot.turn-slot.time)):
    .5+.5*clamp((t-slot.turn)/(slot.closed-slot.turn))
   const w=clamp((t-slot.closed)/slot.wash)
   if(slot.trace!==f||slot.fill!==w){
@@ -427,6 +432,16 @@ function inkRose(pen,t){
     s.node.style.fillOpacity=Number(s.node.getAttribute('fill-opacity'))*w*w*(3-2*w)
     if(f>0&&w<1)s.node.style.strokeWidth=String(1.6*(1-w)+Number(s.node.getAttribute('stroke-width'))*w)
     else s.node.style.removeProperty('stroke-width')
+   }
+  }
+  if(slot.join){
+   const amount=clamp((t-slot.closed)/(slot.end-slot.closed))
+   const fade=clamp((t-slot.end)/slot.wash)
+   if(slot.amount!==amount||slot.fade!==fade){
+    slot.amount=amount;slot.fade=fade
+    slot.join.setAttribute('visibility',amount>0&&fade<1?'visible':'hidden')
+    slot.join.style.strokeDashoffset=1-amount
+    slot.join.style.opacity=.75*(1-fade)
    }
   }
  }
@@ -447,11 +462,10 @@ function inkRose(pen,t){
   tip.style.strokeDashoffset=1-active.trace
  }
  const p=opening?intro.getPointAtLength(u*intro.getTotalLength()):
-  s.node.getPointAtLength(active.length*active.trace)
+  drawing?s.node.getPointAtLength(active.length*active.trace):
+  active.join?active.join.getPointAtLength(active.travel*active.amount):s.node.getPointAtLength(0)
  pearl.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.60)')
- // Soften the handoff at the base without moving the second-note tip.
- const fade=opening?1:Math.min(i===0?1:clamp(active.trace*10),clamp((1-active.trace)*10))
- pearl.setAttribute('opacity',fade*fade*(3-2*fade))
+ pearl.setAttribute('opacity',opening?1:!active.join&&!drawing?1-active.fill:1)
  pearl.firstElementChild.removeAttribute('transform')
  pearl.children[1].setAttribute('fill','url(#opal'+s.opal+')')
  pearl.children[1].setAttribute('stroke','#fff')
@@ -1285,8 +1299,8 @@ function readingJump(){
   const open=link.getAttribute('aria-expanded')!=='true';readingOpen49=open
   const y=link.getBoundingClientRect().top
   toggle(open)
-  if(!open&&$('stage').classList.contains('finale')){
-   $('endRead').focus({preventScroll:true})
+  if(!open){
+   $('play').focus({preventScroll:true})
    $('stage').scrollIntoView({block:'start',behavior:'instant'})
   }
   if(open&&(y<0||y>innerHeight*.32))tools.scrollIntoView({block:'start',behavior:'instant'})
@@ -1296,7 +1310,7 @@ function readingJump(){
 }
 function waitForPlay(){
  readingOpen49=false
- $('entry').classList.remove('editing')
+ $('entry').classList.add('editing')
  shownEvents=[];shownPlan=null
  $('echoBar').hidden=true;$('share').hidden=true
  $('position').textContent=''
@@ -1324,7 +1338,7 @@ function showOrbitEnd(){
  $('endGift').disabled=!latestFile
  $('endOptions').setAttribute('aria-expanded','false')
  $('stage').classList.remove('expanded55')
- $('stage').classList.add('finale')
+ $('stage').classList.add('finale');$('play').textContent='Replay'
 }
 $('endPlay').onclick=()=>toggle()
 $('endGift').onclick=()=>openTuneShare(false)
@@ -2419,7 +2433,7 @@ function scoreTime(){return player.currentTime+(player.scoreOffset||0)}
 let pendingStart=false,wantPause=false,resumeTicket=0,requestedSeek=0
 function showPlay(active){
  $('play').dataset.playing=String(active&&!lab)
- $('play').textContent=active&&!lab?'Pause':'Play'
+ $('play').textContent=active&&!lab?'Pause':paused&&!lab?'Resume':'Play'
  if($('hear'))$('hear').textContent=active&&!lab?'Ⅱ Pause':'♪ Play'
  $('listen').textContent=active&&lab?'Ⅱ Pause':'♪ Listen'
 }
@@ -2441,8 +2455,8 @@ async function toggle(test=false){
  if(!test&&!incoming&&!entryText()){
   $('first').focus();$('error').textContent='Enter a name, date or number to play.';return
  }
+ if(pendingStart&&lab===test){wantPause=!wantPause;showPlay(!wantPause);return}
  if(!player||lab!==test)return start(test)
- if(pendingStart){wantPause=!wantPause;showPlay(!wantPause);return}
  if(!paused){pauseNow();return}
  sample?.stop()
  if(!test&&box?.twoPass&&(player.renderSpeed!==speed||player.renderTone!==$('tone').value||player.renderVoice!==$('voice').value)){
@@ -2470,7 +2484,7 @@ function switchTone(event){
 
  showSpeed(+($('tempo').value))
  if(lab||document.body.classList.contains('waiting')&&!pendingStart)return
- if(pendingStart&&!player)return start(false,requestedSeek,wantPause,false,pendingName,pendingOpening,pendingInk)
+ if(pendingStart)return start(false,requestedSeek,wantPause,false,pendingName,pendingOpening,pendingInk)
  if(!player||!box?.cues?.length||!harmony())return start()
  const freeze=pendingStart?wantPause:paused
  const seek=pendingStart?requestedSeek:scoreTime()
@@ -2516,6 +2530,7 @@ pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
 stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
 try{
 if(!test){
+ $('play').textContent='Loading…'
  const loading=loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading instrument…'
@@ -2594,7 +2609,7 @@ if(readOnly){
  return
 }
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
-if(!test)$('entry').classList.remove('editing')
+if(!test)$('entry').classList.add('editing')
 player.src=track
 if(seek>0&&!offset)player.currentTime=Math.min(seek,finish-.08)
 player.onended=()=>{if(token===run){if(test)stop();else complete()}}
@@ -4447,3 +4462,37 @@ if(!/^#t[1234]-/.test(location.hash)){
 })()
 
 $('originStory').before($('quickComposer'))
+
+;(()=>{
+ const nav=$('endRead').parentNode
+ nav.id='nav63'
+ const controls=document.querySelector('.invitation')
+ controls.append(nav,$('echoBar'))
+ $('endOptions').hidden=true
+ $('endPlay').textContent='↺ Restart'
+ const after=()=>$('stage').classList.contains('finale')&&!incoming
+ new MutationObserver(()=>{$('endPlay').textContent=after()?'New name':'↺ Restart'}).observe($('stage'),{attributes:true,attributeFilter:['class']})
+ $('endPlay').onclick=()=>{if(after()){$('first').focus();$('first').select()}else startArtwork()}
+ $('endGift').textContent='Share Orbit'
+ $('endGift').onclick=()=>openTuneShare(true)
+ const hint=document.createElement('p')
+ hint.id='hint63'
+ $('views').after(hint)
+ const explainView=()=>{
+  const view=$('pattern').value
+  $('opening55').firstChild.textContent='Type your name and press Play. Each letter plays two notes '+({music:'that add petals to your flower.',loops:'that trace a continuous loop.',waves:'that draw a wave.',resonance:'that shape a pattern of rings.'})[view]
+  hint.textContent=({music:$('first').value.toUpperCase()==='LOVE'?'The O starts at 243 Hz and draws 13 petals.':'Each pair of notes adds petals to your flower.',resonance:'Each pair of notes bends the rings of a standing wave.',loops:'Your notes guide one continuous line around the loops.',waves:'Each new note turns the wave up or down.'})[view]
+ }
+ new MutationObserver(explainView).observe(document.body,{attributes:true,attributeFilter:['class']})
+ new MutationObserver(explainView).observe($('views'),{attributes:true,subtree:true,attributeFilter:['aria-pressed']})
+ explainView()
+ $('endRead').onclick=()=>{
+  const link=$('jumpReading')
+  if(!link)return
+  if(link.getAttribute('aria-expanded')!=='true')link.click()
+  $('reading').scrollIntoView({block:'start',behavior:'instant'})
+  link.focus({preventScroll:true})
+ }
+ $('first').addEventListener('focus',()=>{if(!document.body.classList.contains('waiting'))$('first').select()})
+ $('entry').classList.add('editing')
+})()
