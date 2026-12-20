@@ -1198,11 +1198,11 @@ function draw(events,perform=false){
      tip=root+radius*(1-.35*progress)
      sweep=1.54*(tip-root)/radius;spread=.54
      break
-    case 6: { // Spider lily with arching filaments and recurved tips.
+    case 6: { // Cherry blossom with twin lobes and a tapered base.
      const n=chain.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
      angle=n*2.399963+band*.31
      tip=root+radius*(1.10-.42*progress+.08*cos(n*1.3))
-     sweep=-.32;bow=.045;spread=.73
+     spread=1.06
      break
     }
     case 7: // Twin blossoms share the foot of a stem
@@ -1245,10 +1245,10 @@ function draw(events,perform=false){
     back=C(1,.08,.94,.16,.89,.18)+C(1.01,.24,.98,.43,.83,.41)
      +C(.89,.56,.69,.69,.55,.54)+C(.29,.35,.23,.06,0,0)
    }else if(style===6){
-    outward=C(.3,-.04,.59,-.58,.83,-.49)+C(1.04,-.41,1.12,.35,.93,.58)
-     +C(.83,.71,.74,.39,.84,.33)+C(.89,.3,.91,.43,.88,.45)
-    back=C(.91,.48,.99,.02,.86,-.04)+C(.59,-.17,.46,.55,.23,.21)
-     +C(.14,.11,.08,.05,0,0)
+    outward=C(.21,-.02,.39,-.48,.68,-.52)+C(.94,-.56,1.07,-.25,.98,-.13)
+     +C(.95,-.08,.87,-.05,.81,0)
+    back=C(.87,.05,.95,.08,.98,.13)+C(1.07,.25,.94,.56,.68,.52)
+     +C(.39,.48,.21,.02,0,0)
    }else if(style===0){
     outward=C(.12,-.15,.23,-.42,.38,-.4)+C(.53,-.26,.77,-.12,1,0)
     back=C(.77,.12,.53,.26,.38,.4)+C(.23,.42,.12,.15,0,0)
