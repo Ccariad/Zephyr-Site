@@ -644,14 +644,13 @@ choices.forEach(choice=>choice.addEventListener('click',()=>{
   list.firstChild.textContent='Divisors of '+n;
   list.querySelector('strong').textContent=factors.join(' · ');
 }));
-let context, bus, timer;
+let context, bus;
 const notes=document.getElementById('notes');
 document.querySelectorAll('.chords button').forEach(button=>button.addEventListener('click',async()=>{
   try{
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     await context.resume();
     if(bus) bus.disconnect();
-    clearTimeout(timer);
     document.querySelector('.sounding')?.classList.remove('sounding');
     button.classList.add('sounding');
     bus=context.createGain();
@@ -664,14 +663,24 @@ document.querySelectorAll('.chords button').forEach(button=>button.addEventListe
       osc.frequency.value=hz;
       env.gain.setValueAtTime(0,start);
       env.gain.linearRampToValueAtTime(.11,start+.035);
+      env.gain.exponentialRampToValueAtTime(.038,start+length*.8);
       env.gain.exponentialRampToValueAtTime(.0001,start+length);
       osc.connect(env).connect(bus);
       osc.start(start);
       osc.stop(start+length);
+      return osc;
     }
-    tone(base,0,.85);tone(upper,.68,.85);
-    tone(base,1.5,1.65);tone(upper,1.5,1.65);
-    timer=setTimeout(()=>button.classList.remove('sounding'),3200);
+    const output=bus;
+    tone(base,0,1.5);
+    tone(upper,1.5,1.5);
+    tone(base,3,3);
+    tone(upper,3,3).onended=()=>{
+      if(bus===output){
+        button.classList.remove('sounding');
+        output.disconnect();
+        bus=null;
+      }
+    };
   }catch{notes.textContent='Audio unavailable. Try opening this page in Safari or Chrome.'}
 }));
 </script>
