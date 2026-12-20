@@ -715,6 +715,10 @@ function roseFinal(t,score){
  // One gentle glow for the cadence, independent of rapid changes in level.
  const elapsed=(t-score.resolution)/score.stretch
  const glow=score.events?Math.sin(Math.PI*clamp(elapsed/6.9))**2:score.strength?.(t)||0
+ if(starFieldView()){
+  g.style.filter='drop-shadow(0 0 '+(3*glow)+'px '+jewel(seq[0])+')'
+  return
+ }
  g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
 function reveal(t,withIntro=false){
@@ -731,6 +735,10 @@ function reveal(t,withIntro=false){
  if(pen){
   box.paintName?.(t)
   inkRose(pen,t)
+  if(strokes.links)for(const {p,q,line} of strokes.links){
+   const f=Math.min(p.progress,q.progress)
+   line.setAttribute('stroke-dashoffset',1-f)
+  }
   roseFinal(t,box)
  }
  for(const s of strokes){
@@ -903,7 +911,7 @@ function centreWords(label){
  return rows
 }
 function labelPlate(svg,events){
- const accent=jewel(events[0]),ink='#0e1f32',edge=jewelEdge(events.at(-1))
+ const accent=jewel(events[0]),ink=starFieldView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
  const words=incoming?(recipient||'For you'):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
  const rows=centreWords(words)
@@ -942,11 +950,11 @@ function labelPlate(svg,events){
 function cometView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='7'&&$('pattern').value==='music'
 }
-function moonView(){
+function starFieldView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='1'&&$('pattern').value==='music'
 }
-function moonCount(total){
- return 'Crescent moon and '+(total-1)+(total===2?' star':' stars')
+function starCount(total){
+ return total+(total===1?' star':' stars')
 }
 function spiralView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='3'&&$('pattern').value==='music'
@@ -958,7 +966,7 @@ function draw(events,perform=false){
  $('stage').dataset.artwork=$('pattern').value
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
- $('tally').textContent=rose?events.length+' note pairs · '+(cometView()?'Shooting stars':moonView()?moonCount(events.reduce((n,e)=>n+petals[e.k],0)):(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
+ $('tally').textContent=rose?events.length+' note pairs · '+(cometView()?'Shooting stars':starFieldView()?starCount(events.reduce((n,e)=>n+petals[e.k],0)):(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
  if(rose&&!perform){
    const saved=box;box=null;draw(events,true);box=saved;reveal(Infinity)
    $('pairs').hidden=$('caption').hidden=true
@@ -1100,10 +1108,10 @@ function draw(events,perform=false){
      tip=root+radius*((j%2&&count>2&&count%4===0)?.71:1.02)
      spread=1.18
      break
-    case 1: { // Moon and a field of stars spread across the open sky.
+    case 1: { // Stagger bright and faint stars around the name.
      const n=events.slice(0,pos).reduce((m,z)=>m+petals[z.k],0)+j
-     angle=n===0?.4:-.39+3.95*((.31+(n-1)*.61803398875)%1)
-     root=n===0?158:85+69*((.61+(n-1)*.41421356)%1)
+     angle=.37+n*2.399963
+     root=97+61*((.45+n*.41421356)%1)
      tip=root+10
      break
     }
@@ -1217,18 +1225,12 @@ function draw(events,perform=false){
     back=C(.77,.12,.53,.26,.38,.4)+C(.23,.42,.12,.15,0,0)
    }else if(style===1){
     const n=events.slice(0,pos).reduce((m,z)=>m+petals[z.k],0)+j
-    if(!n){
-     start='M'+pt(0,0)
-     outward='C496 12 367 91 367 210C367 329 496 408 601.53 355.53'
-     back='C435 365 435 55 601.53 64.47'
-    }else{
-     const x=540+root*sin(angle),y=210-root*cos(angle)
-     const r=n===1?23:n%7===0?13:n%3===0?8:3.2+2.9*cos(n*1.76)**2
-     const star=(u,v)=>point(x+r*u,y+r*v)
-     start='M'+star(0,-1)
-     outward='Q'+star(.06,-.08)+' '+star(.77,0)+'Q'+star(.06,.08)+' '+star(0,1)
-     back='Q'+star(-.06,.08)+' '+star(-.77,0)+'Q'+star(-.06,-.08)+' '+star(0,-1)
-    }
+    const x=540+root*sin(angle),y=210-root*cos(angle)
+    const r=(n===0?23:n%5===0?16:n%3===0?9:4+3*cos(n*1.76)**2)*Math.min(1,Math.sqrt(10/events.length))
+    const star=(u,v)=>point(x+r*u,y+r*v)
+    start='M'+star(0,-1)
+    outward='Q'+star(.09,-.11)+' '+star(.77,0)+'Q'+star(.09,.11)+' '+star(0,1)
+    back='Q'+star(-.09,.11)+' '+star(-.77,0)+'Q'+star(-.09,-.11)+' '+star(0,-1)
    }else if(style===3){
     const coil=side=>{
      let line=''
@@ -1253,7 +1255,7 @@ function draw(events,perform=false){
    const delay=box?.twoPass?e.len*j/(count+.15):(u-t)*1.55*j/count
    const weight=Math.min(1,7/events.length)
    layer('<path pathLength="1" stroke-dasharray="1 1" stroke-linejoin="round" stroke-width="'+(.42+.36*weight)+'" d="'+d+'" stroke="'+jewelEdge(e)+'" fill="url(#glass'+e.id+')" fill-opacity="'+((digitOf(e)===0?.96:.83)*(.25+.75*weight))+'"/>',t+delay,dur,true)
-   Object.assign(layers.at(-1),{moon:style===1&&pos===0&&j===0,petalIndex:j,alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
+   Object.assign(layers.at(-1),{petalIndex:j,alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
   }
  })
  continue
@@ -1341,15 +1343,36 @@ function draw(events,perform=false){
    $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fffbea" stop-opacity="0"/><stop offset=".65" stop-color="#ffdc93" stop-opacity=".38"/><stop offset=".74" stop-color="#fffdf2" stop-opacity=".88"/><stop offset=".83" stop-color="#fff4cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff9e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
   }
   if(box?.events&&!classicRose&&+$('composerStyle').value===1){
-   svg.insertAdjacentHTML('afterbegin','<defs><linearGradient id="moonlight" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffdf94"/><stop offset=".36" stop-color="#fff5ce"/><stop offset=".69" stop-color="#b6d9f4"/><stop offset="1" stop-color="#547bc7"/></linearGradient></defs>')
-   for(const p of strokes.filter(s=>s.opal!=null)){
-    const moon=p.moon
-    p.node.setAttribute('fill',moon?'url(#moonlight)':p.tone)
-    p.node.setAttribute('fill-opacity',moon?.94:.84)
-    p.node.setAttribute('stroke',moon?'#ac762b':shadeNote(p.tone,.78))
-    p.node.setAttribute('stroke-width',moon?1.32:.95)
+   const stars=strokes.filter(s=>s.opal!=null)
+   for(const p of stars){
+    p.node.setAttribute('fill',p.tone)
+    p.node.setAttribute('fill-opacity',.93)
+    p.node.setAttribute('stroke',p.tone)
+    p.node.setAttribute('stroke-width',1.25)
     p.sky=true
    }
+   const group=document.createElementNS(svg.namespaceURI,'g')
+   group.id='constellationLines'
+   $('melody').before(group)
+   const ordered=stars.slice().sort((a,b)=>Math.atan2(a.y-210,a.x-540)-Math.atan2(b.y-210,b.x-540))
+   const links=[]
+   for(let i=0;i<ordered.length;i++){
+    for(const hop of (i%4===0&&ordered.length>12?[1,3]:[1])){
+     if(i===ordered.length-1&&ordered.length<5)continue
+     const p=ordered[i],q=ordered[(i+hop)%ordered.length]
+     const line=document.createElementNS(svg.namespaceURI,'path')
+     line.setAttribute('d','M'+p.x+' '+p.y+'L'+q.x+' '+q.y)
+     line.setAttribute('stroke',p.tone)
+     line.setAttribute('stroke-width',hop===1?1.6:.94)
+     line.setAttribute('pathLength',1)
+     line.setAttribute('stroke-dasharray','1 1')
+     line.setAttribute('stroke-dashoffset',1)
+     line.setAttribute('opacity',hop===1?.72:.48)
+     group.append(line)
+     links.push({p,q,line})
+    }
+   }
+   strokes.links=links
   }
   if(cometView()&&box?.events){
    for(const p of strokes.filter(s=>s.opal!=null)){
@@ -1397,7 +1420,7 @@ function draw(events,perform=false){
   if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae8443" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae8443"/></g>')
   // Sound before and after the name drives the same jewel used by the pen.
   const x=waves?58:540,y=rose?46:210
-  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'','#ac762b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
+  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'',starFieldView()?jewel(events[0]):'#ac762b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
   if($('pattern').value==='resonance'){
    strokes=[];resonanceArt(svg,box,events)
   }else if(!rose)continuousArt(svg,box,waves,events)
@@ -1754,7 +1777,7 @@ function showOrbitEnd(){
  const amount=(i,noun)=>(small[i]||i)+' '+noun+(i===1?'':'s')
  const facts=[amount(n,letters?'letter':'note pair')]
  if(letters)facts.push(amount(n*2,'note'))
- if(strokes.rosePen)facts.push(cometView()?'Shooting stars':moonView()?moonCount(count):spiralView()?'Ten spiral petals':amount(count,'petal'))
+ if(strokes.rosePen)facts.push(cometView()?'Shooting stars':starFieldView()?starCount(count):spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
  $('endGift').disabled=!latestFile
@@ -4236,7 +4259,7 @@ function foldSection(label,id){
  return section
 }
 function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
- const story=personalStory(events,duet,top,rose&&!spiralView()&&!moonView()&&!cometView(),total)
+ const story=personalStory(events,duet,top,rose&&!spiralView()&&!starFieldView()&&!cometView(),total)
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your reading'
  header.append(tools,shareReading)
@@ -4258,10 +4281,10 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
    note.textContent='Einaudi weaves your notes into ten spiral petals. Original Rose gives each interval its own petal count.'
    words.append(note)
   }
-  if(!moonView()&&!cometView())portrait.append(flower)
+  if(!starFieldView()&&!cometView())portrait.append(flower)
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
-  if(!moonView()&&!cometView())portrait.append(counts)
+  if(!starFieldView()&&!cometView())portrait.append(counts)
  }else if($('pattern').value==='resonance'){
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
@@ -4476,7 +4499,7 @@ function reading(events){
   const hear=add('button','♪ Hear the original E and F')
   hear.onclick=()=>{stop();soundPair(243,256)}
  }
- const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(cometView()?'Shooting stars':moonView()?moonCount(total):spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
+ const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(cometView()?'Shooting stars':starFieldView()?starCount(total):spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
   (direct()?heard(first)[0]+' Hz to '+heard(last)[1]+' Hz':duet?'Two voices':mirror?'The same notes in both directions':events.length===1?move[first.k]:'Opening on '+notes[first.k]+'   ·   Closing on '+noteEnd[last.k]),
   hz.map(f=>pitchName(f)+' '+f).join('   ·   ')+' Hz']
  const proof=document.createElement('div')
@@ -4540,7 +4563,7 @@ function reading(events){
    if(same)return
    showCalculation(e)
    const [a,z]=freqs(e),d=digitOf(e)
-   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(spiralView()||moonView()||cometView()?' petals in Original Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
+   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(spiralView()||starFieldView()||cometView()?' petals in Original Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
    detail.textContent=description
    if(!+$('level').value){detail.textContent='Raise the volume to hear both notes.';return}
    const match=$('pair'+e.id)
@@ -4794,7 +4817,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
- $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(cometView()?'Shooting stars':moonView()?moonCount(total):spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(cometView()?'Shooting stars':starFieldView()?starCount(total):spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
@@ -5295,8 +5318,8 @@ $('originStory').before($('quickComposer'))
    return
   }
   if(view==='music'&&!classicRose&&!oldArrangement&&$('composerStyle').value==='1'){
-   $('artLabel').textContent='Your Moon and Stars'
-   $('opening55').firstChild.textContent='Type your name and press Play. Your notes draw a crescent moon and stars.'
+   $('artLabel').textContent='Your Constellation'
+   $('opening55').firstChild.textContent='Type your name and press Play. Your notes connect the stars in your colors.'
    hint.textContent='Watch the stars appear around your name.'
    return
   }
