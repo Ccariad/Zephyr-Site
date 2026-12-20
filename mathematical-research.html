@@ -739,25 +739,30 @@ console.error('Research manuscript viewer:',err);
 <script>
 (()=>{
 const button=document.getElementById('hear-limma'), cue=document.getElementById('limma-status');
-let ctx,bus,timer;
+let ctx,bus;
 button.addEventListener('click',async()=>{
  try{
  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
  await ctx.resume();
- clearTimeout(timer);
  bus?.disconnect();
  bus=ctx.createGain();bus.connect(ctx.destination);
- const now=ctx.currentTime+.04;
- for(const [hz,delay,duration] of [[243,0,.82],[256,.94,.82],[243,1.98,1.7],[256,1.98,1.7]]){
+ const output=bus, now=ctx.currentTime+.04;
+ for(const [hz,delay,duration] of [[243,0,3],[256,3,3],[243,6,6],[256,6,6]]){
  const osc=ctx.createOscillator(),gain=ctx.createGain(),start=now+delay;
  osc.frequency.value=hz;
  gain.gain.setValueAtTime(0,start);
- gain.gain.linearRampToValueAtTime(.1,start+.035);
+ const level=delay===6 ? .23 : .32;
+ gain.gain.linearRampToValueAtTime(level,start+.045);
+ gain.gain.exponentialRampToValueAtTime(level*.72,start+duration-.32);
+ if(delay===6 && hz===256) osc.onended=()=>{
+   if(bus!==output)return;
+   output.disconnect();bus=null;
+   cue.textContent='First separately, then together.';
+ };
  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
  osc.connect(gain).connect(bus);osc.start(start);osc.stop(start+duration);
  }
  cue.textContent='Playing 243 Hz, then 256 Hz, then both together.';
- timer=setTimeout(()=>cue.textContent='First separately, then together.',3800);
  }catch{cue.textContent='Audio unavailable. Try opening this page in Safari or Chrome.'}
 });
 })();
