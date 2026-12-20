@@ -2915,7 +2915,7 @@ const planets=[
 ].map(([name,years,theme,fact])=>({name,years,theme,fact,hz:1/(years*365.25*86400)}))
 // Approximate stellar oscillation peaks in µHz. SEEK Table 1 (1009.5131), Retter et al.
 // (0306056), Gaia FGK benchmark stars Table 12, White et al. (1305.1934) Table 5.
-const stars=[
+const measuredStars=[
  ['Beta Hydri',1000,'The elder','Beta Hydri has expanded to nearly twice the Sun’s radius.'],
  ['Tau Ceti',4500,'The quick pulse','One cycle of this star’s oscillation takes under four minutes.'],
  ['Procyon A',1000,'The bright partner','Procyon A shines beside a much fainter white dwarf, the remnant of another star.'],
@@ -2980,15 +2980,25 @@ const legacyStars=[[1435467,"",1407,70.4],[2837475,"",1558,75.7],[3427720,"",273
 const arrangements=Object.values(starVoices).filter(v=>v[0])
 for(const [id,nick,rate,spacing] of legacyStars){
  const name=id===12069424?'16 Cygni A':id===12069449?'16 Cygni B':'KIC '+id+(nick?' · '+nick:'')
- let body=stars.find(s=>s.name===name)
+ let body=measuredStars.find(s=>s.name===name)
  if(!body){
   body={name,fact:'At the peak of its oscillation spectrum, one cycle takes about '+(1e6/rate/60).toFixed(1)+' minutes.'}
-  stars.push(body)
+  measuredStars.push(body)
  }
  Object.assign(body,{kic:id,hz:rate/1e6,rate})
  const [,voice,oct,pattern]=starVoices[name]||arrangements[id%arrangements.length]
  starVoices[name]=[spacing,voice,oct,pattern]
 }
+// Preserve source identifiers internally. Only musical matches with a name
+// or a selected nickname from the existing measurements enter the reading.
+const skyNames=new Set(['Arcturus','The Sun','Procyon A','Alpha Centauri A','Alpha Centauri B','Tau Ceti','Cassie','Java','Vitto','Kitty','Baloo','Saxo','Fred','Bagheera','Simba','Akela','Doris','Horace','Arthur','Manon','Mowgli','Rudy','Dushera','Barney'])
+const stars=measuredStars.flatMap(body=>{
+ const name=body.kic?legacyStars.find(row=>row[0]===body.kic)?.[1]:body.name
+ if(!skyNames.has(name))return []
+ if(!body.kic)return [body]
+ starVoices[name]=starVoices[body.name]
+ return [{...body,name,fact:name+' is the nickname astronomers used for this star.'}]
+})
 const planetVoices={
  'Mercury':[.46,'Bright mallets',0,[1,2,1.5,2]],'Venus':[.95,'Warm strings',-1,[1,1.5,2,2.5,2,1.5]],
  'Earth':[.78,'Harp',0,[1,1.5,2,1.25,1.5,1]],'Mars':[.64,'Wooden keys',0,[1,1,1.5,2,1.5]],
@@ -3134,18 +3144,18 @@ function compareStar(events,hz,label){
    const instrumentName=starVoices[body.name][1].toLowerCase()
    const distance=Math.abs(near.tone-near.pitch)/near.pitch
    const pair=named&&letters.length&&!duet&&/^[A-Z]$/.test(letters[0])?'the '+(letters.length===2?letters.join(' and '):letters[0])+' in your name':entries[0].title==='note'?'a note in your melody':'a pitch from your numbers'
-   const name=/^KIC |^\d/.test(body.name)?'a star':body.name==='The Sun'?'the Sun':body.name
+   const name=body.name==='The Sun'?'the Sun':body.name
    const line=distance<.002?'comes within a whisper of '+pair:distance<.025?'comes very close to '+pair:'has a pitch you can compare with '+pair
-   evocation.textContent=(name==='a star'?'I found a star that '+line+' when I bring its pitch into your octave.':'When I bring '+name+' into your octave, it '+line+'.')+' Listen for the '+instrumentName+' when you play them together.'
+   evocation.textContent=('When I bring '+name+' into your octave, it '+line+'.')+' Listen for the '+instrumentName+' when you play them together.'
    if(!picks.includes(body)){caption.hidden=true;caption.textContent=''}
 
   }
-  if(!portrait)node('p',profile,body.fact,'skyFact')
+  if(!portrait&&body.fact)node('p',profile,body.fact,'skyFact')
   const line=text=>node('p',copy,text)
   line('More than 400 years ago, Johannes Kepler was convinced that the heavens were musical.')
   line('Centuries later, a NASA space telescope bearing his name gave us a rather extraordinary way to listen.')
   line('Stars vibrate. And by measuring the slightest changes in their brightness, astronomers can determine how quickly they vibrate.')
-  line('I brought '+stars.length+' stars into hearing range, one octave at a time, including '+legacyStars.length+' from the Kepler LEGACY study.')
+  line('I chose stars with names or nicknames and raised their pitches one octave at a time until we could hear them.')
   line(duet?'I played each name against all those stars to see which came closest to a note in each melody.':named?'Then I took your name, gave it a melody using the harmonies I found hidden in numbers, and went looking for a star that could sing along. The one that came closest to a single note got the part.':entries[0].title==='note'?'Then I played your melody to see which star could sing along. The one that came closest to a single note got the part.':'Then I listened for the star whose pitch came closest to one of your numbers, brought into the same octave.')
   if(duet)voices.forEach((group,i)=>line((i?'Second melody':'First melody')+' · '+list(group)))
   if(portrait)line(body.fact)
