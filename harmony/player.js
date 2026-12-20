@@ -5132,7 +5132,7 @@ if(!/^#t[12346]-/.test(location.hash)){
  btn.onclick=()=>listen.click()
  new MutationObserver(()=>{
   const active=listen.textContent!=='Listen'
-  btn.textContent=(active?'Stop':'Play')+' Movement 243'
+  btn.setAttribute('aria-label',(active?'Stop':'Play')+' Movement 243')
   btn.setAttribute('aria-pressed',String(active))
   if(!incoming&&!entryText()&&!player){
    $('play').textContent=active?'Stop':'Play'
@@ -5153,7 +5153,7 @@ $('originStory').before($('quickComposer'))
  const after=()=>$('stage').classList.contains('finale')&&!incoming
  new MutationObserver(()=>{$('endPlay').textContent=after()?'New name':'↺ Restart'}).observe($('stage'),{attributes:true,attributeFilter:['class']})
  $('endPlay').onclick=()=>{if(after()){$('first').focus();$('first').select()}else startArtwork()}
- $('endGift').textContent='Share Orbit'
+ $('endGift').textContent='Share my Orbit'
  $('endGift').onclick=()=>openTuneShare(true)
  const hint=document.createElement('p')
  hint.id='hint63'
