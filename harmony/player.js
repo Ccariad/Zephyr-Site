@@ -1,3 +1,4 @@
+let classicRose=false
 let oldArrangement=false
 
 
@@ -578,7 +579,7 @@ function inkRose(pen,t){
       fill=out?0:ease*(.58+.42*ease)
      }
      const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
-     const scale=1+([4,5].includes(+$("composerStyle").value)?0:.053*kick)
+     const scale=1+((spiralView()||[4,5].includes(+$("composerStyle").value))?0:.053*kick)
      if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
      s.node.style.opacity=f?s.alpha:0
      s.node.style.strokeDashoffset=1-f
@@ -890,6 +891,9 @@ function labelPlate(svg,events){
  }
  svg.setAttribute('aria-label','Orbital drawing for '+words)
 }
+function spiralView(){
+ return !classicRose&&!oldArrangement&&$('composerStyle').value==='3'&&$('pattern').value==='music'
+}
 function draw(events,perform=false){
  orbitTitle()
  illuminate=null;$('drawing').style.filter=''
@@ -897,7 +901,7 @@ function draw(events,perform=false){
  $('stage').dataset.artwork=$('pattern').value
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
- $('tally').textContent=rose?events.length+' note pairs · '+events.reduce((n,e)=>n+petals[e.k],0)+' petals':''
+ $('tally').textContent=rose?events.length+' note pairs · '+(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals':''
  if(rose&&!perform){
    const saved=box;box=null;draw(events,true);box=saved;reveal(Infinity)
    $('pairs').hidden=$('caption').hidden=true
@@ -1010,7 +1014,10 @@ function draw(events,perform=false){
  chain.forEach((e,i)=>{
   const call=cues.find(x=>x.t===e.t&&!x.answer),reply=cues.find(x=>x.t===e.t&&x.answer)
   const t=call?.time??0,u=reply?.time??t+.38
-  const count=petals[e.k],tone=jewel(e),c=shadeNote(tone,.72)
+  const spiral=box?.events&&spiralView()
+  const pos=events.indexOf(e),per=Math.max(20,events.length)
+  const offset=Math.floor(pos*per/events.length)
+  const count=spiral?Math.floor((pos+1)*per/events.length)-offset:petals[e.k],tone=jewel(e),c=shadeNote(tone,.72)
   const a=tau*(i+.5)/chain.length+band*Math.PI,orbit=band?137:164
   const x=540+orbit*sin(a),y=210-orbit*cos(a)
   base+='<defs><radialGradient id="opal'+e.id+'" cx=".26" cy=".28" r=".87"><stop stop-color="'+tone+'"/><stop offset=".64" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeNote(tone,.4)+'" /></radialGradient></defs>'
@@ -1018,7 +1025,7 @@ function draw(events,perform=false){
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
   const rank=(i+.5)/chain.length
-  const style=box?.events?+$('composerStyle').value:-1
+  const style=box?.events&&!classicRose?+$('composerStyle').value:-1
   const peak=outer-24*rank+4
   const baseRadius=81+10*rank+(band?0:voices.length===2?22:0)
   const same=chain.filter(q=>q.k===e.k)
@@ -1047,16 +1054,15 @@ function draw(events,perform=false){
      tip=root+radius*(.38+.62*progress)
      sweep=.21*(1-progress);spread=1.18
      break
-    case 3: { // Distribute curled florets along an inner and outer whorl.
-     const total=chain.reduce((n,z)=>n+petals[z.k],0)
-     const index=chain.slice(0,i).reduce((n,z)=>n+petals[z.k],0)+j
-     const rows=voices.length===2?1:total<=12?1:total<=36?2:3
-     const row=index%rows,n=Math.ceil((total-row)/rows)
-     const space=radius/rows
-     const center=baseRadius+space*(row+.5)
-     const size=Math.min(space*.52,center*Math.sin(Math.PI/Math.max(2,n))*.91)
-     angle=tau*(Math.floor(index/rows)+.5*row)/n+band*.37
-     root=center-size;tip=center+size
+    case 3: {
+     // Ten broad coils. The alternating small curls fill the spaces between them.
+     const index=offset+j
+     const major=events.length<=10?index%2===0:Math.floor((index+1)*10/per)>Math.floor(index*10/per)
+     const sector=events.length<=10?Math.floor(index/2):major?Math.floor((index+1)*10/per)-1:index-Math.floor(index*10/per)
+     angle=tau*((sector*3)%10+(major?.5:0))/10
+     root=80
+     tip=major?170+10*cos(sector*2.41):114+5*sin(sector*2.41)
+     spread=major?1:.31
      break
     }
     case 4: // Water lily, alternating spears and folded petals
@@ -1082,10 +1088,6 @@ function draw(events,perform=false){
    }
    const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
-    if(style===3){
-     const r=root+h*(tip-root)
-     return point(540+r*sin(angle)+w*width*cos(angle),210-r*cos(angle)+w*width*sin(angle))
-    }
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
     const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
     const r=root+h*(tip-root)
@@ -1127,17 +1129,20 @@ function draw(events,perform=false){
     outward=C(.18,-.22,.28,-1.01,.68,-.85)+C(.97,-.86,1.05,-.52,.86,-.29)+C(.98,-.18,.99,-.07,1,0)
     back=C(.99,.07,.98,.18,.86,.29)+C(1.05,.52,.97,.86,.68,.85)+C(.28,1.01,.18,.22,0,0)
    }else if(style===3){
-    const curl=side=>{
+    const coil=side=>{
      let line=''
-     for(let k=1;k<=64;k++){
-      const u=side<0?k/64:1-k/64
-      const r=1-.93*u+side*.115*sin(Math.PI*u)
-      const theta=2.86*Math.PI*u
-      line+='L'+pt((1-r*cos(theta))/2,r*sin(theta)*(tip-root)/(2*width))
+     for(let k=1;k<=108;k++){
+      const u=side>0?k/108:1-k/108
+      const theta=tau*2.10*u
+      const thick=.154*Math.pow(Math.max(0,sin(Math.PI*u)),.44)*(1-.47*u)
+      const r=1-.953*u+side*thick
+      const y=root+(tip-root)*.54*(1-r*cos(theta))
+      const x=spread*43*r*sin(theta)*(.85-.15*cos(theta))
+      line+='L'+point(540+y*sin(angle)+x*cos(angle),210-y*cos(angle)+x*sin(angle))
      }
      return line
     }
-    outward=curl(-1);back=curl(1)
+    outward=coil(1);back=coil(-1)
    }else{
     outward=C(.32,-.24,.45,-.99,1,0)
     back=C(.45,.99,.32,.24,0,0)
@@ -1231,6 +1236,9 @@ function draw(events,perform=false){
  if(rose){
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
+  if(box?.events&&!classicRose&&+$('composerStyle').value===3){
+   $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fffbea" stop-opacity="0"/><stop offset=".65" stop-color="#ffdc93" stop-opacity=".38"/><stop offset=".74" stop-color="#fffdf2" stop-opacity=".88"/><stop offset=".83" stop-color="#fff4cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff9e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
+  }
   labelPlate(svg,events)
   dressRose(events,tones)
   planBloom(strokes)
@@ -1626,7 +1634,7 @@ function showOrbitEnd(){
  const amount=(i,noun)=>(small[i]||i)+' '+noun+(i===1?'':'s')
  const facts=[amount(n,letters?'letter':'note pair')]
  if(letters)facts.push(amount(n*2,'note'))
- if(strokes.rosePen)facts.push(amount(count,'petal'))
+ if(strokes.rosePen)facts.push(spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
  $('endGift').disabled=!latestFile
@@ -2754,6 +2762,38 @@ function perform243(out,rate,voice,plan){
  const gain=Math.min(2.6,.92/peak)
  for(let i=0;i<n;i++)out[i]*=gain
 }
+// Movement 243 is independent of the name score. Use the clip's own clock.
+function studyFlower(times){
+ const stage=$('stage')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.id='movementRose';svg.setAttribute('viewBox','-210 -210 420 420')
+ svg.setAttribute('aria-label','Movement 243 · Original Rose')
+ const pitches=[243,256,288,256,243,256,256,288,256,243,288,256,243]
+ const colors={243:'#b82e66',256:'#057cc9',288:'#009c90'}
+ let html='<defs>'
+ for(const [f,c] of Object.entries(colors))html+='<radialGradient gradientUnits="userSpaceOnUse" id="study'+f+'" cx="0" cy="81" r="170"><stop offset=".45" stop-color="'+c+'"/><stop offset=".61" stop-color="#fff9dc"/><stop offset=".89" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeNote(c,.52)+'"/></radialGradient>'
+ html+='</defs><text y="10" text-anchor="middle" fill="#113753" font-family="Baskerville,Georgia,serif" font-size="32">243</text>'
+ for(let i=0;i<times.length;i++){
+  for(const band of [0,1]){
+   const angle=360*(i*5+band*.5)/13
+   const f=pitches[i],len=band?54:84,w=band?32:44
+   html+='<path transform="rotate('+angle+') translate(0 -81)" d="M0 0 C'+(-.24*w)+' '+(-.32*len)+' '+(-.99*w)+' '+(-.45*len)+' 0 '+(-len)+' C'+(.99*w)+' '+(-.45*len)+' '+(.24*w)+' '+(-.32*len)+' 0 0Z" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="'+colors[f]+'" stroke-width="1.2" fill="url(#study'+f+')" fill-opacity="0"/>'
+  }
+ }
+ svg.innerHTML=html
+ stage.append(svg);stage.classList.add('studyPlaying')
+ const paths=svg.querySelectorAll('path')
+ if(stage.getBoundingClientRect().top < -50)stage.scrollIntoView({block:'start'})
+ return {paint(t){
+  paths.forEach((path,j)=>{
+   const i=j>>1,age=t-times[i],u=motionPreference.matches?1:clamp((age-(j%2)*.18)/(j%2?.64:1.12))
+   if(path.dataset.done)return
+   path.style.strokeDashoffset=1-u
+   path.style.fillOpacity=.83*clamp((u-.48)/.52)
+   if(u===1)path.dataset.done='1'
+  })
+ },remove(){svg.remove();stage.classList.remove('studyPlaying')}}
+}
 function movementURL([x,targets,m],voice){
  if(x===243){
   const beat=60/72,lead=.04,opening=lead+2*beat,coda=opening+4.78*beat,resolution=coda+4.78*beat
@@ -2962,8 +3002,10 @@ function pauseNow(){
 }
 async function toggle(test=false){
  if(!test&&!incoming&&!entryText()){
+  if($('hearStudy').textContent!=='Listen'){sample?.stop();return}
   $('first').focus();$('error').textContent='Enter a name, date or number to play.';return
  }
+ if(!test&&$('hearStudy').textContent!=='Listen')sample?.stop()
  if(pendingStart&&lab===test){wantPause=!wantPause;showPlay(!wantPause);return}
  if(!player||lab!==test)return start(test)
  if(!paused){pauseNow();return}
@@ -3179,10 +3221,11 @@ function adjust(ratio=1){
  start(false,Math.max(0,seek),!!active&&(paused||wantPause),pendingStart&&!player&&pendingName,null,!active||pendingInk)
 }
 function syncViews(){
- for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===$('pattern').value))
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===(classicRose&&$('pattern').value==='music'?'classic':$('pattern').value)))
 }
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
- $('pattern').value=b.dataset.view;syncViews()
+ classicRose=b.dataset.view==='classic'
+ $('pattern').value=classicRose?'music':b.dataset.view;syncViews()
  if(!incoming&&!entryText()){$('first').focus();return}
  startArtwork()
 }
@@ -3199,10 +3242,15 @@ function setInstrument(){
  $('voice').value=value==='17'?'0':value
  fitInstrument()
 }
-$('instrumentStyle').onchange=$('composerStyle').onchange=()=>{
+$('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
+ const study=ev.target===$('instrumentStyle')&&$('hearStudy').textContent!=='Listen'
  setInstrument()
  sample?.stop()
 
+ if(study||(!incoming&&!entryText()&&ev.target===$('instrumentStyle'))){
+  $('hearStudy').click()
+  return
+ }
  if(!incoming&&!entryText())return
  // Clear the previous stroke before any wait for a new composer's sounds.
  requestedSeek=0;pendingOpening=null;pendingName=false;wantPause=false
@@ -3215,7 +3263,7 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=()=>{
  startArtwork()
 }
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
-function resetPlayer(){legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+function resetPlayer(){classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
@@ -3233,7 +3281,7 @@ function encodeTune(){
  const flags=2*Number($('pattern').value==='resonance')+16*[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value)+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+$('instrumentStyle').value:Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+$('instrumentStyle').value:Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
  if(!/^#t[12346]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
@@ -3256,6 +3304,7 @@ function readTune(hash){
  }
  legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!hash.startsWith('#t6-')
+ classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>7)throw Error()
   $('composerStyle').value=String(packedFlags>>4)
@@ -3993,7 +4042,7 @@ function foldSection(label,id){
  return section
 }
 function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
- const story=personalStory(events,duet,top,rose,total)
+ const story=personalStory(events,duet,top,rose&&!spiralView(),total)
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your reading'
  header.append(tools,shareReading)
@@ -4010,6 +4059,11 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  portrait.append(words)
  if(rose){
   const flower=petalSection.querySelector('.flowerPlay')
+  if(spiralView()){
+   const note=document.createElement('p')
+   note.textContent='Einaudi weaves your notes into ten spiral petals. Original Rose gives each interval its own petal count.'
+   words.append(note)
+  }
   portrait.append(flower)
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
@@ -4021,8 +4075,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  const details=foldSection(range.querySelector('.mantraWords')?'My notes, symbols & mantra':'My notes & their meanings','signatureNotes')
  range.querySelector(':scope > h3').textContent='My signature notes'
  details.append(range)
- left.prepend(portrait)
- left.append(details)
+ left.prepend(details,portrait)
  if(rose)petalSection.hidden=true
  else {
   const more=foldSection('How the drawing follows the notes','viewStory')
@@ -4032,7 +4085,8 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  // Keep the keyboard playable, even with the longer reading folded.
  const tray=document.createElement('div')
  tray.id='listenTray'
- tray.append(leadSection,colorStory)
+ tray.append(leadSection)
+ right.prepend(colorStory)
  $('reading').append(tray)
  const strings=foldSection('A little Pythagorean history','historyNotes')
  strings.append($('strings'));right.append(strings)
@@ -4228,7 +4282,7 @@ function reading(events){
   const hear=add('button','♪ Hear the original E and F')
   hear.onclick=()=>{stop();soundPair(243,256)}
  }
- const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+total+' petals':'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
+ const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
   (direct()?heard(first)[0]+' Hz to '+heard(last)[1]+' Hz':duet?'Two voices':mirror?'The same notes in both directions':events.length===1?move[first.k]:'Opening on '+notes[first.k]+'   ·   Closing on '+noteEnd[last.k]),
   hz.map(f=>pitchName(f)+' '+f).join('   ·   ')+' Hz']
  const proof=document.createElement('div')
@@ -4292,7 +4346,7 @@ function reading(events){
    if(same)return
    showCalculation(e)
    const [a,z]=freqs(e),d=digitOf(e)
-   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+' petals':'')+' · '+(z>a?'up ':'down ')+plain[e.k]
+   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(spiralView()?' petals in Original Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
    detail.textContent=description
    if(!+$('level').value){detail.textContent='Raise the volume to hear both notes.';return}
    const match=$('pair'+e.id)
@@ -4331,7 +4385,7 @@ function reading(events){
 
   dest=petalSection
   const counts=add('details','');counts.className='layerCounts';dest=counts
-  add('summary','How the petals add up')
+  add('summary',spiralView()?'How Original Rose counts petals':'How the petals add up')
   if(spelling&&events.length>1&&events.length<=12)add('p','The letters run clockwise in playing order.'+(idea.rows.length?' A thread joins letters that span the same interval.':''))
   const repeats=ranked.find(k=>bins[k].length>1)
   const exampleGroup=bins[repeats??first.k]
@@ -4546,7 +4600,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
- $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?total+' petals':'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
@@ -5010,8 +5064,12 @@ if(!/^#t[12346]-/.test(location.hash)){
  btn.onclick=()=>listen.click()
  new MutationObserver(()=>{
   const active=listen.textContent!=='Listen'
-  btn.textContent=(active?'Stop':'♪')+' Movement 243'
+  btn.textContent=(active?'■ Stop':'▶ Play')+' Movement 243'
   btn.setAttribute('aria-pressed',String(active))
+  if(!incoming&&!entryText()&&!player){
+   $('play').textContent=active?'Stop':'Play'
+   $('play').dataset.playing=String(active)
+  }
  }).observe(listen,{childList:true})
 })()
 
@@ -5034,10 +5092,11 @@ $('originStory').before($('quickComposer'))
  $('views').after(hint)
  const explainView=()=>{
   const view=$('pattern').value
-  $('artLabel').textContent=({music:'Your Rose',resonance:'Your Resonance',loops:'Your Loops',waves:'Your Wave'})[view]||''
+  $('artLabel').textContent=({music:classicRose?'Your Original Rose':spiralView()?'Your Spiral Rose':'Your Rose',resonance:'Your Resonance',loops:'Your Loops',waves:'Your Wave'})[view]||''
   $('opening55').firstChild.textContent='Type your name and press Play. Each letter plays two notes '+({music:'that add petals to your flower.',loops:'that trace a continuous loop.',waves:'that draw a wave.',resonance:'that shape a pattern of rings.'})[view]
-  hint.textContent=({music:$('first').value.toUpperCase()==='LOVE'?'The O starts at 243 Hz and draws 13 petals.':'Each pair of notes adds petals to your flower.',resonance:'Each pair of notes bends the rings of a standing wave.',loops:'Your notes guide one continuous line around the loops.',waves:'Each new note turns the wave up or down.'})[view]
+  hint.textContent=spiralView()?'Your notes draw ten large spiral petals.':({music:$('first').value.toUpperCase()==='LOVE'?'The O starts at 243 Hz and draws 13 petals.':'Each pair of notes adds petals to your flower.',resonance:'Each pair of notes bends the rings of a standing wave.',loops:'Your notes guide one continuous line around the loops.',waves:'Each new note turns the wave up or down.'})[view]
  }
+ $('composerStyle').addEventListener('change',explainView)
  new MutationObserver(explainView).observe(document.body,{attributes:true,attributeFilter:['class']})
  new MutationObserver(explainView).observe($('views'),{attributes:true,subtree:true,attributeFilter:['aria-pressed']})
  explainView()

@@ -54,24 +54,16 @@ $('hearStudy').onclick=async()=>{
  const voice=+$('voice').value
  const B=60/72,begin=.04
  const shortRose={roseTimes:[0,1,2,3,4,5,6.78,7.78,8.78,9.78,11.56,12.56,13.84].map(x=>begin+x*B)}
+ let flower
  function followStudy(){
   if(sample!==handle)return
-  if(box?.twoPass&&strokes.length){
-   if(box.paintArt){
-    const saved=box.motion
-    shortRose.motion??=shortRose.roseTimes.map((time,i)=>({
-     time,id:i%seq.length,pitch:[243,256,288,256,243,256,256,288,256,243,288,256,243][i],section:'study'
-    }))
-    try{box.motion=shortRose.motion;reveal(clip.currentTime)}
-    finally{box.motion=saved}
-   }else reveal(clip.currentTime,false,shortRose)
-  }
+  flower.paint(clip.currentTime)
   anim=requestAnimationFrame(followStudy)
  }
  const clip=new Audio()
  clip.setAttribute('playsinline','')
   const handle={update(){mediaLevel(clip)},setSpeed(pct){clip.preservesPitch=true;clip.defaultPlaybackRate=clip.playbackRate=pct/100},stop(){
-   unplug(clip)
+   flower?.remove();unplug(clip)
    cancelAnimationFrame(anim);if(url)URL.revokeObjectURL(url);$('position').textContent=label;$('caption').textContent=caption;clip.pause();clip.onended=null;clip.onerror=null;reveal(player?scoreTime():Infinity,true)
    if(sample===handle){sample=null;btn.textContent='Listen';fitInstrument();if(player&&paused&&!lab)paintAt(scoreTime())}
  }}
@@ -84,7 +76,9 @@ $('hearStudy').onclick=async()=>{
   if(sample!==handle)return
   btn.textContent='Stop'
   clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
-  handle.setSpeed(+$('tempo').value);await clip.play();followStudy()
+  handle.setSpeed(+$('tempo').value);await clip.play()
+  if(sample!==handle)return
+  flower=studyFlower(shortRose.roseTimes);followStudy()
  }catch{if(sample===handle){handle.stop();$('error').textContent='Tap Listen again to play the movement.'}}
 }
 function fitInstrument(){
