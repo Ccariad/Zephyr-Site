@@ -521,6 +521,7 @@ function planBloom(paths){
  }
  if(box.events){
   const style=+$('composerStyle').value
+  const independent=!classicRose&&style!==3&&!oldArrangement
   // Keep every score onset, including individual notes inside a rolled chord.
   const strikes=box.events.slice(0,box.closingIndex).sort((a,b)=>a.time-b.time)
   const cues=[]
@@ -561,7 +562,10 @@ function planBloom(paths){
     const note=beats[k]
     const hit=note?.time??time
     const i=lanes?n%lanes:0
-    const span=Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43][style])
+    const gap=beats[k+1]?.time-hit
+    const span=independent?Math.min(end-hit,Math.max(.09,Math.min(
+     unit*(.25+.36*((n+style)%3)),(gap>0?gap:unit)*1.3
+    ))):Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43][style])
     const p=lines[i]||lead
     if(lanes)p.hits.push({hit,span})
     if(style===0&&lines[i+lanes])lines[i+lanes].hits.push({hit,span})
@@ -591,6 +595,19 @@ function planBloom(paths){
    cues.push({note,p:list[j],unit:box.stretch,ending:true})
   })
   cues.sort((a,b)=>a.note.time-b.note.time)
+  // A fast note gets a complete, temporary petal even in a two-petal interval.
+  // Rotate each chord voice to a different position, keeping its foot on the halo.
+  if(independent)cues.forEach((c,i)=>{
+   const {note,p,unit}=c
+   const high=Math.max(0,Math.min(1,Math.log2(note.f/90)/3))
+   const gap=(cues[i+1]?.note.time??note.time+unit)-note.time
+   const reach=Math.hypot(p.dx,p.dy)
+   const size=Math.min((179-p.radius)/reach,(38+43*high)/reach,.65+.42*high)
+   const turn=(i%2?1:-1)*(10+((i*37)%73)+style*2)
+   c.pose='rotate('+turn+' 540 210) translate('+p.x+' '+p.y+') scale('+size+') translate('+(-p.x)+' '+(-p.y)+')'
+   c.size=size
+   c.duration=Math.max(.14,Math.min(.56,unit*(.52-.27*high),.16+gap*1.1))
+  })
   const lights=[]
   const cast=(cue,u,index)=>{
    const {p,note,ending}=cue
@@ -599,6 +616,18 @@ function planBloom(paths){
     light.pet=p
     light.setAttribute('d',p.outline)
     light.setAttribute('stroke',p.node.getAttribute('stroke'))
+   }
+   if(cue.pose){
+    const v=Math.min(1,u/.78)
+    light.setAttribute('visibility','visible')
+    light.setAttribute('transform',cue.pose)
+    light.style.strokeDasharray='1 1'
+    light.style.strokeDashoffset=1-v*(1.58-.58*v)
+    light.style.strokeWidth=(1.75+Math.min(1,note.level*2))/cue.size
+    light.style.opacity=.96*(1-u**4)
+    light.style.fill='url(#glass'+p.opal+')'
+    light.style.fillOpacity=.55*Math.max(0,2*v-1)
+    return
    }
    const f=ending?u:p.progress||0
    const length=Math.min(f,.18+.16*(1-u))
@@ -609,7 +638,7 @@ function planBloom(paths){
    light.style.strokeWidth=1.9+Math.min(1.1,note.level*2.7)
    light.style.opacity=(1-u*u)*Math.min(.96,.5+note.level)
   }
-  for(const c of cues)c.life=Math.min(.58,Math.max(.105,c.unit*(c.ending?.46:[.23,.32,.19,.29,.25,.32,.155,.31][style])))
+  for(const c of cues)c.life=c.duration??Math.min(.58,Math.max(.105,c.unit*(c.ending?.46:[.23,.32,.19,.29,.25,.32,.155,.31][style])))
   slots.cues=cues
   slots.lightAt=t=>{
    let used=0
@@ -1133,11 +1162,13 @@ function draw(events,perform=false){
      tip=root+radius*((j%2&&count>2&&count%4===0)?.71:1.02)
      spread=1.18
      break
-    case 1: // Wide, overlapping cups on offset tiers
-     angle=2.399963*(chain.slice(0,i).reduce((n,z)=>n+petals[z.k],0)+j)+band*.37
-     tip=baseRadius+radius*(1-.55*progress)
-     sweep=.14;bow=-.055;spread=.77
+    case 1: { // Water lily. Alternate long blades and a shorter inner fan.
+     const tier=(i+j)%3
+     angle=turn+phase+i*.83+band*.31
+     tip=root+radius*(1.07-.18*tier-.08*progress+.052*cos(3*i+2*j))
+     spread=.88+.12*tier
      break
+    }
     case 2: // An opening rose, short central petals first
      angle+=i*2.39996
      tip=root+radius*(.38+.62*progress)
@@ -1180,6 +1211,11 @@ function draw(events,perform=false){
      sweep=dir*.095;spread=.87
      break
    }
+   if(style>=0&&style!==3&&style!==1){
+    const depth=.5+.5*cos(2.32*j+1.7*i)
+    tip=root+(tip-root)*(.77+.25*depth)
+    spread*=1.13-.22*depth
+   }
    const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
@@ -1217,8 +1253,8 @@ function draw(events,perform=false){
     outward=C(.12,-.15,.23,-.42,.38,-.4)+C(.53,-.26,.77,-.12,1,0)
     back=C(.77,.12,.53,.26,.38,.4)+C(.23,.42,.12,.15,0,0)
    }else if(style===1){
-    outward=C(.3,-.06,.44,-.88,.76,-.68)+C(.95,-.57,1.02,-.23,1,0)
-    back=C(.99,.58,.65,.72,.61,.04)+C(.6,-.34,.87,-.39,.86,.09)+C(.8,-.13,.69,-.01,.73,.12)+C(.75,.26,.86,.31,.89,.09)+C(.95,-.53,.54,-.62,.52,-.02)+C(.5,.36,.24,.11,0,0)
+    outward=C(.22,-.64,.48,-.56,.71,-.23)+C(.82,-.09,.93,-.05,1,0)
+    back=C(.93,.05,.82,.09,.71,.23)+C(.48,.56,.22,.64,0,0)
    }else if(style===3){
     const coil=side=>{
      let line=''
