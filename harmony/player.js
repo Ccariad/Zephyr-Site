@@ -1203,7 +1203,7 @@ function resetExplanation(){
  $('whose').textContent=''
  $('star').hidden=true;$('starResult').replaceChildren()
 }
-let readingOpen49=true
+
 function orbitTitle(){
  const title=$('greeting')
  const input=incoming?recipient:entryText()
@@ -1284,32 +1284,8 @@ $('copyWritten').onclick=async()=>{
  try{await navigator.clipboard.writeText(field.value);$('copyStatus').textContent='Copied.'}
  catch{field.focus();field.select();$('copyStatus').textContent='Select Copy to copy the highlighted text.'}
 }
-function readingJump(){
- const tools=document.createElement('div'),link=document.createElement('button')
- tools.id='readingTools';link.type='button';link.id='jumpReading'
- link.setAttribute('aria-controls','rangeNotes readingRight readingEnd')
- const toggle=open=>{
-  $('reading').classList.toggle('folded',!open)
-  $('readingEnd').hidden=!open
-  link.setAttribute('aria-expanded',String(open))
-  link.textContent=open?'Close my reading':'See my reading'
- }
- toggle(readingOpen49)
- link.onclick=()=>{
-  const open=link.getAttribute('aria-expanded')!=='true';readingOpen49=open
-  const y=link.getBoundingClientRect().top
-  toggle(open)
-  if(!open){
-   $('play').focus({preventScroll:true})
-   $('stage').scrollIntoView({block:'start',behavior:'instant'})
-  }
-  if(open&&(y<0||y>innerHeight*.32))tools.scrollIntoView({block:'start',behavior:'instant'})
- }
- tools.append(link)
- return tools
-}
 function waitForPlay(){
- readingOpen49=true
+
  $('entry').classList.add('editing')
  shownEvents=[];shownPlan=null
  $('echoBar').hidden=true;$('share').hidden=true
@@ -1345,13 +1321,6 @@ $('endGift').onclick=()=>openTuneShare(false)
 $('endOptions').onclick=()=>{
  const open=$('stage').classList.toggle('expanded55')
  $('endOptions').setAttribute('aria-expanded',String(open))
-}
-$('endRead').onclick=()=>{
- const link=$('jumpReading')
- if(!link)return
- if(link.getAttribute('aria-expanded')!=='true')link.click()
- $('reading').scrollIntoView({block:'start',behavior:'instant'})
- link.focus({preventScroll:true})
 }
 $('makeGift').onclick=$('giftStart').onclick=()=>{
  if(incoming||!document.body.classList.contains('waiting'))resetPlayer()
@@ -3451,7 +3420,8 @@ function foldSection(label,id){
 }
 function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
  const story=personalStory(events,duet,top,rose,total)
- const tools=$('readingTools'),trigger=$('jumpReading')
+ const tools=document.createElement('span')
+ tools.className='readingLabel';tools.textContent='Your reading'
  header.append(tools,shareReading)
  const portrait=document.createElement('section')
  portrait.id='portrait'
@@ -3513,7 +3483,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
   button.textContent=mode?'Use the short message':'Include all the numbers and symbols'
   button.setAttribute('aria-pressed',String(!!mode))
  }
- trigger.setAttribute('aria-controls','readingLeft readingRight readingEnd')
+
 
 }
 
@@ -3761,7 +3731,7 @@ function reading(events){
   }
  })
 
- leadSection.append(keys,detail,readingJump())
+ leadSection.append(keys,detail)
  dest=petalSection
  if(rose){
   const idea=rhymes(events,!!incoming)
@@ -4474,7 +4444,7 @@ if(!/^#t[1234]-/.test(location.hash)){
 $('originStory').before($('quickComposer'))
 
 ;(()=>{
- const nav=$('endRead').parentNode
+ const nav=$('endPlay').parentNode
  nav.id='nav63'
  const controls=document.querySelector('.invitation')
  controls.append(nav,$('echoBar'))
@@ -4490,19 +4460,13 @@ $('originStory').before($('quickComposer'))
  $('views').after(hint)
  const explainView=()=>{
   const view=$('pattern').value
+  $('artLabel').textContent=({music:'Your Rose',resonance:'Your Resonance',loops:'Your Loops',waves:'Your Wave'})[view]||''
   $('opening55').firstChild.textContent='Type your name and press Play. Each letter plays two notes '+({music:'that add petals to your flower.',loops:'that trace a continuous loop.',waves:'that draw a wave.',resonance:'that shape a pattern of rings.'})[view]
   hint.textContent=({music:$('first').value.toUpperCase()==='LOVE'?'The O starts at 243 Hz and draws 13 petals.':'Each pair of notes adds petals to your flower.',resonance:'Each pair of notes bends the rings of a standing wave.',loops:'Your notes guide one continuous line around the loops.',waves:'Each new note turns the wave up or down.'})[view]
  }
  new MutationObserver(explainView).observe(document.body,{attributes:true,attributeFilter:['class']})
  new MutationObserver(explainView).observe($('views'),{attributes:true,subtree:true,attributeFilter:['aria-pressed']})
  explainView()
- $('endRead').onclick=()=>{
-  const link=$('jumpReading')
-  if(!link)return
-  if(link.getAttribute('aria-expanded')!=='true')link.click()
-  $('reading').scrollIntoView({block:'start',behavior:'instant'})
-  link.focus({preventScroll:true})
- }
  $('first').addEventListener('focus',()=>{if(!document.body.classList.contains('waiting'))$('first').select()})
  $('entry').classList.add('editing')
 })()
