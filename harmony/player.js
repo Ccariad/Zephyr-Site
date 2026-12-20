@@ -267,7 +267,7 @@ function continuousArt(svg,plan,waves,events){
     el('path',{d:'M'+strand(0).join('L'),fill:'none',stroke:hue,'stroke-width':3.4,'stroke-linecap':'round'},wavePaths)
     if(!q.section&&!q.answer&&slot.w>=20){
      el('circle',{cx:slot.x+slot.w,cy:point(1),r:4.6,stroke:'#956a38','stroke-width':1.2,fill:'#fffaf1'},wavePaths)
-     const label=el('text',{x:slot.x+slot.w,y:mid+(voices.length>1?94:185),'text-anchor':'middle','font-size':voices.length>1?21:27,fill:inkFor(e)},wavePaths)
+     const label=el('text',{x:slot.x+slot.w,y:mid+(voices.length>1?94:185),'text-anchor':'middle','font-size':voices.length>1?21:27,fill:letterInk(e)},wavePaths)
      label.textContent=incoming?String(e.id+1):e.c
     }
    }
@@ -810,7 +810,7 @@ function centreWords(label){
  return rows
 }
 function labelPlate(svg,events){
- const accent=jewel(events[0]),ink='#142c47',edge=jewelEdge(events.at(-1))
+ const accent=jewel(events[0]),ink='#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
  const words=incoming?(recipient||'For you'):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
  const rows=centreWords(words)
@@ -830,7 +830,7 @@ function labelPlate(svg,events){
  const lineHeight=Math.min(24*scale,Math.max(...sizes)*1.34)
  rows.forEach((t,i)=>{
   const text=document.createElementNS(ns,'text'),amp=t==='&'
-  text.setAttribute('fill',amp?edge:ink)
+  text.setAttribute('fill',amp?shadeNote(edge,.77):ink)
   text.setAttribute('font-family','Georgia, serif');text.setAttribute('text-anchor','middle')
   const size=amp?Math.min(16,sizes[i]):sizes[i]
   text.setAttribute('font-size',size);text.setAttribute('letter-spacing',size*.045)
@@ -930,7 +930,7 @@ function draw(events,perform=false){
      layers.at(-1).alpha=band===0?.99:Math.abs(band)===1?.46:.18
     }
     layer(dot(x,y,3,edge)+dot(x,y,1.35,'#fffaf2'),at,.64/1.5)
-    if(w>=62)layer(text(x+w/2,y+height+24,incoming?String(e.id+1):e.c.replace(/[^A-Z0-9✧]/g,''),20,inkFor(e)),at,.72/1.5)
+    if(w>=62)layer(text(x+w/2,y+height+24,incoming?String(e.id+1):e.c.replace(/[^A-Z0-9✧]/g,''),20,letterInk(e)),at,.72/1.5)
    }
   }
   svg.setAttribute('aria-label','A rising or falling wave for every note')
@@ -1014,11 +1014,10 @@ function draw(events,perform=false){
      tip=baseRadius+radius*(.54+.5*progress)
      sweep=-.28-.38*progress;bow=-.13;spread=1.04
      break
-    case 5: // Interlocking rings, with opposite spins
-     angle=phase+dir*turn+.24*i
-     root+=radius*(i%2?.39:0)
-     tip=baseRadius+radius*(i%2?1:.62)
-     sweep=dir*.43;spread=.95
+    case 5: // Camellia: open from a common heart in gently overlapping tiers.
+     angle=phase+turn
+     tip=root+radius*(chain.length===1?.97:1-.38*progress)
+     spread=1.15-.12*progress
      break
     case 6: // Cascading S-curves
      angle-=.41*i
@@ -1045,10 +1044,13 @@ function draw(events,perform=false){
     const stem=pt(.34,0)
     outward='L'+stem+C(.55,-.12,.6,-.78,.83,-.54)+C(.96,-.48,1,-.26,1,0)
     back=C(1,.26,.96,.48,.83,.54)+C(.6,.78,.55,.12,.34,0)+'L'+pt(0,0)
+   }else if(style===5){
+    outward=C(.24,-.06,.41,-.54,.69,-.61)+C(.92,-.68,1.02,-.38,1,0)
+    back=C(1.02,.38,.92,.68,.69,.61)+C(.41,.54,.24,.06,0,0)
    }else if(style>=4){
     const profile=[
      [[.29,-.09,.48,-.92,.8,-.73],[.98,-.62,1,-.19,1,0]],
-     [[.2,-.64,.56,-.28,.75,-.63],[.96,-.92,1.04,-.38,1,0]],
+     null,
      [[.25,-.48,.47,-.26,.7,-.16],[.84,-.09,.94,-.22,1,0]],
      [[.15,-.48,.49,-.68,.69,-.39],[.84,-.16,.91,-.05,1,0]]
     ][style-4]
@@ -1209,8 +1211,8 @@ $('pairs').innerHTML=[0,1].map(v=>{
  return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
 if(rose&&box?.events){
- const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false}))
- for(const {node} of letters){node.classList.add('roseLetter');node.style.setProperty('--petal-ink',node.style.getPropertyValue('--lit'))}
+ const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false,ink:petalLetter(e)}))
+ for(const {node,ink} of letters){node.classList.add('roseLetter');node.style.setProperty('--petal-ink',ink)}
  box.paintName=now=>{
   for(const letter of letters){
    const lit=now>=letter.time
@@ -1226,7 +1228,7 @@ function showCalculation(e){
  const target=$('letterMath')
  if(!e||!catalog[e.source]){target.textContent='';return}
  const text=e.c+'  ·  '+calculation(e)
- const color=$('pattern').value==='music'?inkFor(e):''
+ const color=$('pattern').value==='music'?letterInk(e):''
  if(target.dataset.ink!==color){target.style.color=color;target.dataset.ink=color}
  if(target.textContent!==text)target.textContent=text
 }
@@ -1295,7 +1297,7 @@ function weave(svg,events,plan){
   const halo=elem(g,'circle',{r:r+3,fill:'none',stroke:jewelEdge(e),'stroke-width':1.15,style:'transition:opacity .28s ease'})
   elem(g,'circle',{r,fill:small?jewel(e):'#f8fcff',stroke:jewel(e),'stroke-width':1.7})
   if(!small){
-   const mark=elem(g,'text',{'text-anchor':'middle',y:4.5,fill:inkFor(e),'font-family':'Georgia,serif','font-size':e.c.length>1?12:14})
+   const mark=elem(g,'text',{'text-anchor':'middle',y:4.5,fill:letterInk(e),'font-family':'Georgia,serif','font-size':e.c.length>1?12:14})
    mark.textContent=incoming?String(e.id+1):e.c
   }
   return {x,y,g,halo,t,e,a:Math.atan2(y-210,x-540),r:Math.hypot(x-540,y-210)}
@@ -3312,6 +3314,9 @@ const palette=[
 ]
 const digitOf=e=>e.digit??(/^\d$/.test(e.c)?+e.c:((e.source??e.k)+1)%10)
 const jewel=e=>palette[digitOf(e)][0]
+// Darken text independently of the glass, outline and animation colours.
+const letterInk=e=>shadeNote(inkFor(e),.82)
+const petalLetter=e=>shadeNote(jewel(e),[.39,.69,.52,.49,.55,.58,.8,.69,.73,.8][digitOf(e)])
 const jewelEdge=e=>digitOf(e)===0?'#706788':shadeNote(jewel(e),.77)
 function petalGlass(e){
  const c=jewel(e),pearl=digitOf(e)===0
@@ -4206,7 +4211,7 @@ function reading(events){
    b.setAttribute('data-number',heard(e)[0])
    b.setAttribute('aria-description','Frequency '+heard(e)[0]+' Hz')
   }
-  b.style.color=inkFor(e);b.style.borderColor=inkFor(e)
+  b.style.color=letterInk(e);b.style.borderColor=inkFor(e)
   b.onclick=()=>{
    if(playing&&!paused)pauseNow()
    const same=b.getAttribute('aria-pressed')==='true'
