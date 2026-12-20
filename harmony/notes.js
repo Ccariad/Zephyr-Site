@@ -21,13 +21,10 @@ const pairs=[[0,0,'octave'],[1,2,'whole tone'],[2,3,'limma'],[3,0,'fourth'],[4,0
 // Letter assignments are musical choices. Each pair is stored in hertz.
 const tunes=[[192,96],[216,243],[243,256],[256,192],[288,192],[192,256],[192,288],[243,216],[256,243]]
 const alphabet={A:0,B:5,C:3,D:6,E:7,F:6,G:5,H:3,I:5,J:3,K:5,L:3,M:3,N:7,O:2,P:7,Q:8,R:0,S:5,T:3,U:6,V:7,W:6,X:5,Y:3,Z:5}
-const originalCatalog=Object.values(alphabet).map(i=>{
+const catalog=Object.values(alphabet).map(i=>{
  const [n,m]=tunes[i],k=[0,1,2,3,4,3,4,1,2][i]
  return {n,m,k,label:pairs[k][2]}
 })
-const pool=[[256, 128, 0], [192, 256, 3], [256, 192, 3], [192, 288, 4], [288, 256, 1], [192, 288, 4], [288, 384, 3], [224, 168, 3], [192, 256, 3], [224, 168, 3], [288, 384, 3], [320, 240, 3], [192, 144, 3], [234, 208, 1], [243, 256, 2], [351, 312, 1], [192, 182.25, 2]].map(([n,m,k])=>({n,m,k,label:pairs[k][2]}))
-const fullCatalog=originalCatalog.map((_,i)=>pool[i%pool.length])
-let catalog=fullCatalog
 const direct=()=>!legacy||+$('tone').value>=17
 // Choose a register once for the pair. Never normalize the answer separately.
 function heard(e){

@@ -38,15 +38,12 @@ function scoreMotion(plan,pcm){
  const events=[]
  const piece=studies[$('tone').value]
  function add(time,id,section){events.push({time,id:id%seq.length,section})}
- if(piece&&!plan.events&&bloomStart<opening){
+ if(piece&&bloomStart<opening){
   add(lead,0,'lead');events.at(-1).pitch=243
   add(lead+beat,1,'opening');events.at(-1).pitch=256
  }
  events.push(...plan.performance)
- if(plan.events){
-  const tail=plan.events.slice(-6)
-  for(const i of [0,2,3]){add(tail[i].time,0,'closing');events.at(-1).pitch=tail[i].f}
- }else if(piece)[288,256,243].forEach((pitch,i)=>{
+ if(piece)[288,256,243].forEach((pitch,i)=>{
   add(resolution+[0,1,2.28][i]*beat,i,'closing');events.at(-1).pitch=pitch
  })
  events.sort((a,b)=>a.time-b.time)
@@ -986,8 +983,7 @@ $('caption').textContent=incoming?'Play the tune or make your own.':''
 function showCalculation(e){
  const target=$('letterMath')
  if(!e||!catalog[e.source]){target.textContent='';return}
- const played=box?.events&&playing&&player&&!lab?box.performance.filter(q=>q.id===e.id&&q.stage===(scoreTime()>=box.coda?'second':undefined)).map(q=>box.keys[q.keyIndex].f):[]
- const text=e.c+'  ·  '+(played.length===2?played.join(' → ')+' Hz':calculation(e))
+ const text=e.c+'  ·  '+calculation(e)
  const color=$('pattern').value==='music'?inkFor(e):''
  if(target.dataset.ink!==color){target.style.color=color;target.dataset.ink=color}
  if(target.textContent!==text)target.textContent=text
@@ -1831,7 +1827,6 @@ function echoScore(keys,cues,dancing){
   const offset=Math.max(-.08,Math.min(.08,(delta-4)*.024))
   for(const e of b)set(e,.18+stride*(i+swing+offset),stride,(b.length===2?.36:.47)*(.9+.19*Math.sin((i+.5)*Math.PI/beats.length))*(e.accent?1.05:1))
  })
- if(!legacy&&catalog===fullCatalog)return arrangeName(keys,cues,idea,stretch)
  if(!legacy){
   const mode=+$('tone').value,piece=studies[mode],beat=Math.min(60/72,20/beats.length)*stretch
   const lead=.04*stretch
@@ -2132,118 +2127,6 @@ function sustain243(out,rate,plan){
   }
  }
 }
-// Each letter leads; the remaining musical pairs answer it.
-function arrangeName(keys,cues,idea,stretch){
- const N=idea.times.length, B=Math.min(60/72,16/N)*stretch
- const opening=.06*stretch, events=[], performance=[]
- function play(t,f,d,level,pan=0,bright=3400){
-  events.push({time:opening+B*t,f,d,level,pan,bright})
- }
- const ids=seq.map(e=>e.source%pool.length)
- const salt=ids.reduce((s,x,i)=>s+(i+1)*x,0)
- const rank=i=>(i*7+salt)%pool.length
- const order=pool.map((_,i)=>i).filter(i=>!ids.includes(i)).sort((a,b)=>rank(a)-rank(b))
- const spare=Math.max(0,order.length-2*N)
- const bridge=N===5?6:spare?Math.min(6,2*spare):0
- const period=3*N+.65+bridge
- const coda=opening+period*B, resolution=opening+(3*N+period+.07)*B
- const dist=(a,b)=>{const d=Math.log2(a/b);return Math.abs(d-Math.round(d))}
- const groups=idea.times.map(t=>seq.filter(e=>e.t===t))
- const first=groups[0][0]
- while(order.length<Math.min(12,2*N))order.push(ids[0])
- for(let k=0;k<N*2;k++){
-  const j=k%N,back=k>=N,t=3*j+(back?period:0)
-  const group=groups[j],strength=[1,.84,.92,1,.84,.80][j%6]/Math.sqrt(group.length)
-  const rhythm=(group[0].t%4)*.04
-  const gap=(j===N-1?1.1:[1,.75,1.25,1][group[0].source%4])+rhythm
-  for(const e of group){
-   const [a,b]=back?heard(e).reverse():heard(e)
-   const shift=back?Number(j<5)+1:([2,5,6,8,10].includes(e.source%pool.length)&&[2,4].includes(j)?2:1)
-   const at=opening+B*t
-   if(!back){e.time=at;e.len=3*B}
-   for(const q of cues.filter(q=>q.v===e.v&&q.t===e.t)){
-    const time=at+(q.answer?gap*B:0),f=(q.answer?b:a)*shift
-    const keyIndex=back?keys.push({...keys[q.keyIndex],time,f})-1:q.keyIndex
-    if(!back)Object.assign(keys[keyIndex],{time,f})
-    const cue=back?{...q,stage:'second'}:q
-    Object.assign(cue,{keyIndex,time,len:B*(q.answer?3-gap:gap)})
-    performance.push(cue)
-   }
-   let root=Math.min(a,b)
-   while(root>145)root/=2
-   if(e===group[0])play(t,root,2.40,.44*strength,-.28,1250)
-   play(t,a*shift,1.8,.92*strength,.06,2700)
-   play(t+gap,b*shift,1.67,.76*strength,.11,3000)
-  }
-  const i=group[0].source%pool.length,next=groups[(j+1)%N][0].source%pool.length
-  const cost=x=>dist(pool[x].n,pool[i].m)+.8*dist(pool[x].m,pool[next].n)+(x===i?1:0)
-  if(!order.length)order.push(...ids)
-  const ix=order.reduce((a,b)=>cost(b)<cost(a)?b:a)
-  order.splice(order.indexOf(ix),1)
-  const {n:x,m:y}=pool[ix],mult=back?1:2,off=gap>=1?1.92:1.68
-  play(t+off,x*mult,1.12,.48*strength,.33,3000)
-  play(t+off+(j%2?.56:.46),y*mult,1.14,.42*strength,.24,2900)
- }
- // For short names, fit the remaining figures in the space between passes.
- order.slice(0,spare).forEach((ix,j)=>{
-  const {n:a,m:b}=pool[ix],step=N===5?2:bridge/spare,t=3*N+j*step+.15
-  const vol=Math.min(1,Math.sqrt(step/1.5))
-  play(t,a/2,1.8,.28*vol,-.23,1500);play(t,a,1.45,.54*vol,.1);play(t+.43*step,b,1.48,.60*vol,.16)
- })
- const [a,b]=heard(first),r=3*N+period+.07
- play(r,a,2,.71,.09);play(r+.02,a/2,2.6,.37,-.2)
- play(r+.98,b,2,.63,.12);play(r+2.11,a,3.38,.72,.05)
- play(r+2.15,a/2,3.25,.42,-.23);play(r+2.23,a*2,2.8,.28,.27)
- const end=Math.max(resolution+2.23*B+3.481666667*stretch,resolution+2.23*B+2.5)
- cues.sort((a,b)=>a.time-b.time)
- performance.sort((a,b)=>a.time-b.time)
- return {idea,keys,cues,anchors:[],chord:[],stretch,opening,lead:opening,beat:B,frame:'',end:Math.round(end*1000)/1000,coda,resolution,performance,twoPass:true,events}
-}
-function renderName(out,rate,voice,plan){
- const L=new Float32Array(out.length),R=new Float32Array(out.length)
- const src=new Float32Array(rate*5),cache=new Map()
- for(const {time,f,d,level,pan,bright} of plan.events){
-  const at=Math.floor(time*rate),len=Math.min(src.length,Math.floor(rate*d*Math.min(2,Math.max(1,plan.stretch))),out.length-at)
-  const id=[f,len,bright].join('/')
-  let v=cache.get(id)
-  if(!v){
-   src.fill(0)
-   strike(voice,src,rate,0,f,5,1)
-   v=new Float32Array(len)
-   const k=Math.tan(Math.PI*bright/rate),norm=1/(1+Math.SQRT2*k+k*k)
-   const a=k*k*norm,b=2*(k*k-1)*norm,c=(1-Math.SQRT2*k+k*k)*norm
-   let z1=0,z2=0,power=0
-   const head=Math.min(len,rate/4),fade=Math.min(.72*rate,Math.floor(len*.52))
-   for(let i=0;i<len;i++){
-    const x=a*src[i],y=x+z1
-    z1=2*x-b*y+z2;z2=x-c*y
-    if(i<head)power+=y*y
-    v[i]=y*(i<len-fade?1:Math.cos(Math.PI*.5*(i-len+fade)/(fade-1))**2)
-   }
-   const gain=.063/(Math.sqrt(power/head)+.00001)
-   for(let i=0;i<len;i++)v[i]*=gain
-   cache.set(id,v)
-  }
-  const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
-  for(let i=0;i<len;i++){L[at+i]+=v[i]*l;R[at+i]+=v[i]*r}
- }
- let peak=.001
- for(const channel of [L,R]){
-  for(const delay of [.031,.047,.061,.083,.103,.137]){
-   const gap=Math.round(rate*(delay+(channel===L?0:.004)))
-   let low=0
-   for(let i=gap;i<channel.length;i++){low+=.48*(channel[i-gap]-low);channel[i]+=low*.067}
-  }
-  for(let i=0;i<channel.length;i++){
-   channel[i]*=Math.min(1,(channel.length-i)/rate)
-   peak=Math.max(peak,Math.abs(channel[i]))
-  }
- }
- const gain=.94/peak
- for(let i=0;i<out.length;i++){L[i]*=gain;R[i]*=gain;out[i]=(L[i]+R[i])*.5}
- return [L,R]
-}
-
 function perform243(out,rate,voice,plan){
  const {beat:B,lead,opening,coda,resolution,performance:rows,keys}=plan
  const n=out.length,scratch=new Float32Array(Math.ceil(rate*6))
@@ -2365,10 +2248,8 @@ function movementURL([x,targets,m],voice){
  return pcmURL(mix,rate,.78/peak,false)
 }
 function renderTrack(scale,offset=0){
- let stereo=null
  const rate=24000,n=Math.ceil(rate*finish),mix=new Float32Array(n),mode=lab?0:Number($('tone').value)
  if(lab)etude(mix,rate,seq[0].hz,seq[1].hz)
- else if(mode===17&&box?.events)stereo=renderName(mix,rate,+$('voice').value,box)
  else if(mode===17&&box?.twoPass){perform243(mix,rate,+$('voice').value,box)}
  else if(studies[mode]&&box?.twoPass){
   const voice=+$('voice').value
@@ -2491,7 +2372,7 @@ function renderTrack(scale,offset=0){
  let max=.75
  for(const x of mix)max=Math.max(max,Math.abs(x))
  if(!lab)melodyPCM=mix.map(x=>x/max)
- const result=pcmURL(mix,rate,scale/(stereo?1:max),!lab,stereo)
+ const result=pcmURL(mix,rate,scale/max,!lab)
  if(!offset)return result
  URL.revokeObjectURL(result)
  return excerptURL(melodyPCM,offset,scale)
@@ -2501,14 +2382,14 @@ function excerptURL(pcm,offset,scale){
  for(let i=0;i<Math.min(192,part.length);i++)part[i]*=i/192
  return pcmURL(part,24000,scale,false)
 }
-function pcmURL(mix,rate,scale,save,channels=null){
- const ch=channels?2:1,n=mix.length*ch
+function pcmURL(mix,rate,scale,save){
+ const n=mix.length
  const data=new ArrayBuffer(44+2*n),d=new DataView(data)
  function word(i,w){for(let j=0;j<w.length;j++)d.setUint8(i+j,w.charCodeAt(j))}
  word(0,'RIFF');d.setUint32(4,36+n*2,true);word(8,'WAVEfmt ');d.setUint32(16,16,true)
- d.setUint16(20,1,true);d.setUint16(22,ch,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2*ch,true)
- d.setUint16(32,2*ch,true);d.setUint16(34,16,true);word(36,'data');d.setUint32(40,n*2,true)
- for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round((channels?channels[i%2][i>>1]:mix[i])*scale*23500),true)
+ d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true)
+ d.setUint16(32,2,true);d.setUint16(34,16,true);word(36,'data');d.setUint32(40,n*2,true)
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round(mix[i]*scale*23500),true)
  const blob=new Blob([data],{type:'audio/wav'})
  if(save){
   latestFile=new File([blob],'Harmony.wav',{type:'audio/wav'})
@@ -2673,7 +2554,7 @@ if(oldOpening!=null&&box?.twoPass){
 const offset=fromName&&box?.twoPass?box.opening:0
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
-const signature=!test&&box?.twoPass?JSON.stringify([catalog===fullCatalog,seq.map(e=>e.source),$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
+const signature=!test&&box?.twoPass?JSON.stringify([$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file
  replay=encodeTune()+'~s'+plateSeed
@@ -2774,8 +2655,7 @@ function startArtwork(){
 }
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){legacy=false;starChoice=null;
- if(incoming){catalog=fullCatalog;$('arrangement').value='full';$('arrangeRow').hidden=false}
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12345]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[1234]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';$('voice').value='0';tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
@@ -2791,18 +2671,15 @@ function encodeTune(){
  const flags=2*Number($('pattern').value==='resonance')+16*[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value)+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?(catalog===fullCatalog?'#t5-':'#t4-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(Number($('tone').value),flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?'#t4-':harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(Number($('tone').value),flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
- catalog=hash.startsWith('#t5-')?fullCatalog:originalCatalog
- $('arrangement').value=catalog===fullCatalog?'full':'classic'
- $('arrangeRow').hidden=true
- if(!/^#t[12345]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
+ if(!/^#t[1234]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
  const bytes=Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  const [instrument,packedFlags,...data]=bytes
  const flags=packedFlags%16,voice=[0,2,3,5,11,14,15,20,23,24,25,13,27,28][packedFlags>>4]
  if(voice==null)throw Error()
- const stride=/^#t[345]-/.test(hash)?4:3
+ const stride=/^#t[34]-/.test(hash)?4:3
  if((instrument>27&&(instrument<29||instrument>46||instrument===43))||(instrument>=17&&stride!==4)||(instrument>=8&&hash.startsWith('#t1-'))||flags>12||data.length%stride||!data.length)throw Error()
  const events=[],last=[-1,-1]
  for(let j=0;j<data.length;j+=stride){
@@ -2810,12 +2687,12 @@ function readTune(hash){
   if(k>4||t>544||t<=last[v]||t<Math.max(...last))throw Error()
   last[v]=t
   const packed=data[j+3],source=stride===4?packed%32:undefined
-  if(stride===4&&packed>=32&&(!/^#t[45]-/.test(hash)||packed>41))throw Error()
+  if(stride===4&&packed>=32&&(!hash.startsWith('#t4-')||packed>41))throw Error()
   const digit=stride===4&&packed>=32?source:undefined
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&/^#t[45]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&hash.startsWith('#t4-')?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  $('voice').value=String([0,2,3,5,11,14,15,20,23,24,25,13,27,28].includes(instrument)?instrument:voice)
  if(!$('voice').value)$('voice').value='0'
  if(!$('tone').value)$('tone').value='17'
@@ -3517,12 +3394,12 @@ function personalStory(events,duet,top,rose,total){
  const name=natural&&orbitName()
  if(rose&&!duet&&natural&&tiny.length===1&&count>1){
   const letter=tiny[0].c
-  const step=heard(tiny[0]).join(' to ')+' Hz'
+  const step=up(tiny[0])?'E to F':'F to E'
   moment=(letters==='LOVE'?'The O in LOVE':(name?name+', the ':'The ')+letter)+' barely moves from '+step+', yet it draws 13 of your '+total+' petals.'
  }else if(rose&&!duet&&natural&&tiny.length>1&&tiny.every(e=>e.c===tiny[0].c)){
-  moment='Each '+tiny[0].c+' moves just one small step from '+heard(tiny[0]).join(' to ')+' Hz'+'. Together they draw '+(13*tiny.length)+' of your '+total+' petals.'
+  moment='Each '+tiny[0].c+' moves just one small step from '+(up(tiny[0])?'E to F':'F to E')+'. Together they draw '+(13*tiny.length)+' of your '+total+' petals.'
  }else if(count===1){
-  moment=tiny.length?('One small step from '+heard(first).join(' to ')+' Hz.')+(rose?' That step draws all 13 petals.':' Listen for it in reverse the second time.'):'Your two notes are '+noteShape(first)+'. Listen for them in reverse the second time.'
+  moment=tiny.length?(up(first)?'E takes one small step up to F.':'F takes one small step down to E.')+(rose?' That step draws all 13 petals.':' Listen for it in reverse the second time.'):'Your two notes are '+noteShape(first)+'. Listen for them in reverse the second time.'
  }else if(natural&&!duet&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&!same(first,last)){
   moment='After '+(count-1)+' letters singing the same two notes, the '+last.c+' '+turn(last)+'.'+(petals[last.k]===2?' I’d call that “A Moment of Courage.”':'')
  }else if(!duet&&natural&&repeated&&moment.length>125){
@@ -4428,7 +4305,7 @@ for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
 mountSky()
 let pigments=['#11776e','#af3451','#4859a1','#bb7019','#853e83']
 resetPlayer()
-if(/^#t[12345]-/.test(location.hash)){
+if(/^#t[1234]-/.test(location.hash)){
  try{
   const [code,second='',third='',fourth='']=location.hash.split('~')
   const seeded=/^s[0-9]{1,3}$/.test(second),hasTempo=seeded&&/^p[0-9]{2,5}$/.test(third),tag=hasTempo?fourth:seeded?third:second
@@ -4508,7 +4385,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
   keys.classList.toggle('alphabet',letters)
   keys.setAttribute('aria-label',letters?'Letter keys':'Number keys')
   for(let i=0;i<(letters?26:choices.length);i++){
-   const letter=letters?String.fromCharCode(65+i):'',options=letters?[makePair(heard({source:i,v:0}))]:choices[i],n=options[0].n
+   const letter=letters?String.fromCharCode(65+i):'',options=letters?[makePair(tunes[alphabet[letter]])]:choices[i],n=options[0].n
    const b=document.createElement('button'),dir=document.createElement('small')
    b.type='button';b.dataset.number=n
    b.textContent=letter||n
@@ -4516,12 +4393,6 @@ window.addEventListener('pagehide',()=>resetPlayer())
    b.append(dir);b.setAttribute('aria-label',letter?letter+', '+n:n+', '+options.map(o=>o.up?'rising':'falling').join(' or '))
    b.onclick=()=>strike(options,b,letter);keys.append(b)
   }
- }
- $('arrangement').onchange=()=>{
-  if(incoming)return
-  catalog=$('arrangement').value==='full'?fullCatalog:originalCatalog
-  showKeys()
-  if(entryText()&&!document.body.classList.contains('waiting'))startArtwork()
  }
  $('toggleKeys').onclick=()=>{
 
@@ -4540,7 +4411,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  $('mirrorTune').onclick=()=>play($('mirrorTune'),[243,256,256,243])
  render()
 })()
-if(!/^#t[12345]-/.test(location.hash)){
+if(!/^#t[1234]-/.test(location.hash)){
  $('tone').value='17';fitInstrument()
  showSecond(false)
  $('instrumentPanel').hidden=false
