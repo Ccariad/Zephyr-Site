@@ -340,24 +340,27 @@ function roseAccent(now,onset,life){
  if(!(age>0&&age<1))return 0
  return Math.sin(Math.PI*age)*Math.exp(-3*age)*2.94
 }
-// Integrate a short acceleration at each piano attack, then glide into the next.
-function strokeClock(start,end,accents){
- const ticks=80,dist=new Float64Array(ticks+1)
+// A quick first stroke, then continuous travel weighted by the actual attacks.
+function strokeClock(start,end,accents,decay){
+ const span=end-start,ticks=128,dist=new Float64Array(ticks+1)
  const taps=accents.filter(p=>p.time>start&&p.time<end)
+ const width=Math.min(decay,span*.22)
  for(let j=1;j<=ticks;j++){
-  const u=(j-.5)/ticks,t=start+u*(end-start)
-  let speed=.58+.35*Math.sin(Math.PI*u)
+  const u=(j-.5)/ticks,t=start+u*span
+  let speed=.76+.24*Math.sin(Math.PI*u)
   for(const a of taps){
-   const age=(t-a.time)/Math.min(.125,.21*(end-start))
-   speed+=Math.min(1,a.level*3)*Math.exp(-((age-.45)**2))
+   const age=(t-a.time)/width
+   speed+=Math.min(1.5,a.level*3.7)*Math.exp(-((age-.18)**2))
   }
   dist[j]=dist[j-1]+speed
  }
+ const attack=Math.min(.085,span*.23)
+ const jump=Math.min(.155,span*.29)
  return u=>{
   if(u<=0||u>=1)return u
   const i=Math.floor(u*ticks),x=u*ticks-i
   const p=(dist[i]*(1-x)+dist[i+1]*x)/dist[ticks]
-  return p+.52*(p*p*(3-2*p)-p)
+  return (1-jump)*p+jump*Math.expm1(-span*u/attack)/Math.expm1(-span/attack)
  }
 }
 function planBloom(paths){
@@ -373,7 +376,8 @@ function planBloom(paths){
  }
  for(const q of box.performance){
   if(q.answer)continue
-  if(slots.at(-1)?.time!==q.time)slots.push({time:q.time,items:[]})
+  const time=q.downbeat??q.time
+  if(slots.at(-1)?.time!==time)slots.push({time,melody:q.time,items:[]})
   const slot=slots.at(-1)
   const answer=box.performance.find(r=>r.answer&&r.id===q.id&&r.stage===q.stage)
   slot.turn=answer?.time??q.time+box.beat
@@ -436,34 +440,60 @@ function planBloom(paths){
  }
  if(box.events){
   const style=+$('composerStyle').value
-  const strikes=box.events.filter(q=>q.k===0).sort((a,b)=>a.time-b.time)
+  // Cluster rolled chords, but retain the quick notes in Liszt's runs.
+  const strikes=box.events.filter(q=>q.k>=0).sort((a,b)=>a.time-b.time)
   const scratch=document.createElementNS(svg.namespaceURI,'path')
   guide.append(scratch)
   for(const slot of slots){
-   const {time,turn,end,lead}=slot
+   const {time,melody,turn,end,lead}=slot
    const duration=end-time
-   slot.closed=end-Math.min((end-turn)*.34,(.15+Math.min(.36,(slot.travel||0)/510))*box.stretch)
-   slot.wash=Math.min((end-slot.closed)*.96,.19*box.stretch)
-   slot.life=Math.min([.34,.60,.46,.40,.47,.52,.32,.49][style]*box.stretch,.44*duration)
+   const unit=duration/[3.88,3.96,3.84,3.16,3,3,3,3][style]
+   const gap=unit*[.10,.13,.085,.11,.095,.13,.072,.12][style]
+   const decay=unit*[.087,.14,.081,.10,.092,.126,.064,.123][style]
+   const transfer=Math.min((end-turn)*.28,(.11+Math.min(.26,(slot.travel||0)/700))*unit)
+   slot.closed=end-transfer
+   slot.wash=Math.min(transfer*.96,.16*unit)
+   slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36][style]*unit,.42*duration)
    slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91][style]
    slot.accents=[]
    for(const note of strikes){
-    if(note.time<=time+.075||note.time>=end-.06||Math.abs(note.time-turn)<.1)continue
-    if(note.time-(slot.accents.at(-1)?.time??time)<Math.min(.17,.13*duration))continue
-    slot.accents.push(note)
+    if(note.time<=time+.035*unit||note.time>=end-.04*unit||Math.abs(note.time-turn)<.05*unit)continue
+    const last=slot.accents.at(-1)
+    if(last&&note.time-last.time<gap){
+     last.level=Math.min(.8,Math.hypot(last.level,note.level))
+    }else slot.accents.push({time:note.time,level:note.level})
    }
-   const starts=slot.accents.filter(p=>p.time<time+.55*(turn-time))
-   const ends=slot.accents.filter(p=>p.time>turn+.46*(slot.closed-turn)&&p.time<slot.closed)
-   const ordered=[lead,...slot.items.filter(p=>p!==lead)]
+   const starts=[melody,...slot.accents.filter(p=>p.time>melody+gap&&p.time<time+.54*(turn-time)).map(p=>p.time)]
+   const ends=slot.accents.filter(p=>p.time>turn+.54*(slot.closed-turn)&&p.time<slot.closed-gap*.5)
+   // Order from the moving pen. Mirror an attack across the ring for
+   // Beethoven, move in pairs for Grieg, reverse the sweep for Liszt.
+   function orderOf(p){
+    const angle=(p.angle-lead.angle+Math.PI*2)%(Math.PI*2)
+    if(style===0)return Math.round((angle%Math.PI)*1000)/1000
+    if(style===1||style===2)return Math.min(angle,Math.PI*2-angle)
+    if(style===7)return (p.angle-lead.angle+Math.PI*2)%(Math.PI*2)
+    return (style===6||style===5&&p.opal%2)?(Math.PI*2-angle)%(Math.PI*2):angle
+   }
+   const ordered=[lead,...slot.items.filter(p=>p!==lead).sort((a,b)=>orderOf(a)-orderOf(b))]
    for(const [idx,p] of ordered.entries()){
+    const distance=orderOf(p)
+    const opposite=Math.abs(distance-Math.PI)<.002||distance<.002
+    const paired=style===0&&(opposite||Math.abs(distance-3.142)<.002)
     const frac=idx/ordered.length
-    const mark=starts[Math.floor(frac*starts.length)]
-    p.begins=idx&&mark?mark.time:time
+    const step=starts[Math.floor(frac*starts.length)]
+    const sweep=time+frac*(turn-time)*[.22,.49,.42,.68,.52,.62,.72,.47][style]
+    p.begins=!idx||paired?time:style===0?step:
+     style===7?time+(turn-time)*(.23*frac+(p.petalIndex%2?.27:.08)):
+     .7*sweep+.3*step
     p.ends=idx&&ends.length?ends[Math.floor(frac*ends.length)].time:slot.closed
-    p.rise=strokeClock(p.begins,turn,slot.accents)
-    p.fall=strokeClock(turn,p.ends,slot.accents)
+    if(style===0&&idx){
+     const twin=ordered.slice(0,idx).find(q=>Math.abs(Math.cos(q.angle-p.angle)+1)<.0001)
+     if(twin){p.begins=twin.begins;p.ends=twin.ends}
+    }
+    p.rise=strokeClock(p.begins,turn,slot.accents,decay)
+    p.fall=strokeClock(turn,p.ends,slot.accents,decay)
     p.split=.5
-    if(style===3){
+    if(style>=0){
      scratch.setAttribute('d',p.crown)
      p.split=scratch.getTotalLength()/p.node.getTotalLength()
     }
@@ -496,14 +526,13 @@ function inkRose(pen,t){
     const beat=roseAccent(t,slot.time,slot.life)+roseAccent(t,slot.turn,slot.life)
     let echo=0
     if(!state)for(const a of slot.accents)echo=Math.max(echo,Math.min(.52,a.level)*roseAccent(t,a.time,slot.life*.68))
-    slot.lift=slot.gain*(beat+echo)
+    slot.lift=state?0:slot.gain*Math.max(beat,echo)
     for(const s of slot.items){
      const out=t<slot.turn
      const u=out?clamp((t-s.begins)/(slot.turn-s.begins)):clamp((t-slot.turn)/(s.ends-slot.turn))
      const ease=out?s.rise(u):s.fall(u)
      const f=out?s.split*ease:s.split+(1-s.split)*ease
-     const wash=clamp((t-slot.turn)/(s.ends-slot.turn))
-     const fill=wash*wash*(3-2*wash)
+     const fill=out?0:ease*(.58+.42*ease)
      const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
      const scale=1+.053*kick
      if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
@@ -536,7 +565,7 @@ function inkRose(pen,t){
   }
   if(slot.join){
    const linear=clamp((t-slot.closed)/(slot.end-slot.closed))
-   const amount=box.events?linear*linear*(3-2*linear):linear
+   const amount=box.events?linear*(1+.35*(1-linear)):linear
    const fade=clamp((t-slot.end)/slot.wash)
    if(slot.amount!==amount||slot.fade!==fade){
     slot.amount=amount;slot.fade=fade
@@ -947,26 +976,76 @@ function draw(events,perform=false){
   const rank=(i+.5)/chain.length
   const style=box?.events?+$('composerStyle').value:-1
   const peak=outer-24*rank+4
-  const root=81+10*rank+(band?0:voices.length===2?22:0)
+  const baseRadius=81+10*rank+(band?0:voices.length===2?22:0)
   const same=chain.filter(q=>q.k===e.k)
   const phase=band*.37+tau/count*(.5+same.indexOf(e)/same.length)
   for(let j=0;j<count;j++){
-   const angle=phase+tau*j/count+([.034,-.13,0,.23,-.09,.16,-.23,.075][style]||0)*i
-   const reach=outer-root
-   // Staggered rays, nested cups, a traditional rose and a swept pinwheel.
-   const tip=style===0?root+reach*((j+i)%2?.55:1.06):
-     style===1?root+reach*(.96-.20*(i%3)):
-     style===3?root+reach*(.99-.24*rank):peak
-   const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))
+   // Keep the interval count and colour. Place each family in its own annulus.
+   const turn=tau*j/count,dir=i%2?-1:1
+   const progress=chain.length===1?.68:i/(chain.length-1)
+   const radius=outer-baseRadius
+   let angle=phase+turn,root=baseRadius,tip=peak,sweep=0,bow=0,spread=1
+   const branch=Math.floor(j/2),side=j%2?1:-1
+   switch(style){
+    case 0: // Opposing spokes
+     angle=turn+i*.42+band*.36
+     tip=root+radius*((j%2&&count>2&&count%4===0)?.71:1.02)
+     spread=1.18
+     break
+    case 1: // Wide, overlapping cups on offset tiers
+     angle-=i*.31
+     root+=radius*.14*(i%2)
+     tip=baseRadius+radius*[1,.66,.84][i%3]
+     bow=.12*dir;spread=1.12
+     break
+    case 2: // An opening rose, short central petals first
+     angle+=i*2.39996
+     tip=root+radius*(.38+.62*progress)
+     sweep=.21*(1-progress);spread=1.18
+     break
+    case 3: // Successive petals wind in a single direction
+     angle=turn+i*.68+band*.37
+     tip=root+radius*(.77+.23*progress)
+     sweep=.76;spread=.84
+     break
+    case 4: // Layered fans broadening outward
+     angle-=i*.28
+     root+=radius*.22*progress
+     tip=baseRadius+radius*(.54+.5*progress)
+     sweep=-.28-.38*progress;bow=-.13;spread=1.04
+     break
+    case 5: // Interlocking rings, with opposite spins
+     angle=phase+dir*turn+.24*i
+     root+=radius*(i%2?.39:0)
+     tip=baseRadius+radius*(i%2?1:.62)
+     sweep=dir*.43;spread=.95
+     break
+    case 6: // Cascading S-curves
+     angle-=.41*i
+     tip=root+radius*(1-.35*(j%3)/2)
+     sweep=-.4;bow=.26;spread=.78
+     break
+    case 7: // Twin blossoms share the foot of a stem
+     angle=phase+tau*branch/Math.ceil(count/2)+i*.52
+     tip=root+radius*(side>0?.78:1)
+     sweep=side*Math.min(.35,1.9/count);spread=.65
+     break
+   }
+   const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
-    const a=angle+(style===3?.61*h*(.8+.2*h):0)
+    const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
+    const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
     const r=root+h*(tip-root)
     return point(540+r*sin(a)+w*width*cos(a),210-r*cos(a)+w*width*sin(a))
    }
    // Each half runs from the base to the crown or back. The crown is the second note.
    const start='M'+pt(0,0),C=(a,b,c,d,e,f)=>'C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
    let outward,back
-   if(style>=4){
+   if(style===7){
+    const stem=pt(.34,0)
+    outward='L'+stem+C(.55,-.12,.6,-.78,.83,-.54)+C(.96,-.48,1,-.26,1,0)
+    back=C(1,.26,.96,.48,.83,.54)+C(.6,.78,.55,.12,.34,0)+'L'+pt(0,0)
+   }else if(style>=4){
     const profile=[
      [[.29,-.09,.48,-.92,.8,-.73],[.98,-.62,1,-.19,1,0]],
      [[.2,-.64,.56,-.28,.75,-.63],[.96,-.92,1.04,-.38,1,0]],
@@ -993,7 +1072,7 @@ function draw(events,perform=false){
    const delay=box?.twoPass?e.len*j/(count+.15):(u-t)*1.55*j/count
    const weight=Math.min(1,7/events.length)
    layer('<path pathLength="1" stroke-dasharray="1 1" stroke-linejoin="round" stroke-width="'+(.42+.36*weight)+'" d="'+d+'" stroke="'+jewelEdge(e)+'" fill="url(#glass'+e.id+')" fill-opacity="'+((digitOf(e)===0?.96:.83)*(.25+.75*weight))+'"/>',t+delay,dur,true)
-   Object.assign(layers.at(-1),{alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
+   Object.assign(layers.at(-1),{petalIndex:j,alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
   }
  })
  continue
@@ -2412,7 +2491,7 @@ function composerScore(keys,cues,idea,stretch){
    for(const cue of cues.filter(c=>c.t===e.t&&c.v===e.v)){
     const time=t+(cue.answer?w:u)*scale
     Object.assign(keys[cue.keyIndex],{time,f:e.played[cue.answer?1:0]})
-    Object.assign(cue,{time,len:scale*(cue.answer?D-w:w-u)})
+    Object.assign(cue,{downbeat:t,time,len:scale*(cue.answer?D-w:w-u)})
    }
   }
   t+=D*scale
@@ -2442,8 +2521,10 @@ function composerScore(keys,cues,idea,stretch){
  return {idea,keys,cues,anchors:[],chord:[],stretch,opening,lead:opening,beat:unit*D/2,frame:'',end:resolution+6.9*stretch,coda:resolution,resolution,performance:cues,twoPass:true,events,closingIndex}
 }
 function renderComposer(out,rate,plan){
+ const choice=+$('instrumentStyle').value
  const L=new Float32Array(out.length),R=new Float32Array(out.length),cache=new Map()
- for(const {time,f,d,level,pan,bright,k} of plan.events){
+ for(const {time,f,d,level,pan,bright,k:original} of plan.events){
+  const k=choice===17?original:choice
   const at=Math.round(time*rate),len=Math.min(Math.round(d*rate),out.length-at)
   if(len<2)continue
   const id=[f,k,bright].join('/')
@@ -2451,6 +2532,7 @@ function renderComposer(out,rate,plan){
   if(!v&&k>=0){
    const src=new Float32Array(rate*4)
    if(!k)playRecording(0,src,rate,0,f,4,1)
+   else if(k===13)resonantVoice(13,src,rate,0,f,4,1)
    else {
     const take=recorded.get(k).reduce((a,b)=>Math.abs(Math.log2(a.hz/f))<Math.abs(Math.log2(b.hz/f))?a:b)
     if(!take.pcm){
@@ -2865,7 +2947,7 @@ for(let v of [0,1]){
  $('pair'+e.id).style.setProperty('--lit',inkFor(e));$('pair'+e.id).classList.add('active');words.push(direct()?box.keys[e.keyIndex].f+' Hz':(e.answer?(Number($('tone').value)===9?'Piano answers ':'Reply ' ):e.c+' plays ')+notes[e.k]);$('key'+e.id).classList.add('on')
 }
 const owner=strokes.rosePen?.active?.opal
-if(owner!=null){
+if(owner!=null&&(!box?.events||t>=seq[owner].time)){
  const item=$('pair'+owner)
  item.style.setProperty('--lit',inkFor(seq[owner]))
  item.classList.add('active')
@@ -2883,7 +2965,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&({3:[3],5:[3,24],7:[23,2]})[$('composerStyle').value]
+ const banks=!oldArrangement&&$('instrumentStyle').value==='17'&&({3:[3],5:[3,24],7:[23,2]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -2938,7 +3020,7 @@ if(oldOpening!=null&&box?.twoPass){
 const offset=fromName&&box?.twoPass?box.opening:0
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
-const signature=!test&&box?.twoPass?JSON.stringify([oldArrangement,$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
+const signature=!test&&box?.twoPass?JSON.stringify([oldArrangement,$('instrumentStyle').value,$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file
  replay=encodeTune()+'~s'+plateSeed
@@ -3037,9 +3119,15 @@ function startArtwork(){
   if(ticket===run&&playing&&!lab&&keepReading&&shownEvents.length&&$('reading').hidden)requestAnimationFrame(()=>{if(ticket===run&&playing&&$('reading').hidden)reading(shownEvents)})
  })
 }
-$('composerStyle').onchange=()=>{
+function setInstrument(){
+ const value=$('instrumentStyle').value
+ $('voice').value=value==='17'?'0':value
+ fitInstrument()
+}
+$('instrumentStyle').onchange=$('composerStyle').onchange=()=>{
+ setInstrument()
  sample?.stop()
- if($('composerStyle').value==='3')loadSound(3)?.catch(()=>{})
+
  if(!incoming&&!entryText())return
  // Clear the previous stroke before any wait for a new composer's sounds.
  requestedSeek=0;pendingOpening=null;pendingName=false;wantPause=false
@@ -3056,7 +3144,7 @@ function resetPlayer(){legacy=false;starChoice=null;oldArrangement=false;$('comp
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
-$('pattern').value='music';stop();$('gift').value='';$('entry').reset();showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';$('voice').value='0';tune()
+$('pattern').value='music';stop();$('gift').value='';$('entry').reset();showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
@@ -3070,7 +3158,7 @@ function encodeTune(){
  const flags=2*Number($('pattern').value==='resonance')+16*[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value)+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+$('instrumentStyle').value:Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
  if(!/^#t[12346]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
@@ -3096,6 +3184,7 @@ function readTune(hash){
  if(!oldArrangement){
   if((packedFlags>>4)>7)throw Error()
   $('composerStyle').value=String(packedFlags>>4)
+  $('instrumentStyle').value=String([0,3,13,23].includes(instrument)?instrument:17)
  }else{
   $('composerStyle').disabled=true; $('composerStyle').add(new Option('Original','original',false,true))
   if(voice&&!$('voice').querySelector('option[value="'+voice+'"]'))$('voice').add(new Option('Original',voice))
@@ -3184,7 +3273,7 @@ function openTuneShare(fromReading){
   path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
  }
  mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
- $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text
+ $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text+($('instrumentStyle').value==='17'?'':' · '+$('instrumentStyle').selectedOptions[0].text)
  previewURL=URL.createObjectURL(latestFile)
  $('sample').src=$('saveTune').href=previewURL
  $('linkTune').hidden=!publicPage
