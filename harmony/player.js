@@ -1203,7 +1203,7 @@ function resetExplanation(){
  $('whose').textContent=''
  $('star').hidden=true;$('starResult').replaceChildren()
 }
-let readingOpen49=false
+let readingOpen49=true
 function orbitTitle(){
  const title=$('greeting')
  const input=incoming?recipient:entryText()
@@ -1309,7 +1309,7 @@ function readingJump(){
  return tools
 }
 function waitForPlay(){
- readingOpen49=false
+ readingOpen49=true
  $('entry').classList.add('editing')
  shownEvents=[];shownPlan=null
  $('echoBar').hidden=true;$('share').hidden=true
