@@ -1037,7 +1037,7 @@ function draw(events,perform=false){
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
   const rank=(i+.5)/chain.length
-  const style=box?.events&&!classicRose&&$('composerStyle').value!=='4'?+$('composerStyle').value:-1
+  const style=box?.events&&!classicRose?+$('composerStyle').value:-1
   const peak=outer-24*rank+4
   const baseRadius=81+10*rank+(band?0:voices.length===2?22:0)
   const same=chain.filter(q=>q.k===e.k)
@@ -1076,16 +1076,26 @@ function draw(events,perform=false){
      spread=major?1:.31
      break
     }
+    case 4: { // Peony with scalloped petals in graduated, overlapping tiers.
+     const n=chain.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
+     angle=n*2.399963+band*.3
+     const depth=chain.length===1?.19*(j%2):progress
+     tip=root+radius*(1.025-.44*depth+.099*cos(n*2.16))
+     sweep=.095*dir;spread=1.03
+     break
+    }
     case 5: // Spiral petals with a common handedness
      angle+=i*2.399963
      tip=root+radius*(1-.35*progress)
      sweep=1.54*(tip-root)/radius;spread=.54
      break
-    case 6: // Cascading S-curves
-     angle-=.41*i
-     tip=root+radius*(1-.35*(j%3)/2)
-     sweep=-.4;bow=.26;spread=.78
+    case 6: { // Spider lily with arching filaments and recurved tips.
+     const n=chain.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
+     angle=n*2.399963+band*.31
+     tip=root+radius*(1.10-.42*progress+.08*cos(n*1.3))
+     sweep=-.32;bow=.045;spread=.73
      break
+    }
     case 7: // Twin blossoms share the foot of a stem
      angle=phase+turn+i*.42
      tip=root+radius*(1-.51*progress)
@@ -1116,17 +1126,15 @@ function draw(events,perform=false){
     }
     outward=arc(-1);back=arc(1)
    }else if(style===4){
-    outward=C(.16,-.16,.42,-.89,.65,-.55)+C(.84,-.27,.91,-.06,1,0)
-    back=C(.83,.06,.74,.67,.46,.56)+C(.2,.49,.18,.11,0,0)
-   }else if(style>=4){
-    const profile=[
-     [[.29,-.09,.48,-.92,.8,-.73],[.98,-.62,1,-.19,1,0]],
-     null,
-     [[.25,-.48,.47,-.26,.7,-.16],[.84,-.09,.94,-.22,1,0]],
-     [[.15,-.48,.49,-.68,.69,-.39],[.84,-.16,.91,-.05,1,0]]
-    ][style-4]
-    outward=profile.map(z=>C(...z)).join('')
-    back=profile.map(([a,b,c,d],k)=>C(c,-d,a,-b,k?profile[0][4]:0,k?-profile[0][5]:0)).reverse().join('')
+    outward=C(.24,-.09,.38,-.65,.73,-.63)+C(.89,-.66,.91,-.43,.87,-.34)
+     +C(1.02,-.38,1.04,-.2,.94,-.14)+C(.97,-.12,1,-.06,1,0)
+    back=C(1,.08,.94,.16,.89,.18)+C(1.01,.24,.98,.43,.83,.41)
+     +C(.89,.56,.69,.69,.55,.54)+C(.29,.35,.23,.06,0,0)
+   }else if(style===6){
+    outward=C(.3,-.04,.59,-.58,.83,-.49)+C(1.04,-.41,1.12,.35,.93,.58)
+     +C(.83,.71,.74,.39,.84,.33)+C(.89,.3,.91,.43,.88,.45)
+    back=C(.91,.48,.99,.02,.86,-.04)+C(.59,-.17,.46,.55,.23,.21)
+     +C(.14,.11,.08,.05,0,0)
    }else if(style===0){
     outward=C(.12,-.15,.23,-.42,.38,-.4)+C(.53,-.26,.77,-.12,1,0)
     back=C(.77,.12,.53,.26,.38,.4)+C(.23,.42,.12,.15,0,0)
@@ -5152,7 +5160,7 @@ $('originStory').before($('quickComposer'))
  $('views').after(hint)
  const explainView=()=>{
   const view=$('pattern').value
-  $('artLabel').textContent=({music:(classicRose||$('composerStyle').value==='4')?'Your Original Rose':spiralView()?'Your Spiral Rose':'Your Rose',resonance:'Your Resonance',loops:'Your Loops',waves:'Your Wave'})[view]||''
+  $('artLabel').textContent=({music:classicRose?'Your Original Rose':spiralView()?'Your Spiral Rose':'Your Rose',resonance:'Your Resonance',loops:'Your Loops',waves:'Your Wave'})[view]||''
   $('opening55').firstChild.textContent='Type your name and press Play. Each letter plays two notes '+({music:'that add petals to your flower.',loops:'that trace a continuous loop.',waves:'that draw a wave.',resonance:'that shape a pattern of rings.'})[view]
   hint.textContent=spiralView()?'Your notes draw ten large spiral petals.':({music:$('first').value.toUpperCase()==='LOVE'?'The O starts at 243 Hz and draws 13 petals.':'Each pair of notes adds petals to your flower.',resonance:'Each pair of notes bends the rings of a standing wave.',loops:'Your notes guide one continuous line around the loops.',waves:'Each new note turns the wave up or down.'})[view]
  }
