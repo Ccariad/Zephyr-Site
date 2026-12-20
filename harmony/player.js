@@ -475,6 +475,32 @@ function planBloom(paths){
     return (style===6||style===5&&p.opal%2)?(Math.PI*2-angle)%(Math.PI*2):angle
    }
    const ordered=[lead,...slot.items.filter(p=>p!==lead).sort((a,b)=>orderOf(a)-orderOf(b))]
+   // Cluster rolled chords only. Reuse strokes when notes outnumber petals.
+   if(style!==5){
+    const hits=[]
+    for(const note of strikes){
+     if(note.time<time||note.time>=end-.015*unit)continue
+     if(!hits.length||note.time-hits.at(-1)>.042*unit)hits.push(note.time)
+    }
+    if(!hits.length)hits.push(time)
+    const lines=ordered.slice(1)
+    if(style===0){
+     const azimuth=p=>(p.angle-lead.angle+Math.PI*2)%(Math.PI*2)
+     lines.sort((a,b)=>azimuth(a)-azimuth(b))
+     lines.unshift(...lines.splice(Math.floor((lines.length-1)/2),1))
+    }
+    for(const p of lines)p.hits=[]
+    const pairs=style===0?2:1
+    const lanes=Math.ceil(lines.length/pairs)
+    for(let n=0;n<Math.max(hits.length,lanes)&&lanes;n++){
+     const i=n%lanes,k=Math.floor(n*hits.length/Math.max(hits.length,lanes))
+     const hit=hits[k],next=hits[Math.min(k+lanes,hits.length)]??end
+     const span=Math.min(end-hit,(next-hit)*.94,unit*([.29,.64,.24,.48,.38,0,.19,.48][style]))
+     const add=p=>p.hits.push({hit,span})
+     add(lines[i])
+     if(pairs===2&&lines[i+lanes])add(lines[i+lanes])
+    }
+   }
    for(const [idx,p] of ordered.entries()){
     const distance=orderOf(p)
     const opposite=Math.abs(distance-Math.PI)<.002||distance<.002
@@ -491,17 +517,10 @@ function planBloom(paths){
      if(twin){p.begins=twin.begins;p.ends=twin.ends}
     }
     p.apex=turn
-    if(style===2&&idx&&idx%4!==0){
-     const beats=slot.accents.filter(a=>a.time<slot.closed-.31*unit)
-     if(beats.length){
-      const quick=ordered.length-1-Math.floor((ordered.length-1)/4)
-      const n=idx-1-Math.floor(idx/4)
-      const k=Math.round(n*(beats.length-1)/Math.max(1,quick-1))
-      p.begins=beats[k].time
-      const interval=(beats[k+1]?.time??slot.closed)-p.begins
-      p.ends=Math.min(slot.closed,p.begins+Math.max(.32*unit,Math.min(.64*unit,interval*1.6)))
-      p.apex=p.begins+.46*(p.ends-p.begins)
-     }
+    if(p.hits?.length){
+     p.begins=p.hits[0].hit
+     p.ends=p.hits.at(-1).hit+p.hits.at(-1).span
+     p.apex=(p.begins+p.ends)/2
     }
     p.rise=strokeClock(p.begins,p.apex,slot.accents,decay)
     p.fall=strokeClock(p.apex,p.ends,slot.accents,decay)
@@ -541,11 +560,23 @@ function inkRose(pen,t){
     if(!state)for(const a of slot.accents)echo=Math.max(echo,Math.min(.52,a.level)*roseAccent(t,a.time,slot.life*.68))
     slot.lift=state?0:slot.gain*Math.max(beat,echo)
     for(const s of slot.items){
-     const out=t<s.apex
-     const u=out?clamp((t-s.begins)/(s.apex-s.begins)):clamp((t-s.apex)/(s.ends-s.apex))
-     const ease=out?s.rise(u):s.fall(u)
-     const f=out?s.split*ease:s.split+(1-s.split)*ease
-     const fill=out?0:ease*(.58+.42*ease)
+     let f,fill
+     if(s.hits?.length){
+      let steps=0
+      for(const {hit,span} of s.hits){
+       if(t<=hit)break
+       const u=clamp((t-hit)/span)
+       steps+=u===1?1:u*(1.64-.64*u)
+      }
+      f=t>=s.ends?1:steps/s.hits.length
+      fill=clamp((f-s.split)/(1-s.split))
+     }else{
+      const out=t<s.apex
+      const u=out?clamp((t-s.begins)/(s.apex-s.begins)):clamp((t-s.apex)/(s.ends-s.apex))
+      const ease=out?s.rise(u):s.fall(u)
+      f=out?s.split*ease:s.split+(1-s.split)*ease
+      fill=out?0:ease*(.58+.42*ease)
+     }
      const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
      const scale=1+([4,5].includes(+$("composerStyle").value)?0:.053*kick)
      if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
@@ -1016,11 +1047,18 @@ function draw(events,perform=false){
      tip=root+radius*(.38+.62*progress)
      sweep=.21*(1-progress);spread=1.18
      break
-    case 3: // Successive petals wind in a single direction
-     angle=turn+i*.68+band*.37
-     tip=root+radius*(.77+.23*progress)
-     sweep=.76;spread=.84
+    case 3: { // Distribute curled florets along an inner and outer whorl.
+     const total=chain.reduce((n,z)=>n+petals[z.k],0)
+     const index=chain.slice(0,i).reduce((n,z)=>n+petals[z.k],0)+j
+     const rows=voices.length===2?1:total<=12?1:total<=36?2:3
+     const row=index%rows,n=Math.ceil((total-row)/rows)
+     const space=radius/rows
+     const center=baseRadius+space*(row+.5)
+     const size=Math.min(space*.52,center*Math.sin(Math.PI/Math.max(2,n))*.91)
+     angle=tau*(Math.floor(index/rows)+.5*row)/n+band*.37
+     root=center-size;tip=center+size
      break
+    }
     case 4: // Water lily, alternating spears and folded petals
      angle+=i*2.399963
      tip=root+radius*(1-.43*progress)*(j%2?.81:1)
@@ -1044,6 +1082,10 @@ function draw(events,perform=false){
    }
    const width=Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
+    if(style===3){
+     const r=root+h*(tip-root)
+     return point(540+r*sin(angle)+w*width*cos(angle),210-r*cos(angle)+w*width*sin(angle))
+    }
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
     const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
     const r=root+h*(tip-root)
@@ -1085,8 +1127,17 @@ function draw(events,perform=false){
     outward=C(.18,-.22,.28,-1.01,.68,-.85)+C(.97,-.86,1.05,-.52,.86,-.29)+C(.98,-.18,.99,-.07,1,0)
     back=C(.99,.07,.98,.18,.86,.29)+C(1.05,.52,.97,.86,.68,.85)+C(.28,1.01,.18,.22,0,0)
    }else if(style===3){
-    outward=C(.21,-.24,.43,-.63,.64,-.52)+C(.82,-.43,.94,-.21,1,0)
-    back=C(.78,.02,.66,.26,.48,.39)+C(.25,.56,.13,.14,0,0)
+    const curl=side=>{
+     let line=''
+     for(let k=1;k<=64;k++){
+      const u=side<0?k/64:1-k/64
+      const r=1-.93*u+side*.115*sin(Math.PI*u)
+      const theta=2.86*Math.PI*u
+      line+='L'+pt((1-r*cos(theta))/2,r*sin(theta)*(tip-root)/(2*width))
+     }
+     return line
+    }
+    outward=curl(-1);back=curl(1)
    }else{
     outward=C(.32,-.24,.45,-.99,1,0)
     back=C(.45,.99,.32,.24,0,0)
@@ -4509,7 +4560,7 @@ function reading(events){
  personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine})
  const print=document.createElement('button');print.textContent='Print reading';print.id='print';$('endActions').replaceChildren(save,print);$('endActions').hidden=false;print.onclick=()=>{stop();reveal(Infinity);window.print()}
 }
-let speed=.85
+let speed=.85*.90
 let chosenVolume=80
 function restoreControls(){
  $('level').value=chosenVolume;$('levelText').textContent=chosenVolume+'%'
