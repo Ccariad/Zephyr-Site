@@ -1,3 +1,4 @@
+let oldArrangement=false
 
 
 let sharedName='',melodyPCM=null,incoming=null,latestFile=null,replay="",previewURL="",score=[],player,track,frame,playing=false,paused=false,epoch,run=0,seq=[],step,finish,lab=false
@@ -38,12 +39,14 @@ function scoreMotion(plan,pcm){
  const events=[]
  const piece=studies[$('tone').value]
  function add(time,id,section){events.push({time,id:id%seq.length,section})}
- if(piece&&bloomStart<opening){
+ if(piece&&!plan.events&&bloomStart<opening){
   add(lead,0,'lead');events.at(-1).pitch=243
   add(lead+beat,1,'opening');events.at(-1).pitch=256
  }
  events.push(...plan.performance)
- if(piece)[288,256,243].forEach((pitch,i)=>{
+ if(plan.events){
+  for(const q of plan.events.slice(plan.closingIndex)){add(q.time,0,'closing');events.at(-1).pitch=q.f}
+ }else if(piece)[288,256,243].forEach((pitch,i)=>{
   add(resolution+[0,1,2.28][i]*beat,i,'closing');events.at(-1).pitch=pitch
  })
  events.sort((a,b)=>a.time-b.time)
@@ -1342,7 +1345,7 @@ function complete(){
   compare.hidden=!other
   compare.textContent=other?'♪ Play '+other:''
   compare.onclick=other?()=>document.querySelector('[data-example="'+other+'"]').click():null
-  $('echoNow').textContent=shownPlan?.twoPass?'♪ Replay second round':'♪ Replay finale'
+  $('echoNow').textContent=shownPlan?.twoPass&&!shownPlan.events?'♪ Replay second round':'♪ Replay finale'
   $('echoNow').setAttribute('aria-pressed','false')
   $('echoNow').onclick=()=>{
    if($('echoNow').getAttribute('aria-pressed')==='true'){sample?.stop();return}
@@ -1789,7 +1792,7 @@ function rhymes(es,gift=false){
  if(direct()){
   heading=gift?'The opening pair':'How '+first.c+' sounds'
   body=arithmeticStory(first)
-  caption=es.length===1?(gift?'':first.c+'   ·   ')+calculation(first):dots==='LOVE'&&!gift?'The O in LOVE sings 243 and 256 Hz.':(gift?'The last pair':last.c)+'   ·   '+calculation(last)
+  caption=es.length===1?(gift?'':first.c+'   ·   ')+calculation(first):dots==='LOVE'&&!gift?'The O in LOVE carries the interval from 243 to 256 Hz.':(gift?'The last pair':last.c)+'   ·   '+calculation(last)
   action=es.length===1?'Hear them together':'Hear the ending'
  }
  const stride=Math.max(.32,Math.min(+$('tone').value>=16?1.5:.9,21/times.length))
@@ -1827,6 +1830,7 @@ function echoScore(keys,cues,dancing){
   const offset=Math.max(-.08,Math.min(.08,(delta-4)*.024))
   for(const e of b)set(e,.18+stride*(i+swing+offset),stride,(b.length===2?.36:.47)*(.9+.19*Math.sin((i+.5)*Math.PI/beats.length))*(e.accent?1.05:1))
  })
+ if(!legacy&&!oldArrangement)return composerScore(keys,cues,idea,stretch)
  if(!legacy){
   const mode=+$('tone').value,piece=studies[mode],beat=Math.min(60/72,20/beats.length)*stretch
   const lead=.04*stretch
@@ -2127,6 +2131,190 @@ function sustain243(out,rate,plan){
   }
  }
 }
+// Choose the register of each interval by balancing chord tones and melodic distance.
+const degree=i=>[384,432,486,512,576,648,729][(i%7+7)%7]*2**Math.floor(i/7)
+const evenRound=x=>Math.abs(x%1)===.5?Math.round(x/2)*2:Math.round(x)
+function phrasePath(line,roots,shape){
+ let dp=new Map([[shape[0],{cost:0,path:[]}]])
+ for(const [j,e] of line.entries()){
+  const p=catalog[e.source],r=roots[j%6],tones=[0,2,4].map(k=>(r+k+7)%7)
+  const next=new Map()
+  for(let x=-1;x<=11;x++)for(let y=-4;y<=11;y++){
+   if(degree(y)*p.n!==degree(x)*p.m)continue
+   const loss=(tones.includes((x+7)%7)?0:4)+(tones.includes((y+7)%7)?0:2.1)+.64*Math.abs(x-shape[j%6]-Math.floor(e.source/17))+.5*Math.max(0,Math.abs(y-3)-4)
+   for(const [z,prev] of dp){
+    const d=Math.abs(z-x),cost=prev.cost+loss+.48*d+.62*Math.max(0,d-3)**2+(d?0:1.4)
+    if(!next.has(y)||cost<next.get(y).cost)next.set(y,{cost,path:prev.path.concat([[x,y]])})
+   }
+  }
+  dp=next
+ }
+ return [...dp.values()].sort((a,b)=>a.cost-b.cost||a.path.flat().reduce((c,x,i)=>c||x-b.path.flat()[i],0))[0].path
+}
+function composerScore(keys,cues,idea,stretch){
+ const s=+$('composerStyle').value, D=[3.88,3.96,3.84,3.16][s]
+ const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4]][s]
+ const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3]][s]
+ const events=[],groups=idea.times.map(t=>seq.filter(e=>e.t===t)),N=groups.length
+ const placement=new Map()
+ for(const v of [0,1]){
+  const line=seq.filter(e=>e.v===v),path=phrasePath(line,roots,shape)
+  // Keep the original demonstration of the 243–256 step in its home octave.
+  const home=line.length===1||line.map(e=>e.source).join(',')==='11,14,21,4'
+  line.forEach((e,i)=>{if(e.source===14)path[i]=home?[-5,-4]:[2,3]})
+  line.forEach((e,i)=>placement.set(e,[...path[i],path[i+1]?.[0]]))
+ }
+ const unit=Math.min(stretch,Math.min(44*stretch,100)/(D*N)),opening=.1*stretch
+ let t=opening,scale=unit,gain=1
+ function n(u,i,v,d=2,k=0){
+  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:[1750,1230,2050,960][s]+v*2750})
+ }
+ function block(u,notes,v,d=2,k=0,roll=.015){notes.forEach((i,m)=>n(u+roll*m,i,v,d,k))}
+ for(const [j,group] of groups.entries()){
+  const q=j%6,r=roots[q],b=r-14,mid=[r-7,r-5,r-3],dyn=[.81,.72,.83,.95,1,.74][q]
+  while(mid[0]<-10)mid.push(mid.shift()+7)
+  const [a,h,l]=mid
+  const delta=idea.times[j]-(idea.times[j-1]??-4)
+  scale=unit*(1+Math.min(.28,(delta-4)*.038)+((group[0].t%4)*.018))
+  gain=1
+  const rise=.53+.09*q
+  if(s===0){
+   block(0,[b,b+7],.47*dyn,3.8)
+   for(let m=0;m<12;m++)n(.027+D*m/12,mid[m%3],dyn*(m%3?.185:.27),1.29)
+   if([2,3,4].includes(q))block(D*.75,[b,b+7],.42*dyn,1.18)
+  }else if(s===1){
+   n(0,b,.43*dyn,3.92);n(.42,b+4,.27*dyn,2.69);block(.77,mid,.196*dyn,2.3,0,.05)
+   n(1.46,h,.195*dyn,1.78);block(2.01,[b+4,b+7],.245*dyn,2.05,0,.073)
+   block(2.74,[h,l,a+6],.175*dyn,1.88,0,.068);n(3.36,l,.18*dyn,1.41)
+  }else if(s===2){
+   for(let m=0;m<4;m++){
+    const u=D*m/4
+    n(u,b+(m%2?4:0),.38*dyn,1.41)
+    block(u+.32,mid,.155*dyn,.94);block(u+.64,mid,.102*dyn,.88)
+   }
+  }else{
+   ;[b,b+4,b+7,b+9,b+11,b+9,b+7,b+4].forEach((z,m)=>n(m*D/8,z,rise*[.52,.31,.36,.29,.38,.27,.32,.26][m],1.41))
+   if(j>=2){block(0,[a,l],.17*rise,3.61,3,.065);n(1.6,h,.23*rise,1.88,3)}
+  }
+  for(const e of group){
+   gain=1/Math.sqrt(group.length)
+   const [X,Y,Z]=placement.get(e),x=X-7*e.v,y=Y-7*e.v
+   let u,w
+   if(s===0){
+    u=.14;w=D*.51;n(u,x,.94*dyn,2.4);n(w,y,.83*dyn,2)
+    if(q===4)n(.14,x-7,.41,2.3)
+   }else if(s===1){
+    u=.115;w=[1.94,1.49,2.21,1.66,2.06,1.84][q]
+    const v=[.69,.6,.78,.84,.91,.64][q],z=(Z??1)-7*e.v
+    n(u,x,v,w+.42);n(w,y,v*.84,2.65-w*.32)
+    if(!q||q===4)n(.18,x-2,.235,1.95)
+    if(Math.abs(z-y)>1)n(3.24,evenRound((z+y)/2),.436*dyn,1.24)
+    else if(q===1||q===3){n(2.98,y-1,.438*dyn,1.23);n(3.52,y,.364*dyn,.92)}
+   }else if(s===2){
+    u=[.06,.21,.12,.04,.12,.15][q]
+    const g=[1.86,2.26,1.49,2.36,1.93,1.57][q],z=(Z??2)-7*e.v
+    w=g+.05;n(u,x,.91*dyn,g+.51)
+    if(q%2)[x+1,x,x-1,x].forEach((i,m)=>n(g-.59+.14*m,i,.395*dyn,.43))
+    n(w,y,.78*dyn,D-g+.42)
+    if(Math.abs(z-y)>1)for(const m of [1,2])n(D-.88+.315*m,evenRound(y+(z-y)*m/3),.44*dyn,.64)
+   }else{
+    u=.01;w=1.19;n(u,x,.8*rise,1.87);n(w,y,.78*rise,2.15);n(2.37,y,.33*rise,1.18)
+   }
+   e.played=[degree(x),degree(y)]
+   e.time=t+u*scale;e.len=(D-u)*scale
+   for(const cue of cues.filter(c=>c.t===e.t&&c.v===e.v)){
+    const time=t+(cue.answer?w:u)*scale
+    Object.assign(keys[cue.keyIndex],{time,f:e.played[cue.answer?1:0]})
+    Object.assign(cue,{time,len:scale*(cue.answer?D-w:w-u)})
+   }
+  }
+  t+=D*scale
+ }
+ gain=1;scale=stretch
+ const resolution=t,closingIndex=events.length
+ if(s===0){
+  block(0,[-19,-12,-8,-5,2],.35,2.14);block(1.64,[-16,-9,-5,-2,5],.36,3.99,0,.037)
+ }else if(s===1){
+  n(0,-17,.32,2.64);block(.36,[-9,-6,-3],.167,1.92,0,.055)
+  n(.08,1,.48,1.63);n(1.32,-1,.37,1.35);block(2.17,[-14,-10,-5,-3,0],.246,3.99,0,.068);n(3.16,2,.23,3.52)
+ }else if(s===2){
+  block(0,[-17,-8,-6,-3],.24,2.35)
+  ;[4,3,2,1,2,1,-1].forEach((z,m)=>n(.27*m,z,.59-.045*m,.89))
+  block(2,[-14,-7,-5,-3,0],.29,3.97,0,.041)
+ }else{
+  ;[-16,-12,-9,-7,-5,-2,5].forEach((z,m)=>n(.33*m,z,.36,3.82))
+  n(0,-9,.26,4.62,-1)
+ }
+ cues.sort((a,b)=>a.time-b.time)
+ return {idea,keys,cues,anchors:[],chord:[],stretch,opening,lead:opening,beat:unit*D/2,frame:'',end:resolution+6.9*stretch,coda:resolution,resolution,performance:cues,twoPass:true,events,closingIndex}
+}
+function renderComposer(out,rate,plan){
+ const L=new Float32Array(out.length),R=new Float32Array(out.length),cache=new Map()
+ for(const {time,f,d,level,pan,bright,k} of plan.events){
+  const at=Math.round(time*rate),len=Math.min(Math.round(d*rate),out.length-at)
+  if(len<2)continue
+  const id=[f,k,bright].join('/')
+  let v=cache.get(id)
+  if(!v&&k>=0){
+   const src=new Float32Array(rate*4)
+   if(!k)playRecording(0,src,rate,0,f,4,1)
+   else {
+    const take=recorded.get(k).reduce((a,b)=>Math.abs(Math.log2(a.hz/f))<Math.abs(Math.log2(b.hz/f))?a:b)
+    if(!take.pcm){
+     const bytes=atob(take.data),pcm=new Int16Array(bytes.length/2)
+     for(let j=0;j<pcm.length;j++)pcm[j]=bytes.charCodeAt(2*j)+256*bytes.charCodeAt(2*j+1)
+     take.pcm=pcm
+    }
+    const pcm=take.pcm,step=16000*f/(take.hz*rate)
+    for(let j=0;j<src.length&&j*step<pcm.length-1;j++){
+     const ix=j*step,p=Math.floor(ix)
+     src[j]=(pcm[p]+(pcm[p+1]-pcm[p])*(ix-p))/32768
+    }
+   }
+   const u=Math.tan(Math.PI*bright/rate),norm=1/(1+Math.SQRT2*u+u*u)
+   const a=u*u*norm,b=2*(u*u-1)*norm,c=(1-Math.SQRT2*u+u*u)*norm
+   let z1=0,z2=0,power=0,mean=0
+   for(let j=0;j<src.length;j++)mean+=src[j]/src.length
+   for(let j=0;j<rate*.65;j++)power+=(src[j]-mean)**2
+   const gain=.052/(Math.sqrt(power/(rate*.65))+.000001)
+   for(let j=0;j<src.length;j++){
+    const x=a*(src[j]-mean),y=x+z1
+    z1=2*x-b*y+z2;z2=x-c*y;src[j]=gain*y
+   }
+   v=src;cache.set(id,v)
+  }
+  const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
+  const attack=Math.min(rate*(k===3?.18:.006),len*.46),fade=Math.min(rate*(k===3?.78:.92),len*.46)
+  for(let i=0;i<len;i++){
+   let y
+   if(k===-1){
+    const p=2*Math.PI*f*i/rate
+    y=.052*(Math.sin(p)+.6*Math.sin(2*p)+.32*Math.sin(3*p))*Math.sin(Math.PI*i/len)**.8
+   }else{
+    y=v[i]||0
+    if(i<attack)y*=Math.sin(Math.PI*.5*i/attack)**2
+    if(i>len-fade)y*=Math.sin(Math.PI*.5*(len-i)/fade)**2
+   }
+   L[at+i]+=y*l;R[at+i]+=y*r
+  }
+ }
+ let peak=.001
+ for(const channel of [L,R]){
+  for(const delay of [.031,.047,.061,.083,.103,.137]){
+   const gap=Math.round(rate*(delay+(channel===L?0:.004)))
+   let low=0
+   for(let i=gap;i<channel.length;i++){low+=.48*(channel[i-gap]-low);channel[i]+=low*.078}
+  }
+  for(let i=0;i<channel.length;i++){
+   channel[i]*=Math.min(1,(channel.length-i)/(2*rate*plan.stretch))**2
+   peak=Math.max(peak,Math.abs(channel[i]))
+  }
+ }
+ const gain=.94/peak
+ for(let i=0;i<out.length;i++){L[i]*=gain;R[i]*=gain;out[i]=(L[i]+R[i])*.5}
+ return [L,R]
+}
+
 function perform243(out,rate,voice,plan){
  const {beat:B,lead,opening,coda,resolution,performance:rows,keys}=plan
  const n=out.length,scratch=new Float32Array(Math.ceil(rate*6))
@@ -2248,8 +2436,10 @@ function movementURL([x,targets,m],voice){
  return pcmURL(mix,rate,.78/peak,false)
 }
 function renderTrack(scale,offset=0){
+ let stereo=null
  const rate=24000,n=Math.ceil(rate*finish),mix=new Float32Array(n),mode=lab?0:Number($('tone').value)
  if(lab)etude(mix,rate,seq[0].hz,seq[1].hz)
+ else if(mode===17&&box?.events)stereo=renderComposer(mix,rate,box)
  else if(mode===17&&box?.twoPass){perform243(mix,rate,+$('voice').value,box)}
  else if(studies[mode]&&box?.twoPass){
   const voice=+$('voice').value
@@ -2372,7 +2562,7 @@ function renderTrack(scale,offset=0){
  let max=.75
  for(const x of mix)max=Math.max(max,Math.abs(x))
  if(!lab)melodyPCM=mix.map(x=>x/max)
- const result=pcmURL(mix,rate,scale/max,!lab)
+ const result=pcmURL(mix,rate,scale/(stereo?1:max),!lab,stereo)
  if(!offset)return result
  URL.revokeObjectURL(result)
  return excerptURL(melodyPCM,offset,scale)
@@ -2382,14 +2572,14 @@ function excerptURL(pcm,offset,scale){
  for(let i=0;i<Math.min(192,part.length);i++)part[i]*=i/192
  return pcmURL(part,24000,scale,false)
 }
-function pcmURL(mix,rate,scale,save){
- const n=mix.length
+function pcmURL(mix,rate,scale,save,channels=null){
+ const ch=channels?2:1,n=mix.length*ch
  const data=new ArrayBuffer(44+2*n),d=new DataView(data)
  function word(i,w){for(let j=0;j<w.length;j++)d.setUint8(i+j,w.charCodeAt(j))}
  word(0,'RIFF');d.setUint32(4,36+n*2,true);word(8,'WAVEfmt ');d.setUint32(16,16,true)
- d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true)
- d.setUint16(32,2,true);d.setUint16(34,16,true);word(36,'data');d.setUint32(40,n*2,true)
- for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round(mix[i]*scale*23500),true)
+ d.setUint16(20,1,true);d.setUint16(22,ch,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2*ch,true)
+ d.setUint16(32,2*ch,true);d.setUint16(34,16,true);word(36,'data');d.setUint32(40,n*2,true)
+ for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round((channels?channels[i%2][i>>1]:mix[i])*scale*23500),true)
  const blob=new Blob([data],{type:'audio/wav'})
  if(save){
   latestFile=new File([blob],'Harmony.wav',{type:'audio/wav'})
@@ -2500,9 +2690,9 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const loading=loadSound(+$('voice').value)
+ const loading=loadSound(!oldArrangement&&$('composerStyle').value==='3'?3:+$('voice').value)
  if(loading){
-  $('caption').textContent='Loading instrument…'
+  $('caption').textContent='Loading music…'
   await loading
   if(token!==run)return
   $('caption').textContent=''
@@ -2554,7 +2744,7 @@ if(oldOpening!=null&&box?.twoPass){
 const offset=fromName&&box?.twoPass?box.opening:0
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
-const signature=!test&&box?.twoPass?JSON.stringify([$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
+const signature=!test&&box?.twoPass?JSON.stringify([oldArrangement,$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file
  replay=encodeTune()+'~s'+plateSeed
@@ -2653,9 +2843,15 @@ function startArtwork(){
   if(ticket===run&&playing&&!lab&&keepReading&&shownEvents.length&&$('reading').hidden)requestAnimationFrame(()=>{if(ticket===run&&playing&&$('reading').hidden)reading(shownEvents)})
  })
 }
+$('composerStyle').onchange=()=>{
+ sample?.stop()
+ if($('composerStyle').value==='3')loadSound(3)?.catch(()=>{})
+ if(playing||pendingStart||$('stage').classList.contains('finale')||!document.body.classList.contains('waiting')&&entryText())startArtwork()
+}
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
-function resetPlayer(){legacy=false;starChoice=null;
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[1234]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+function resetPlayer(){legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+ if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
+if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';$('voice').value='0';tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
@@ -2671,15 +2867,15 @@ function encodeTune(){
  const flags=2*Number($('pattern').value==='resonance')+16*[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value)+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?'#t4-':harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(Number($('tone').value),flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
- if(!/^#t[1234]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
+ if(!/^#t[12346]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
  const bytes=Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  const [instrument,packedFlags,...data]=bytes
  const flags=packedFlags%16,voice=[0,2,3,5,11,14,15,20,23,24,25,13,27,28][packedFlags>>4]
  if(voice==null)throw Error()
- const stride=/^#t[34]-/.test(hash)?4:3
+ const stride=/^#t[346]-/.test(hash)?4:3
  if((instrument>27&&(instrument<29||instrument>46||instrument===43))||(instrument>=17&&stride!==4)||(instrument>=8&&hash.startsWith('#t1-'))||flags>12||data.length%stride||!data.length)throw Error()
  const events=[],last=[-1,-1]
  for(let j=0;j<data.length;j+=stride){
@@ -2687,13 +2883,21 @@ function readTune(hash){
   if(k>4||t>544||t<=last[v]||t<Math.max(...last))throw Error()
   last[v]=t
   const packed=data[j+3],source=stride===4?packed%32:undefined
-  if(stride===4&&packed>=32&&(!hash.startsWith('#t4-')||packed>41))throw Error()
+  if(stride===4&&packed>=32&&(!/^#t[46]-/.test(hash)||packed>41))throw Error()
   const digit=stride===4&&packed>=32?source:undefined
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&hash.startsWith('#t4-')?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
- $('voice').value=String([0,2,3,5,11,14,15,20,23,24,25,13,27,28].includes(instrument)?instrument:voice)
+ legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ oldArrangement=!hash.startsWith('#t6-')
+ if(!oldArrangement){
+  if((packedFlags>>4)>3)throw Error()
+  $('composerStyle').value=String(packedFlags>>4)
+ }else{
+  $('composerStyle').disabled=true; $('composerStyle').add(new Option('Original','original',false,true))
+  if(voice&&!$('voice').querySelector('option[value="'+voice+'"]'))$('voice').add(new Option('Original',voice))
+ }
+ $('voice').value=String([0,2,3,5,11,14,15,20,23,24,25,13,27,28].includes(instrument)?instrument:oldArrangement?voice:0)
  if(!$('voice').value)$('voice').value='0'
  if(!$('tone').value)$('tone').value='17'
  tune()
@@ -2777,7 +2981,7 @@ function openTuneShare(fromReading){
   path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
  }
  mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
- $('description').textContent=$('voice').selectedOptions[0].text
+ $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text
  previewURL=URL.createObjectURL(latestFile)
  $('sample').src=$('saveTune').href=previewURL
  $('linkTune').hidden=!publicPage
@@ -3324,7 +3528,7 @@ function personalStory(events,duet,top,rose,total){
    moment='You found the two notes that started it all. Listen to E lean ever so slightly toward F.'
    reflection='That little distance between them was enough to give me a rose with thirteen petals.'
   }else{
-   moment=firstWord(who(first))+' gives you two notes '+noteShape(first)+'. The first time through, the second note '+(up(first)?'rises':'falls')+'. On its return, it goes the other way.'
+   moment=firstWord(who(first))+' gives you two notes '+noteShape(first)+'. The first time through, the second note '+(up(first)?'rises':'falls')+'.'
    reflection='Try humming just the first note. See if you can still hear it in your head when the other one arrives.'
   }
  }else if(natural&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&Math.abs(Math.log2(heard(last)[1]/heard(last)[0]))>Math.abs(Math.log2(heard(first)[1]/heard(first)[0]))+1e-8){
@@ -3384,7 +3588,7 @@ function personalStory(events,duet,top,rose,total){
    reflection=natural&&events.filter(e=>up(e)===up(lift)).length===1&&count>3&&count<=12?'I have a soft spot for the one who hears the instructions and goes right ahead anyway.':'Close your eyes for the second round. See if you can catch those two trading places.'
   }else{
    moment='From '+who(first)+' to '+who(last)+', every pair of notes '+(up(first)?'rises':'falls')+'. The second time through, every single pair changes its mind.'
-   reflection=up(first)?'I hear a succession of little questions. I always wait for the second round to hear the answers.':'It reminds me of walking down a familiar flight of stairs and turning suddenly to see who’s calling your name.'
+   reflection=up(first)?'I hear a succession of little questions. Listen for the answer in the closing chords.':'It reminds me of walking down a familiar flight of stairs and turning suddenly to see who’s calling your name.'
   }
  }
  const day=!incoming&&!!($('dateInput').value||/\d[./-]\d/.test(entryText()))
@@ -3405,7 +3609,7 @@ function personalStory(events,duet,top,rose,total){
  }else if(!duet&&natural&&repeated&&moment.length>125){
   moment='Listen for the '+repeated.c+' in your name. It '+turn(repeated)+' each time it returns in the first round.'
  }else if(day&&!natural&&!duet){
-  moment='Your month and day supply the notes. Listen for the pairs to turn around in the second round.'
+  moment='Your month and day supply the notes. Listen for the rise and fall of each pair.'
  }
  const sentences=moment.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[moment]
  return {title,moment:sentences.slice(0,2).join('').trim(),reflection:''}
@@ -3546,8 +3750,8 @@ function reading(events){
  const found=[243,256].filter(f=>count(f)>0)
  const startPair=lead[0],endPair=lead.at(-1)
  
- const baseNotes=['C','D','E','F','G']
- const pitchName=f=>baseNotes[pitches.findIndex(p=>Number.isInteger(Math.log2(f/p)))]||'Tone'
+ const baseNotes=['C','D','E','F','G','A','B']
+ const pitchName=f=>baseNotes[[...pitches,324,364.5].findIndex(p=>Number.isInteger(Math.log2(f/p)))]||'Tone'
  const lo=hz[0],hi=hz.at(-1)
  const total=ks.reduce((a,k)=>a+petals[k],0),rose=$('pattern').value==='music'
  const chars=es=>!incoming&&es.length<=10?letters(es):''
@@ -4305,7 +4509,7 @@ for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
 mountSky()
 let pigments=['#11776e','#af3451','#4859a1','#bb7019','#853e83']
 resetPlayer()
-if(/^#t[1234]-/.test(location.hash)){
+if(/^#t[12346]-/.test(location.hash)){
  try{
   const [code,second='',third='',fourth='']=location.hash.split('~')
   const seeded=/^s[0-9]{1,3}$/.test(second),hasTempo=seeded&&/^p[0-9]{2,5}$/.test(third),tag=hasTempo?fourth:seeded?third:second
@@ -4411,7 +4615,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  $('mirrorTune').onclick=()=>play($('mirrorTune'),[243,256,256,243])
  render()
 })()
-if(!/^#t[1234]-/.test(location.hash)){
+if(!/^#t[12346]-/.test(location.hash)){
  $('tone').value='17';fitInstrument()
  showSecond(false)
  $('instrumentPanel').hidden=false

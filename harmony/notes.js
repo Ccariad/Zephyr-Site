@@ -28,6 +28,7 @@ const catalog=Object.values(alphabet).map(i=>{
 const direct=()=>!legacy||+$('tone').value>=17
 // Choose a register once for the pair. Never normalize the answer separately.
 function heard(e){
+ if(e.played)return e.played.slice()
  const p=catalog[e.source]
  if(direct()&&p)return [p.n,p.m].map(hz=>hz/2**(e.v||0))
  return [pitches[e.k],e.k?pitches[pairs[e.k][1]]:96].map(f=>f/2**(e.v||0))
