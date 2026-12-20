@@ -461,7 +461,19 @@ body :is(a,button,summary):focus-visible{outline:2px solid var(--red);outline-of
 .integers button[aria-pressed=true]{font-weight:bold}
 main .textlink,main .story-link,main .guides a,main .lab article a,main .about a{color:var(--blue)}
 @media(max-width:760px){#work .paper-summary .guides{align-items:flex-start;flex-direction:column}}
-</style></head>
+</style><style>
+@media(min-width:721px){
+ #harmony-feature{display:grid}
+ #harmony-feature > #harmony-heading,#harmony-feature > .textlink{grid-column:1}
+ #harmony-feature > .interpretation{grid-column:2;grid-row:2/5;align-self:start;flex-direction:column;text-align:center}
+}
+@media(min-width:721px) and (max-width:860px){
+ #harmony-feature{grid-template-columns:minmax(0,1fr) 210px;column-gap:4%}
+ #harmony-feature .roseHolder{margin-inline:auto}
+}
+#harmony-feature .roseHolder>a{width:110%;margin-left:-10%}
+</style>
+</head>
 <body id="top">
 <div class="topline" aria-hidden="true"></div>
 <header>
