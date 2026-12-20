@@ -490,8 +490,21 @@ function planBloom(paths){
      const twin=ordered.slice(0,idx).find(q=>Math.abs(Math.cos(q.angle-p.angle)+1)<.0001)
      if(twin){p.begins=twin.begins;p.ends=twin.ends}
     }
-    p.rise=strokeClock(p.begins,turn,slot.accents,decay)
-    p.fall=strokeClock(turn,p.ends,slot.accents,decay)
+    p.apex=turn
+    if(style===2&&idx&&idx%4!==0){
+     const beats=slot.accents.filter(a=>a.time<slot.closed-.31*unit)
+     if(beats.length){
+      const quick=ordered.length-1-Math.floor((ordered.length-1)/4)
+      const n=idx-1-Math.floor(idx/4)
+      const k=Math.round(n*(beats.length-1)/Math.max(1,quick-1))
+      p.begins=beats[k].time
+      const interval=(beats[k+1]?.time??slot.closed)-p.begins
+      p.ends=Math.min(slot.closed,p.begins+Math.max(.32*unit,Math.min(.64*unit,interval*1.6)))
+      p.apex=p.begins+.46*(p.ends-p.begins)
+     }
+    }
+    p.rise=strokeClock(p.begins,p.apex,slot.accents,decay)
+    p.fall=strokeClock(p.apex,p.ends,slot.accents,decay)
     p.split=.5
     if(style>=0){
      scratch.setAttribute('d',p.crown)
@@ -528,13 +541,13 @@ function inkRose(pen,t){
     if(!state)for(const a of slot.accents)echo=Math.max(echo,Math.min(.52,a.level)*roseAccent(t,a.time,slot.life*.68))
     slot.lift=state?0:slot.gain*Math.max(beat,echo)
     for(const s of slot.items){
-     const out=t<slot.turn
-     const u=out?clamp((t-s.begins)/(slot.turn-s.begins)):clamp((t-slot.turn)/(s.ends-slot.turn))
+     const out=t<s.apex
+     const u=out?clamp((t-s.begins)/(s.apex-s.begins)):clamp((t-s.apex)/(s.ends-s.apex))
      const ease=out?s.rise(u):s.fall(u)
      const f=out?s.split*ease:s.split+(1-s.split)*ease
      const fill=out?0:ease*(.58+.42*ease)
      const kick=slot.lift+.36*roseAccent(t,s.ends,slot.wash)
-     const scale=1+.053*kick
+     const scale=1+([4,5].includes(+$("composerStyle").value)?0:.053*kick)
      if(s===slot.lead){slot.trace=f;slot.fill=fill;slot.zoom=scale}
      s.node.style.opacity=f?s.alpha:0
      s.node.style.strokeDashoffset=1-f
@@ -1008,16 +1021,15 @@ function draw(events,perform=false){
      tip=root+radius*(.77+.23*progress)
      sweep=.76;spread=.84
      break
-    case 4: // Layered fans broadening outward
-     angle-=i*.28
-     root+=radius*.22*progress
-     tip=baseRadius+radius*(.54+.5*progress)
-     sweep=-.28-.38*progress;bow=-.13;spread=1.04
+    case 4: // Water lily, alternating spears and folded petals
+     angle+=i*2.399963
+     tip=root+radius*(1-.43*progress)*(j%2?.81:1)
+     bow=.054*side;spread=.65
      break
-    case 5: // Camellia: open from a common heart in gently overlapping tiers.
-     angle=phase+turn
-     tip=root+radius*(chain.length===1?.97:1-.38*progress)
-     spread=1.15-.12*progress
+    case 5: // Spiral petals with a common handedness
+     angle+=i*2.399963
+     tip=root+radius*(1-.35*progress)
+     sweep=1.54*(tip-root)/radius;spread=.54
      break
     case 6: // Cascading S-curves
      angle-=.41*i
@@ -1045,8 +1057,18 @@ function draw(events,perform=false){
     outward='L'+stem+C(.55,-.12,.6,-.78,.83,-.54)+C(.96,-.48,1,-.26,1,0)
     back=C(1,.26,.96,.48,.83,.54)+C(.6,.78,.55,.12,.34,0)+'L'+pt(0,0)
    }else if(style===5){
-    outward=C(.24,-.06,.41,-.54,.69,-.61)+C(.92,-.68,1.02,-.38,1,0)
-    back=C(1.02,.38,.92,.68,.69,.61)+C(.41,.54,.24,.06,0,0)
+    const arc=sign=>{
+     let line=''
+     for(let step=1;step<=48;step++){
+      const h=sign<0?step/48:1-step/48
+      line+='L'+pt(h,sign*sin(Math.PI*h)*(.35+.66*h))
+     }
+     return line
+    }
+    outward=arc(-1);back=arc(1)
+   }else if(style===4){
+    outward=C(.16,-.16,.42,-.89,.65,-.55)+C(.84,-.27,.91,-.06,1,0)
+    back=C(.83,.06,.74,.67,.46,.56)+C(.2,.49,.18,.11,0,0)
    }else if(style>=4){
     const profile=[
      [[.29,-.09,.48,-.92,.8,-.73],[.98,-.62,1,-.19,1,0]],
