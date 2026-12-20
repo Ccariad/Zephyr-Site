@@ -521,10 +521,8 @@ function planBloom(paths){
  }
  if(box.events){
   const style=+$('composerStyle').value
-  const independent=!classicRose&&style!==3&&!oldArrangement
   // Keep every score onset, including individual notes inside a rolled chord.
   const strikes=box.events.slice(0,box.closingIndex).sort((a,b)=>a.time-b.time)
-  const cues=[]
   const scratch=document.createElementNS(svg.namespaceURI,'path')
   guide.append(scratch)
   for(const slot of slots){
@@ -562,14 +560,11 @@ function planBloom(paths){
     const note=beats[k]
     const hit=note?.time??time
     const i=lanes?n%lanes:0
-    const gap=beats[k+1]?.time-hit
-    const span=independent?Math.min(end-hit,Math.max(.09,Math.min(
-     unit*(.25+.36*((n+style)%3)),(gap>0?gap:unit)*1.3
-    ))):Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43][style])
+    const span=Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43][style])
     const p=lines[i]||lead
     if(lanes)p.hits.push({hit,span})
     if(style===0&&lines[i+lanes])lines[i+lanes].hits.push({hit,span})
-    if(note&&(!n||k!==Math.floor((n-1)*beats.length/total)))cues.push({note,p,unit})
+
    }
    for(const p of ordered){
     p.begins=time;p.ends=slot.closed;p.apex=turn
@@ -588,68 +583,6 @@ function planBloom(paths){
     p.baseAlpha=Number(p.node.getAttribute('fill-opacity'))
     p.baseWidth=Number(p.node.getAttribute('stroke-width'))
    }
-  }
-  // The ending has its own notes, after the last letter has filled.
-  box.events.slice(box.closingIndex).forEach((note,i)=>{
-   const j=(i+Math.round(Math.log2(note.f/96)*12)+list.length*100)%list.length
-   cues.push({note,p:list[j],unit:box.stretch,ending:true})
-  })
-  cues.sort((a,b)=>a.note.time-b.note.time)
-  // A fast note gets a complete, temporary petal even in a two-petal interval.
-  // Rotate each chord voice to a different position, keeping its foot on the halo.
-  if(independent)cues.forEach((c,i)=>{
-   const {note,p,unit}=c
-   const high=Math.max(0,Math.min(1,Math.log2(note.f/90)/3))
-   const gap=(cues[i+1]?.note.time??note.time+unit)-note.time
-   const reach=Math.hypot(p.dx,p.dy)
-   const size=Math.min((179-p.radius)/reach,(38+43*high)/reach,.65+.42*high)
-   const turn=(i%2?1:-1)*(10+((i*37)%73)+style*2)
-   c.pose='rotate('+turn+' 540 210) translate('+p.x+' '+p.y+') scale('+size+') translate('+(-p.x)+' '+(-p.y)+')'
-   c.size=size
-   c.duration=Math.max(.14,Math.min(.56,unit*(.52-.27*high),.16+gap*1.1))
-  })
-  const lights=[]
-  const cast=(cue,u,index)=>{
-   const {p,note,ending}=cue
-   const light=lights[index]??(lights[index]=path(p.outline,2,p.node.getAttribute('stroke')))
-   if(light.pet!==p){
-    light.pet=p
-    light.setAttribute('d',p.outline)
-    light.setAttribute('stroke',p.node.getAttribute('stroke'))
-   }
-   if(cue.pose){
-    const v=Math.min(1,u/.78)
-    light.setAttribute('visibility','visible')
-    light.setAttribute('transform',cue.pose)
-    light.style.strokeDasharray='1 1'
-    light.style.strokeDashoffset=1-v*(1.58-.58*v)
-    light.style.strokeWidth=(1.75+Math.min(1,note.level*2))/cue.size
-    light.style.opacity=.96*(1-u**4)
-    light.style.fill='url(#glass'+p.opal+')'
-    light.style.fillOpacity=.55*Math.max(0,2*v-1)
-    return
-   }
-   const f=ending?u:p.progress||0
-   const length=Math.min(f,.18+.16*(1-u))
-   light.setAttribute('visibility','visible')
-   light.setAttribute('transform',p.node.getAttribute('transform')||'')
-   light.style.strokeDasharray=length+' 2'
-   light.style.strokeDashoffset=length-f
-   light.style.strokeWidth=1.9+Math.min(1.1,note.level*2.7)
-   light.style.opacity=(1-u*u)*Math.min(.96,.5+note.level)
-  }
-  for(const c of cues)c.life=c.duration??Math.min(.58,Math.max(.105,c.unit*(c.ending?.46:[.23,.32,.19,.29,.25,.32,.155,.31][style])))
-  slots.cues=cues
-  slots.lightAt=t=>{
-   let used=0
-   if(Number.isFinite(t)){
-    for(let i=cues.findLastIndex(c=>c.note.time<=t);i>=0;i--){
-     const c=cues[i],age=t-c.note.time
-     if(age>.58)break
-     if(age<c.life)cast(c,age/c.life,used++)
-    }
-   }
-   for(let i=used;i<lights.length;i++)lights[i].setAttribute('visibility','hidden')
   }
   scratch.remove()
  }
@@ -674,9 +607,7 @@ function inkRose(pen,t){
    if(!state||slot.state!==state){
     slot.state=state
     const beat=roseAccent(t,slot.time,slot.life)+roseAccent(t,slot.turn,slot.life)
-    let echo=0
-    if(!state)for(const a of slot.accents)echo=Math.max(echo,Math.min(.52,a.level)*roseAccent(t,a.time,slot.life*.68))
-    slot.lift=state?0:slot.gain*Math.max(beat,echo)
+    slot.lift=state?0:slot.gain*beat
     for(const s of slot.items){
      let f,fill
      if(s.hits?.length){
@@ -738,7 +669,6 @@ function inkRose(pen,t){
    }
   }
  }
- slots.lightAt?.(t)
  const live=active&&t<active.end
  const s=live?active.lead:first.lead
  pen.active=live?s:null
@@ -777,15 +707,9 @@ function roseFinal(t,score){
   if(g.style.filter)g.style.removeProperty('filter')
   return
  }
- const glow=score.strength?.(t)||0
- if(score.events){
-  let pulse=0
-  for(let i=score.closingIndex;i<score.events.length;i++){
-   const q=score.events[i]
-   pulse=Math.max(pulse,roseAccent(t,q.time,.53*score.stretch)*Math.min(1,q.level*2.6))
-  }
-  g.setAttribute('transform','translate(540 210) scale('+(1+.024*pulse)+') translate(-540 -210)')
- }
+ // One gentle glow for the cadence, independent of rapid changes in level.
+ const elapsed=(t-score.resolution)/score.stretch
+ const glow=score.events?Math.sin(Math.PI*clamp(elapsed/6.9))**2:score.strength?.(t)||0
  g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
 function reveal(t,withIntro=false){
