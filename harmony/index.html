@@ -2,7 +2,7 @@
 <style>:root{--ink:#132e49;--red:#9f202b;--rule:#bdb5a3;--paper:#f8f9fb}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;color:color-mix(in srgb, var(--ink) 74%, black);background:#f8f9fb;font:16px/1.55 Arial,sans-serif}
+body{margin:0;color:#0e2232;background:#f8f9fb;font:16px/1.55 Arial,sans-serif}
 header,footer,.row,.controls,nav,.brand,.controls label{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:16px 5%;border-bottom:1px solid var(--rule);font-size:14px}
 a{color:inherit;text-decoration:none}
@@ -11,17 +11,17 @@ a{color:inherit;text-decoration:none}
 .seal:before{content:'';position:absolute;width:51px;height:17px;transform:rotate(-34deg);border:1px solid #ac713e;border-radius:50%}
 main{width:min(1140px,94%);margin:auto}
 .hero{text-align:center;padding-top:30px}
-h1,.tag,small,#plate{font:600 12px/1.5 Arial;letter-spacing:.23em;text-transform:uppercase;color:color-mix(in srgb, var(--red) 74%, black)}
+h1,.tag,small,#plate{font:600 12px/1.5 Arial;letter-spacing:.23em;text-transform:uppercase;color:#84172b}
 h1{margin:0}h1 em{font-style:normal}
 h2,summary{font:normal 32px/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:10px 0 16px;letter-spacing:-.03em}
 #siteTitle{font:normal clamp(40px,5.6vw,78px)/1.06 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.046em;margin:12px auto 24px;text-wrap:balance}
-#siteTitle em{color:color-mix(in srgb, var(--red) 74%, black)}
+#siteTitle em{color:#84172b}
 button,input,select,.controls a,dialog a{color:inherit;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px;min-height:44px;font:16px Arial}
 button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
-button:hover,a:hover,summary:hover,button[aria-pressed=true]{color:color-mix(in srgb, var(--red) 74%, black);border-color:var(--red)}
+button:hover,a:hover,summary:hover,button[aria-pressed=true]{color:#84172b;border-color:var(--red)}
 button[aria-pressed=true]:before{content:'✓ '}
 :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.primary,#transport button{border:1px solid var(--red);color:color-mix(in srgb, var(--red) 74%, black);padding:0 22px;font:italic 23px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:50px}
+.primary,#transport button{border:1px solid var(--red);color:#84172b;padding:0 22px;font:italic 23px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:50px}
 .primary:hover,#transport button:hover{background:var(--red);color:white}
 #entry>.row{max-width:575px;margin:6px auto;flex-wrap:nowrap;gap:10px}
 #first{min-width:0;flex:1;border-color:var(--ink);font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.085em;text-transform:uppercase;height:50px}
@@ -29,7 +29,7 @@ button[aria-pressed=true]:before{content:'✓ '}
 #entry label,#hint,.guide,#caption,#feedback{font-size:14px}
 #hint button,.link{border:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b19a78;padding:4px;font-size:14px}
 .guide{margin:0 auto;max-width:600px;text-wrap:balance}
-#error,#info,#feedback{color:color-mix(in srgb, var(--red) 74%, black)}
+#error,#info,#feedback{color:#84172b}
 figure{margin:12px auto}
 svg{display:block;width:100%;height:auto}
 #drawing{max-width:1000px;margin:auto}
@@ -37,18 +37,18 @@ svg{display:block;width:100%;height:auto}
 #pairs>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
 #pairs span{font:11px/2 Arial;letter-spacing:.1em;margin-right:6px}
 #pairs b{display:grid;font:21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-width:clamp(32px,5vw,51px);gap:2px}
-#pairs i{color:color-mix(in srgb, var(--red) 74%, black);font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+#pairs i{color:#84172b;font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #pairs b.active,#pairs .active i{background:var(--red);color:white}
 #transport{display:flex;gap:6px}#transport button{font-size:18px;padding:0 11px}
 .controls{margin:22px auto 36px;gap:8px 20px;border-block:1px solid var(--rule);padding:14px 0}
 .controls label{font-size:14px;gap:6px}
 .controls button,.controls select{font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #level{width:96px}input{accent-color:var(--red)}
-#share{color:color-mix(in srgb, var(--red) 74%, black);font:italic 22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+#share{color:#84172b;font:italic 22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 details,article{max-width:920px;margin:auto;padding:20px 0;border-bottom:1px solid var(--rule)}
 summary{list-style:none;font-size:26px;margin:0}summary:after{content:'+';float:right}details[open] summary:after{content:'−'}
 summary::-webkit-details-marker{display:none}
-#score span,#breakdown span{display:inline-block;padding:6px 10px;font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}.on{color:color-mix(in srgb, var(--red) 74%, black);text-decoration:underline}
+#score span,#breakdown span{display:inline-block;padding:6px 10px;font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}.on{color:#84172b;text-decoration:underline}
 article{display:grid;grid-template-columns:1fr 1.5fr;gap:30px;padding:55px 0}article p:first-child{margin-top:0}
 footer{border:0}
 dialog{text-align:center;background:var(--paper);color:inherit;width:min(510px,96%);padding:18px;border:1px solid var(--rule);max-height:94dvh}
@@ -79,15 +79,15 @@ body{--ink:#402f2a;--red:#93384b;--paper:#fbf2df;--rule:#c7aa7d;background:#f8f9
 #pairs b.active{box-shadow:0 0 16px color-mix(in srgb,var(--lit) 40%,transparent)}
 #hint button{min-height:32px}.guide{font-size:13px}figure{margin:0 auto}
 @media(max-width:650px){ #drawing{width:100%;margin:auto}.art{overflow:hidden}#siteTitle{max-width:12em}#play{padding:0 15px}}
-#pairs b{min-width:2.6em}#mathKey,#classicKey{max-width:680px;margin:auto}#numberList{color:color-mix(in srgb, var(--red) 74%, black);font:19px/1.7 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#score span,#breakdown span{white-space:normal}#score{overflow-wrap:anywhere}
+#pairs b{min-width:2.6em}#mathKey,#classicKey{max-width:680px;margin:auto}#numberList{color:#84172b;font:19px/1.7 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#score span,#breakdown span{white-space:normal}#score{overflow-wrap:anywhere}
 #drawing.rose{width:min(100%,680px,79vh);max-width:100%}
 #plate{overflow-wrap:anywhere}#score span,#breakdown span{display:block;line-height:1.6;margin:6px auto}#score{max-width:700px;margin:auto}
 body{--ink:#202f59;--paper:#f8fcff;--red:#7e193c;background:#f8f9fb}
-#play{background:#7e193c}h1,#plate{font:12px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.18em;color:#741a24}
+#play{background:#7e193c}h1,#plate{font:12px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.18em;color:#84172b}
 #pairs b.active,#pairs .active i{color:color-mix(in srgb, var(--lit) 74%, black);background:transparent;box-shadow:none;text-shadow:0 0 10px #edcd8e}
 #pairs b.active{box-shadow:inset 0 -1px var(--lit)}
-#caption{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
-#pairs span{display:none}#pairs i{color:#741a24;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+#caption{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
+#pairs span{display:none}#pairs i{color:#84172b;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #drawing.rose{width:min(100%,570px,56svh)}
 #pairs b{padding:3px 0;min-width:min(12.8vw,56px)}
 #entry>.row{max-width:480px}
@@ -128,12 +128,12 @@ figcaption{width:min(96vw,850px);height:56px;display:grid;place-content:center;o
 #entry label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .quick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:6px auto}
 .quick button,.quick select,#share{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:4px;max-width:100%}
-#slow[aria-pressed=true]{color:#741a24}
+#slow[aria-pressed=true]{color:#84172b}
 #options{border:0;padding:0;margin:auto}
-#options summary{font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;display:inline-block;padding:10px;color:#741a24}
+#options summary{font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;display:inline-block;padding:10px;color:#84172b}
 #options summary:after{margin-left:8px}
 #options .controls{margin:0 auto 12px}
-#hint{color:#741a24}
+#hint{color:#84172b}
 .guide{font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:0}
 @media(max-width:680px){body{--size:min(94vw,max(240px,calc(100svh - 280px)))}.quick{gap:0 10px}.quick select,.quick button{font-size:15px}#tone{max-width:50vw}#play{min-width:80px;padding:0 12px}#transport button{padding:0 8px}#transport #pause{min-width:72px}.guide{font-size:14px}}
 @media(max-height:580px){body{--size: max(195px,calc(100svh - 172px))}header{display:none}figcaption{height:46px}}
@@ -141,7 +141,7 @@ body{--size:min(94vw,max(242px,calc(100svh - 233px)));background:#f8f9fb;overflo
 header{display:grid;grid-template-columns:1fr auto 1fr;padding:5px 3%;gap:0;height:57px;border-bottom:1px solid #ae8a493b}
 .brand{justify-self:start;font-size:18px}.seal{transform:scale(.8)}nav{justify-self:end}
 header #siteTitle{font:normal 29px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.035em;text-transform:none;color:#0e2232;margin:0;max-width:none}
-header #siteTitle em{display:inline;color:#741a24}
+header #siteTitle em{display:inline;color:#84172b}
 .art{padding-top:4px}
 .sky,.heart{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:var(--size);height:var(--size);pointer-events:none}
 .heart{display:grid;place-items:center}.heart svg{width:26%}
@@ -152,36 +152,36 @@ figcaption{height:51px}
 #entry>.row{display:grid;grid-template-columns:minmax(0,1fr) 103px 71px;align-items:stretch;margin:0;border-color:#b79963}
 #entry #play,#entry #transport,#entry #pause{width:100%;min-width:0;padding:0;max-width:none}
 #entry #play,#entry #pause{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#stop{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;border:0;color:#741a24}
-#stop:disabled{color:#741a24;cursor:default}
+#stop{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;border:0;color:#84172b}
+#stop:disabled{color:#84172b;cursor:default}
 .quick{gap:0;margin:3px auto;flex-wrap:nowrap}
 #tone,#slow{border:0;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #tone{width:206px;padding:0 5px}
 #slow{width:125px;white-space:nowrap}
-#slow:before{display:inline-block;content:'◇';margin-right:7px;color:#741a24}
+#slow:before{display:inline-block;content:'◇';margin-right:7px;color:#84172b}
 #slow[aria-pressed=true]:before{content:'◆'}
 #options summary{padding:5px;font-size:16px}
 @media(max-width:830px){header{grid-template-columns:auto 1fr auto}.brand{font-size:0;gap:0}header #siteTitle{font-size:24px;justify-self:center}nav a{font-size:14px}nav a:last-child{display:none}}
 @media(max-width:560px){header #siteTitle{font-size:20px}nav a{font-size:12px}.brand{width:33px}#entry>.row{grid-template-columns:minmax(0,1fr) 79px 53px}#entry #play,#entry #pause,#stop{font-size:17px}#first{padding:6px;font-size:16px}#first::placeholder{font-size:14px}#slow,#tone{font-size:15px}#tone{max-width:55vw}#slow{width:100px}.guide{font-size:14px}#pairs b{min-width:38px}}
 @media(max-height:520px){body{--size:max(172px,calc(100svh - 152px))}header{display:none}figcaption{height:42px}}
 #options{max-width:740px}.buttons,.sliders,.sliders label{display:flex;align-items:center;justify-content:center;gap:5px 14px;flex-wrap:wrap}
-.buttons button,.quick label{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--red) 74%, black)}.quick label{margin-right:8px;font-style:italic}#tone{width:235px;border-bottom:1px solid var(--rule)}
+.buttons button,.quick label{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}.quick label{margin-right:8px;font-style:italic}#tone{width:235px;border-bottom:1px solid var(--rule)}
 .sliders{gap:6px 24px;margin:14px auto}.sliders input{width:115px;min-height:32px;padding:0}.sliders label{font-size:14px;gap:6px}#speedText{width:40px}
 #options .controls{margin:6px auto;gap:0 20px;padding:6px}.controls #share{font-size:17px}
-#reading{margin:25px auto 0;max-width:650px;padding:15px 8px;overflow-wrap:anywhere}#reading h2{color:color-mix(in srgb, var(--red) 74%, black);font:italic 40px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#reading h3{font:25px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:26px auto 7px;color:#741a24}#reading p{font:18px/1.55 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:8px auto 12px}#reading strong{font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--red) 74%, black)}#reading small{display:block;letter-spacing:.13em;font-size:11px}
+#reading{margin:25px auto 0;max-width:650px;padding:15px 8px;overflow-wrap:anywhere}#reading h2{color:#84172b;font:italic 40px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#reading h3{font:25px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:26px auto 7px;color:#84172b}#reading p{font:18px/1.55 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:8px auto 12px}#reading strong{font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}#reading small{display:block;letter-spacing:.13em;font-size:11px}
 @media(max-width:600px){.quick label{font-size:14px}.quick #tone{width:47vw;font-size:14px}.quick #slow{width:84px;font-size:14px}.buttons button{font-size:16px}.buttons{gap:2px 8px}#reading p{font-size:17px}}
 
 #entry>.row{grid-template-columns:minmax(0,1fr) 90px 85px 62px}
-#entry #pause{background:transparent;color:#741a24;font-size:18px}
-#entry #pause:disabled{color:#741a24;cursor:default}
+#entry #pause{background:transparent;color:#84172b;font-size:18px}
+#entry #pause:disabled{color:#84172b;cursor:default}
 #views{display:flex;justify-content:center;gap:14px}
-#views button,#listenKeys button,#print{font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;border-bottom:1px solid #c6ab76;padding:5px 10px;min-height:44px}
-#views button:before,#listenKeys button:before{content:'♪ ';color:#741a24}
+#views button,#listenKeys button,#print{font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;border-bottom:1px solid #c6ab76;padding:5px 10px;min-height:44px}
+#views button:before,#listenKeys button:before{content:'♪ ';color:#84172b}
 #views button[aria-pressed=true],#listenKeys button[aria-pressed=true]{border-bottom:2px solid #80153c;background:#f6ead6}
 .quick{flex-wrap:wrap}.quick .motion{margin:0;white-space:nowrap;font:15px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #listenKeys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #reading #detail{color:#0e2232;font-style:italic}#reading #detail:empty{display:none}
-#reading .myNumbers{display:block;font:20px/1.5 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-wrap:balance}
+#reading .myNumbers{display:block;font:20px/1.5 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-wrap:balance}
 #reading .colorKey{font-size:16px;color:#0e2232;text-wrap:balance}
 #reading p{text-wrap:pretty}
 #reading h2{margin:12px auto}
@@ -192,47 +192,47 @@ figcaption{height:51px}
 #downloadArt{padding:11px 22px;font:italic 20px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:white;background:#751839;margin:9px auto 24px}
 #reading{border-top:1px solid #b8995d;padding-top:30px}
 @media print{#downloadArt{display:none}}
-#mathKey #proof{margin:16px auto;text-align:center;width:100%;padding:0 8px}#mathKey #proof summary{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;padding:14px 0}#mathKey #proof strong{font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#mathKey #proof p{font-size:16px}
+#mathKey #proof{margin:16px auto;text-align:center;width:100%;padding:0 8px}#mathKey #proof summary{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:14px 0}#mathKey #proof strong{font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}#mathKey #proof p{font-size:16px}
 
 body{background:#f8f9fb;--paper:#f8f9fb}
 #compare{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:14px auto}
-#compare button[aria-pressed=true]{background:#752043;color:white}#compare button[aria-pressed=true]:before{content:none}#compare button{border-block:1px solid #9d7728;color:#741a24;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:46px}
+#compare button[aria-pressed=true]{background:#752043;color:white}#compare button[aria-pressed=true]:before{content:none}#compare button{border-block:1px solid #9d7728;color:#84172b;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:46px}
 #reading .evidence{font:15px/1.45 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #reading .evidence a{text-decoration:underline;text-underline-offset:3px}
 
 #dateBox{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:6px auto}
 #dateInput{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-width:155px;padding:6px;border:1px solid #b79963;background:#fff}
-#additions #birthday{padding:3px 10px;min-height:39px;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--red) 74%, black);border:0}
-#additions #birthday:before{content:'＋ ';color:#741a24}
+#additions #birthday{padding:3px 10px;min-height:39px;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;border:0}
+#additions #birthday:before{content:'＋ ';color:#84172b}
 #additions #birthday[aria-expanded=true]:before{content:'− '}
 #dateHint{font:italic 15px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #additions #extras{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
-#additions #duet{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--red) 74%, black);border:none;min-height:39px;padding:3px 10px}
+#additions #duet{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;border:none;min-height:39px;padding:3px 10px}
 .jewels span{background:radial-gradient(circle at 30% 24%,white 1%,var(--stone) 44%,color-mix(in srgb,var(--stone),#250437 42%) 100%);box-shadow:0 0 0 1px #fff,0 0 0 2px #d5a350,0 0 18px color-mix(in srgb,var(--stone) 48%,transparent)}
 .jewels span[title=Pearl]{color:#0e2232;text-shadow:none;background:radial-gradient(circle at 40% 34%,white 35%,#effcff 58%,#ddd9ff 75%,#fff5cf);box-shadow:0 0 0 1px #bc903d,0 0 7px 4px #fff,0 0 22px 7px #a1cfff}
 
 #starResult{max-width:650px;margin:18px auto;text-align:center;font:18px/1.55 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;overflow-wrap:anywhere}
-#starResult select,#starResult button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;min-height:46px}
+#starResult select,#starResult button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;min-height:46px}
 #starResult select{max-width:100%;padding:5px 10px;background:ivory;border:1px solid #bcaa8c;border-radius:8px}
-#starResult strong{font:24px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
+#starResult strong{font:24px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
 .starNotes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #starResult button[aria-pressed=true]{background:#752143;color:white}
 #starResult button:before{content:none}
 #starResult a{font-size:16px;text-decoration:underline}
 #whose{overflow-wrap:anywhere}
-.discovery button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;border-bottom:1px solid #906525;padding:7px 10px;min-height:44px}
+.discovery button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;border-bottom:1px solid #906525;padding:7px 10px;min-height:44px}
 .motion{display:flex;align-items:center;justify-content:center;font:15px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:4px auto 8px;min-height:38px;gap:6px}
 #reading .discovery{margin:22px auto 18px;border-block:1px solid #ac8851;padding:20px 8px}
-#reading .discovery small{font:13px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
-#reading .discovery h3{font:italic 29px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:12px auto;color:#741a24}
+#reading .discovery small{font:13px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
+#reading .discovery h3{font:italic 29px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:12px auto;color:#84172b}
 #reading .discovery strong{font:30px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 @media(max-width:560px){#pace span{width:100%}#pace button{font-size:15px;padding:6px}#pace{gap:4px 9px}.motion{font-size:14px}}
 @media print{#pace,.motion,.discovery button{display:none}}
 #entry>.row{grid-template-columns:minmax(0,1fr) 110px}
-#position{font:italic 16px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;min-height:23px}
-#skyName{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin-left:8px}
+#position{font:italic 16px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;min-height:23px}
+#skyName{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin-left:8px}
 #mathDetail{border-top:1px solid var(--rule);border-bottom:0;padding:16px 0 0}
-#mathDetail summary{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
+#mathDetail summary{font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
 #mathDetail:not([open])>summary:after{content:'+'}
 #listen{min-width:98px;background:#751839;color:#fff;font:italic 20px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 @media(max-width:560px){#entry>.row{grid-template-columns:minmax(0,1fr) 85px}#skyName{display:block;margin:4px 0}}
@@ -242,7 +242,7 @@ body{--size:min(94vw,max(235px,calc(100svh - 254px)))}
 figcaption{height:64px}
 .quick{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.15fr) minmax(0,.92fr);align-items:center;gap:20px;width:min(100%,740px);margin:6px auto 0;padding:0 4px}
 .soundSetting{display:flex;align-items:center;min-width:0;gap:7px}
-.quick label{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:0}
+.quick label{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:0}
 .quick #tone,.quick #level,.quick #tempo{min-width:0;width:100%;max-width:none;min-height:44px;margin:0;padding:0;cursor:pointer}
 .quick #tone{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;text-overflow:ellipsis;border-color:#b5955d}
 .quick input[type=range]{touch-action:pan-y;border:0;accent-color:#7c173d}
@@ -259,16 +259,16 @@ figcaption{height:64px}
 @media(max-width:540px){#speedText{white-space:normal;width:42px;line-height:1.15}}
 @media(max-width:420px){.quick{gap:0 10px}.quick label{font-size:15px}.soundSetting{gap:4px}#speedText{min-width:34px;font-size:13px}#additions #extras{gap:0}}
 @media print{#additions,#position{display:none}}
-#reading .signatureName{font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.045em;color:#741a24;text-transform:none;overflow-wrap:anywhere}
+#reading .signatureName{font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.045em;color:#84172b;text-transform:none;overflow-wrap:anywhere}
 #reading .poem{font:italic 22px/1.48 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;max-width:530px;text-wrap:balance}
-#reading .pitchList{display:block;font:19px/1.8 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;word-spacing:2px;text-wrap:balance}
+#reading .pitchList{display:block;font:19px/1.8 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;word-spacing:2px;text-wrap:balance}
 #reading .discovery{border-color:#a47423;padding:24px 6px}
 #reading .discovery h3{font-size:31px}
 #reading h2{overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(37px,6vw,50px);margin:16px auto}
 figcaption .guide{max-width:680px;font:15px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
-.guide strong{font:italic clamp(17px,2.15vw,23px)/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
-#position.revealed{font:italic clamp(16px,2.2vw,21px)/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;max-width:92vw;overflow-wrap:anywhere}
-#reading .finding{font:italic 23px/1.32 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;max-width:520px;text-wrap:balance;margin:18px auto 5px}
+.guide strong{font:italic clamp(17px,2.15vw,23px)/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
+#position.revealed{font:italic clamp(16px,2.2vw,21px)/1.15 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;max-width:92vw;overflow-wrap:anywhere}
+#reading .finding{font:italic 23px/1.32 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;max-width:520px;text-wrap:balance;margin:18px auto 5px}
 #reading .poem{font:19px/1.48 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #reading .jewels{margin-top:24px}
 #reading .signatureName{font-size:17px}
@@ -299,8 +299,8 @@ figcaption .guide{max-width:680px;font:15px/1.35 Baskerville, "Palatino Linotype
 #mathKey #proof{margin:0 auto;padding:0;text-align:left;border-bottom:0;border-top:1px solid var(--rule)}
 #mathKey #proof:not([open])>summary:after{content:'+'}
 #mathDetail{padding:13px 0}
-.nameExamples{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.nameExamples button{min-height:44px;padding:8px 16px;border:1px solid currentColor;border-radius:24px;color:#741a24;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}.nameExamples button[aria-pressed=true]{background:#911438;color:white}#demoStatus:empty{display:none}
-#exampleNote{color:color-mix(in srgb, var(--red) 74%, black);font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;border-bottom:1px solid var(--rule)}
+.nameExamples{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.nameExamples button{min-height:44px;padding:8px 16px;border:1px solid currentColor;border-radius:24px;color:#84172b;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}.nameExamples button[aria-pressed=true]{background:#911438;color:white}#demoStatus:empty{display:none}
+#exampleNote{color:#84172b;font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;border-bottom:1px solid var(--rule)}
 #endActions{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 0}
 #endActions #downloadArt{margin:0}
 @media(max-width:550px){
@@ -320,17 +320,17 @@ body.waiting figcaption{height:auto;min-height:64px;overflow:visible;padding:4px
 #beats button[aria-pressed=true]{background:#f6ead6;border-color:#752143}
 #beats #beatResult{font:italic 17px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #beatResult:empty{display:none}
-#story .question{font:italic 22px/1.34 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-wrap:pretty}
-#story h3{font:italic 22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:16px 0 5px}
+#story .question{font:italic 22px/1.34 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-wrap:pretty}
+#story h3{font:italic 22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:16px 0 5px}
 #story h3+p{margin-top:0}
 :root{--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 @media screen and (min-width:731px){body{--size:min(94vw,max(260px,calc(100svh - 328px)))}}
 .invitationText{display:none}
 .waiting .invitationText{display:grid;place-items:center;text-align:center;position:absolute;left:50%;top:4px;transform:translateX(-50%);width:var(--size);height:var(--size);pointer-events:none}
 .invitationText strong{font:normal calc(var(--size)*.104)/1.02 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:-.047em;color:#0e2232}
-.invitationText em{color:#741a24}
+.invitationText em{color:#84172b}
 .heart svg{width:13%;position:absolute;top:13%}
-.heart:after{content:"✦";position:absolute;bottom:14%;font-size:calc(var(--size)*.052);color:#741a24}
+.heart:after{content:"✦";position:absolute;bottom:14%;font-size:calc(var(--size)*.052);color:#84172b}
 @media(prefers-reduced-motion:no-preference){
  .waiting .sky{animation:orbit27 190s linear infinite}
  @keyframes orbit27{to{transform:translateX(-50%) rotate(360deg)}}
@@ -349,12 +349,12 @@ figcaption .guide,nav a,#position,.quick label,.quick #tone,#speedText,#entry #p
 #views{gap:3px;background:#e9edf4;width:fit-content;border-radius:13px;padding:3px}
 #views button,#views button[aria-pressed=true]{border:0;border-radius:10px;padding:0 16px;color:#0e2232}
 #views button:before{content:none}
-#views button[aria-pressed=true]{background:#fff;color:#741a24;box-shadow:0 1px 5px #15294824}
-#actions #share,#actions button,#actions #additions #extras button{border:0;color:#741a24}
+#views button[aria-pressed=true]{background:#fff;color:#84172b;box-shadow:0 1px 5px #15294824}
+#actions #share,#actions button,#actions #additions #extras button{border:0;color:#84172b}
 #reading h2{color:#0e2232;font-style:normal;font-size:clamp(32px,5vw,46px);letter-spacing:-.035em}
-#reading .signatureName{font:500 14px var(--ui);letter-spacing:.045em;color:#741a24}
+#reading .signatureName{font:500 14px var(--ui);letter-spacing:.045em;color:#84172b}
 #reading p,#rangeNotes p,#starResult p,#learn p,#lab p,#reading .poem{font:400 16px/1.48 var(--ui);color:#0e2232;text-wrap:pretty}
-#reading .poem{font:21px/1.38 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;max-width:525px;margin:14px auto}
+#reading .poem{font:21px/1.38 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;max-width:525px;margin:14px auto}
 #reading .stones,.facts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font:500 15px var(--ui);gap:10px 18px;margin:12px auto}
 .stones span{display:flex;align-items:center;gap:7px}
 .stones span:before{content:"";border-radius:50%;width:18px;height:18px;background:radial-gradient(circle at 30% 22%,white,var(--stone) 47%,color-mix(in srgb,var(--stone),#211747 30%));box-shadow:0 0 0 1px #bb9f70}
@@ -362,14 +362,14 @@ figcaption .guide,nav a,#position,.quick label,.quick #tone,#speedText,#entry #p
 .facts span+span{border-left:1px solid #c3ad83;padding-left:17px}
 #starResult{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:10px auto}
 #starResult section+section{border-left:1px solid var(--rule);padding-left:24px}
-#starResult h3{font:600 13px var(--ui);text-transform:uppercase;letter-spacing:.1em;margin:8px auto;color:#741a24}
+#starResult h3{font:600 13px var(--ui);text-transform:uppercase;letter-spacing:.1em;margin:8px auto;color:#84172b}
 #starResult p{margin:8px auto}
 #starResult button,#compare button{border:1px solid #c9bfaf;border-radius:10px;padding:7px 11px;font-size:14px}
 #star[open] #skyName{display:none}
 #rangeNotes{text-align:center;max-width:640px;margin:16px auto 0}
 #rangeNotes h3,#reading h3,#myMath h3{font:normal 24px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:14px auto 6px}
 #rangeNotes p{margin:6px auto}
-#myMath .numberMap{font:20px/1.6 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;white-space:pre-wrap}
+#myMath .numberMap{font:20px/1.6 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;white-space:pre-wrap}
 #story{margin:26px auto 12px;padding:24px 0 8px;border-top:1px solid var(--rule)}
 #endActions{margin:18px auto}
 #endActions button{border-radius:9px}
@@ -384,11 +384,11 @@ figcaption .guide,nav a,#position,.quick label,.quick #tone,#speedText,#entry #p
  .facts span+span{padding-left:11px}
 }
 @media(max-width:390px){#actions .partner{display:none}#views button{padding:0 1vw}.quick label{font-size:13px}}
-.invitationText .typed{display:block;width:73%;color:#741a24;letter-spacing:.015em;overflow-wrap:anywhere;line-height:1.12;text-wrap:balance}
+.invitationText .typed{display:block;width:73%;color:#84172b;letter-spacing:.015em;overflow-wrap:anywhere;line-height:1.12;text-wrap:balance}
 .quick .soundSetting:first-child{flex-wrap:nowrap}
 .quick .soundSetting:first-child label{white-space:nowrap}
 .pickTone{position:relative;display:block;min-width:0;flex:1;max-width:225px}
-.quick .pickTone #tone{appearance:none;-webkit-appearance:none;width:100%;max-width:none;box-sizing:border-box;padding:0 32px 0 10px;border:1px solid #af9271;border-radius:10px;background:#f8fcff;font-size:16px;color:#741a24}
+.quick .pickTone #tone{appearance:none;-webkit-appearance:none;width:100%;max-width:none;box-sizing:border-box;padding:0 32px 0 10px;border:1px solid #af9271;border-radius:10px;background:#f8fcff;font-size:16px;color:#84172b}
 .pickTone:after{content:"";position:absolute;right:14px;top:43%;border:solid #752143;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg) translateY(-3px);pointer-events:none}
 @media(min-width:761px){.quick{grid-template-columns:minmax(285px,1.65fr) 1.15fr .95fr;max-width:760px}}
 #star{max-width:680px;margin:24px auto;padding:22px 8px 12px;border-block:1px solid var(--rule);text-align:center}
@@ -407,7 +407,7 @@ figcaption .guide,nav a,#position,.quick label,.quick #tone,#speedText,#entry #p
 #starResult .sing{font-size:16px;padding:10px 18px;background:#334561}
 #reading .colorLine strong,#reading .colorLine span{display:block}
 #reading .colorLine strong{font:normal 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#reading .numberMap{font:20px/1.6 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
+#reading .numberMap{font:20px/1.6 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
 #reading h3{margin-top:24px}
 #reading #listenKeys{gap:8px;margin:16px auto}
 #reading #listenKeys button{border:1px solid;border-radius:50px;min-width:48px;min-height:48px;font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;background:#f8fcff}
@@ -430,13 +430,13 @@ figcaption .guide{max-width:min(92vw,620px);line-height:1.35;text-wrap:balance}
 @media(max-width:500px){figcaption .guide{font-size:13px}#reading .colorLine{max-width:260px}}
 @media print{#star,#detail,#endActions{display:none!important}#reading h3{break-after:avoid}#reading p{break-inside:avoid}}
 @media screen{body{--paper:#f8fcff;background:var(--paper)}.sky{background:#f8fcff}}
-#reading .toKeys{color:#741a24;font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;text-decoration:underline;text-decoration-color:#c09b63;text-underline-offset:5px}
+#reading .toKeys{color:#84172b;font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;text-decoration:underline;text-decoration-color:#c09b63;text-underline-offset:5px}
 #reading .toKeys:before{content:none}
 #listenKeys{scroll-margin-top:110px}
 @media print{.toKeys{display:none}}
 #starResult .skyControls{display:grid;grid-template-columns:minmax(0,1fr) 166px;gap:10px;max-width:423px;margin:0 auto}
 #starResult .pickTone{max-width:none}
-#starResult #skyChoice{width:100%;height:48px;padding:0 35px 0 13px;appearance:none;-webkit-appearance:none;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;background:#f8fcff;border:1px solid #af9271;border-radius:10px;color:#741a24}
+#starResult #skyChoice{width:100%;height:48px;padding:0 35px 0 13px;appearance:none;-webkit-appearance:none;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;background:#f8fcff;border:1px solid #af9271;border-radius:10px;color:#84172b}
 #starResult .sing{width:100%;min-height:48px;margin:0;padding:8px 12px;white-space:nowrap;border-radius:10px;font:500 16px var(--ui)}
 #starResult .skyControls :focus-visible{outline:2px solid #946c31;outline-offset:3px}
 #starResult small:not(:empty){display:block;margin-top:10px}
@@ -444,10 +444,10 @@ figcaption .guide{max-width:min(92vw,620px);line-height:1.35;text-wrap:balance}
 #stage .wander{position:absolute;pointer-events:none;top:4px;left:50%;width:var(--size);height:var(--size);transform:translateX(-50%);z-index:1}
 #stage.alternate .wander,body:not(.waiting) #stage .sky{display:none}
 #stage .heart{z-index:1}
-#stage .heart:after{color:#741a24}
+#stage .heart:after{color:#84172b}
 #stage .invitationText strong,#stage .invitationText .typed{color:#fff7dc;text-shadow:0 1px 12px #0c143b}
 #stage .invitationText em{color:#fbb2b7}
-#stage .guide a{display:block;color:#741a24;font:italic 15px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+#stage .guide a{display:block;color:#84172b;font:italic 15px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #stage .guide{font:17px/1.3 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #stage #pairs b[role]{cursor:pointer}
 #stage #pairs b[role]:focus-visible{outline:2px solid #772141;outline-offset:-2px}
@@ -470,7 +470,7 @@ figcaption .guide{max-width:min(92vw,620px);line-height:1.35;text-wrap:balance}
 #send{border-radius:20px;padding:22px;background:#f8fcff}
 #send #card{border:none;padding:0}
 #send #mini svg{display:block;margin:auto;width:100%;height:min(32svh,310px)}
-#send #forName{font:normal 30px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24!important}
+#send #forName{font:normal 30px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b!important}
 #send #notePreview{display:block;font:italic 19px/1.3 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;overflow-wrap:anywhere}
 #send .dedication input{width:100%;font:16px var(--ui);background:#f8fcff;color:#0e2232}
 #send .dedication{margin:10px 0 4px;font:15px var(--ui)}
@@ -506,7 +506,7 @@ figcaption .guide{max-width:min(92vw,620px);line-height:1.35;text-wrap:balance}
 #stage.alternate .plateField,body:not(.waiting) #stage .innerPlate{display:none}
 #stage .invitationText strong,#stage .invitationText .typed{color:#0e2232;text-shadow:none;font-family:Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #stage .invitationText strong{font-size:calc(var(--size)*.075);line-height:1.06;letter-spacing:-.035em}
-#stage .invitationText em{color:#741a24}
+#stage .invitationText em{color:#84172b}
 #stage .invitationText .typed{width:39%;white-space:pre;letter-spacing:.03em;line-height:1.12}
 #stage.finale #drawing{animation:none}
 @media(prefers-reduced-motion:no-preference){
@@ -526,9 +526,9 @@ figcaption .guide{max-width:min(92vw,620px);line-height:1.35;text-wrap:balance}
 #rangeNotes #compare button:after{content:attr(data-level);position:absolute;top:105%;left:0;width:100%;font:13px var(--ui);color:#0e2232}
 #rangeNotes #compare button:is(:hover,[aria-pressed=true]){background:var(--note);color:white!important;transform:translateY(-3px)}
 #starResult .starPortrait{margin:18px auto;max-width:490px}
-#starResult .starPortrait strong{font:35px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;display:block}
+#starResult .starPortrait strong{font:35px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;display:block}
 #starResult .starPortrait em{font:italic 23px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
-#starResult .starPortrait small{font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:4px auto 14px}
+#starResult .starPortrait small{font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:4px auto 14px}
 #starResult .skyFact{font:17px/1.45 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #starResult .playRow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 #starResult .playRow button{width:auto;margin:0;border-radius:28px;padding:10px 16px;font:15px var(--ui)}
@@ -548,7 +548,7 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #reading #rangeNotes .listening .soundFeedback{width:100%}
 #reading #rangeNotes .listenHeading{margin:21px auto 8px}
 #reading #rangeNotes .soundMoment{padding-bottom:0;border:0}
-#strings button[aria-pressed=true]{color:#741a24}
+#strings button[aria-pressed=true]{color:#84172b}
 #strings #stringAnswer:empty{display:none}
 #strings #stringAnswer{color:#0e2232;font:italic 17px/1.45 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #finishActions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
@@ -565,7 +565,7 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #reading #listenKeys button[data-number]:after{content:attr(data-number);position:absolute;top:calc(100% + 4px);left:0;width:100%;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #reading .petalRows{margin:14px auto;max-width:490px}
 #reading .petalRows>div{display:grid;grid-template-columns:1fr 1.15fr 1.4fr;gap:6px;align-items:center;border-bottom:1px solid #d7e2ef;padding:10px 0;font:15px/1.4 var(--ui);text-align:left}
-#reading .petalRows span:first-child{font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24}
+#reading .petalRows span:first-child{font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b}
 #reading .petalRows span:last-child{text-align:right;color:#0e2232}
 #stringsTitle{text-wrap:balance;overflow-wrap:anywhere}
 #strings p{overflow-wrap:anywhere}
@@ -576,21 +576,21 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #reading .flowerPlay button{min-height:46px;border:1px solid #abc1d6;border-radius:26px;color:#0e2232;padding:10px 20px;font:16px var(--ui)}
 #reading .flowerPlay button:before{content:none}
 #reading .layerCounts{margin:8px auto 18px;border:none;padding:0;text-align:center}
-#reading .layerCounts summary{display:inline-block;font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:12px;color:#741a24}
+#reading .layerCounts summary{display:inline-block;font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:12px;color:#84172b}
 #reading .layerCounts summary:after{content:'⌄';margin-left:8px;float:none}
 #reading .layerCounts[open] summary:after{content:'⌃'}
 @media print{.flowerPlay{display:none}}
 #reading #rangeNotes{border-top:1px solid var(--rule);padding-top:18px;margin:20px auto 24px}
 #reading #rangeNotes h3{font:30px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:5px auto 12px}
 #reading #rangeNotes{max-width:550px}
-#reading p.soundQuestion{font:italic 20px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:5px auto 15px}
+#reading p.soundQuestion{font:italic 20px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:5px auto 15px}
 #reading #rangeNotes h4{font:normal 22px/1.2 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:0 auto 6px}
 #reading .soundMoment{padding:19px 0;border-bottom:1px solid #d6e3ef}
 #reading .soundMoment p{max-width:430px;margin:6px auto 13px}
-#reading .soundMoment .soundFeedback{font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:10px auto 0;color:#741a24}
+#reading .soundMoment .soundFeedback{font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:10px auto 0;color:#84172b}
 #reading p.soundFeedback:empty{display:none}
 #reading .exploreSound{margin:6px auto 22px;border:none;text-align:center;padding:0}
-#reading .exploreSound summary{display:inline-block;font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;padding:12px}
+#reading .exploreSound summary{display:inline-block;font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:12px}
 #reading .exploreSound summary:after{content:'⌄';margin-left:8px;float:none}
 #reading .exploreSound[open] summary:after{content:'⌃'}
 #reading .soundStats{font:15px var(--ui);color:#0e2232}
@@ -602,40 +602,40 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #secondBox{margin:12px auto 0}#second{display:block;width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #9db4d5;height:50px;font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;background:white;padding:8px 14px}
 #reading .flowerPlay button[aria-pressed=true]{color:white;background:#17365e}
 #reading #petalStory h3{font:30px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:14px auto}
-#reading .soundMoment details a{display:inline-block;padding:10px;color:#741a24;text-decoration:underline;font:15px var(--ui)}
+#reading .soundMoment details a{display:inline-block;padding:10px;color:#84172b;text-decoration:underline;font:15px var(--ui)}
 #reading .soundSources{border:0;margin:16px auto 0;padding:0;max-width:480px}
-#reading .soundSources summary{font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;padding:12px}
+#reading .soundSources summary{font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:12px}
 #reading .soundSources h4{margin:21px auto 9px}
-#reading .soundSources a{display:inline-block;padding:10px;color:#741a24;text-decoration:underline;font:15px var(--ui)}
+#reading .soundSources a{display:inline-block;padding:10px;color:#84172b;text-decoration:underline;font:15px var(--ui)}
 #reading .soundMoment .poem,#reading .soundMoment .readingClose{font:21px/1.46 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;text-wrap:pretty;margin:12px auto}
-#reading .soundMoment .readingClose{color:#741a24;font-style:italic}
+#reading .soundMoment .readingClose{color:#84172b;font-style:italic}
 #reading .soundMoment .readingHint{margin-top:20px}
 #reading .soundMoment button{margin:4px}
 #reading .soundMoment.listenOnly{padding:2px 0;border:0}
 #reading .soundMoment:has(.poem){border:0;padding:9px 0 2px}
 #reading .soundFeedback:empty{display:none}
-#reading #rangeNotes .soundTraits{font:italic 19px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:8px auto 12px}
+#reading #rangeNotes .soundTraits{font:italic 19px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:8px auto 12px}
 #reading .symbolism{margin:14px auto;display:grid;max-width:395px;grid-template-columns:auto 1fr;gap:9px 16px;text-align:left;font:16px/1.4 var(--ui);color:#0e2232}
-#reading .symbolism dt{font-weight:600;color:#741a24}
+#reading .symbolism dt{font-weight:600;color:#84172b}
 #reading .symbolism dd{margin:0}
 #reading .symbolism dd:last-child{font:italic 19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #reading #rangeNotes .exploreSound:not([open]) summary:after{content:'⌄'}
 #reading #rangeNotes .soundMoment .readingHint{max-width:395px;margin:10px auto 19px;color:#0e2232;font:18px/1.46 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #reading #rangeNotes .elementLine{font:italic 20px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:15px auto 3px}
 #reading #rangeNotes .expressionLine{font:17px/1.42 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;max-width:345px;text-wrap:balance}
-#reading #rangeNotes .mantraLabel{display:flex;align-items:center;justify-content:center;gap:12px;font:600 11px var(--ui);text-transform:uppercase;letter-spacing:.18em;margin:24px auto 5px;color:#741a24}
+#reading #rangeNotes .mantraLabel{display:flex;align-items:center;justify-content:center;gap:12px;font:600 11px var(--ui);text-transform:uppercase;letter-spacing:.18em;margin:24px auto 5px;color:#84172b}
 .mantraLabel:before,.mantraLabel:after{content:'';height:1px;width:47px;background:#c490ab}
-#reading #rangeNotes .mantraWords{font:italic 34px/1.18 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:5px auto 22px}
+#reading #rangeNotes .mantraWords{font:italic 34px/1.18 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:5px auto 22px}
 #reading #rangeNotes .readingBody{max-width:470px;margin:0 auto;text-align:left}
 #reading #rangeNotes .readingBody p{font:19px/1.46 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:12px auto 15px;text-wrap:pretty;max-width:none}
 #reading #rangeNotes .readingBody .elementLine{text-align:center;font:italic 23px/1.2 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:2px auto 18px}
-#reading #rangeNotes .readingBody .invitationLine{font:italic 20px/1.38 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-align:center;text-wrap:balance;margin:17px auto 0}
+#reading #rangeNotes .readingBody .invitationLine{font:italic 20px/1.38 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-align:center;text-wrap:balance;margin:17px auto 0}
 #reading #rangeNotes .readingBody strong{font:bold 1em Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #reading #rangeNotes .soundMoment{padding-top:0}
 #reading #rangeNotes .readingNote{font:17px/1.3 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;text-align:center;margin:8px auto}
 #reading #rangeNotes .mantraWords{padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:8px}
 #reading .readStatus:empty{display:none}
-#reading .readStatus{display:block;color:#741a24;font:15px var(--ui)}
+#reading .readStatus{display:block;color:#84172b;font:15px var(--ui)}
 #reading #rangeNotes .toneChoices{display:flex;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
 #reading #rangeNotes .toneChoices button{min-height:44px;padding:5px 11px;background:transparent;border:1px solid #aebfd9;font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;border-radius:24px;color:#0e2232}
 #reading #rangeNotes .toneChoices button[aria-pressed=true]{background:#183967;color:#fff}
@@ -647,7 +647,7 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #reading #rangeNotes .earMenu>summary:after{content:'⌄';margin-left:9px;float:none}
 #reading #rangeNotes .earMenu[open]>summary:after{content:'⌃'}
 #reading #rangeNotes .exploreSound >summary{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
-#reading #rangeNotes .readingBody .chakraLine{font:italic 23px/1.26 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-align:center;margin:16px auto 6px;text-wrap:balance}
+#reading #rangeNotes .readingBody .chakraLine{font:italic 23px/1.26 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-align:center;margin:16px auto 6px;text-wrap:balance}
 #reading #rangeNotes .readingBody .elementLine{font:italic 21px/1.28 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:0 auto 16px;text-wrap:balance}
 #reading #rangeNotes .roseColors{margin:24px auto 15px;max-width:455px}
 #reading #rangeNotes .roseColors h3{font-size:25px}
@@ -659,24 +659,24 @@ body{--rule:#c4d4e7;--red:#ad003c}
 #reading #rangeNotes .octave{background:#f6faff;color:#0e2232;border:1px solid #92b3d0;border-radius:26px;min-height:46px;padding:8px 19px;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:3px auto}
 #reading #rangeNotes .octave[aria-pressed=true]{background:#17365e;color:white}
 #readingEnd{padding-inline:12px}
-#readingEnd #inside h4{font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;margin:22px auto 6px}
+#readingEnd #inside h4{font:22px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;margin:22px auto 6px}
 #readingEnd #inside p{margin:7px 0 12px}
 #readingEnd summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#readingEnd #inside summary:after{content:'Show';font:600 15px var(--ui);color:#741a24}
+#readingEnd #inside summary:after{content:'Show';font:600 15px var(--ui);color:#84172b}
 #readingEnd #inside[open] summary:after{content:'Hide'}
 @media print{#readingEnd #inside{display:block!important}#readingEnd #inside summary{display:none!important}}
 #strings #intervalStatus:empty{display:none}
 #strings #commaLesson{margin:12px auto 0;padding:0 0 8px;border:0}
-#strings #commaLesson summary{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;padding:12px}
+#strings #commaLesson summary{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:12px}
 #reading #rangeNotes .frequency{margin:8px auto 15px}
 #reading #rangeNotes .frequency p{text-align:center;text-wrap:balance}
 #reading #rangeNotes .readingBody .meaningTitle{text-align:center;font:normal 24px/1.24 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:22px auto 12px}
 #reading #rangeNotes .readingBody .chakraLine{margin-top:4px;font-size:21px}
 #reading #rangeNotes .earMenu .octave{display:block;margin:5px auto 10px}
 #stage .guide{font:italic 18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
-#stage .guide button,#echoBar button,#soundTools button,#reading .echoListen{background:none;min-height:44px;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;padding:0 4px;border:0;border-radius:0}
+#stage .guide button,#echoBar button,#soundTools button,#reading .echoListen{background:none;min-height:44px;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:0 4px;border:0;border-radius:0}
 #stage .guide button:hover,#echoBar button:hover,#soundTools button:hover{text-decoration:underline;text-underline-offset:5px}
-#stage #position{font:italic clamp(18px,2.3vw,24px)/1.25 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;min-height:30px;margin:5px auto;text-wrap:balance}
+#stage #position{font:italic clamp(18px,2.3vw,24px)/1.25 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;min-height:30px;margin:5px auto;text-wrap:balance}
 #echoBar,#soundTools{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 #echoBar{margin:2px auto 12px}
 #echoBar #echoNow,#reading .echoListen{background:#16345e;color:white;border-radius:24px;padding:8px 20px;font:500 15px var(--ui)}
@@ -702,20 +702,20 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
 #stage #pairs>div{display:grid;grid-template-columns:repeat(var(--slots,1),minmax(44px,auto));grid-auto-flow:column;justify-content:center}
 #stage #pairs b[role]{width:clamp(44px,10vw,50px);min-width:0}
 #stage #pairs b[role] i{display:none}
-#stage #pairs b[role].active{color:color-mix(in srgb, var(--ink) 74%, black)}
+#stage #pairs b[role].active{color:#0e2232}
 #stage #pairs>div>span{display:none}
 
 #stage .guide{max-width:min(94vw,690px);gap:5px 12px;font:clamp(16px,1.5vw,19px)/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #stage .guide>span{flex-basis:100%;text-wrap:balance}
-#stage .guide em{color:#741a24;font-size:1.13em}
+#stage .guide em{color:#84172b;font-size:1.13em}
 #stage .guide button{min-width:108px;border:1px solid #b5c8de;border-radius:25px;background:#ffffff99;color:#0e2232;letter-spacing:.05em}
-#stage .guide button:hover,#stage .guide button:focus-visible{color:#741a24;border-color:currentColor;text-decoration:none}
+#stage .guide button:hover,#stage .guide button:focus-visible{color:#84172b;border-color:currentColor;text-decoration:none}
 #stage #pairs b[role] small{display:block;font:12px/1.1 var(--ui);color:#0e2232;font-variant-numeric:tabular-nums}
 #reading .flowerPlay button{margin:3px 5px}
 @media(max-width:980px){header #siteTitle{text-align:center;font-size:clamp(19px,3vw,26px);text-wrap:balance}}
 @media(max-width:520px){#stage .guide{line-height:1.28}#echoBar{gap:0 12px}}
 #readingTools{display:flex;align-items:center;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;grid-column:2;grid-row:2;min-width:0}
-#jumpReading{display:inline-flex;align-items:center;justify-content:center;margin:0;border:0;padding:6px 12px;min-height:46px;color:#741a24;background:transparent;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#jumpReading{display:inline-flex;align-items:center;justify-content:center;margin:0;border:0;padding:6px 12px;min-height:46px;color:#84172b;background:transparent;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 #jumpReading:before{content:none}
 #jumpReading:focus-visible,#reading :is(button,summary,.colorRibbon):focus-visible{outline:2px solid #8c0644;outline-offset:4px}
 @media print{
@@ -728,7 +728,7 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
  body main{width:min(96%,1460px)}
  .dialOrbit,.slowOrbit,.glint{animation:none}
  body #stage #drawing.rose{overflow:visible}
- #stage #position{color:color-mix(in srgb, var(--plum) 74%, black);font:italic clamp(17px,1.8vw,22px)/1.33 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+ #stage #position{color:#84172b;font:italic clamp(17px,1.8vw,22px)/1.33 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
  #stage .guide{font-size:17px}
  #stage .guide em{font-size:1.28em}
  #stage .guide button{border-color:#98795366;color:#0e2232;background:linear-gradient(120deg,#fff,#faf5ec)}
@@ -739,26 +739,26 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
  #reading{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "colors" "keys" "rose" "sound";width:var(--spread);max-width:none;gap:22px;margin:32px auto 10px;padding:25px clamp(8px,2vw,28px) 32px;border-block:1px solid var(--line);text-align:left;scroll-margin-top:10px;min-width:0}
  #reading:focus{outline:none}
  #reading>*{min-width:0}
- #reading>h2{grid-area:title;font:normal clamp(33px,4vw,54px)/1.08 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--ocean) 74%, black);letter-spacing:-.035em;text-align:left;margin:0}
+ #reading>h2{grid-area:title;font:normal clamp(33px,4vw,54px)/1.08 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;letter-spacing:-.035em;text-align:left;margin:0}
  #reading #petalStory{grid-area:rose;min-width:0}
  #reading .petalOpening{display:flex;flex-direction:column;gap:8px}
- #reading #petalStory h3,#reading #rangeNotes>h3,#reading #nameStory h3{font:normal clamp(25px,2.45vw,33px)/1.16 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--ocean) 74%, black);letter-spacing:-.02em;text-align:left;margin:0 0 12px;text-wrap:balance}
+ #reading #petalStory h3,#reading #rangeNotes>h3,#reading #nameStory h3{font:normal clamp(25px,2.45vw,33px)/1.16 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;letter-spacing:-.02em;text-align:left;margin:0 0 12px;text-wrap:balance}
  #reading #petalStory p.petalIntro,#reading #nameStory>p:not(#detail){font:normal 18px/1.48 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;text-wrap:pretty;text-align:left;margin:0 0 12px;max-width:48ch}
  #reading #petalStory .flowerPlay{margin:0 auto;min-width:0;width:100%}
  #reading #petalStory .flowerPlay svg{width:min(100%,236px)}
  #reading .flowerPlay .danceCue{font-size:16px;min-height:0;margin:5px auto}
  #reading .flowerPlay .danceCue:empty{display:none}
- #reading #petalStory .flowerPlay button,#reading #petalStory .echoListen{border:0;background:none;color:color-mix(in srgb, var(--plum) 74%, black);font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:0;padding:8px 9px;min-height:44px;text-decoration:underline;text-underline-offset:5px}
+ #reading #petalStory .flowerPlay button,#reading #petalStory .echoListen{border:0;background:none;color:#84172b;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:0;padding:8px 9px;min-height:44px;text-decoration:underline;text-underline-offset:5px}
  #reading #petalStory .echoListen{padding-left:0}
  #reading #petalStory button[aria-pressed=true]{background:#17365e;color:white;padding-inline:12px;text-decoration:none}
  #reading .layerCounts{margin:4px 0 0;text-align:left}
  #reading .layerCounts summary{padding-inline:0;font-size:16px}
  #reading #rangeNotes{grid-area:sound;width:100%;max-width:none;margin:0;padding:22px 0 0;min-width:0;border-top:1px solid var(--line);text-align:left}
  #reading #rangeNotes .frequency{margin:0 auto 18px;max-width:none}
- #reading #rangeNotes .frequency h4{font:italic 21px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--plum) 74%, black);text-align:left}
+ #reading #rangeNotes .frequency h4{font:italic 21px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-align:left}
  #reading #rangeNotes .frequency p,#reading #rangeNotes .noteStory{font:16px/1.48 var(--ui);text-align:left;margin:6px 0 14px;max-width:47ch}
  #reading #rangeNotes .readingBody{max-width:none;margin:0;text-align:left}
- #reading #rangeNotes .readingBody h4.meaningTitle,#reading .roseColors h3{font:600 12px/1.45 var(--ui);letter-spacing:.14em;text-transform:uppercase;text-align:left;color:#741a24;margin:0 0 8px}
+ #reading #rangeNotes .readingBody h4.meaningTitle,#reading .roseColors h3{font:600 12px/1.45 var(--ui);letter-spacing:.14em;text-transform:uppercase;text-align:left;color:#84172b;margin:0 0 8px}
  #reading #rangeNotes .readingBody h4.meaningTitle{border-top:1px solid var(--line);padding-top:17px}
  #reading #rangeNotes .readingBody p:is(.chakraLine,.elementLine){display:grid;grid-template-columns:minmax(0,39fr) minmax(0,61fr);align-items:baseline;gap:9px;margin:0;padding:6px 0;text-align:left;font:normal 16px/1.4 var(--ui);color:#0e2232}
  #reading #rangeNotes .readingBody p strong{font:normal 18px/1.3 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
@@ -787,7 +787,7 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
  #reading .roseColors p.colorLine span{font:14px/1.42 var(--ui);color:#0e2232}
  .skyAndStrings{width:var(--spread);margin:auto}
  .skyAndStrings #star,.skyAndStrings #strings{max-width:none;margin:0;padding:22px 12px;border:none;min-width:0}
- .skyAndStrings #starTitle,.skyAndStrings #stringsTitle{font:normal 25px/1.2 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--ocean) 74%, black);letter-spacing:-.02em;text-align:left}
+ .skyAndStrings #starTitle,.skyAndStrings #stringsTitle{font:normal 25px/1.2 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;letter-spacing:-.02em;text-align:left}
  .skyAndStrings #strings,.skyAndStrings #strings p,.skyAndStrings #starResult,.skyAndStrings #starResult p{text-align:left}
  .skyAndStrings #strings .row,.skyAndStrings #starResult :is(.playRow,.skyPicker){justify-content:flex-start}
  .skyAndStrings #strings p{margin-inline:0}
@@ -842,13 +842,13 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
 body .hero .invitation{border:0;padding-top:0;margin-top:7px;row-gap:0}
 #entry>.row,#entry>.row:focus-within{grid-template-columns:minmax(0,1fr) 80px;gap:9px;background:none;border:0;outline:none;border-radius:0;overflow:visible}
 #entry #first,#entry #second{height:44px;padding:0;border:0;border-bottom:1px solid #82909e;background:none;border-radius:0;color:#0e2232;font:19px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#entry #play,#entry #play:hover{background:none;border:0;color:#741a24;font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+#entry #play,#entry #play:hover{background:none;border:0;color:#84172b;font:italic 21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
 #entry #play:before{content:'';width:10px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 #entry #play[data-playing=true]:before{clip-path:polygon(0 0,30% 0,30% 100%,70% 100%,70% 0,100% 0,100% 100%,0 100%)}
 #views{display:flex;background:none;width:100%;justify-content:space-between;padding:0;gap:0}
 #views button,#views button[aria-pressed=true],#stage .guide button,#echoBar #echoNow{background:none;box-shadow:none;border:0;color:#0e2232;font:clamp(14px,1.6vw,18px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;padding:0;min-width:44px}#readingTools #jumpReading{font-style:italic}
-#views button[aria-pressed=true],#views button:hover{color:#741a24;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-#stage .guide button,#echoBar #echoNow{font-size:17px;padding-inline:10px;color:#741a24}
+#views button[aria-pressed=true],#views button:hover{color:#84172b;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+#stage .guide button,#echoBar #echoNow{font-size:17px;padding-inline:10px;color:#84172b}
 #readingTools #level{appearance:none;-webkit-appearance:none;background:none;margin:0}
 #level::-webkit-slider-runnable-track{height:1px;background:#8992a3}
 #level::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#85163e;margin-top:-5px}
@@ -859,12 +859,12 @@ body .hero .invitation{border:0;padding-top:0;margin-top:7px;row-gap:0}
 #readingEnd{padding:0}
 main #learn,main #lab,main #story,#readingEnd #inside{width:var(--spread);max-width:none;margin:0 auto;border:0;border-top:1px solid var(--line);padding:10px clamp(8px,2vw,28px)}
 main #story{padding-block:25px}
-main #learn>summary,main #lab>summary,#readingEnd #inside>summary{font:normal clamp(19px,1.7vw,23px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--ocean) 74%, black);min-height:44px;display:flex;align-items:center;justify-content:space-between}
+main #learn>summary,main #lab>summary,#readingEnd #inside>summary{font:normal clamp(19px,1.7vw,23px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;min-height:44px;display:flex;align-items:center;justify-content:space-between}
 #readingEnd #inside>summary:after{content:'+';font:21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #readingEnd #inside[open]>summary:after{content:'−'}
 #starResult .starPortrait,#starResult details{margin-left:0}
 #starResult .starPortrait strong{font:23px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-.skyAndStrings #starResult .playRow button,.skyAndStrings #strings button{width:auto;background:none;border:0;border-radius:0;color:#741a24;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:0 6px;min-height:44px}
+.skyAndStrings #starResult .playRow button,.skyAndStrings #strings button{width:auto;background:none;border:0;border-radius:0;color:#84172b;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:0 6px;min-height:44px}
 .skyAndStrings #starResult .playRow button[aria-pressed=true],.skyAndStrings #strings button[aria-pressed=true]{color:#0e2232}
 #intervalStudies{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(30px,6vw,92px);width:var(--spread);margin:14px auto 28px;border-top:1px solid #b09b77;padding:30px clamp(8px,2vw,28px) 0;color:#0e2232;text-align:left;scroll-margin:10px}
 #intervalStudies>div{min-width:0}
@@ -872,7 +872,7 @@ main #learn>summary,main #lab>summary,#readingEnd #inside>summary{font:normal cl
 #intervalStudies .origin h2{font-size:clamp(34px,3.7vw,50px)}
 #intervalStudies p,#arithmetic{font:16px/1.52 var(--ui);margin:9px 0;color:#0e2232;max-width:56ch}
 #intervalStudies .origin>p:first-of-type{font:20px/1.46 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#intervalStudies button,#intervalStudies summary,#keysLink{border:none;background:none;min-height:44px;color:#741a24;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:0;text-underline-offset:5px}
+#intervalStudies button,#intervalStudies summary,#keysLink{border:none;background:none;min-height:44px;color:#84172b;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:0;text-underline-offset:5px}
 #keysLink{display:inline-flex;align-items:center;justify-content:center;margin:auto;font-style:italic;text-decoration:underline}
 #intervalStudies button:hover,#intervalStudies button[data-sounding],#intervalStudies summary:hover{text-decoration:underline}
 #intervalStudies button:disabled{color:#0e2232;cursor:default;text-decoration:none}
@@ -881,10 +881,10 @@ main #learn>summary,main #lab>summary,#readingEnd #inside>summary{font:normal cl
 #numberKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 0;border-block:1px solid #aebac4}
 #numberKeys button{font-size:20px;color:#0e2232;min-height:50px;font-variant-numeric:tabular-nums}
 #numberKeys small{display:block;color:#0e2232;font:13px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:.07em}
-#numberKeys button[data-sounding],#numberKeys button:focus-visible{color:#741a24;background:#f6ede5;text-decoration:none}
+#numberKeys button[data-sounding],#numberKeys button:focus-visible{color:#84172b;background:#f6ede5;text-decoration:none}
 #intervalStudies #arithmetic,#intervalStudies #clue{font:italic 18px/1.4 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232}
 #phrase,.scoreTools{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
-#phrase{font:20px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;gap:8px 14px}
+#phrase{font:20px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;gap:8px 14px}
 #intervalStudies>div:nth-child(n+3){border-top:1px solid #bbc6d0;padding-top:23px}
 #intervalStudies p:empty,#phrase:empty{display:none}
 #intervalStudies #musicNotice{grid-column:1/-1}
@@ -911,9 +911,9 @@ body .hero .invitation{display:grid;grid-template-columns:minmax(0,1fr);width:mi
 }
 @media print{#intervalStudies,#keysLink{display:none}}
 @media screen{
-main #jumpReading{display:flex;justify-content:space-between;align-items:center;width:var(--spread);max-width:none;padding:10px clamp(8px,2vw,28px);min-height:65px;border:0;border-top:1px solid var(--line);border-radius:0;margin:0 auto;text-decoration:none;font:normal clamp(19px,1.7vw,23px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;background:none}
+main #jumpReading{display:flex;justify-content:space-between;align-items:center;width:var(--spread);max-width:none;padding:10px clamp(8px,2vw,28px);min-height:65px;border:0;border-top:1px solid var(--line);border-radius:0;margin:0 auto;text-decoration:none;font:normal clamp(19px,1.7vw,23px) Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;background:none}
 main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#readingTools #sendReading{background:none;color:#741a24;border:none;text-decoration:underline;text-underline-offset:4px;font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;padding:0 5px}
+#readingTools #sendReading{background:none;color:#84172b;border:none;text-decoration:underline;text-underline-offset:4px;font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px;padding:0 5px}
 #reading .petalOpening #nameStory{grid-area:auto;padding:0;border:0;min-width:0;width:100%}
 #reading .petalOpening #nameStory h3{font-size:clamp(22px,1.8vw,27px)}
 #reading .petalCopy{border-top:1px solid var(--line);margin-top:16px;padding-top:18px}
@@ -925,10 +925,10 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 @media(min-width:720px){#reading .petalOpening{display:grid;grid-template-columns:minmax(0,1fr) min(35%,max(140px,100% - 340px));gap:14px;align-items:start}}
 @media(min-width:720px){#reading:has(.petalOpening){grid-template-areas:"title title" "colors colors" "rose sound"}}
 @media(min-width:720px) and (max-width:1180px){#reading .petalOpening{display:flex;flex-direction:column}}
-#readingShare{width:min(92vw,480px);background:#f7fbff;color:color-mix(in srgb, var(--ocean) 74%, black);border:1px solid var(--line);padding:24px}
+#readingShare{width:min(92vw,480px);background:#f7fbff;color:#0e2232;border:1px solid var(--line);padding:24px}
 #readingShare h2{font:28px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;margin:0 0 16px}
 #readingShare textarea{display:block;box-sizing:border-box;width:100%;height:42vh;background:white;font:17px/1.5 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:inherit;border:1px solid var(--line);padding:12px}
-#readingShare button{background:none;border:none;padding:0 14px 0 0;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-decoration:underline;min-height:44px}
+#readingShare button{background:none;border:none;padding:0 14px 0 0;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-decoration:underline;min-height:44px}
 #readingShare::backdrop{background:#10213966}
 }
 @media print{#sendReading,#readingShare,main #jumpReading{display:none}}
@@ -938,15 +938,15 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #readingMenu #keysLink{margin:0 auto;align-self:start}
 #readingLinks :is(#jumpReading,#learn,#lab){display:block;width:100%;max-width:none;margin:0;padding:0;border-top:1px solid var(--line)}
 #readingLinks #jumpReading,#readingLinks :is(#learn,#lab)>summary{display:flex;align-items:center;justify-content:flex-start;gap:12px;line-height:1.2;min-height:48px;padding:5px 0;text-align:left;font:normal clamp(18px,1.5vw,22px)/1.2 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
-#readingLinks #jumpReading{color:#741a24}
+#readingLinks #jumpReading{color:#84172b}
 #readingLinks :is(#jumpReading,summary):after{margin-left:auto}
-#readingLinks #jumpReading:before,#readingLinks :is(#learn,#lab)>summary:before{display:inline-block;font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;width:1em;flex:none}
+#readingLinks #jumpReading:before,#readingLinks :is(#learn,#lab)>summary:before{display:inline-block;font:italic 17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;width:1em;flex:none}
 #readingLinks #jumpReading:before{content:'1'}
 #readingLinks #learn>summary:before{content:'2'}
 #readingLinks #lab>summary:before{content:'3'}
 #readingLinks:has(details[open]){grid-column:1/-1}
 #readingLinks:has(details[open])+#keysLink{justify-self:end;margin:0}
-#readingTools #sendReading{font-size:15px;padding-left:0;color:#741a24}
+#readingTools #sendReading{font-size:15px;padding-left:0;color:#84172b}
 @media(max-width:719px){#readingMenu{grid-template-columns:100%;padding:0;width:min(95%,490px)}#readingLinks #jumpReading,#readingLinks :is(#learn,#lab)>summary{gap:6px;font-size:clamp(16px,4.6vw,19px)}}
 }
 @media screen and (min-width:720px){body:has(#drawing.rose){--size:min(46vw,max(290px,calc(100svh - 523px)),590px)}}
@@ -977,8 +977,8 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #intervalStudies .origin>p:first-of-type{font:17px/1.42 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 #composer{min-width:0;scroll-margin-top:18px;text-align:left}
 #composer .composeHeading{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
-#composer #composeTitle{font:normal 18px/1.25 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--ocean) 74%, black);margin:0;letter-spacing:-.025em}
-#composer button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;background:none;color:#741a24;padding:0;border:none;min-height:42px;border-radius:0;margin:0;box-shadow:none;text-underline-offset:4px}
+#composer #composeTitle{font:normal 18px/1.25 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;margin:0;letter-spacing:-.025em}
+#composer button{font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;background:none;color:#84172b;padding:0;border:none;min-height:42px;border-radius:0;margin:0;box-shadow:none;text-underline-offset:4px}
 #composer #toggleKeys{font:italic 16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;text-decoration:underline}
 #composer p,#composer #arithmetic{margin:3px 0;font:15px/1.42 var(--ui);color:#0e2232;text-align:left;max-width:none}
 #composer #clue,#composer #arithmetic{color:#0e2232;font:italic 17px/1.32 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
@@ -986,7 +986,7 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #composer #numberKeys{margin:10px 0 5px;padding:5px 0}
 #composer #numberKeys.alphabet{grid-template-columns:repeat(9,minmax(0,1fr))}
 #composer #numberKeys button{font:19px/1.14 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#0e2232;min-height:48px}
-#composer #numberKeys button:is([data-sounding],:focus-visible){color:#741a24;background:#f7eaf0}
+#composer #numberKeys button:is([data-sounding],:focus-visible){color:#84172b;background:#f7eaf0}
 #composer button:disabled{color:#0e2232;cursor:default}
 #composer button:not(:disabled):hover{text-decoration:underline}
 #composer #phrase{margin:6px 0}
@@ -1011,12 +1011,12 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #instrumentPanel .pickTone{flex:0 1 auto;display:inline-grid;max-width:100%;align-items:center}
 #instrumentPanel .pickTone::before,#instrumentPanel .pickTone select{grid-area:1/1;box-sizing:border-box;font:italic 17px/1.35 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;letter-spacing:0;padding:0 21px 0 2px}
 #instrumentPanel .pickTone::before{content:attr(data-title);visibility:hidden;white-space:nowrap}
-#instrumentPanel .pickTone select{position:absolute;inset:0;width:100%;height:100%;min-height:44px;color:color-mix(in srgb, var(--red) 74%, black);border:0;border-radius:0;background:transparent;box-shadow:none}
+#instrumentPanel .pickTone select{position:absolute;inset:0;width:100%;height:100%;min-height:44px;color:#84172b;border:0;border-radius:0;background:transparent;box-shadow:none}
 #instrumentPanel .pickTone{min-height:44px}
 #instrumentPanel .pickTone::after{top:50%;right:4px;width:6px;height:6px;border-width:0 1px 1px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 #instrumentPanel .pickTone select:focus-visible{outline:1px solid var(--red);outline-offset:2px}
 #instrumentPanel .soundSetting:first-child{flex-wrap:wrap;gap:0 7px}
-#instrumentPanel #hearStudy{border:0;font:italic 15px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:color-mix(in srgb, var(--red) 74%, black);padding:0 3px;text-decoration:underline;text-underline-offset:4px}
+#instrumentPanel #hearStudy{border:0;font:italic 15px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;padding:0 3px;text-decoration:underline;text-underline-offset:4px}
 #hearStudy[hidden]{display:none}
 #instrumentPanel .soundSetting:first-child label{margin:0}
 #play,#drawing,#pairs b,button,summary,select{touch-action:manipulation;cursor:pointer}
@@ -1026,7 +1026,7 @@ main #jumpReading:after{content:'↓';font:21px Baskerville, "Palatino Linotype"
 #instrumentPanel .soundSetting:first-child label[for=tone]{margin-left:10px}
 #instrumentPanel .soundSetting:nth-child(2){grid-column:1/-1}
 #instrumentPanel{row-gap:0}
-#readingTools #sendReading{font:normal 13px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#741a24;text-decoration:none}
+#readingTools #sendReading{font:normal 13px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;text-decoration:none}
 #readingTools #sendReading:hover{text-decoration:underline}
 @media(max-width:520px){#instrumentPanel .soundSetting:first-child{display:grid;grid-template-columns:auto 1fr auto}#instrumentPanel .soundSetting:first-child label[for=tone]{grid-column:1;margin:0}#instrumentPanel .pickTone{justify-self:start}}
 </style>
@@ -1084,7 +1084,7 @@ body #views button,body #views button[aria-pressed=true]{font:normal clamp(13px,
 body #views button[aria-pressed=true]{background:#e8eaf4;color:#0e2232;box-shadow:inset 0 0 0 1px #26315f22}
 body #instrumentPanel{border-block:1px solid #c8b99180;padding-block:5px}
 body #instrumentPanel .pickTone select,body #instrumentPanel #hearStudy{font-style:normal}
-body #readingTools #sendReading{font-size:15px;color:#741a24}
+body #readingTools #sendReading{font-size:15px;color:#84172b}
 body #stage .rose{filter:saturate(1.06)}
 body #stage #drawing:not(.rose) #melody path{stroke-linejoin:round;stroke-linecap:round}
 body #stage #drawing:not(.rose) #melody path[style*="opacity: 0;"]{stroke-linecap:butt}
@@ -1116,9 +1116,9 @@ body #stage{grid-template-columns:minmax(0,1fr);overflow:visible}
 #strings .origin button{font:16px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;min-height:44px}
 :root,body{--ink:#132e43;--ocean:#132e43;--plum:#9d2330;--red:#9d2330}
 body header #siteTitle,body header .brand,body header nav a{color:#0e2232}
-body header #siteTitle em,#stage #position,#instrumentPanel select{color:#741a24}
+body header #siteTitle em,#stage #position,#instrumentPanel select{color:#84172b}
 body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
-#reading #readingTitle em{color:#741a24;font-weight:400}
+#reading #readingTitle em{color:#84172b;font-weight:400}
 @media screen{
 #readingMenu{margin-top:20px}
 #readingMenu #readingLinks{display:grid;gap:9px}
@@ -1129,7 +1129,7 @@ body #entry #play,body #entry #play:hover{background:#9d2330;color:white}
  font:600 clamp(19px,1.65vw,25px)/1.24 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;text-align:left;text-wrap:balance}
 #readingMenu #readingLinks #jumpReading{background:#922539;color:white;border-color:#922539;font-size:clamp(23px,2vw,30px);min-height:66px}
 #readingMenu #readingLinks #jumpReading:before,#readingMenu #readingLinks #jumpReading:after{color:inherit}
-#readingMenu #readingLinks :is(#learn,#lab)>summary:after{color:#6c1b2a;font-size:23px}
+#readingMenu #readingLinks :is(#learn,#lab)>summary:after{color:#84172b;font-size:23px}
 #readingMenu #readingLinks :is(summary,#jumpReading):focus-visible{outline:3px solid #b5893f;outline-offset:2px}
 #readingMenu #readingLinks :is(#learn,#lab)>summary:hover{background:#e6f0fa}
 #readingMenu #readingLinks #jumpReading:hover{background:#751927}
@@ -1142,7 +1142,7 @@ body main #readingTools #jumpReading{
  display:flex;align-items:center;justify-content:center;gap:10px;
  background:transparent;border:0;border-radius:0;box-shadow:none;
  font:italic 400 clamp(21px,1.85vw,24px)/1.25 Baskerville,"Palatino Linotype",Palatino,"Liberation Serif",serif;
- color:#681b28;min-height:46px;padding:7px 12px;width:auto;max-width:100%;
+ color:#84172b;min-height:46px;padding:7px 12px;width:auto;max-width:100%;
 }
 body main #readingTools #jumpReading:hover{color:#0e2232;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 body main #readingTools #jumpReading:after{content:'↓';font:normal 17px Georgia,serif;color:inherit}
@@ -1150,15 +1150,15 @@ body main #readingTools #jumpReading:focus-visible{outline:2px solid #8c2536;out
 body #readingMenu #readingLinks :is(#lab,#learn)>summary{font-weight:400}
 #reading[hidden]+#afterReading{display:none}
 #afterReading{text-align:center;margin:10px auto 26px}
-#afterReading #sendReading{background:transparent;color:#6c1b2a;border:1px solid currentColor;border-radius:24px;font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:10px 22px}
+#afterReading #sendReading{background:transparent;color:#84172b;border:1px solid currentColor;border-radius:24px;font:18px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;padding:10px 22px}
 body #stage #pairs b[role] small,body #stage #caption{display:none}
-body #mathKey #position{font:italic 17px/1.5 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#6c1b2a;display:block;position:static;height:auto;overflow-wrap:anywhere}
+body #mathKey #position{font:italic 17px/1.5 Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif;color:#84172b;display:block;position:static;height:auto;overflow-wrap:anywhere}
 body #mathKey #position:empty{display:none}
 body #themeSample{display:flex;align-items:center;gap:10px;margin:16px 0}
 #themeSample label,#themeSample>span{display:none}
-#themeSample button{border:1px solid #922539;padding:7px 16px;border-radius:22px;color:#6c1b2a}
+#themeSample button{border:1px solid #922539;padding:7px 16px;border-radius:22px;color:#84172b}
 #themeSample button:after{content:' · Movement 243'}
-body #first::placeholder{text-transform:none;letter-spacing:normal;opacity:1;color:#40505f;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
+body #first::placeholder{text-transform:none;letter-spacing:normal;opacity:1;color:#0e2232;font:17px Baskerville, "Palatino Linotype", Palatino, "Liberation Serif", serif}
 body #stage figcaption:has(#pairs[hidden]){min-height:0;margin:0;padding:0}
 body #readingMenu #readingLinks #learn>summary:before,body #readingMenu #readingLinks #lab>summary:before{display:none}
 body #readingMenu{margin-bottom:18px}
@@ -1174,7 +1174,7 @@ body #entry .row #first::placeholder{font-size:clamp(14px,4.25vw,17px)}
 @media print{#afterReading{display:none}}
 @media screen {
 body #reading #nameStory #readingTools{display:flex;justify-content:flex-start;align-items:center;margin:4px 0 8px;grid-area:auto}
-body main #reading #nameStory #readingTools #jumpReading{width:auto;padding:6px 0;min-height:44px;letter-spacing:0;text-decoration:none;background:none;color:#681b28;font:italic 22px/1.25 Baskerville,Palatino,"Liberation Serif",serif;border:0;box-shadow:none}
+body main #reading #nameStory #readingTools #jumpReading{width:auto;padding:6px 0;min-height:44px;letter-spacing:0;text-decoration:none;background:none;color:#84172b;font:italic 22px/1.25 Baskerville,Palatino,"Liberation Serif",serif;border:0;box-shadow:none}
 #reading #nameStory #detail:empty{display:none}
 body #reading #rangeNotes{scroll-margin-top:24px}
 body #reading #rangeNotes:focus{outline:none}
@@ -1184,15 +1184,15 @@ body #reading #rangeNotes:focus-visible{outline:1px dotted #8c2536;outline-offse
 body .hero #instrumentPanel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding-block:1px}
 body .hero #instrumentPanel>.soundSetting:first-child{display:flex;grid-area:1/1;align-items:center;justify-content:flex-start;flex-wrap:nowrap}
 body .hero #instrumentPanel #toggleMix{grid-area:1/2;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 3px;font:15px var(--ui);color:#0e2232;border:0;background:none;box-shadow:none}
-#toggleMix svg{color:#681b28}
-body .hero #instrumentPanel #toggleMix[aria-expanded=true]{color:#681b28}
+#toggleMix svg{color:#84172b}
+body .hero #instrumentPanel #toggleMix[aria-expanded=true]{color:#84172b}
 #toggleMix:focus-visible{outline:2px solid #8c2536;outline-offset:1px}
 body .hero #instrumentPanel #mixSettings[hidden]{display:none}
 body .hero #instrumentPanel #mixSettings:not([hidden]){display:grid;grid-area:2/1/3/-1;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5vw;border-top:1px solid #c8b99160;padding:3px 0}
 body .hero #instrumentPanel #mixSettings .soundSetting{grid-area:auto;display:flex;min-height:44px;gap:8px;flex-wrap:nowrap}
 #mixSettings label{min-width:57px}
 #mixSettings input{height:44px;min-width:0}
-body main #reading #nameStory #readingTools #jumpReading{font-size:clamp(27px,2.3vw,30px);font-weight:700;line-height:1.2;color:#681b28;min-height:52px}
+body main #reading #nameStory #readingTools #jumpReading{font-size:clamp(27px,2.3vw,30px);font-weight:700;line-height:1.2;color:#84172b;min-height:52px}
 body main #reading #nameStory #readingTools #jumpReading:after{font-size:21px;font-weight:600}
 @media(max-width:680px){body .hero #instrumentPanel #mixSettings:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:430px){#instrumentPanel>.soundSetting:has(.pickTone[data-title="Tibetan Singing Bowls"]) label[for=voice]{position:absolute;clip-path:inset(50%);width:1px;height:1px}}
@@ -1200,20 +1200,20 @@ body main #reading #nameStory #readingTools #jumpReading:after{font-size:21px;fo
 
 
 #reading>.orbitHeader{grid-area:title;display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
-#reading .orbitHeader h2{font:normal clamp(33px,4vw,54px)/1.08 Baskerville,"Palatino Linotype",Palatino,"Liberation Serif",serif;color:color-mix(in srgb, var(--ocean) 74%, black);letter-spacing:-.035em;text-align:left;margin:0;max-width:100%}
-#reading #shareReadingTop,#afterReading #sendReading{border:0;background:none;box-shadow:none;padding:0;margin:0;min-height:44px;font:normal 17px/1.25 Baskerville,Palatino,"Liberation Serif",serif;color:#113753;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;letter-spacing:0;text-transform:none}
+#reading .orbitHeader h2{font:normal clamp(33px,4vw,54px)/1.08 Baskerville,"Palatino Linotype",Palatino,"Liberation Serif",serif;color:#0e2232;letter-spacing:-.035em;text-align:left;margin:0;max-width:100%}
+#reading #shareReadingTop,#afterReading #sendReading{border:0;background:none;box-shadow:none;padding:0;margin:0;min-height:44px;font:normal 17px/1.25 Baskerville,Palatino,"Liberation Serif",serif;color:#0e2232;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;letter-spacing:0;text-transform:none}
 body main #reading #nameStory #readingTools #jumpReading{font-weight:525;-webkit-text-stroke:.35px currentColor;flex:0 0 auto;margin:0}
 @media print{#shareReadingTop{display:none}}
 
 :is(#readingShare,#send) .ways{display:flex;flex-wrap:wrap;gap:0 15px;justify-content:flex-start;border-block:1px solid #ccd8e1;margin:12px 0 6px}
-:is(#readingShare,#send) .ways button,#readingShare>button{font:normal 17px Georgia,serif;min-height:44px;letter-spacing:0;text-transform:none;padding:0;border:0;background:none;color:#103854;text-decoration:underline;text-underline-offset:4px;margin:0}
-#readingShare>button{margin-right:14px;font-size:16px;color:#681b28}
+:is(#readingShare,#send) .ways button,#readingShare>button{font:normal 17px Georgia,serif;min-height:44px;letter-spacing:0;text-transform:none;padding:0;border:0;background:none;color:#0e2232;text-decoration:underline;text-underline-offset:4px;margin:0}
+#readingShare>button{margin-right:14px;font-size:16px;color:#84172b}
 #readingShare{padding:18px;max-height:90dvh;overflow:auto}
 #readingShare #written{padding:10px;border:1px solid #becfda;resize:vertical}
 #readingShare #readingShareTitle{margin-bottom:12px}
 #send .ways{justify-content:center}
 
-body #stage #pairs b[role] small{display:block;font:normal 14px/1.2 Baskerville,Georgia,serif;color:#112d43;letter-spacing:0;margin-top:3px}
+body #stage #pairs b[role] small{display:block;font:normal 14px/1.2 Baskerville,Georgia,serif;color:#0e2232;letter-spacing:0;margin-top:3px}
 body #stage #pairs b[role]{height:auto;min-height:48px}
 body .hero #instrumentPanel #mixSettings #actions,body .hero #instrumentPanel #mixSettings #dateBox{grid-column:1/-1;grid-row:auto;justify-self:center}
 body .hero #instrumentPanel #mixSettings #actions{margin:0}
@@ -1222,11 +1222,11 @@ body .hero #instrumentPanel #mixSettings #extras button{font:normal 17px Baskerv
 body .hero #instrumentPanel #mixSettings #dateBox{margin:0 0 8px;font-size:15px;gap:5px}
 body #reading #petalStory #rangeNotes{margin:16px 0}
 
-body #reading #star #starTitle{font:italic  clamp(30px,3.2vw,39px)/1.15 Baskerville,Palatino,Georgia,serif;color:#681b28;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance;margin:0 0 10px}
+body #reading #star #starTitle{font:italic  clamp(30px,3.2vw,39px)/1.15 Baskerville,Palatino,Georgia,serif;color:#84172b;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance;margin:0 0 10px}
 body #reading #readingLeft #rangeNotes{padding-top:18px;border-top:1px solid var(--line);margin:12px 0 16px}
 body #reading #readingRight #strings .petalCopy{margin:14px 0 0;padding:18px 0 4px;border-top:1px solid var(--line);text-align:left}
-body #reading #readingRight #strings .petalCopy h3{font:normal 25px/1.2 Baskerville,Palatino,Georgia,serif;margin:0 0 8px;color:color-mix(in srgb, var(--ocean) 74%, black)}
-body #reading #readingRight #strings .petalCopy .echoListen{background:none;color:#6c1b2a;border:0;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:44px}
+body #reading #readingRight #strings .petalCopy h3{font:normal 25px/1.2 Baskerville,Palatino,Georgia,serif;margin:0 0 8px;color:#0e2232}
+body #reading #readingRight #strings .petalCopy .echoListen{background:none;color:#84172b;border:0;text-decoration:underline;text-underline-offset:4px;padding:0;min-height:44px}
 body #readingMenu .about243{font:19px/1.45 Baskerville,Palatino,Georgia,serif;text-align:left}
 @media(max-width:760px){
 body #reading :is(#rangeNotes,#star,#strings) :is(p,li),body #reading #readingRight #strings .petalCopy p,body #reading #nameStory p,body #readingMenu :is(#learn,#lab,#composer) p{font-size:19px;line-height:1.43}
@@ -1246,12 +1246,12 @@ body #reading #readingLeft #rangeNotes .frequency p,body #reading #readingLeft #
 body #reading #readingRight #strings .petalCopy summary{min-height:44px;padding:10px 0}
 }
 
-body #stage #pairs b[role]:nth-of-type(odd) small,body #reading #listenKeys button[data-number]:nth-of-type(odd)::after{color:#741a24}
-body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys button[data-number]:nth-of-type(even)::after{color:#113753}
+body #stage #pairs b[role]:nth-of-type(odd) small,body #reading #listenKeys button[data-number]:nth-of-type(odd)::after{color:#84172b}
+body #stage #pairs b[role]:nth-of-type(even) small,body #reading #listenKeys button[data-number]:nth-of-type(even)::after{color:#0e2232}
 
 body #reading #readingRight #star{margin-top:0;padding-top:0;border-top:0}
 body #reading #readingRight #quickComposer{margin:18px 0 22px;padding:12px 0;border-block:1px solid var(--line);text-align:left;min-width:0}
-body :is(#reading,#readingMenu,#story) #quickComposer #keysLink{display:inline-flex;align-items:center;color:#113753;font:italic clamp(26px,2.7vw,33px)/1.18 Baskerville,Palatino,Georgia,serif;border:none;background:none;text-underline-offset:5px;text-decoration-thickness:1px;min-height:48px;padding:0;margin:0}
+body :is(#reading,#readingMenu,#story) #quickComposer #keysLink{display:inline-flex;align-items:center;color:#0e2232;font:italic clamp(26px,2.7vw,33px)/1.18 Baskerville,Palatino,Georgia,serif;border:none;background:none;text-underline-offset:5px;text-decoration-thickness:1px;min-height:48px;padding:0;margin:0}
 body #reading #quickComposer #keysLink:after{content:'+';font:normal 21px Georgia,serif;margin-left:14px}
 body #reading #quickComposer #keysLink[aria-expanded=true]:after{content:'−'}
 body #reading #quickComposer #composer{text-align:left}
@@ -1270,8 +1270,8 @@ body #reading #readingRight #quickComposer #keysLink:hover{text-decoration:under
 body #intervalStudies .origin>p{font-size:18px;line-height:1.4}
 
 body #stage #pairs b[role]{min-height:44px}
-#letterMath{font:21px/1.3 Baskerville,Palatino,Georgia,serif;letter-spacing:.02em;color:#113753;text-align:center;margin:0 auto 8px;white-space:pre-wrap}
-#letterMath em,#letterMath strong{color:#741a24;font-weight:normal}
+#letterMath{font:21px/1.3 Baskerville,Palatino,Georgia,serif;letter-spacing:.02em;color:#0e2232;text-align:center;margin:0 auto 8px;white-space:pre-wrap}
+#letterMath em,#letterMath strong{color:#84172b;font-weight:normal}
 #letterMath:empty,#pairs[hidden]+#letterMath{display:none}
 body #reading.folded :is(#rangeNotes,#readingRight,.flowerPlay,.layerCounts){display:none!important}
 body #reading #nameStory #readingTools #jumpReading{scroll-margin-top:14px}
@@ -1280,8 +1280,8 @@ body #reading #listenKeys button[data-number]{position:relative;display:flex;ali
 body #reading #listenKeys button[data-number]::before{color:inherit;content:'';display:block;position:absolute;inset:0 0 auto;height:42px;border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
 body #reading #listenKeys button[data-number]::after{display:none}
 body #reading #listenKeys button[data-number][aria-pressed=true]::before{box-shadow:0 0 0 2px currentColor;background:#82b8dd22}
-body #reading #listenKeys button .numberHit{position:absolute;bottom:0;left:0;width:100%;font:17px/24px Baskerville,Georgia,serif;letter-spacing:0;color:#741a24;text-align:center}
-body #reading #listenKeys button:nth-of-type(even) .numberHit{color:#113753}
+body #reading #listenKeys button .numberHit{position:absolute;bottom:0;left:0;width:100%;font:17px/24px Baskerville,Georgia,serif;letter-spacing:0;color:#84172b;text-align:center}
+body #reading #listenKeys button:nth-of-type(even) .numberHit{color:#0e2232}
 @media print{body #reading.folded :is(#rangeNotes,#readingRight,.flowerPlay,.layerCounts){display:block!important}}
 
 body #reading.folded #readingRight{display:block!important;border:none;margin:0;padding:0}
@@ -1297,13 +1297,13 @@ body #reading.folded #readingRight #quickComposer{margin:0}
  body:not(.waiting) #entry:not(.editing) #first{position:absolute;width:1px;opacity:0;clip-path:inset(50%);pointer-events:none}
  body:not(.waiting) #entry:not(.editing) #first:focus{position:static;width:100%;opacity:1;clip-path:none;pointer-events:auto}
  body:not(.waiting) #entry:not(.editing):not(:focus-within) #editName,
- body:not(.waiting) #entry:not(.editing):not(:has(#first:focus)) #editName{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;border:0;background:none;color:color-mix(in srgb, var(--blue49) 74%, black);padding:0 6px;font:italic 20px var(--book);text-transform:none;letter-spacing:0}
+ body:not(.waiting) #entry:not(.editing):not(:has(#first:focus)) #editName{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;border:0;background:none;color:#0e2232;padding:0 6px;font:italic 20px var(--book);text-transform:none;letter-spacing:0}
  body:not(.waiting) #entry:not(.editing) #editName:before{content:'';border:1px solid currentColor;display:inline-block;width:13px;height:3px;transform:rotate(-43deg);border-radius:0 2px 2px 0}
  body:not(.waiting) #entry:not(.editing) .row{border-color:transparent;display:flex;justify-content:space-between;align-items:center}
  body:not(.waiting) #entry:not(.editing) .row:focus-within{border-color:var(--line)}
  body .hero .invitation #views{display:grid;grid-template-columns:.75fr 1.45fr .8fr 1.25fr;gap:0;width:100%;max-width:none}
  body .hero .invitation #views button{width:100%;padding:2px 3px;letter-spacing:0;white-space:nowrap;min-width:0;margin:0;font-size:clamp(14px,1.58vw,17px)}
- body .hero .invitation #views button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #26315f28;background:#e6edf5;color:#102943}
+ body .hero .invitation #views button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #26315f28;background:#e6edf5;color:#0e2232}
  body:not(.waiting) #stage.alternate[data-artwork=resonance],
  body:not(.waiting) #stage.alternate[data-artwork=loops]{--size:min(var(--rose-side),610px)}
  body:not(.waiting) #stage.alternate[data-artwork=waves]{--size:clamp(185px,52vw,400px)}
@@ -1316,34 +1316,34 @@ body #reading.folded #readingRight #quickComposer{margin:0}
  }
  body main #reading .orbitHeader{border-bottom:1px solid var(--line);justify-content:space-between;padding:0 0 10px;margin:0;gap:0 8px;align-items:center}
  body main #reading .orbitHeader #readingTools{display:flex;grid-area:auto;justify-content:flex-start;width:auto;margin:0}
- body main #reading #readingTools #jumpReading{display:inline-flex;gap:6px;align-items:center;border:0;background:transparent;box-shadow:none;width:auto;text-align:left;font:italic clamp(23px,2.3vw,29px)/1.25 var(--book);color:color-mix(in srgb, var(--wine49) 74%, black);padding:0;min-height:46px;letter-spacing:-.02em;scroll-margin:14px}
+ body main #reading #readingTools #jumpReading{display:inline-flex;gap:6px;align-items:center;border:0;background:transparent;box-shadow:none;width:auto;text-align:left;font:italic clamp(23px,2.3vw,29px)/1.25 var(--book);color:#84172b;padding:0;min-height:46px;letter-spacing:-.02em;scroll-margin:14px}
  body main #reading #readingTools #jumpReading[aria-expanded=true]:after{content:'↑'}
  body main #reading .orbitHeader #shareReadingTop{font:normal clamp(17px,1.6vw,20px) var(--book);margin:0}
  body main #reading .orbitHeader #readingTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  body main #reading #readingLeft,body main #reading #readingRight{border:0;min-width:0;margin:0;padding:0}
  body main #reading.folded:has(#readingLeft) #readingLeft,body main #reading.folded:has(#readingLeft) #readingRight{display:none!important}
  body #reading #portrait{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;padding:22px 0 0;column-gap:14px}
- body #reading #portrait .portraitWords h3{font:italic clamp(30px,3.2vw,39px)/1.18 var(--book);color:color-mix(in srgb, var(--wine49) 74%, black);margin:0 0 10px;text-align:left;letter-spacing:-.02em}
- body #reading #portrait .portraitWords p,body #reading #star #starResult p.skyInvitation{font:normal clamp(20px,1.8vw,23px)/1.42 var(--book);letter-spacing:0;margin:0 0 10px;text-align:left;color:#0f2334;max-width:42em}
- body #reading #portrait .portraitWords p:last-child{font-style:italic;color:#1d3d50}
+ body #reading #portrait .portraitWords h3{font:italic clamp(30px,3.2vw,39px)/1.18 var(--book);color:#84172b;margin:0 0 10px;text-align:left;letter-spacing:-.02em}
+ body #reading #portrait .portraitWords p,body #reading #star #starResult p.skyInvitation{font:normal clamp(20px,1.8vw,23px)/1.42 var(--book);letter-spacing:0;margin:0 0 10px;text-align:left;color:#0e2232;max-width:42em}
+ body #reading #portrait .portraitWords p:last-child{font-style:italic;color:#0e2232}
  body #reading #portrait .flowerPlay{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:none;gap:2px;margin:6px auto}
  body #reading #portrait .flowerPlay svg{width:clamp(132px,30vw,168px);max-width:100%;height:auto;display:block}
- body #reading #portrait .flowerPlay button{min-height:40px;font:normal 17px var(--book);color:color-mix(in srgb, var(--wine49) 74%, black);background:none;border:0;text-decoration:underline;text-underline-offset:4px;margin:0;padding:0}
+ body #reading #portrait .flowerPlay button{min-height:40px;font:normal 17px var(--book);color:#84172b;background:none;border:0;text-decoration:underline;text-underline-offset:4px;margin:0;padding:0}
  body #reading #portrait .layerCounts{grid-column:1/-1}
  body #reading details.moreMusic,body main details.moreMusic{min-width:0;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:0;padding:0;text-align:left}
- body #reading details.moreMusic>summary,body main details.moreMusic>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:48px;gap:10px;padding:6px 0;color:color-mix(in srgb, var(--blue49) 74%, black);font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);cursor:pointer;text-align:left}
+ body #reading details.moreMusic>summary,body main details.moreMusic>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:48px;gap:10px;padding:6px 0;color:#0e2232;font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);cursor:pointer;text-align:left}
  body main details.moreMusic>summary::-webkit-details-marker{display:none}
- body main details.moreMusic>summary:after,body #reading details.moreMusic>summary:after{content:'+';font:normal 22px var(--book);color:color-mix(in srgb, var(--wine49) 74%, black);margin-left:auto}
+ body main details.moreMusic>summary:after,body #reading details.moreMusic>summary:after{content:'+';font:normal 22px var(--book);color:#84172b;margin-left:auto}
  body main details.moreMusic[open]>summary:after,body #reading details.moreMusic[open]>summary:after{content:'−'}
  body main details.moreMusic[open]{padding-bottom:10px}
  body #reading #readingLeft #rangeNotes{border:0;margin:0;padding:4px 0 10px}
  body #reading #readingLeft #rangeNotes>h3,body #reading #readingRight #stringsTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- body #reading #rangeNotes .frequency .reflection{font:italic 20px/1.34 var(--book);color:color-mix(in srgb, var(--wine49) 74%, black);margin:10px 0 12px}
- body #reading #rangeNotes .readingBody .meaningTitle{clip-path:none;position:static;width:auto;height:auto;text-transform:uppercase;letter-spacing:.1em;font:normal 12px Arial,sans-serif;color:#5e2433;margin:14px 0 6px}
+ body #reading #rangeNotes .frequency .reflection{font:italic 20px/1.34 var(--book);color:#84172b;margin:10px 0 12px}
+ body #reading #rangeNotes .readingBody .meaningTitle{clip-path:none;position:static;width:auto;height:auto;text-transform:uppercase;letter-spacing:.1em;font:normal 12px Arial,sans-serif;color:#0e2232;margin:14px 0 6px}
  body #reading #readingRight #star{padding:20px 0 0;border-top:1px solid var(--line);margin:0}
  body #reading #star #starResult .playRow{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:2px 18px;margin:0 0 8px}
  body #reading #star #starResult .playRow button{font:normal clamp(17px,1.5vw,19px) var(--book);padding:0;margin:0;letter-spacing:0;min-height:44px;white-space:normal;text-align:left}
- body #reading #star #starResult .playRow button.sing{color:color-mix(in srgb, var(--wine49) 74%, black);font-style:italic}
+ body #reading #star #starResult .playRow button.sing{color:#84172b;font-style:italic}
  body #star #starResult .starPortrait{margin:6px 0}
  body #star #starResult .skyPicker{margin:10px 0}
  body #star #starResult .matchLine{font-style:italic}
@@ -1362,26 +1362,26 @@ body #reading.folded #readingRight #quickComposer{margin:0}
  body main #story{display:block;width:min(92%,740px);padding:16px 0 0;margin:12px auto 0;text-align:center;border-top:1px solid var(--line)}
  body main #story>div:first-child{display:flex;gap:8px;align-items:baseline;justify-content:center;flex-wrap:wrap}
  body main #story>div:first-child .tag{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- body main #story>div:first-child h2{font:normal 17px var(--book);letter-spacing:0;margin:0;color:color-mix(in srgb, var(--blue49) 74%, black)}
- body main #story>div:first-child em{font:italic 16px var(--book);color:color-mix(in srgb, var(--blue49) 74%, black)}
+ body main #story>div:first-child h2{font:normal 17px var(--book);letter-spacing:0;margin:0;color:#0e2232}
+ body main #story>div:first-child em{font:italic 16px var(--book);color:#0e2232}
  body main #story>div:first-child em:before{content:'·  ';padding-right:5px}
  body main #story>div:nth-child(2)>p{font:normal clamp(19px,2vw,24px)/1.31 var(--book);text-align:center;max-width:33em;margin:11px auto 0;letter-spacing:-.01em}
- body main #story>div:nth-child(2)>p+p{font-style:italic;margin-top:3px;color:color-mix(in srgb, var(--wine49) 74%, black);font-size:clamp(21px,2.1vw,26px)}
+ body main #story>div:nth-child(2)>p+p{font-style:italic;margin-top:3px;color:#84172b;font-size:clamp(21px,2.1vw,26px)}
  body main #story #originStory{margin:17px auto 0}
  body main #story #originStory p{font:normal 19px/1.45 var(--book)}
  body main #readingMenu{display:flex;flex-direction:column;gap:0;width:min(92%,740px);padding:0;margin:0 auto;align-items:stretch}
  body main :is(#readingMenu,#story) #quickComposer{order:-1;border-top:1px solid var(--line);margin:0;padding:2px 0;text-align:left}
  body main :is(#readingMenu,#story) #quickComposer #keysLink{font-size:22px;margin:0;text-decoration:none;display:flex;justify-content:space-between;width:100%}
- body main :is(#readingMenu,#story) #quickComposer #keysLink:after{content:'+';font:normal 22px var(--book);color:color-mix(in srgb, var(--wine49) 74%, black)}
+ body main :is(#readingMenu,#story) #quickComposer #keysLink:after{content:'+';font:normal 22px var(--book);color:#84172b}
  body main :is(#readingMenu,#story) #quickComposer #keysLink[aria-expanded=true]:after{content:'−'}
  body main #readingMenu #readingLinks{gap:0;display:block;width:100%}
- body main #readingMenu #readingLinks :is(#learn,#lab)>summary{border-radius:0;border:0;border-top:1px solid var(--line);padding:0;font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);background:none;color:color-mix(in srgb, var(--blue49) 74%, black);min-height:49px}
+ body main #readingMenu #readingLinks :is(#learn,#lab)>summary{border-radius:0;border:0;border-top:1px solid var(--line);padding:0;font:normal clamp(18px,1.72vw,21px)/1.25 var(--book);background:none;color:#0e2232;min-height:49px}
  body main #readingEnd #inside, body main #experiments{width:min(92%,740px);margin:0 auto;padding:0}
  body main #experiments #intervalStudies{width:100%;grid-template-columns:1fr;gap:18px;padding-inline:0;text-align:left}
  body main #experiments #intervalStudies>div{grid-area:auto;max-width:none;width:100%;padding-inline:0;border-left:0}
  body main #finishActions:has(#endActions:not([hidden])){margin:8px auto;padding:12px 0}
- body main #finishActions button{font:normal 17px var(--book);border:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;color:color-mix(in srgb, var(--blue49) 74%, black);background:none}
- body main #finishActions #share{color:color-mix(in srgb, var(--wine49) 74%, black);background:none}
+ body main #finishActions button{font:normal 17px var(--book);border:none;min-height:44px;padding:0 8px;text-decoration:underline;text-underline-offset:4px;color:#0e2232;background:none}
+ body main #finishActions #share{color:#84172b;background:none}
  body #readingShare #showFullLetter{font:normal 16px var(--book);margin:0;min-height:40px}
  body #readingShare #written{font:normal 18px/1.35 var(--book);min-height:200px;max-height:44svh}
  body #reading #viewStory #petalStory{display:block}
@@ -1448,21 +1448,21 @@ body #reading.folded #readingRight #quickComposer{margin:0}
 }
 #orbitEnd,#loveExample,#opening55,#gift55{display:none}
 @media screen{
-body.waiting:not(:has(#received)) :is(#loveExample,#opening55){display:block;font:italic clamp(17px,2vw,22px)/1.18 var(--book);color:#122e40;text-wrap:balance;margin:4px auto 12px;max-width:94%}
+body.waiting:not(:has(#received)) :is(#loveExample,#opening55){display:block;font:italic clamp(17px,2vw,22px)/1.18 var(--book);color:#0e2232;text-wrap:balance;margin:4px auto 12px;max-width:94%}
 body #gift55{display:block;text-align:center;margin:14px auto 0;max-width:660px;padding:15px 8px;border-block:1px solid #b99c696e}
-body #gift55 button,body #send .giftHeading{font:italic clamp(23px,3vw,30px)/1.2 var(--book);color:#701225;background:none;border:0;padding:0 3px;margin:0;min-height:40px}
-body #gift55 p{font:normal clamp(16px,1.8vw,19px)/1.35 var(--book);text-wrap:balance;margin:2px auto 0;color:#112940}
+body #gift55 button,body #send .giftHeading{font:italic clamp(23px,3vw,30px)/1.2 var(--book);color:#84172b;background:none;border:0;padding:0 3px;margin:0;min-height:40px}
+body #gift55 p{font:normal clamp(16px,1.8vw,19px)/1.35 var(--book);text-wrap:balance;margin:2px auto 0;color:#0e2232}
 body #gift55 button:hover{text-decoration:underline;text-underline-offset:5px}
 body #gift55 button:after{content:' ↗';font:18px Georgia}
 body #send .giftHeading{margin:0 0 10px;text-align:center}
-body #stage.finale #orbitEnd{display:block;order:-1;width:min(94vw,600px);margin:4px auto 0;text-align:center;color:#0d2336}
-body #stage.finale #endTitle{font:italic clamp(26px,3.6vw,36px)/1.2 var(--book);color:#6e1127;overflow-wrap:anywhere;margin:0}
+body #stage.finale #orbitEnd{display:block;order:-1;width:min(94vw,600px);margin:4px auto 0;text-align:center;color:#0e2232}
+body #stage.finale #endTitle{font:italic clamp(26px,3.6vw,36px)/1.2 var(--book);color:#84172b;overflow-wrap:anywhere;margin:0}
 body #stage.finale #endFacts{font:normal clamp(16px,2vw,20px)/1.45 var(--book);letter-spacing:.012em;margin:3px 0 12px}
 body #orbitEnd .endButtons{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,22px);border-top:1px solid #b99c696e;padding-top:9px}
-body #stage #orbitEnd button{min-height:44px;padding:0 2px;border:0;background:transparent;color:#0d2940;font:normal clamp(15px,4.25vw,20px) var(--book);white-space:nowrap}
+body #stage #orbitEnd button{min-height:44px;padding:0 2px;border:0;background:transparent;color:#0e2232;font:normal clamp(15px,4.25vw,20px) var(--book);white-space:nowrap}
 body #stage #orbitEnd #endGift{background:#9c1934;color:white;border-radius:30px;padding:0 clamp(10px,3vw,19px)}
-body #stage #orbitEnd #endRead{color:#6e1127;font-style:italic}
-body #stage #orbitEnd #endOptions{font-size:16px;color:#2a4053}
+body #stage #orbitEnd #endRead{color:#84172b;font-style:italic}
+body #stage #orbitEnd #endOptions{font-size:16px;color:#0e2232}
 body #stage #orbitEnd #endOptions:after{content:' ＋'}
 body #stage #orbitEnd #endOptions[aria-expanded=true]:after{content:' −'}
 body #stage #orbitEnd button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -1470,9 +1470,9 @@ body #stage.finale #letterMath,body #stage.finale:not(.expanded55) :is(#pairs,#e
 body #stage.finale.expanded55~.invitation #play{display:none!important}
 body #stage.finale.expanded55~.invitation #entry .row{justify-content:center}
 body #stage.finale~.invitation #editName{font-size:17px}
-body main #reading #portrait .portraitWords p:only-of-type{grid-column:1;font-style:normal;color:#112940;margin-block:8px}
+body main #reading #portrait .portraitWords p:only-of-type{grid-column:1;font-style:normal;color:#0e2232;margin-block:8px}
 body main #story{margin-top:18px}
-body #story #storyLove{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#701225;padding:0 4px;font:inherit}
+body #story #storyLove{border:0;background:none;text-decoration:underline;text-underline-offset:4px;color:#84172b;padding:0 4px;font:inherit}
 @media(prefers-reduced-motion:no-preference){
  body #stage.finale #drawing.rose{animation:roseLight 1.4s ease-out 1}
  body #stage.finale #endTitle,body #stage.finale #endFacts{animation:roseWords .6s ease-out 1}
@@ -1481,7 +1481,7 @@ body #story #storyLove{border:0;background:none;text-decoration:underline;text-u
 }
 }
 @media screen{
-body #gift55 #giftStart{display:inline-flex;align-items:center;justify-content:center;font:normal 17px var(--book);color:#10354e;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+body #gift55 #giftStart{display:inline-flex;align-items:center;justify-content:center;font:normal 17px var(--book);color:#0e2232;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 body #gift55 button:after{content:none}
 body #gift55{border:0;margin-top:4px;padding-bottom:0}
 body #gift55 #makeGift{font-size:clamp(22px,3vw,30px)}
@@ -1489,20 +1489,20 @@ body #stage.finale #endOptions{min-height:44px}
 body #stage.finale.expanded55~.invitation #entry.editing #play{display:inline-flex!important}
 }
 @media screen{
- body #send #closeTune{position:absolute;top:2px;right:2px;width:44px;min-height:44px;border:0;background:transparent;color:#0f2d41;font:26px/1 Georgia;padding:0}
+ body #send #closeTune{position:absolute;top:2px;right:2px;width:44px;min-height:44px;border:0;background:transparent;color:#0e2232;font:26px/1 Georgia;padding:0}
  body #send .giftHeading{padding:0 18px;font-size:clamp(21px,3vw,26px)}
  body #send .ways:not(:has(button:not([hidden]))){display:none}
- body #send #feedback{font:normal 15px/1.35 var(--book);color:#283c4d}
+ body #send #feedback{font:normal 15px/1.35 var(--book);color:#0e2232}
  body #send #mini svg.rose{height:min(27svh,285px)}
  body #send #gift{max-width:58%}
 }
 body .hero .invitation #views{grid-template-columns:.85fr 1.45fr .9fr 1fr}
-body #instrumentPanel :is(label[for=voice],#voice,.pickTone,.pickTone::before,.pickTone::after){color:#113753!important}
-body #stage #orbitEnd #endRead,body main #reading #readingTools #jumpReading[aria-expanded=false]{color:#113753!important;font-weight:700!important}
-body #story #story243{border:0;background:none;padding:0;font:inherit;color:#701225;text-decoration:underline;text-underline-offset:4px}
-body .hero #instrumentPanel #move243{grid-area:2/1/3/-1;justify-self:center;min-height:40px;border:0;background:transparent;color:#113753;font:17px var(--book);padding:0 5px}
+body #instrumentPanel :is(label[for=voice],#voice,.pickTone,.pickTone::before,.pickTone::after){color:#0e2232!important}
+body #stage #orbitEnd #endRead,body main #reading #readingTools #jumpReading[aria-expanded=false]{color:#0e2232!important;font-weight:700!important}
+body #story #story243{border:0;background:none;padding:0;font:inherit;color:#84172b;text-decoration:underline;text-underline-offset:4px}
+body .hero #instrumentPanel #move243{grid-area:2/1/3/-1;justify-self:center;min-height:40px;border:0;background:transparent;color:#0e2232;font:17px var(--book);padding:0 5px}
 body .hero #instrumentPanel #mixSettings:not([hidden]){grid-row:3}
-body main #story #quickComposer{margin-top:16px}body #instrumentPanel :is(#voice,.pickTone,.pickTone::before,.pickTone::after){color:#6e1127!important}
+body main #story #quickComposer{margin-top:16px}body #instrumentPanel :is(#voice,.pickTone,.pickTone::before,.pickTone::after){color:#84172b!important}
 #stage[data-artwork="music"] #pairs b[role].active{color:var(--petal-ink)!important}
 @media screen{
 body .hero .invitation{display:grid;grid-template-columns:minmax(0,1fr);width:min(92%,510px);margin-inline:auto}
@@ -1514,9 +1514,9 @@ body .hero .invitation #echoBar{grid-area:5/1}
 body .hero .invitation #entry .row{display:flex;gap:8px;align-items:center}
 body .hero .invitation #entry #first{flex:1 1 auto;width:0;min-width:0;border-bottom:1px solid #7992a7}
 body .hero .invitation #entry #play{flex:0 0 100px;width:100px;min-width:0;padding-inline:6px}
-#nav63 button,#demo63{font:normal clamp(15px,4.1vw,18px) var(--book);color:#113753;padding:0 3px;min-height:44px;background:none;border:none}
+#nav63 button,#demo63{font:normal clamp(15px,4.1vw,18px) var(--book);color:#0e2232;padding:0 3px;min-height:44px;background:none;border:none}
 #nav63 #endRead{font-weight:bold;font-style:italic}
-#nav63 #endGift,#demo63{color:#821735}
+#nav63 #endGift,#demo63{color:#84172b}
 body.waiting #nav63,body #stage #endOptions,body #reading.folded #jumpReading,body #stage.finale #pairs{display:none!important}
 body #stage.finale #endFacts{margin-bottom:2px}
 body #stage.finale #endTitle{font-size:24px}
@@ -1526,7 +1526,7 @@ body:not(.waiting) #stage.alternate[data-artwork] #drawing{height:var(--rose-sid
 body.waiting:not(:has(#received)) :is(#loveExample,#opening55){font:normal clamp(17px,2vw,21px)/1.28 var(--book);max-width:min(92%,510px);margin:6px auto;text-align:center}
 #demo63{text-decoration:underline;text-underline-offset:3px}
 #loveExample span{font-size:16px;font-style:italic}
-body .hero .invitation #hint63{grid-area:3/1;text-align:center;margin:0;font:italic 16px/1.25 var(--book);color:#183f5d;text-wrap:balance;min-height:42px;display:grid;align-items:center}
+body .hero .invitation #hint63{grid-area:3/1;text-align:center;margin:0;font:italic 16px/1.25 var(--book);color:#0e2232;text-wrap:balance;min-height:42px;display:grid;align-items:center}
 body .hero .invitation #nav63{grid-row:4}
 body .hero .invitation #instrumentPanel{grid-row:5}
 body .hero .invitation #echoBar{grid-row:6}
@@ -1536,15 +1536,15 @@ body #stage.finale~.invitation #endPlay{font-size:15px}
 body #reading #readingTools #jumpReading[aria-expanded=true]{font-size:18px}
 }
 #intro64{display:none}
-body.waiting:not(:has(#received)) .hero #intro64{display:block;width:min(90%,570px);margin:8px auto 4px;text-align:center;color:#102943}
-#intro64 #melody64{font:italic clamp(23px,3vw,30px)/1.16 var(--book);color:#741a24;margin:0 0 9px}
+body.waiting:not(:has(#received)) .hero #intro64{display:block;width:min(90%,570px);margin:8px auto 4px;text-align:center;color:#0e2232}
+#intro64 #melody64{font:italic clamp(23px,3vw,30px)/1.16 var(--book);color:#84172b;margin:0 0 9px}
 #intro64 p{font:normal clamp(17px,2vw,21px)/1.31 var(--book);margin:7px 0;text-wrap:pretty}
-#intro64 p:last-child{font-style:italic;color:#741a24;text-wrap:balance}
+#intro64 p:last-child{font-style:italic;color:#84172b;text-wrap:balance}
 
-#stage #artLabel{font:italic 16px/1.3 var(--book);text-align:center;color:#113753;margin:-5px auto 8px}
+#stage #artLabel{font:italic 16px/1.3 var(--book);text-align:center;color:#0e2232;margin:-5px auto 8px}
 body.waiting #artLabel,#artLabel:empty,#pairs[hidden]~#artLabel{display:none}
 #stage.finale #artLabel{margin-top:4px}
-body main #reading .orbitHeader .readingLabel{font:italic 20px/1.25 var(--book);color:#741a24;margin:6px 0}
+body main #reading .orbitHeader .readingLabel{font:italic 20px/1.25 var(--book);color:#84172b;margin:6px 0}
 
 #intro64 #melodyIntro{display:block;border:0;padding:0;margin:0;background:none;width:100%;max-width:none}
 #intro64 #melodyIntro>summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;list-style:none;cursor:pointer;padding:0;margin:0;border:0;background:none;text-align:center}
@@ -1555,18 +1555,18 @@ body main #reading .orbitHeader .readingLabel{font:italic 20px/1.25 var(--book);
 #intro64 #melodyIntro[open]>summary::after{transform:rotate(225deg);margin-top:8px}
 body .hero .invitation #opening55{grid-area:3/1}
 body .hero #instrumentPanel .soundSetting:has(#composerStyle){gap:6px;min-width:0}
-body .hero #instrumentPanel label[for=composer]{display:inline;font:normal clamp(14px,4vw,18px)/1.15 var(--book);color:#113753}
-body .hero #instrumentPanel #composerStyle{display:inline-block;position:static;opacity:1;width:auto;min-width:0;max-width:100%;font:normal clamp(16px,4.3vw,19px)/1.2 var(--book);color:#6e1127;background:transparent;border:0;appearance:auto;min-height:44px;cursor:pointer;padding:0}
+body .hero #instrumentPanel label[for=composer]{display:inline;font:normal clamp(14px,4vw,18px)/1.15 var(--book);color:#0e2232}
+body .hero #instrumentPanel #composerStyle{display:inline-block;position:static;opacity:1;width:auto;min-width:0;max-width:100%;font:normal clamp(16px,4.3vw,19px)/1.2 var(--book);color:#84172b;background:transparent;border:0;appearance:auto;min-height:44px;cursor:pointer;padding:0}
 @media(max-width:370px){body .hero #instrumentPanel{column-gap:3px}body .hero #instrumentPanel #toggleMix svg{display:none}}
-body #stage[data-artwork=music] #pairs b[role].roseLetter{color:#0e1f32!important}
+body #stage[data-artwork=music] #pairs b[role].roseLetter{color:#0e2232!important}
 body #stage[data-artwork=music] #pairs b[role].roseLetter.sounded{color:var(--petal-ink)!important}
 body #stage[data-artwork=music].finale #pairs:not([hidden]){display:block!important}
 
 body .hero .invitation #instrumentPanel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:0}
 body .hero #instrumentPanel>.soundSetting:is(:first-child,#instrumentChoice){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:0;padding-top:8px;grid-area:1/1}
 body .hero #instrumentPanel>#instrumentChoice.soundSetting{grid-area:1/2}
-body .hero #instrumentPanel :is(label[for=composerStyle],label[for=instrumentStyle]){display:block;color:#113753;font:normal 16px/1.1 var(--book)}
-body .hero #instrumentPanel :is(#composerStyle,#instrumentStyle){display:block;position:static;appearance:auto;min-height:44px;min-width:0;width:100%;max-width:100%;cursor:pointer;opacity:1;border:0;background:transparent;padding:0;color:#78122c;font:normal clamp(16px,4.5vw,19px)/1.15 var(--book)}
+body .hero #instrumentPanel :is(label[for=composerStyle],label[for=instrumentStyle]){display:block;color:#0e2232;font:normal 16px/1.1 var(--book)}
+body .hero #instrumentPanel :is(#composerStyle,#instrumentStyle){display:block;position:static;appearance:auto;min-height:44px;min-width:0;width:100%;max-width:100%;cursor:pointer;opacity:1;border:0;background:transparent;padding:0;color:#84172b;font:normal clamp(16px,4.5vw,19px)/1.15 var(--book)}
 body .hero #instrumentPanel #move243{grid-area:2/1;justify-self:start}
 body .hero #instrumentPanel #toggleMix{grid-area:2/2;justify-self:end}
 body .hero #instrumentPanel #mixSettings:not([hidden]){grid-area:3/1/4/-1}
@@ -1598,7 +1598,7 @@ body .hero #instrumentPanel>#instrumentChoice.soundSetting{grid-area:1/1}
 body .hero #instrumentPanel>#composerChoice.soundSetting{grid-area:1/2}
 body .hero #instrumentPanel :is(#composerChoice,#instrumentChoice)>label{grid-area:1/1/2/3}
 body .hero #instrumentPanel :is(#composerChoice,#instrumentChoice)>select{grid-area:2/1;width:100%;min-width:0;font-size:clamp(15px,4.1vw,18px)}
-body .hero #instrumentPanel .choicePlay{grid-area:2/2;width:42px;height:44px;min-width:0;padding:0;position:relative;display:grid;place-items:center;color:#8c1933;background:transparent;border:none;box-shadow:none}
+body .hero #instrumentPanel .choicePlay{grid-area:2/2;width:42px;height:44px;min-width:0;padding:0;position:relative;display:grid;place-items:center;color:#84172b;background:transparent;border:none;box-shadow:none}
 body .hero #instrumentPanel .choicePlay:before,body .hero #instrumentPanel .choicePlay:after{grid-area:1/1;content:"";display:block}
 body .hero #instrumentPanel .choicePlay:before{height:25px;width:25px;border:1px solid currentColor;border-radius:50%}
 body .hero #instrumentPanel .choicePlay:after{background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);width:9px;height:11px;margin-left:2px}
@@ -1614,7 +1614,7 @@ body .hero #instrumentPanel .choicePlay:disabled{opacity:.4}
 @media screen{
 body .hero .invitation #views{grid-template-columns:.68fr 1.34fr 1.17fr .76fr .78fr 1.52fr;gap:0;min-height:0;height:auto}
 body .hero .invitation #views button{font-size:15px;min-height:40px;line-height:1.1}
-body .hero .invitation #views #move243{color:#a31c36;text-align:center;justify-content:center}
+body .hero .invitation #views #move243{color:#84172b;text-align:center;justify-content:center}
 body .hero .invitation #views #move243:before{content:none}
 body .hero .invitation #views #move243[aria-pressed=true]{background:#f9e4e8;box-shadow:inset 0 0 0 1px #9d233045}
 body .hero .invitation #views:has(#move243[aria-pressed=true]) [data-view]{box-shadow:none;background:transparent}
@@ -1645,7 +1645,7 @@ body .hero #instrumentPanel #nav63 button{font:normal clamp(14px,4.15vw,17px) va
 body #star #starResult .matchLine{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.55em;row-gap:3px;margin:4px 0 6px}
 body #star #starResult .starIdentity{display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:.55em;font-style:normal}
 @media(max-width:560px){body #star #starResult .matchLine{font-size:14px!important;column-gap:.42em;letter-spacing:-.12px}}
-body #star #starResult .starIdentity strong{color:#741a24;font-size:1.08em}
+body #star #starResult .starIdentity strong{color:#84172b;font-size:1.08em}
 body #star #starResult .melodyHue{font-weight:600;white-space:nowrap}
 body #star #starResult .melodyHue:before{content:'';display:inline-block;width:.68em;height:.68em;margin-right:.28em;border-radius:50%;background:var(--match-color);vertical-align:baseline;box-shadow:inset 0 0 0 1px #0002}
 }
@@ -1691,7 +1691,7 @@ body #star #starResult .melodyHue:before{content:'';display:inline-block;width:.
 <div id="proofSlot"></div>
 <p><button type="button" class="link" id="limma">♪ Play 243</button></p>
 </details></div><div id="classicKey"><p>Every five letters, the notes repeat. Try changing A to F and listen for the same note.</p></div><div id="score"></div></details>
-<details id="lab"><summary>What does 243 mean?</summary><p class="about243">In my research, 243 is a number with six divisors. In this tuning, 243 vibrations per second give you the note E. Listen for the small step from E to F at 256.</p><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:color-mix(in srgb, var(--red) 74%, black)">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
+<details id="lab"><summary>What does 243 mean?</summary><p class="about243">In my research, 243 is a number with six divisors. In this tuning, 243 vibrations per second give you the note E. Listen for the small step from E to F at 256.</p><div id="themeSample"><label for="tone">Movement</label><span style="font:17px Georgia;color:#84172b">243<select hidden disabled style="display:none" id="tone"><option value="17" selected>243</option></select></span><button type="button" id="hearStudy" aria-label="Listen to the piano piece">Listen</button></div><p>E and F are just a small step apart. Hear them take turns, then ring together. Try changing either number.</p><div class="row"><input id="hz1" type="number" aria-label="First frequency in hertz" value="243" style="width:105px"> Hz and <input id="hz2" type="number" aria-label="Second frequency in hertz" value="256" style="width:105px"> Hz <button id="listen">♪ Listen</button></div><p id="info" role="status"></p>
 </details>
 </div><div id="quickComposer"><button id="keysLink" type="button" aria-expanded="false" aria-controls="composer">Compose My Melody</button><section class="composer" hidden id="composer" aria-labelledby="composeTitle">
 <div class="composeHeading"><h3 id="composeTitle">Compose by number</h3><button id="toggleKeys" type="button" aria-controls="numberKeys">Use letters</button></div>
