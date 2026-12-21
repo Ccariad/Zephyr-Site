@@ -5781,13 +5781,17 @@ $('originStory').before($('quickComposer'))
  nav.id='nav63'
  const controls=document.querySelector('.invitation')
  controls.append($('echoBar'))
- nav.append($('controlsLine'))
+ const fresh=document.createElement('button')
+ fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
+ fresh.onclick=()=>{$('first').focus();$('first').select()}
+ nav.append($('controlsLine'),$('endGift'),$('endPlay'),fresh)
  $('mixSettings').before($('views'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
- const after=()=>$('stage').classList.contains('finale')&&!incoming
- new MutationObserver(()=>{$('endPlay').textContent=after()?'New name':'↺ Restart'}).observe($('stage'),{attributes:true,attributeFilter:['class']})
- $('endPlay').onclick=()=>{if(after()){$('first').focus();$('first').select()}else startArtwork()}
+ $('endPlay').onclick=()=>startArtwork()
+ const syncFresh=()=>{fresh.hidden=!$('stage').classList.contains('finale')||!!incoming}
+ syncFresh()
+ new MutationObserver(syncFresh).observe($('stage'),{attributes:true,attributeFilter:['class']})
  $('endGift').textContent='Share my Orbit'
  $('endGift').onclick=()=>openTuneShare(true)
  $('first').addEventListener('focus',()=>{if(!document.body.classList.contains('waiting'))$('first').select()})
@@ -5966,21 +5970,30 @@ function render(t){
  const deform=phase>0&&phase<2.25
  let cut=false
  for(const l of paths){
-  const u=clamp((t-l.t)/l.d),q=1-(1-u)**1.85
   if(t<l.t)continue
+  // A clear attack and steady travel until the note releases.
+  const u=clamp((t-l.t)/l.d),q=u+.58*u*(1-u)
   if((l.layer===3)!==cut){if(cut)c.restore();else{c.save();c.clip(deform?geometry(edge):border)}cut=!cut}
   if(l.pen||l.layer===3&&l.tip){
    c.fillStyle=l.color;c.globalAlpha=.94;c.fill(taper(l.P,q,l.width*1.16))
-   if(q<1)tips.push([contract(...pt(l.P,q)),l.color,Math.min(1,(1-u)*4),u])
-   continue
+  }else{
+   const shape=q===1&&!deform?(l.ready??=geometry(l.P)):geometry(l.P,q)
+   c.strokeStyle=l.color;c.lineWidth=l.width*(l.layer===3?.76:.9);c.globalAlpha=l.opacity*(l.tip?.97:.75);c.stroke(shape)
   }
-  const shape=q===1&&!deform?(l.ready??=geometry(l.P)):geometry(l.P,q)
-  c.strokeStyle=l.color;c.lineWidth=l.width*(l.layer===3?.76:.9);c.globalAlpha=l.opacity*(l.tip?.97:.75);c.stroke(shape)
-  if(l.tip&&q<1)tips.push([contract(...pt(l.P,q)),l.color,Math.min(1,(1-u)*4),u])
+  if(u<1){
+   const [x,y]=contract(...pt(l.P,q))
+   const attack=Math.exp(-Math.max(0,t-l.t)*13)
+   tips.push({x,y,color:l.color,main:l.tip,r:l.tip?8.4+3.8*attack:2.5+attack})
+  }
  }
  if(cut)c.restore()
- for(const [[x,y],clr,alpha,u] of tips){
-  c.beginPath();c.arc(x,y,1.55+1.3*Math.exp(-8*u),0,2*pi);c.globalAlpha=alpha;c.fillStyle=clr;c.fill();
+ // Keep simultaneous lead notes visible above the smaller branch tips.
+ for(const {x,y,color,main,r} of tips.sort((a,b)=>a.main-b.main)){
+  const g=c.createRadialGradient(x-.38*r,y-.42*r,0,x,y,r)
+  g.addColorStop(0,'#fffefa');g.addColorStop(.22,color+'ae');g.addColorStop(.69,color);g.addColorStop(1,color)
+  c.globalAlpha=main?1:.8
+  c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=g;c.fill()
+  c.lineWidth=main?1.65:.68;c.strokeStyle='#fffcf5';c.stroke()
  }
  c.restore()
 
