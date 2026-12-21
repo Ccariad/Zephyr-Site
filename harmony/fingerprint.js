@@ -78,6 +78,19 @@ function fingerprintArt(svg,plan,letters){
   const g=groups.reduce((a,b)=>size(a)<size(b)?a:b)
   g.push(row)
  }
+ // The notes own the ink, even when an interval changes regions or a
+ // duet divides a ridge. Each closing stroke continues its nearest ridge.
+ const main=groups.flat()
+ groups.forEach((group,index)=>{for(const row of group)row.owner=index})
+ for(const join of endings){
+  const [x,y]=join.pts[0]
+  let nearest=Infinity
+  for(const row of main)for(const [px,py] of row.pts){
+   const d=(x-px)**2+(y-py)**2
+   if(d<nearest){nearest=d;join.owner=row.owner}
+  }
+ }
+ const colors=letters.map(jewel)
  groups.push(endings)
  const make=(name,attrs={},parent=svg)=>{
   const el=document.createElementNS(svg.namespaceURI,name)
@@ -86,12 +99,10 @@ function fingerprintArt(svg,plan,letters){
  }
  svg.replaceChildren()
  svg.setAttribute('viewBox','330 0 420 420')
- svg.setAttribute('aria-label','Fingerprint. Each pair of notes shapes a new group of blue and crimson ridges.')
- const defs=make('defs'),layer=make('g',{transform:'translate(540 214) scale(.0375)'})
- const blue=['#0b2688','#0054ac','#13298d','#9e0e3b','#1158a3','#990b34','#0054ac']
- const lit=['#214ae2','#0879c0','#254dcd','#dd1253','#0087bf','#d40842','#0879c0']
+ svg.setAttribute('aria-label','Fingerprint. Each pair of notes draws ridges in the color of its letter or number.')
+ const layer=make('g',{transform:'translate(540 214) scale(.0375)'})
  const all=groups.flat()
- for(const [id,r] of all.entries()){
+ for(const r of all){
   const pts=r.pts,n=pts.length,pressure=rand()*.67,phase=rand()*tau
   let noise=0
   r.edge=pts.map(([x,y],i)=>{
@@ -103,11 +114,8 @@ function fingerprintArt(svg,plan,letters){
    w*=fine*taper*(1-.17*smooth((Math.abs(x)-235)/108))
    return [x*10,y*10,-5*dy*w/d,5*dx*w/d]
   })
-  const h=r.region===7?(r.level<180?3:r.level<200?4:r.level>350?(r.pts[0][1]<0?6:2):r.level<255?5:1):r.region
-  const grad=make('linearGradient',{id:'ridge'+id,gradientUnits:'userSpaceOnUse',x1:-3180,y1:-3260+230*Math.cos(phase),x2:3150,y2:3020},defs)
-  ;[0,.29+.06*Math.sin(phase),.58,.91,1].forEach((offset,i)=>make('stop',{offset,'stop-color':i%2?lit[h]:blue[h]},grad))
-  r.ink='url(#ridge'+id+')'
-  r.line=make('path',{fill:r.ink},layer)
+  r.ink=colors[r.owner]
+  r.line=make('path',{fill:r.ink,'data-owner':r.owner},layer)
   r.front=r.edge.map(p=>Math.round(p[0]+p[2])+' '+Math.round(p[1]+p[3]))
   r.back=r.edge.map(p=>Math.round(p[0]-p[2])+' '+Math.round(p[1]-p[3])).reverse()
  }
@@ -156,14 +164,18 @@ function fingerprintArt(svg,plan,letters){
  }
  const pen=make('g',{id:'penFingerprint','pointer-events':'none'},layer)
  make('circle',{r:100,fill:'#fffcf6'},pen)
- const jewel=make('circle',{r:89},pen)
+ const penInk=make('circle',{r:89},pen)
  make('circle',{r:38,fill:'#fff8d5'},pen)
  plan.paintArt=t=>{
   for(const key of keys){
    const sounded=t>=key.start
    if(sounded!==key.sounded){
     key.sounded=sounded
-    $('pair'+key.index)?.classList.toggle('ridgeLetter',sounded)
+    const node=$('pair'+key.index)
+    if(node){
+     node.style.setProperty('--ridge-color',colors[key.index])
+     node.classList.toggle('ridgeLetter',sounded)
+    }
    }
   }
   let lead=false
@@ -177,7 +189,7 @@ function fingerprintArt(svg,plan,letters){
     const energy=plan.strength?.(t)||0
     const size=clamp((r.end-t)/(.12*rate))*clamp((t-r.begin)/(.045*rate))*(.76+.24*energy)
     pen.setAttribute('transform','translate('+tip[0]+' '+tip[1]+') scale('+size+')')
-    jewel.setAttribute('fill',r.ink)
+    penInk.setAttribute('fill',r.ink)
     lead=true
    }
   }
