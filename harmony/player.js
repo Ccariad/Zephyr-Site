@@ -6105,7 +6105,10 @@ function anatomicalHeartbeat(svg,plan,letters){
   for(let k=0;k<xy.length;k+=2)P.push(chamber(xy[k]/10,xy[k+1]/10))
   // Differentiate primary and secondary vessels without adding extra branches.
   const detail=layer===3&&tip?1+.21*Math.sin((id+style)*[1.57,.28,.74,0,.41,2.094,.94,1.25,2.37,1.05,.62,1.74][style]||0):1
-  groups[id].push({P,hue,width:width*nib*detail*(tip?emphasis:1),opacity,tip,layer,pen,start,span})
+  // Pearl accents use existing secondary contour lines. The main strokes
+  // still carry the name's colours, even when the name has no Pearl.
+  const inlay=(!tip&&layer===1&&pen)||(tip&&layer===3&&id%12===1)
+  groups[id].push({P,hue,inlay,width:width*nib*detail*(tip?emphasis:1),opacity,tip,layer,pen,start,span})
  }
  function assign(first,count,offset,n){
   if(!n)return
@@ -6191,7 +6194,7 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
   return chamber(549*v*v*v+3*533*v*v*u+3*491*v*u*u+469*u*u*u,
     690*v*v*v+3*668*v*v*u+3*684*v*u*u+643*u*u*u)
  })
- const bottomTip={...groups[61][0],P:bottomCurve,showBall:true,t:end,
+ const bottomTip={...groups[61][0],inlay:false,P:bottomCurve,showBall:true,t:end,
   d:Math.min(3.15*unit,(plan.end-end)*.8),color:colors.at(-1),distance:96}
  paths.push(bottomTip)
  // On the viewer's far upper-left upright vessel, mark just one
@@ -6210,6 +6213,33 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
   }
   if(leftTip)leftTip.showBall=true
  }
+ // Give a third of the moving tips a Pearl centre, with the note colour
+ // around the edge. Distribute them through the performance, not by layer.
+ const tracers=paths.filter(l=>l.showBall).sort((a,b)=>a.t-b.t)
+ tracers.forEach((l,i)=>{l.pearl=i%3===0})
+ // Chopin only: let the first five attacks launch overlapping tracing dots.
+ // Leave the sustained markers and their Pearl order intact.
+ if(style===2){
+  const opening=[]
+  for(const [at] of notes){
+   if(!opening.length||at-opening.at(-1)>.08*unit)opening.push(at)
+   if(opening.length===5)break
+  }
+  for(const at of opening){
+   const strokes=paths.filter(l=>l.tip&&Math.abs(l.t-at)<.0001&&l.distance>35)
+   const active=paths.filter(l=>l.showBall&&l.t<=at&&at<l.t+l.d).length
+   const room=Math.min(5-active,2-strokes.filter(l=>l.showBall).length)
+   if(room<=0)continue
+   for(const l of strokes.filter(l=>!l.showBall).sort((a,b)=>b.d-a.d).slice(0,room)){
+    l.showBall=true
+    l.openingDot=true
+   }
+  }
+ }
+ const sheen=c.createLinearGradient(205,88,564,714)
+ ;[[0,'#9b9dcc'],[.13,'#ebe6ff'],[.22,'#fffdf5'],[.35,'#9adadf'],
+   [.46,palette[0][0]],[.62,'#fff6e3'],[.74,'#b3e1ec'],[.87,'#ece2ff'],[1,'#9b9dcc']]
+   .forEach(([at,col])=>sheen.addColorStop(at,col))
  paths.sort((a,b)=>a.layer-b.layer)
 const border=new Path2D('M565 733 C505 724 454 684 395 657 C352 633 293 615 258 571 C215 518 185 456 187 389 Q190 340 219 309 L302 300 L370 281 L418 320 L552 362 Q586 395 605 438 C629 492 645 566 638 640 C633 696 610 747 565 733Z')
 let phase=-1,squeeze=0,base=0,weight=1
@@ -6246,6 +6276,47 @@ function geometry(P,f=1){
  if(n>j)p.lineTo(...contract(...pt(P,f)))
  return p
 }
+ // Anchor light to drawn contours. The two sounds brighten different
+ // parts of the drawing, without driving or retiming its contractions.
+ const reducedLight=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const lights=[[418,391,66],[375,179,51],[512,625,62]].map(([x,y,r],i)=>{
+  const [cx,cy]=chamber(x,y)
+  let best=Infinity,anchor
+  for(const l of paths){
+   if(!l.tip||l.layer!==1)continue
+   for(let k=0;k<l.P.length;k++){
+    const [px,py]=l.P[k]
+    const cost=(px-cx)**2+(py-cy)**2+1200*Math.min(l.t/plan.end,1)
+    if(cost<best){best=cost;anchor={l,px,py,pos:k/(l.P.length-1),r,i}}
+   }
+  }
+  return anchor
+ }).filter(Boolean)
+ function lightVessels(t){
+  const beat=plan.heartCycles?.findLast(p=>p.at<=t)
+  if(!beat)return
+  c.save()
+  for(const {l,px,py,pos,r,i} of lights){
+   const arrival=2*pos/(1+attack+Math.sqrt((1+attack)**2-4*attack*pos))
+   const age=t-l.t-arrival*l.d
+   if(age<=0)continue
+   const delay=i*.045
+   const first=envelope(t-beat.at-delay,.15,.55)
+   const second=envelope(t-beat.second-delay,.14,.64)
+   const lift=reducedLight ? .36 : Math.min(1,first*[1,.45,.32][i]+second*[.45,.7,.92][i])
+   const [x,y]=contract(px,py),radius=r*(.8+.28*lift)
+   const glow=c.createRadialGradient(x,y,0,x,y,radius)
+   glow.addColorStop(0,'#fffef8')
+   glow.addColorStop(.14,'#e6e2ff')
+   glow.addColorStop(.34,l.color+'99')
+   glow.addColorStop(.64,l.color+'3a')
+   glow.addColorStop(1,l.color+'00')
+   c.globalAlpha=smooth(age/.28)*(.11+.38*lift)
+   c.fillStyle=glow
+   c.fillRect(x-radius,y-radius,2*radius,2*radius)
+  }
+  c.restore()
+ }
 const edge=groups[0][0].P.concat([[219,309],[302,300],[370,281],[418,320],[552,362]].map(p=>chamber(...p)),groups[2][0].P.slice().reverse())
 const routes=axes.map(([a,b,r],i)=>[a,b,r+(i===1?-1:1)*incline])
 const bodies=turns.slice(0,6).map((t,i)=>{
@@ -6315,6 +6386,7 @@ function render(t){
  c.setTransform(1.8,0,0,1.8,0,0);c.lineJoin='round';c.lineCap='round'
  c.globalAlpha=1;c.clearRect(0,0,800,900)
  heavens(t);c.save();c.translate(26,65);c.scale(.91,.91)
+ lightVessels(t)
  const tips=[]
  const deform=phase>0&&phase<2.25
  let cut=false
@@ -6324,7 +6396,12 @@ function render(t){
   const u=clamp((t-l.t)/l.d),q=u+attack*u*(1-u)
   if((l.layer===3)!==cut){if(cut)c.restore();else{c.save();c.clip(deform?geometry(edge):restEdge)}cut=!cut}
   if(l.pen||l.layer===3&&l.tip){
-   c.fillStyle=l.color;c.globalAlpha=.94;c.fill(taper(l.P,q,l.width*1.16))
+   c.fillStyle=l.color;c.globalAlpha=.94
+   if(l.inlay){
+    c.fill(taper(l.P,q,l.width*1.16+1.7))
+    c.fillStyle=sheen
+    c.fill(taper(l.P,q,l.width*1.16+.16))
+   }else c.fill(taper(l.P,q,l.width*1.16))
   }else{
    const shape=q===1&&!deform?(l.ready??=geometry(l.P)):geometry(l.P,q)
    c.strokeStyle=l.color;c.lineWidth=l.width*(l.layer===3?.84:.95);c.globalAlpha=l.opacity*(l.tip?1:.86);c.stroke(shape)
@@ -6332,13 +6409,19 @@ function render(t){
   if(l.showBall&&u<1){
    const [x,y]=contract(...pt(l.P,q))
    const attack=Math.exp(-Math.max(0,t-l.t)*13)
-   tips.push({x,y,color:l.color,r:8.4+3.8*attack})
+   tips.push({x,y,color:l.color,pearl:l.pearl,r:(8.4+3.8*attack)*(l.openingDot?smooth((1-u)*l.d/(.085*unit)):1)})
   }
  }
  if(cut)c.restore()
- for(const {x,y,color,r} of tips){
+ for(const {x,y,color,r,pearl} of tips){
   const g=c.createRadialGradient(x-.38*r,y-.42*r,0,x,y,r)
-  g.addColorStop(0,'#fffefa');g.addColorStop(.22,color+'ae');g.addColorStop(.69,color);g.addColorStop(1,color)
+  g.addColorStop(0,'#fffefa')
+  if(pearl){
+   g.addColorStop(.31,'#fffdf7');g.addColorStop(.49,'#c1eeee')
+   g.addColorStop(.66,'#e2d9ff');g.addColorStop(.77,palette[0][0])
+   g.addColorStop(.86,'#77669c');g.addColorStop(.91,color)
+  }else{g.addColorStop(.22,color+'ae');g.addColorStop(.69,color)}
+  g.addColorStop(1,color)
   c.globalAlpha=1
   c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=g;c.fill()
   c.lineWidth=1.65;c.strokeStyle='#fffcf5';c.stroke()
