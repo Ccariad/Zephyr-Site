@@ -6194,6 +6194,22 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
  const bottomTip={...groups[61][0],P:bottomCurve,showBall:true,t:end,
   d:Math.min(3.15*unit,(plan.end-end)*.8),color:colors.at(-1),distance:96}
  paths.push(bottomTip)
+ // On the viewer's far upper-left upright vessel, mark just one
+ // ascending or descending stroke if this score left it unmarked.
+ const leftVessel=paths.filter(l=>l.tip&&l.t<plan.end&&
+   l.P.every(([x,y])=>x>=235&&x<=317&&y>=82&&y<=261)&&
+   l.P.some(([,y])=>y<=125)&&l.P.some(([,y])=>y>=150))
+ let leftTip=leftVessel.find(l=>l.showBall)
+ if(!leftTip){
+  let best=-Infinity
+  for(const l of leftVessel){
+   const duration=Math.min(l.d,plan.end-l.t)/unit
+   const score=Math.min(duration,2.5)+Math.min(l.distance,160)/160
+      +(l.P[0][0]<270 ? .4 : 0)-Math.max(0,l.distance/duration-185)/250
+   if(score>best){best=score;leftTip=l}
+  }
+  if(leftTip)leftTip.showBall=true
+ }
  paths.sort((a,b)=>a.layer-b.layer)
 const border=new Path2D('M565 733 C505 724 454 684 395 657 C352 633 293 615 258 571 C215 518 185 456 187 389 Q190 340 219 309 L302 300 L370 281 L418 320 L552 362 Q586 395 605 438 C629 492 645 566 638 640 C633 696 610 747 565 733Z')
 let phase=-1,squeeze=0,base=0,weight=1
