@@ -128,6 +128,8 @@ function fingerprintArt(svg,plan,letters){
  svg.setAttribute('viewBox','330 0 420 420')
  svg.setAttribute('aria-label','Fingerprint. Each pair of notes draws ridges in the color of its letter or number.')
  const layer=make('g',{transform:'translate(540 214) scale(.0375)'})
+ const shine=make('linearGradient',{id:'ridgeShine',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},make('defs'))
+ for(const [offset,col] of [[0,'#79f5ff'],[.28,'#fff'],[.55,'#fff'],[.75,'#ffc1e5'],[1,'#fff']])make('stop',{offset,'stop-color':col},shine)
  const all=groups.flat()
  for(const r of all){
   const pts=r.pts,n=pts.length,pressure=rand()*.67,phase=rand()*tau
@@ -143,6 +145,10 @@ function fingerprintArt(svg,plan,letters){
   })
   r.ink=colors[r.owner]
   r.line=make('path',{fill:r.ink,'data-owner':r.owner},layer)
+  if(digitOf(letters[r.owner])===0){
+   r.glint=make('path',{fill:'none',stroke:'url(#ridgeShine)','stroke-width':13,'stroke-linecap':'round','pointer-events':'none'},layer)
+   r.center=r.edge.map(([x,y])=>Math.round(x)+' '+Math.round(y))
+  }
   r.front=r.edge.map(p=>Math.round(p[0]+p[2])+' '+Math.round(p[1]+p[3]))
   r.back=r.edge.map(p=>Math.round(p[0]-p[2])+' '+Math.round(p[1]-p[3])).reverse()
  }
@@ -152,6 +158,7 @@ function fingerprintArt(svg,plan,letters){
   const [x,y,dx,dy]=tip
   const end=Math.round(x+dx)+' '+Math.round(y+dy)+' '+Math.round(x-dx)+' '+Math.round(y-dy)
   r.line.setAttribute('d','M'+r.front.slice(0,i+1).join(' ')+' '+end+' '+r.back.slice(n-i).join(' ')+'Z')
+  if(r.glint)r.glint.setAttribute('d','M'+r.center.slice(0,i+1).join(' ')+' '+Math.round(x)+' '+Math.round(y))
   return tip
  }
  for(const [id,group] of groups.entries()){
@@ -208,7 +215,7 @@ function fingerprintArt(svg,plan,letters){
   let lead=false
   for(const r of all){
    const done=t>=r.end
-   if(t<r.begin){if(r.state!==0){r.line.removeAttribute('d');r.state=0}continue}
+   if(t<r.begin){if(r.state!==0){r.line.removeAttribute('d');r.glint?.removeAttribute('d');r.state=0}continue}
    if(done&&r.state===2)continue
    const tip=draw(r,done?1:r.pace(t))
    r.state=done?2:1
