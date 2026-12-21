@@ -6164,6 +6164,36 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
   chosen.showBall=true
   marked.push(chosen)
  }
+ // Choose one more leading tip by time spent across the ventricular
+ // shoulders. Sample the same eased motion used to draw the line.
+ let upperTip,upperScore=-Infinity
+ for(const l of candidates){
+  if(l.showBall)continue
+  const visible=Math.min(l.d,plan.end-l.t)
+  let high=0
+  for(let i=0;i<20;i++){
+   const u=(i+.5)/20*visible/l.d
+   const [x,y]=pt(l.P,u+attack*u*(1-u))
+   if(x>=190&&x<=610&&y>=274&&y<=425)
+    high+=1-.35*Math.abs(y-336)/90
+  }
+  if(high<9)continue
+  const duration=visible/unit
+  const score=high/10+Math.min(duration,1.7)+Math.min(1.5,l.distance/95)
+    -Math.max(0,l.distance/duration-180)/250-1.6*l.t/plan.end-(l.t>=end ? 1 : 0)
+    -(marked.some(m=>m.t<l.t+visible&&l.t<m.t+m.d) ? .45 : 0)
+  if(score>upperScore){upperTip=l;upperScore=score}
+ }
+ if(upperTip)upperTip.showBall=true
+ // One extra branch at the apex. Follow the original chamber and closing phrase.
+ const bottomCurve=Array.from({length:49},(_,i)=>{
+  const u=i/48,v=1-u
+  return chamber(549*v*v*v+3*533*v*v*u+3*491*v*u*u+469*u*u*u,
+    690*v*v*v+3*668*v*v*u+3*684*v*u*u+643*u*u*u)
+ })
+ const bottomTip={...groups[61][0],P:bottomCurve,showBall:true,t:end,
+  d:Math.min(3.15*unit,(plan.end-end)*.8),color:colors.at(-1),distance:96}
+ paths.push(bottomTip)
  paths.sort((a,b)=>a.layer-b.layer)
 const border=new Path2D('M565 733 C505 724 454 684 395 657 C352 633 293 615 258 571 C215 518 185 456 187 389 Q190 340 219 309 L302 300 L370 281 L418 320 L552 362 Q586 395 605 438 C629 492 645 566 638 640 C633 696 610 747 565 733Z')
 let phase=-1,squeeze=0,base=0,weight=1
