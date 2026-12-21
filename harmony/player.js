@@ -87,7 +87,7 @@ function resonanceArt(svg,plan,events){
  const gold='#ae7931',ink='#13395b'
  svg.replaceChildren()
  svg.setAttribute('viewBox','0 0 420 420')
- svg.setAttribute('aria-label','Sound Pattern, a pattern of standing waves traced by the music')
+ svg.setAttribute('aria-label','Resonance, a pattern of standing waves traced by the music')
  const defs=make('defs')
  const sum=events.reduce((n,e,i)=>n+(i+1)*((e.source??e.k)+e.v*7+1),0)
  const m=5+sum%5,phase=(plateSeed%5)*Math.PI/5
@@ -4764,7 +4764,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
   counts.classList.add('moreMusic')
   if(!callaView()&&!frostView())portrait.append(counts)
  }else if($('pattern').value==='resonance'){
-  petalSection.querySelector('h3').textContent='Sound Pattern'
+  petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
  }
  const details=foldSection(range.querySelector('.mantraWords')?'My notes, symbols & mantra':'My notes & their meanings','signatureNotes')
@@ -5778,7 +5778,7 @@ $('originStory').before($('quickComposer'))
  const controls=document.querySelector('.invitation')
  controls.append($('echoBar'))
  nav.append($('controlsLine'))
- $('mixSettings').before($('views'),$('harmonyDefinition'),nav)
+ $('mixSettings').before($('views'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
  const after=()=>$('stage').classList.contains('finale')&&!incoming
