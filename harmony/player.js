@@ -4127,7 +4127,7 @@ function resetPlayer(){beforeGrieg=null;legacyBowl=false;composerMix=false;class
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
-$('pattern').value='music';stop();$('gift').value='';$('entry').reset();showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
+$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='1';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
@@ -5969,7 +5969,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  render()
 })()
 if(!/^#t[12346]-/.test(location.hash)){
- $('composerStyle').value='3'
+ $('composerStyle').value='1'
  composerMix=true
  $('tone').value='17';fitInstrument()
  showSecond(false)
@@ -6295,17 +6295,24 @@ function geometry(P,f=1){
   }
   return anchor
  }).filter(Boolean)
+ // Let the drawing establish itself before the three local glows begin.
+ // Follow four out of five audible beats, softening each rise and fall.
+ let lightBeats
  function lightVessels(t){
-  const beat=plan.heartCycles?.findLast(p=>p.at<=t)
+  const lightStart=plan.end*.4
+  if(t<lightStart||!plan.heartCycles?.length)return
+  lightBeats??=plan.heartCycles.filter(p=>p.at>=lightStart).filter((p,i,beats)=>i===beats.length-1||i%5!==2)
+  const beat=lightBeats.findLast(p=>p.at<=t)
   if(!beat)return
+  const fade=smooth((t-lightStart)/Math.min(1.2,plan.end*.05))
   c.save()
   for(const {l,px,py,pos,r,i} of lights){
    const arrival=2*pos/(1+attack+Math.sqrt((1+attack)**2-4*attack*pos))
    const age=t-l.t-arrival*l.d
    if(age<=0)continue
    const delay=i*.045
-   const first=envelope(t-beat.at-delay,.15,.55)
-   const second=envelope(t-beat.second-delay,.14,.64)
+   const first=envelope((t-beat.at-delay)*.8,.15,.55)
+   const second=envelope((t-beat.second-delay)*.8,.14,.64)
    const lift=reducedLight ? .36 : Math.min(1,first*[1,.45,.32][i]+second*[.45,.7,.92][i])
    const [x,y]=contract(px,py),radius=r*(.8+.28*lift)
    const glow=c.createRadialGradient(x,y,0,x,y,radius)
@@ -6314,7 +6321,7 @@ function geometry(P,f=1){
    glow.addColorStop(.34,l.color+'99')
    glow.addColorStop(.64,l.color+'3a')
    glow.addColorStop(1,l.color+'00')
-   c.globalAlpha=smooth(age/.28)*(.11+.38*lift)
+   c.globalAlpha=fade*smooth(age/.28)*(.11+.38*lift)
    c.fillStyle=glow
    c.fillRect(x-radius,y-radius,2*radius,2*radius)
   }
