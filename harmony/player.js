@@ -151,24 +151,35 @@ function resonanceArt(svg,plan,events){
  make('circle',{r:8.4,fill:'#fffff5',stroke:gold,'stroke-width':1,opacity:.9},pen)
  const drop=make('circle',{r:5.8,fill:ink},pen)
  make('circle',{cx:-1.6,cy:-1.9,r:1.85,fill:'white'},pen)
- let previous=null,beats=[]
+ // The outside curves are longer and the last chords cluster together.
+ // Apportion the available time by arc length and pulse on the original audio.
+ let distance=0
+ for(let j=0;j<bands;j++){
+  const line=strings[2*j].line,len=line.getTotalLength()
+  for(const path of strings.slice(2*j,2*j+2))Object.assign(path,{from:distance,len})
+  distance+=len
+ }
+ const start=plan.events?.[0]?.time??plan.lead??plan.opening??0
+ let previous=null,beats=[],finish=plan.end
  plan.paintArt=t=>{
   const marks=plan.motion||plan.performance||plan.cues
   if(previous!==marks){
    previous=marks;beats=[]
    for(const q of marks)if(q.time!==beats.at(-1)?.time)beats.push(q)
+   const last=beats.at(-1)?.time??plan.end
+   finish=last+.68*(plan.end-last)
   }
-  const i=beats.findLastIndex(q=>q.time<=t)
-  const now=beats[i],end=beats[i+1]?.time??plan.end
-  const part=now?clamp((t-now.time)/Math.max(.001,end-now.time)):0
-  const progress=t===Infinity?1:now?(i+part)/beats.length:0
+  const now=beats.findLast(q=>q.time<=t)
+  const elapsed=clamp((t-start)/Math.max(.01,finish-start))
+  // Gentle acceleration throughout, independent of note density.
+  const progress=elapsed*(.82+.18*elapsed),travel=progress*distance
   const energy=Number.isFinite(t)&&t>=0?(plan.strength?.(t)||0):0
   const ev=events[now?.id]||events[0]
   const stop=progress>=1
   heart.setAttribute('fill',jewel(ev));heart.setAttribute('r',5+3*energy)
   gems.setAttribute('opacity',.16+.84*clamp(progress*2))
   for(const strand of strings){
-   const u=clamp((progress*bands-strand.j)*.82+progress*.18)
+   const u=stop?1:clamp((travel-strand.from)/strand.len)
    const begin=strand.sign===1?1:-1
    if(u===strand.last)continue
    strand.last=u
@@ -176,12 +187,11 @@ function resonanceArt(svg,plan,events){
    strand.grains.setAttribute('opacity',.78*clamp((u-.62)/.38))
   }
   // The tracer travels the actual SVG contour with the same score clock.
-  const k=Math.min(bands-1,Math.floor(progress*bands))
-  const strand=strings[2*k]
+  const strand=strings.find(p=>p.sign===1&&p.last<1)||strings.at(-2)
   const pct=strand.last
-  pen.setAttribute('visibility',now&&!stop?'visible':'hidden')
-  if(now&&!stop){
-   const pt=strand.line.getPointAtLength((strand.len??=strand.line.getTotalLength())*pct)
+  pen.setAttribute('visibility',t>=start&&!stop?'visible':'hidden')
+  if(t>=start&&!stop){
+   const pt=strand.line.getPointAtLength(strand.len*pct)
    pen.setAttribute('transform','translate('+pt.x+' '+pt.y+') scale('+(1+.3*energy)+')')
    drop.setAttribute('fill',jewel(ev))
   }
@@ -1432,6 +1442,12 @@ function draw(events,perform=false){
  illuminate=null;$('drawing').style.filter=''
  pigments=$('pattern').value==='music'?pitchColors():['#11776e','#af3451','#4859a1','#bb7019','#853e83'];$('drawing').classList.remove('finished')
  $('stage').dataset.artwork=$('pattern').value
+ const printKey=$('printKey')
+ printKey.hidden=$('pattern').value!=='fingerprint'
+ if(!printKey.hidden){
+  const source=incoming?'Each pair of notes draws part of your fingerprint.':events.every(e=>/^[A-Z]$/.test(e.c))?'Each letter becomes two notes.':events.every(e=>/^\d+$/.test(e.c))?'Each number becomes two notes.':'Each letter or number becomes two notes.'
+  printKey.innerHTML=source+'<br><em>The distance between them shapes the ridges.</em>'
+ }
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
  $('tally').textContent=rose?events.length+' note pairs · '+(frostView()?'Nordic Frost Flower':callaView()?callaCaption():(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
@@ -1810,7 +1826,9 @@ function draw(events,perform=false){
    svg.setAttribute('viewBox',[540-half,210-height,half*2,height*2].join(' '))
   }
  }
- if(perform&&box&&waves){
+ if(perform&&box&&$('pattern').value==='fingerprint'){
+  strokes=[];fingerprintArt(svg,box,events)
+ }else if(perform&&box&&waves){
   strokes=[];anatomicalHeartbeat(svg,box,events)
  }else if(perform&&box?.twoPass){
   if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae8443" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae8443"/></g>')
@@ -3848,7 +3866,7 @@ for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
  startArtwork()
 }
 function startArtwork(){
- // All four view buttons start from the first sound, including the introduction.
+ // All view buttons start from the first sound, including the introduction.
  const keepReading=!$('reading').hidden
  const job=start(false,0,false,false,false),ticket=run
  job.then(()=>{
@@ -3936,7 +3954,8 @@ function forgetTune(){
  if($('send').open)$('send').close()
 }
 function encodeTune(){
- const flags=2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
+ // Flag 1 is the fingerprint. Existing rose flags 8 and 9 are unchanged.
+ const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -3960,7 +3979,7 @@ function readTune(hash){
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[46]-/.test(hash)?'fingerprint':flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!hash.startsWith('#t6-')
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
@@ -4766,6 +4785,9 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
   if(!callaView()&&!frostView())portrait.append(counts)
+ }else if($('pattern').value==='fingerprint'){
+  petalSection.querySelector('h3').textContent='Your musical fingerprint'
+  petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
  }else if($('pattern').value==='resonance'){
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
