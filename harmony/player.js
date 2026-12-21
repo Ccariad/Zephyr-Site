@@ -6146,7 +6146,7 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
  // Keep every existing marker. Restore a first one when the score has
  // none, then add a single extra marker on a different sustained stroke.
  const marked=paths.filter(l=>l.showBall)
- const additions=marked.length?1:2
+ const additions=(marked.length ? 1 : 2)+([0,9,11].includes(style) ? 2 : 0)
  const candidates=paths.filter(l=>l.tip&&!l.showBall&&l.distance>0&&l.t<plan.end)
  for(let count=0;count<additions&&candidates.length;count++){
   let best=-Infinity,chosen
