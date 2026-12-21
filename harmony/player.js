@@ -3740,6 +3740,10 @@ function renderTrack(scale,offset=0){
   const tail=Math.floor(box.coda*rate),pause=Math.ceil(.49*box.stretch*rate)
   for(let j=0;j<pause;j++)mix[tail-j-1]*=clamp((j/pause-.6)*2.5)
  }
+ if(!lab&&box&&$('pattern').value==='waves'){
+  const o=catalog[14]
+  box.heartCycles=cardiac243.render(box,mix,stereo,rate,[o.n,o.m])
+ }
  let max=.75
  for(const x of mix)max=Math.max(max,Math.abs(x))
  if(!lab)melodyPCM=mix.map(x=>x/max)
@@ -3953,12 +3957,12 @@ player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice')
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&box?.twoPass?JSON.stringify([$('pattern').value==='waves',oldArrangement,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
- melodyPCM=lastRender.pcm;latestFile=lastRender.file
+ melodyPCM=lastRender.pcm;latestFile=lastRender.file;box.heartCycles=lastRender.heartCycles
  replay=encodeTune()+'~s'+plateSeed
  track=offset?excerptURL(melodyPCM,offset,gain):URL.createObjectURL(latestFile)
 }else{
  track=renderTrack(gain,offset)
- if(signature)lastRender={signature,pcm:melodyPCM,file:latestFile}
+ if(signature)lastRender={signature,pcm:melodyPCM,file:latestFile,heartCycles:box.heartCycles}
 }
 if(!test&&$('sendThis'))$('sendThis').hidden=!latestFile
 if(!test&&box?.twoPass&&melodyPCM){
