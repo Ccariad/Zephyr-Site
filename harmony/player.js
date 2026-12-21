@@ -5854,7 +5854,14 @@ function anatomicalHeartbeat(svg,plan,letters){
      let P=l.P
      if(parts>1)P=Array.from({length:Math.max(4,Math.ceil(P.length/parts))},(_,v)=>pt(l.P,(j+v/(Math.max(4,Math.ceil(P.length/parts))-1))/parts))
      const index=colors.length<=6?Math.floor(l.hue*colors.length/6):Math.min(colors.length-1,Math.floor((offset+lo+j)*colors.length/ordered.length))
-     paths.push({...l,P,t:at+life*l.start,d:life*l.span,color:colors[index]})
+     const d=life*l.span
+     // Decide once per stroke using its actual duration and travel in drawing units.
+     let distance=0
+     if(l.tip&&d>=2.0){
+      for(let k=1;k<P.length;k++)distance+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1])
+     }
+     const showBall=distance>=140&&distance/d<=165
+     paths.push({...l,P,t:at+life*l.start,d,color:colors[index],showBall})
     }
    }
   }
@@ -5980,20 +5987,19 @@ function render(t){
    const shape=q===1&&!deform?(l.ready??=geometry(l.P)):geometry(l.P,q)
    c.strokeStyle=l.color;c.lineWidth=l.width*(l.layer===3?.76:.9);c.globalAlpha=l.opacity*(l.tip?.97:.75);c.stroke(shape)
   }
-  if(u<1){
+  if(l.showBall&&u<1){
    const [x,y]=contract(...pt(l.P,q))
    const attack=Math.exp(-Math.max(0,t-l.t)*13)
-   tips.push({x,y,color:l.color,main:l.tip,r:l.tip?8.4+3.8*attack:2.5+attack})
+   tips.push({x,y,color:l.color,r:8.4+3.8*attack})
   }
  }
  if(cut)c.restore()
- // Keep simultaneous lead notes visible above the smaller branch tips.
- for(const {x,y,color,main,r} of tips.sort((a,b)=>a.main-b.main)){
+ for(const {x,y,color,r} of tips){
   const g=c.createRadialGradient(x-.38*r,y-.42*r,0,x,y,r)
   g.addColorStop(0,'#fffefa');g.addColorStop(.22,color+'ae');g.addColorStop(.69,color);g.addColorStop(1,color)
-  c.globalAlpha=main?1:.8
+  c.globalAlpha=1
   c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=g;c.fill()
-  c.lineWidth=main?1.65:.68;c.strokeStyle='#fffcf5';c.stroke()
+  c.lineWidth=1.65;c.strokeStyle='#fffcf5';c.stroke()
  }
  c.restore()
 
