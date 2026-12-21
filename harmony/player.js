@@ -2164,7 +2164,7 @@ function orbitTitle(){
  if(!input&&!incoming){title.innerHTML='The Architecture of <em>Harmony</em>';return}
  const word=document.createElement('em')
  word.textContent='Orbit'
- const label=names.join(' & ')
+ const label=input.trim().toUpperCase()==='LOVE'?'LOVE':names.join(' & ')
  if(label)title.replaceChildren(label+'’s ',word)
  else if(input){
   const date=!incoming&&$('dateInput').value
@@ -4727,6 +4727,7 @@ function petalDance(host,events,total,spot=[]){
   for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val)
   el.textContent=text;parent.append(el);return el
  }
+ element('p',host,{class:'classicCount',style:'text-align:center;color:#0e2232;margin:1em auto .3em'},'Classic Rose · '+total+(total===1?' petal':' petals'))
  const svg=element('svg',host,{viewBox:'-187 -187 374 374','aria-hidden':'true'})
  const defs=element('defs',svg,{})
  defs.innerHTML=events.map(e=>petalGlass(e).replace('id="glass','id="miniGlass')).join('')
@@ -5260,8 +5261,9 @@ function reading(events){
    const number=document.createElement('span')
    number.className='numberHit';number.textContent=heard(e)[0]
    b.append(number)
+   const playHint=b.getAttribute('aria-label');b.removeAttribute('aria-label')
    b.setAttribute('data-number',heard(e)[0])
-   b.setAttribute('aria-description','Frequency '+heard(e)[0]+' Hz')
+   b.setAttribute('aria-description',playHint+' · Frequency '+heard(e)[0]+' Hz')
   }
   b.style.color=letterInk(e);b.style.borderColor=inkFor(e)
   b.onclick=()=>{
