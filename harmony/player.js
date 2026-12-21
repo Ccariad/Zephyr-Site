@@ -5735,7 +5735,8 @@ window.addEventListener('pagehide',()=>resetPlayer())
  render()
 })()
 if(!/^#t[12346]-/.test(location.hash)){
- $('composerStyle').value='1'
+ $('composerStyle').value='3'
+ composerMix=true
  $('tone').value='17';fitInstrument()
  showSecond(false)
  $('instrumentPanel').hidden=false
@@ -5777,7 +5778,7 @@ $('originStory').before($('quickComposer'))
  const controls=document.querySelector('.invitation')
  controls.append($('echoBar'))
  nav.append($('controlsLine'))
- $('mixSettings').before($('views'),nav)
+ $('mixSettings').before($('views'),$('harmonyDefinition'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
  const after=()=>$('stage').classList.contains('finale')&&!incoming
