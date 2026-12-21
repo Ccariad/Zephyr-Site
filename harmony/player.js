@@ -4097,6 +4097,7 @@ $('instrumentPlay').onclick=()=>playChoice(false)
 $('composerPlay').onclick=()=>playChoice(true)
 $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  const instrument=ev.target===$('instrumentStyle')
+ if(!instrument)$('composerStyle').querySelector('option[value="10"]')?.remove()
  const study=$('hearStudy').textContent!=='Listen'
  const restart=(playing||pendingStart)&&!paused&&!lab&&!study
  sample?.stop()
@@ -4118,6 +4119,7 @@ new MutationObserver(choiceButtons).observe($('hearStudy'),{childList:true})
 $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+ $('composerStyle').querySelector('option[value="10"]')?.remove()
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
@@ -4162,6 +4164,13 @@ function readTune(hash){
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
+  // Keep old shared Vivaldi performances playable without offering it for new tunes.
+  if((packedFlags>>4)===10){
+   const retired=new Option('Vivaldi','10')
+   retired.hidden=true
+   retired.disabled=true
+   $('composerStyle').add(retired,0)
+  }
   $('composerStyle').value=String(packedFlags>>4)
   legacyBowl=instrument===13
   composerMix=![0,3,2,13,23,24,29,30,31].includes(instrument)
