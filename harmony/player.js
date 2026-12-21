@@ -6046,12 +6046,12 @@ function anatomicalHeartbeat(svg,plan,letters){
  const C=document.createElement('canvas')
  C.width=C.height=1440;C.style.cssText='display:block;width:800px;height:800px'
  surface.append(C);svg.replaceChildren(surface);svg.setAttribute('viewBox','0 0 800 800')
- svg.setAttribute('aria-label','An anatomical heart drawn note by note with flowing curves in the colours of the letters')
+ svg.setAttribute('aria-label','An anatomical heart drawn note by note')
  const c=C.getContext('2d')
  const colors=letters.map(drawingInk),pearlInk=drawingInk({digit:0})
  const style=+$('composerStyle').value
  const voice=+choiceId()
- // A score shapes the branching pattern and the outer curves. Einaudi
+ // A score shapes the branching pattern. Einaudi
  // retains the original study. Instrument overrides refine line and attack.
  const scoreStyle=[
   // torso width, apex shift, vessel bend, emphasis, three [radius, depth, angle] triples
@@ -6321,79 +6321,7 @@ function geometry(P,f=1){
   c.restore()
  }
 const edge=groups[0][0].P.concat([[219,309],[302,300],[370,281],[418,320],[552,362]].map(p=>chamber(...p)),groups[2][0].P.slice().reverse())
-// Open sweeps grow from real points on the heart. The first control
-// point follows the attachment, the outer bend follows the phrase.
 const restEdge=lean||bow?geometry(edge):border
-const sweeps=[
- [0,0,0, [475,816,310,726,208,631, 87,518,57,574,99,628]],
- [6,0,1, [172,63,65,158,99,298, 119,379,80,432,39,411]],
- [8,0,1, [742,143,792,290,728,382, 681,450,700,555,748,544]],
- [3,6,0, [651,8,764,85,753,193, 748,248,703,255,677,216]],
- [13,0,1,[63,173,6,306,70,442, 102,510,163,522,167,589]],
- [2,0,0, [690,770,768,623,737,524, 715,450,654,426,689,374]],
- [11,0,1,[162,715,229,774,331,750, 401,734,445,758,474,794]],
- [6,2,.5,[161,3,48,80,44,171, 42,230,57,262,80,268]]
-]
-const cues=plan.performance||plan.cues||[]
-const flows=letters.map((letter,i)=>{
- const cue=cues.find(q=>q.id===letter.id&&!q.answer)
- return {at:cue?.time??letter.time,letter,i}
-}).sort((a,b)=>a.at-b.at||a.i-b.i)
-for(const [i,f] of flows.entries()){
- const [id,k,pos,coords]=sweeps[i%sweeps.length]
- f.root=pt(groups[id][k].P,pos)
- f.until=flows.find(q=>q.at>f.at+.0001)?.at??end
- f.hue=inkFor(f.letter)
- f.pearl=digitOf(f.letter)===0
- const [,depth,angle]=axes[i%3]
- const [low,high]=heard(f.letter)
- const bend=12*Math.sin(angle+incline)+14*Math.tanh(Math.log2(high/low))
- f.wave=coords.map((v,j)=>v+(j%2?1:-1)*Math.sin((j>>1)*1.14+i)*bend)
- f.swing=4+depth/68
-}
-function heavens(t){
- const beat=plan.heartCycles?.findLast(p=>p.at<=t)
- const pulse=beat&&!reducedLight?envelope(t-beat.at,.18,.65)+.6*envelope(t-beat.second,.16,.49):0
- c.save()
- for(const [i,f] of flows.entries()){
-  if(t<=f.at)break
-  // Fade the older stroke only when its place is needed again.
-  const next=flows[i+sweeps.length]
-  const fade=next?1-smooth((t-next.at)/.42):1
-  if(!fade)continue
-  const active=clamp((t-f.at)/Math.max(.01,f.until-f.at))
-  const progress=1-(1-active)**1.6
-  const [x,y]=contract(...f.root)
-  const p=[26+.91*x,65+.91*y,...f.wave]
-  const breath=reducedLight?0:f.swing*(.55*Math.sin(1.65*Math.min(t,plan.end)+i)+pulse)
-  p[4]+=breath;p[6]+=breath;p[8]+=breath
-  p[5]-=.55*breath;p[7]-=.55*breath;p[9]-=.55*breath
-  // Two joined cubic curves, with continuous tangent at the turn.
-  p[8]=2*p[6]-p[4];p[9]=2*p[7]-p[5]
-  const outer=[],inner=[]
-  const steps=Math.ceil(84*progress)
-  for(let j=0;j<=steps;j++){
-   const v=2*Math.min(progress,j/84),k=v<1?0:6,u=k?v-1:v,b=1-u
-   const coord=a=>b*b*b*p[a]+3*b*b*u*p[a+2]+3*b*u*u*p[a+4]+u*u*u*p[a+6]
-   const slope=a=>b*b*(p[a+2]-p[a])+2*b*u*(p[a+4]-p[a+2])+u*u*(p[a+6]-p[a+4])
-   const dx=slope(k),dy=slope(k+1),px=coord(k),py=coord(k+1)
-   const w=(.36+1.09*Math.sin(.31+v*1.53)**2)*(1-.38*v)*Math.min(1,steps-j)*nib
-   const h=w/Math.max(.001,Math.hypot(dx,dy))
-   outer.push([px-dy*h,py+dx*h]);inner.push([px+dy*h,py-dx*h])
-  }
-  c.globalAlpha=fade*(.74+.23*(1-active))
-  c.fillStyle=f.hue;c.beginPath()
-  for(const point of outer)c.lineTo(...point)
-  for(let j=steps;j>=0;j--)c.lineTo(...inner[j])
-  c.closePath();c.fill()
-  if(f.pearl){
-   c.beginPath()
-   for(let j=0;j<steps*.72;j++)c.lineTo((outer[j][0]+inner[j][0])/2,(outer[j][1]+inner[j][1])/2)
-   c.strokeStyle=sheen;c.lineWidth=.82;c.stroke()
-  }
- }
- c.restore()
-}
 function render(t){
  const j=beats.findLastIndex(b=>b<=t)
  phase=j<0?-1:t-beats[j]
@@ -6408,7 +6336,7 @@ function render(t){
  phase/=unit
  c.setTransform(1.8,0,0,1.8,0,0);c.lineJoin='round';c.lineCap='round'
  c.globalAlpha=1;c.clearRect(0,0,800,900)
- heavens(t);c.save();c.translate(26,65);c.scale(.91,.91)
+ c.save();c.translate(26,65);c.scale(.91,.91)
  lightVessels(t)
  const tips=[]
  const deform=phase>0&&phase<2.25
