@@ -751,6 +751,8 @@ document.querySelectorAll('.chords button').forEach(button=>button.addEventListe
     document.querySelector('.sounding')?.classList.remove('sounding');
     button.classList.add('sounding');
     bus=context.createGain();
+    const isLove=button.dataset.ratio==='256/243';
+    bus.gain.value=isLove?1.5:1;
     bus.connect(context.destination);
     const [a,b]=button.dataset.ratio.split('/').map(Number);
     const base=243, upper=base*a/b, now=context.currentTime+.03;
@@ -760,7 +762,11 @@ document.querySelectorAll('.chords button').forEach(button=>button.addEventListe
       osc.frequency.value=hz;
       env.gain.setValueAtTime(0,start);
       env.gain.linearRampToValueAtTime(.11,start+.035);
-      env.gain.exponentialRampToValueAtTime(.038,start+length*.8);
+      if(isLove){
+        env.gain.setValueAtTime(.11,start+length-.08);
+      }else{
+        env.gain.exponentialRampToValueAtTime(.038,start+length*.8);
+      }
       env.gain.exponentialRampToValueAtTime(.0001,start+length);
       osc.connect(env).connect(bus);
       osc.start(start);
