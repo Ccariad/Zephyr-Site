@@ -6128,11 +6128,11 @@ function anatomicalHeartbeat(svg,plan,letters){
      const d=life*l.span
      // Decide once per stroke using its actual duration and travel in drawing units.
      let distance=0
-     if(l.tip&&d>=2.0){
+     if(l.tip){
       for(let k=1;k<P.length;k++)distance+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1])
      }
-     const showBall=distance>=140&&distance/d<=165
-     paths.push({...l,P,t:at+life*l.start,d,color:colors[pigment],showBall})
+     const showBall=d>=2.0&&distance>=140&&distance/d<=165
+     paths.push({...l,P,t:at+life*l.start,d,color:colors[pigment],distance,showBall})
     }
    }
   }
@@ -6143,6 +6143,27 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
 
  assign(0,78,0,notes.length)
  assign(78,8,Math.max(0,ordered.length-Math.max(1,cadence.length)),Math.max(1,cadence.length))
+ // Keep every existing marker. Restore a first one when the score has
+ // none, then add a single extra marker on a different sustained stroke.
+ const marked=paths.filter(l=>l.showBall)
+ const additions=marked.length?1:2
+ const candidates=paths.filter(l=>l.tip&&!l.showBall&&l.distance>0&&l.t<plan.end)
+ for(let count=0;count<additions&&candidates.length;count++){
+  let best=-Infinity,chosen
+  for(const l of candidates){
+   if(l.showBall)continue
+   const duration=Math.min(l.d,plan.end-l.t)/unit
+   const travel=l.distance/duration
+   const overlap=marked.some(m=>m.t<l.t+l.d&&l.t<m.t+m.d)
+   // Favour relatively slow, visible lines even in a shorter arrangement.
+   const score=1.35*Math.min(duration,1.8)+Math.min(l.distance/140,1)-Math.max(0,90-l.distance)/24
+      -Math.max(0,travel-165)/150-(overlap ? 1.2 : 0)-1.2*Math.min(1,l.t/(12*unit))
+   if(score>best){best=score;chosen=l}
+  }
+  if(!chosen)break
+  chosen.showBall=true
+  marked.push(chosen)
+ }
  paths.sort((a,b)=>a.layer-b.layer)
 const border=new Path2D('M565 733 C505 724 454 684 395 657 C352 633 293 615 258 571 C215 518 185 456 187 389 Q190 340 219 309 L302 300 L370 281 L418 320 L552 362 Q586 395 605 438 C629 492 645 566 638 640 C633 696 610 747 565 733Z')
 let phase=-1,squeeze=0,base=0,weight=1
