@@ -3,6 +3,7 @@ let composerMix=false, beforeGrieg=null
 function choiceId(){return legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
 let classicRose=false
 let oldArrangement=false
+let oldBeethoven=false
 
 
 let sharedName='',melodyPCM=null,incoming=null,latestFile=null,replay="",previewURL="",score=[],player,track,frame,playing=false,paused=false,epoch,run=0,seq=[],step,finish,lab=false
@@ -3222,6 +3223,7 @@ function takeOne(p,s){
 
 function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
+ if(s===0&&!oldBeethoven)return beethoven243.performance(keys,cues,idea,stretch,idea.times.map(t=>seq.filter(e=>e.t===t)))
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
   [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
  const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3],[6,3,5,8,10,5],[7,3,2,5,9,4],[9,4,3,9,10,6],[5,1,0,4,6,3],
@@ -3611,6 +3613,7 @@ function tangoReeds(f,rate){
  return v
 }
 function renderComposer(out,rate,plan){
+ if(plan.beethoven16&&beethoven243.piano())return beethoven243.render(out,rate,plan)
  if(plan.useMaster)return vivaldi243.render(out)
  const style=+$('composerStyle').value
  const choice=+choiceId()
@@ -4149,7 +4152,7 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo)setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'?.63:.90))
+if(!manualTempo)setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4161,6 +4164,7 @@ score.forEach(e=>{
 let solo=$('solo').selectedIndex
 seq=score.filter(e=>!solo||e.v===solo-1)
 if(!oldArrangement&&choiceId()==='17'&&$("composerStyle").value==='10'){await vivaldi243.prepare();if(token!==run)return}
+if(!oldArrangement&&!oldBeethoven&&$('composerStyle').value==='0'){await beethoven243.prepare(seq);if(token!==run)return}
 if(!harmony()&&Number($('tone').value)===6)box=planBox()
 if(harmony()||Number($('tone').value)>=7)box=nameEcho()
 seq.forEach((e,i)=>e.id=i);if(harmony())(box.performance||box.cues).forEach(e=>e.id=seq.findIndex(x=>x.v===e.v&&x.t===e.t));draw(seq,true)
@@ -4189,10 +4193,10 @@ if(oldOpening!=null&&box?.twoPass){
  requestedSeek=seek
 }
 const offset=fromName&&box?.twoPass?box.opening:0
-player.roundsLeft=remaining??(!test&&!readOnly&&seek===0&&!offset?2:1)
+player.roundsLeft=remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1)
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
-const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
+const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file;box.heartCycles=lastRender.heartCycles
  replay=encodeTune()+'~s'+plateSeed
@@ -4343,8 +4347,8 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  sample?.stop()
  if(player||pendingStart)stop()
  if(instrument){composerMix=false;beforeGrieg=null}
- else if($('composerStyle').value==='7'){
-  beforeGrieg=composerMix
+ else if($('composerStyle').value==='7'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
+  if(beforeGrieg===null)beforeGrieg=composerMix
   composerMix=true
  }else if(beforeGrieg!==null){
   composerMix=beforeGrieg
@@ -4360,9 +4364,9 @@ $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
- beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+ beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='1';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
@@ -4379,15 +4383,15 @@ function encodeTune(){
  const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?(oldArrangement?'#t4-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
- if(!/^#t[12346]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
+ if(!/^#t[123467]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
  const bytes=Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  const [instrument,packedFlags,...data]=bytes
  const flags=packedFlags%16,voice=[0,2,3,5,11,14,15,20,23,24,25,13,27,28][packedFlags>>4]
- if(voice==null&&!hash.startsWith('#t6-'))throw Error()
- const stride=/^#t[346]-/.test(hash)?4:3
+ if(voice==null&&!/^#t[67]-/.test(hash))throw Error()
+ const stride=/^#t[3467]-/.test(hash)?4:3
  if((instrument>27&&(instrument<29||instrument>46||instrument===43))||(instrument>=17&&stride!==4)||(instrument>=8&&hash.startsWith('#t1-'))||flags>12||data.length%stride||!data.length)throw Error()
  const events=[],last=[-1,-1]
  for(let j=0;j<data.length;j+=stride){
@@ -4395,13 +4399,14 @@ function readTune(hash){
   if(k>4||t>544||t<=last[v]||t<Math.max(...last))throw Error()
   last[v]=t
   const packed=data[j+3],source=stride===4?packed%32:undefined
-  if(stride===4&&packed>=32&&(!/^#t[46]-/.test(hash)||packed>41))throw Error()
+  if(stride===4&&packed>=32&&(!/^#t[467]-/.test(hash)||packed>41))throw Error()
   const digit=stride===4&&packed>=32?source:undefined
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[46]-/.test(hash)?'fingerprint':flags===2&&/^#t[46]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
- oldArrangement=!hash.startsWith('#t6-')
+ legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ oldArrangement=!/^#t[67]-/.test(hash)
+ oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
@@ -6100,7 +6105,7 @@ for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
 mountSky()
 let pigments=['#11776e','#af3451','#4859a1','#bb7019','#853e83']
 resetPlayer()
-if(/^#t[12346]-/.test(location.hash)){
+if(/^#t[123467]-/.test(location.hash)){
  try{
   const [code,second='',third='',fourth='']=location.hash.split('~')
   const seeded=/^s[0-9]{1,3}$/.test(second),hasTempo=seeded&&/^p[0-9]{2,5}$/.test(third),tag=hasTempo?fourth:seeded?third:second
@@ -6206,7 +6211,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  $('mirrorTune').onclick=()=>play($('mirrorTune'),[243,256,256,243])
  render()
 })()
-if(!/^#t[12346]-/.test(location.hash)){
+if(!/^#t[123467]-/.test(location.hash)){
  $('composerStyle').value='1'
  composerMix=true
  $('tone').value='17';fitInstrument()
