@@ -3517,7 +3517,13 @@ function perform243(out,rate,voice,plan){
   '256,192':[[64,96]],'192,288':[[96,144]],'288,384':[[96,144]],'224,168':[[84,112]],
   '320,240':[[80,120]],'243,256':[[81,121.5]],'192,182.25':[[96,144]]
  }
- const count=Math.round((coda-opening)/B-.78)
+ // Keep the original four-note phrases and their dynamics around the name.
+ for(const [i,{time,n,m,pulse}] of (plan.passage||[]).entries()){
+  if(i%2===0)key(time,n/2,4*pulse+.2,.28,1160)
+  key(time,n,2*pulse+.37,.81,2280)
+  key(time+pulse,m,1.7*pulse+.31,.73,2460)
+ }
+ const count=plan.passage?4:Math.round((coda-opening)/B-.78)
  const dynamics=count<=6?[[.91,.76,.85,.73,.84,.71],[.78,.96,.88,1.01,.79,.89]]:
   [[.91,.76,.85,.73,.84,.71,.83,.76,.81,.69],[.78,.96,.88,.94,.88,1.01,.79,.89,.80,.91]]
  const supported=new Set()
@@ -3575,20 +3581,22 @@ function perform243(out,rate,voice,plan){
  for(let i=0;i<n;i++)out[i]*=gain
 }
 // Movement 243 is independent of the name score. Use the clip's own clock.
-function studyFlower(times){
+function studyFlower(times,pitches){
  const stage=$('stage')
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.id='movementRose';svg.setAttribute('viewBox','-210 -210 420 420')
  svg.setAttribute('aria-label','Movement 243 · Classic Rose')
- const pitches=[243,256,288,256,243,256,256,288,256,243,288,256,243]
- const colors={243:'#b82e66',256:'#057cc9',288:'#009c90'}
+ let stride=5
+ while(gcd(stride,times.length)!==1)stride++
+ const widthScale=Math.min(1,Math.sqrt(17/times.length))
+ const colors={96:'#976da0',192:'#ad731e',216:'#148578',243:'#b82e66',256:'#057cc9',288:'#009c90'}
  let html='<defs>'
  for(const [f,c] of Object.entries(colors))html+='<radialGradient gradientUnits="userSpaceOnUse" id="study'+f+'" cx="0" cy="81" r="170"><stop offset=".45" stop-color="'+c+'"/><stop offset=".61" stop-color="#fff9dc"/><stop offset=".89" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeNote(c,.52)+'"/></radialGradient>'
  html+='</defs><text y="10" text-anchor="middle" fill="#113753" font-family="Baskerville,Georgia,serif" font-size="32">243</text>'
  for(let i=0;i<times.length;i++){
   for(const band of [0,1]){
-   const angle=360*(i*5+band*.5)/13
-   const f=pitches[i],len=band?54:84,w=band?32:44
+   const angle=360*(i*stride+band*.5)/times.length
+   const f=pitches[i],len=band?54:84,w=(band?32:44)*widthScale
    html+='<path transform="rotate('+angle+') translate(0 -81)" d="M0 0 C'+(-.24*w)+' '+(-.32*len)+' '+(-.99*w)+' '+(-.45*len)+' 0 '+(-len)+' C'+(.99*w)+' '+(-.45*len)+' '+(.24*w)+' '+(-.32*len)+' 0 0Z" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" stroke="'+colors[f]+'" stroke-width="1.2" fill="url(#study'+f+')" fill-opacity="0"/>'
   }
  }
@@ -3608,14 +3616,21 @@ function studyFlower(times){
   })
  },remove(){svg.remove();stage.classList.remove('studyPlaying')}}
 }
-function movementURL([x,targets,m],voice){
+function movementURL([x,targets,m],voice,study={pairs:[]}){
  if(x===243){
-  const beat=60/72,lead=.04,opening=lead+2*beat,coda=opening+4.78*beat,resolution=coda+4.78*beat
+  const beat=60/72,lead=.04,opening=lead+2*beat
+  const pulse=beat/(study.pairs.length>16?4:2)
+  const insert=opening+4.78*beat,coda=insert+study.pairs.length*2*pulse,resolution=coda+4.78*beat
+  const passage=study.pairs.map(({n,m},i)=>({time:insert+2*i*pulse,n,m,pulse}))
   const notes=[288,256,243,256,256,288,256,243]
   const keys=notes.map(f=>({f}))
   const performance=notes.map((f,i)=>({time:(i<4?opening:coda)+(i%4)*beat,v:0,keyIndex:i,answer:!!(i%2)}))
   const mix=new Float32Array(Math.ceil(24000*(resolution+2.28*beat+3.1)))
-  perform243(mix,24000,voice,{lead,opening,beat,coda,resolution,keys,performance,stretch:1})
+  study.times=[lead,lead+beat,...performance.slice(0,4).map(e=>e.time),
+   ...passage.flatMap(e=>[e.time,e.time+pulse]),...performance.slice(4).map(e=>e.time),
+   resolution,resolution+beat,resolution+2.28*beat]
+  study.pitches=[243,256,...notes.slice(0,4),...passage.flatMap(e=>[e.n,e.m]),...notes.slice(4),288,256,243]
+  perform243(mix,24000,voice,{lead,opening,beat,coda,resolution,keys,performance,stretch:1,passage})
   return pcmURL(mix,24000,1,false)
  }
  const beat=60/72,bass=60/47,lead=2*bass+.04,rate=24000

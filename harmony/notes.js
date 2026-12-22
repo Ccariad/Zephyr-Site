@@ -44,6 +44,12 @@ $('hearStudy').onclick=async()=>{
  const btn=$('hearStudy'),piece=studies[$('tone').value]
  if(!piece)return
  if(btn.textContent!=='Listen'){sample?.stop();return}
+ const study={pairs:[]}
+ if(piece[0]===243&&entryText()){
+  try{
+   study.pairs=readMovementEntries().map(e=>catalog[e.source])
+  }catch(err){$('error').textContent=err.message;return}
+ }
  if(player&&(playing||pendingStart)&&!paused)pauseNow()
  sample?.stop()
  let anim,url
@@ -52,8 +58,6 @@ $('hearStudy').onclick=async()=>{
  $('caption').textContent=''
  document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'))
  const voice=+$('voice').value
- const B=60/72,begin=.04
- const shortRose={roseTimes:[0,1,2,3,4,5,6.78,7.78,8.78,9.78,11.56,12.56,13.84].map(x=>begin+x*B)}
  let flower
  function followStudy(){
   if(sample!==handle)return
@@ -75,10 +79,10 @@ $('hearStudy').onclick=async()=>{
   if(loading){btn.textContent='Loading…';await loading}
   if(sample!==handle)return
   btn.textContent='Stop'
-  clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
+  clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice,study)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
   handle.setSpeed(+$('tempo').value);await clip.play()
   if(sample!==handle)return
-  flower=studyFlower(shortRose.roseTimes);followStudy()
+  flower=studyFlower(study.times,study.pitches);followStudy()
  }catch{if(sample===handle){handle.stop();$('error').textContent='Tap Listen again to play the movement.'}}
 }
 function fitInstrument(){
@@ -142,7 +146,8 @@ out.push({v,c,k,t,source,accent:j%n===(dt?dt.sum%n:0),dur:4});j++
 if(out.length>64)throw Error('Try a shorter melody of up to 64 letters or digits.')
 return out
 }
-function compose(){tune()
+function compose(){tune();return readMovementEntries(true)}
+function readMovementEntries(updateSolo=false){
  const parts=entryText().split(/[+&]/).map(x=>x.trim()).filter(Boolean).map(splitDate)
  if(!parts.length)throw Error('Enter a name, date or number sequence.')
  let voices=[],spare=[]
@@ -154,8 +159,10 @@ function compose(){tune()
  if(voices.length>2&&voices[2].text===''&&voices.length===3)spare.push(voices.pop().date)
  if(voices.length>2)throw Error('A duet has two voices. Enter one name in each field.')
  let a=part(voices[0].text,voices[0].date,0),b=voices[1]?part(voices[1].text,voices[1].date,1):[],dt=spare[0]
- $('solo').hidden=!b.length
- if(!b.length)$('solo').selectedIndex=0
+ if(updateSolo){
+  $('solo').hidden=!b.length
+  if(!b.length)$('solo').selectedIndex=0
+ }
 if(dt){let t=16*(1+Math.floor(Math.max(a.at(-1).t,b.at(-1).t)/16))+dt.m-1
 ;[a,b].forEach((p,v)=>p.push({v,c:'✧',source:dt.d%catalog.length,k:harmony()?catalog[dt.d%catalog.length].k:dt.d%5,t,dur:dt.year?1+dt.sum%4:4,accent:true}))}
 return [...a,...b].sort((a,b)=>a.t-b.t)
