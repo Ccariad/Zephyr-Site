@@ -4934,36 +4934,60 @@ function compareStar(events,hz,label){
  show()
  menu.onchange=()=>{if(active>=0)sample?.stop();show()}
  function playSky(mode){
-   if(active===mode){sample?.stop();return}
-   stop();status.textContent=''
-   if(!+$('level').value){status.textContent='Raise the volume to listen.';return}
-   if(!melodyPCM){status.textContent='Play your melody again first.';return}
-   try{
-    context??=new (window.AudioContext||window.webkitAudioContext)()
-    const ready=context.resume(),n=melodyPCM.length
-    const audio=context.createBuffer(1,n,24000),out=audio.getChannelData(0)
-    if(mode===0)out.set(melodyPCM)
-    else if(mode===3){
-     const [a,b]=picks.map(star=>starMusic(star,n))
-     for(let k=0;k<n;k++)out[k]=.44*(a[k]+b[k])
-    }else{
-     if(!sky)sky=starMusic(body,n)
-     for(let k=0;k<n;k++)out[k]=mode===1?.58*sky[k]:.73*melodyPCM[k]+.26*sky[k]
+  if(active===mode){sample?.stop();return}
+  if(player||playing||pendingStart)stop()
+  else sample?.stop()
+  status.textContent=''
+  if(!+$('level').value){status.textContent='Raise the volume to listen.';return}
+  if((mode===0||mode===2)&&!melodyPCM?.length){
+   status.textContent='Play your melody again first.';return
+  }
+  // Six seconds from the same 24 kHz score used by the main player.
+  // Use a tap-started media element so a suspended Web Audio graph cannot mute it.
+  const rate=24000,n=6*rate,out=new Float32Array(n)
+  let url,audio,handle,ended=false
+  function finish(error=false){
+   if(ended)return
+   ended=true
+   if(audio){
+    audio.onended=audio.onerror=null
+    audio.pause();audio.removeAttribute('src');audio.load()
+   }
+   if(url)URL.revokeObjectURL(url)
+   if(handle&&sample!==handle)return
+   sample=null;mark(-1)
+   status.textContent=error?'Sound could not start. Tap again to retry.':''
+  }
+  try{
+   if(mode===3){
+    const [a,b]=picks.map(star=>starMusic(star,n))
+    for(let k=0;k<n;k++)out[k]=.5*(a[k]+b[k])
+   }else{
+    if(mode!==0&&!sky)sky=starMusic(body,n)
+    for(let k=0;k<n;k++){
+     const melody=mode===1?0:melodyPCM[k%melodyPCM.length]
+     out[k]=mode===0?melody:mode===1?sky[k]:.73*melody+.26*sky[k]
     }
-   const src=context.createBufferSource(),gain=context.createGain()
-    src.buffer=audio;src.connect(gain);gain.connect(context.destination)
-    const update=()=>gain.gain.setTargetAtTime(.72*+$('level').value/100,context.currentTime,.02)
-    gain.gain.value=.72*+$('level').value/100
-    const handle={update,stop(){
-     if(sample!==handle)return
-     gain.gain.setTargetAtTime(0,context.currentTime,.009);src.stop(context.currentTime+.05)
-     sample=null;mark(-1);status.textContent=''
-    }}
-    src.onended=()=>{src.disconnect();gain.disconnect();if(sample===handle){sample=null;mark(-1);status.textContent=''}}
-    src.start();sample=handle;mark(mode)
-    ready.catch(()=>{if(sample===handle){handle.stop();status.textContent='Tap again to start the sound.'}})
-   }catch{mark(-1);status.textContent='Tap Play above to reload the melody.'}
-  } 
+   }
+   let peak=0
+   for(let k=0;k<n;k++){
+    out[k]*=Math.min(1,k/192,(n-1-k)/3600)
+    peak=Math.max(peak,Math.abs(out[k]))
+   }
+   if(!Number.isFinite(peak)||peak<.00001){status.textContent='No audio available. Play your name again.';return}
+   url=pcmURL(out,rate,1.18/peak,false)
+   audio=new Audio(url)
+   handle={stop:()=>finish(),update(){
+    const level=+$('level').value/100
+    audio.muted=!level
+    try{audio.volume=level}catch{}
+   }}
+   sample=handle;handle.update();mark(mode)
+   audio.onended=()=>finish()
+   audio.onerror=()=>finish(true)
+   audio.play().catch(()=>finish(true))
+  }catch{finish(true)}
+ }
 }
 function constellationHeading(label){
  if(label.trim().toUpperCase()==='LOVE')return 'LOVE'
