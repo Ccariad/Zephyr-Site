@@ -6195,7 +6195,7 @@ function anatomicalHeartbeat(svg,plan,letters){
       for(let k=1;k<P.length;k++)distance+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1])
      }
      const showBall=d>=2.0&&distance>=140&&distance/d<=165
-     paths.push({...l,P,t:at+life*l.start,d,color:colors[pigment],distance,showBall})
+     paths.push({...l,gesture:first+i,P,t:at+life*l.start,d,color:colors[pigment],distance,showBall})
     }
    }
   }
@@ -6273,6 +6273,43 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
   }
   if(leftTip)leftTip.showBall=true
  }
+ // Beethoven: favor long strokes in the least occupied parts of the score.
+ if(style===0){
+  const active=paths.filter(l=>l.showBall)
+  for(let i=0;i<Math.min(14,Math.max(6,Math.ceil(end/1.8)));i++){
+   let pick, best=-Infinity
+   for(const l of candidates){
+    if(l.showBall||l.distance<42||l.d<.44*unit)continue
+    const overlap=active.filter(m=>m.t<l.t+l.d&&l.t<m.t+m.d)
+    if(overlap.length>=4)continue
+    const busy=overlap.reduce((v,m)=>v+Math.min(m.t+m.d,l.t+l.d)-Math.max(m.t,l.t),0)/l.d
+    const score=Math.min(l.d/unit,2)+Math.min(l.distance/120,1)-busy*2-.4*overlap.length
+    if(score>best){best=score;pick=l}
+   }
+   if(!pick)break
+   pick.showBall=true
+   active.push(pick)
+  }
+ }
+ // Zimmer: trace short interior branches too. Let dots follow the ink
+ // for long enough to see them without changing when strokes appear.
+ if(style===12){
+  const branches=new Map()
+  for(const l of paths){
+   if(!l.tip||l.layer!==3||l.distance<6)continue
+   const [x,y]=pt(l.P,.5)
+   if(y<445||x<220||x>620)continue
+   if(!branches.has(l.gesture)||branches.get(l.gesture).distance<l.distance)
+    branches.set(l.gesture,l)
+  }
+  const placed=paths.filter(l=>l.showBall)
+  for(const l of [...branches.values()].sort((a,b)=>a.t-b.t)){
+   if(!l.showBall&&placed.filter(m=>m.t<=l.t&&m.t+(m.ballDuration??m.d)>l.t).length>=6)continue
+   if(!l.showBall)placed.push(l)
+   l.showBall=true
+   l.ballDuration=Math.min(plan.end-l.t,Math.max(l.d,1.65*unit))
+  }
+ }
  // Give a third of the moving tips a Pearl centre, with the note colour
  // around the edge. Distribute them through the performance, not by layer.
  const tracers=paths.filter(l=>l.showBall).sort((a,b)=>a.t-b.t)
@@ -6284,7 +6321,7 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
    const order=inks.slice(next).concat(inks.slice(0,next))
    const free=order.filter(c=>!ends.has(c)||ends.get(c)<=l.t)
    l.ballColor=free.find(c=>c!==l.color)??free[0]??order.reduce((a,b)=>ends.get(a)<=ends.get(b)?a:b)
-   ends.set(l.ballColor,Math.max(l.t+l.d,ends.get(l.ballColor)||0))
+   ends.set(l.ballColor,Math.max(l.t+(l.ballDuration??l.d),ends.get(l.ballColor)||0))
    next=(inks.indexOf(l.ballColor)+1)%inks.length
   }
  }else tracers.forEach((l,i)=>{l.pearl=i%3===0})
@@ -6435,10 +6472,11 @@ function render(t){
    c.strokeStyle=l.color;c.lineWidth=l.width*(l.layer===3?.84:.95);c.globalAlpha=l.opacity*(l.tip?1:.86);c.stroke(shape)
    if(l.color===pearlInk&&l.tip){c.strokeStyle=sheen;c.lineWidth=l.width*.48;c.stroke(shape)}
   }
-  if(l.showBall&&u<1){
-   const [x,y]=contract(...pt(l.P,q))
-   const attack=Math.exp(-Math.max(0,t-l.t)*13)
-   tips.push({x,y,color:l.ballColor??l.color,pearl:l.pearl,r:(8.4+3.8*attack)*(l.openingDot?smooth((1-u)*l.d/(.085*unit)):1)})
+  const dotU=l.ballDuration?clamp((t-l.t)/l.ballDuration):u
+  if(l.showBall&&dotU<1){
+   const [x,y]=contract(...pt(l.P,dotU+attack*dotU*(1-dotU)))
+   const onset=Math.exp(-Math.max(0,t-l.t)*13)
+   tips.push({x,y,color:l.ballColor??l.color,pearl:l.pearl,r:(8.4+3.8*onset)*(l.openingDot?smooth((1-u)*l.d/(.085*unit)):1)})
   }
  }
  if(cut)c.restore()
