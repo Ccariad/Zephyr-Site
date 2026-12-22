@@ -11,22 +11,38 @@ function title(line){
  const name=line.map(e=>e.c).join('')
  return Object.hasOwn(studies,name)&&line.length===name.length&&line.every((e,i)=>!e.v&&e.t===4*i&&e.source===name.charCodeAt(i)-65)?name:null
 }
-// The Vivaldi composer button always uses the original 41.78 s performance.
-// Alternate instrument arrangements keep their existing note maps.
-let master,loading
+// Preserve the approved original audio for each matching solo name.
+const recordings={
+ MICHAEL:['vivaldi-michael-78decbf0.mp3','78decbf02ae2f7e6e3ed0b55c4626f4b6e13673846ccf8e8e27c0218c3607b14',41.7778125],
+ PAMELA:['vivaldi-pamela.mp3','5f340ac4db27f94e3d9d11b534559d38ef13eb3b8a2cff718286bfc9a5f10f4c',studies.PAMELA[2]],
+ AMANDA:['vivaldi-amanda.mp3','d8821d5ec710019adfe3dbff4841474c65b08a09687c36574587dd1f4b261cb4',studies.AMANDA[2]],
+ LALO:['vivaldi-lalo.mp3','b0efb1f3443ee59b9fcbb453f7425d4ccd05ec6f0c97b0c6d479d611553e420e',studies.LALO[2]],
+ MARTA:['vivaldi-marta.mp3','ef95872dba901577e77400f3f2b8178670afd79adf6fdd4bf705f99938fc6e11',studies.MARTA[2]]
+}
+const masters=new Map(),pending=new Map()
 async function prepare(){
- if(master)return
- if(!loading)loading=(async()=>{
-   const r=await fetch('/harmony/vivaldi-michael-78decbf0.mp3',{signal:AbortSignal.timeout(20000)})
-   if(!r.ok)throw Error()
+ const name=title(seq)
+ if(!name||masters.has(name))return
+ if(!pending.has(name))pending.set(name,(async()=>{
+  const [path,digest,length]=recordings[name]
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000)
+  try{
+   const r=await fetch('/harmony/'+path+'?v='+digest.slice(0,8),{signal:controller.signal,cache:'no-store'})
+   if(!r.ok)throw Error('Download failed')
    const bytes=await r.arrayBuffer()
    const sum=await crypto.subtle.digest('SHA-256',bytes)
-   if(Array.from(new Uint8Array(sum),x=>x.toString(16).padStart(2,'0')).join('')!=='78decbf02ae2f7e6e3ed0b55c4626f4b6e13673846ccf8e8e27c0218c3607b14')throw Error()
-   const audio=await new OfflineAudioContext(2,1,24000).decodeAudioData(bytes)
-   if(audio.numberOfChannels!==2||Math.abs(audio.duration-41.78)>.1)throw Error()
-   master=audio
- })().finally(()=>{loading=null})
- try{await loading}catch{throw Error('The original Vivaldi recording could not load. Tap Play to retry.')}
+   if(Array.from(new Uint8Array(sum),x=>x.toString(16).padStart(2,'0')).join('')!==digest)throw Error('Recording mismatch')
+   const file=new File([bytes],path,{type:'audio/mpeg'})
+   let audio=null
+   try{
+    const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,24000)
+    const decoded=await ctx.decodeAudioData(bytes.slice(0))
+    if(decoded.numberOfChannels===2&&Math.abs(decoded.duration-length)<.15)audio=decoded
+   }catch{/* Native playback of the verified MP3 is still available. */}
+   masters.set(name,{file,audio,duration:audio?.duration??length})
+  }finally{clearTimeout(timer)}
+ })().finally(()=>pending.delete(name)))
+ try{await pending.get(name)}catch{throw Error('The approved Vivaldi recording could not load. Tap Play to retry.')}
 }
 // Phrase boundaries and accents in the recording drive the drawing only.
 const marks42=[.12,2.32,4.50,6.67,8.88,11.07,13.26,15.46,17.64,19.83,22.02,24.20,26.40,28.59,30.78,32.96,33.78]
@@ -34,6 +50,7 @@ const accents42=[.12,.52,.96,1.34,1.84,2.44,3.17,4.58,5.11,6.05,6.28,6.82,8.97,9
 // Dominant upper voice near each accent, used by pitch-responsive views.
 const motionHz=[431, 432, 216, 384, 365, 324, 216, 288, 288, 324, 365, 384, 431, 432, 216, 384, 365, 324, 365, 384, 365, 365, 288, 288, 288, 288, 431, 432, 384, 365, 220, 218, 216, 433, 432, 487, 245, 325, 324, 384, 292, 243, 431, 432, 215, 384, 365, 365, 324, 325, 365, 384, 218, 431, 432, 432, 432, 324, 256, 216, 256]
 function recordedPlan(groups,placement){
+ const master=masters.get('MICHAEL')
  if(!master)throw Error('Please reload the Vivaldi recording.')
  const n=groups.length,marks=[]
  function at(j){
@@ -44,11 +61,11 @@ function recordedPlan(groups,placement){
    const [x,y]=placement.get(e)
    marks.push([at(2*i),at(2*i+1),x,y,at(2*i+2)])
  }))
- const pcm=master.getChannelData(0)
+ const pcm=master.audio?.getChannelData(0)
  const rows=accents42.map((a,i)=>{
    let sum=0
-   for(let j=Math.round(a*24000),k=j+2400;j<k;j++)sum+=pcm[j]*pcm[j]
-   return [a,0,(accents42[i+1]??39.4)-a,Math.min(1,Math.sqrt(sum/2400)*6),0,0]
+   if(pcm)for(let j=Math.round(a*24000),k=j+2400;j<k;j++)sum+=(pcm[j]||0)**2
+   return [a,0,(accents42[i+1]??39.4)-a,pcm?Math.min(1,Math.sqrt(sum/2400)*6):.45,0,0]
  })
  return [marks,marks42.at(-1),master.duration,rows]
 }
@@ -132,12 +149,15 @@ function composeLines(groups,placement){
  return [marks,coda,t+1.1,events]
 }
 function performance(keys,cues,idea,stretch,groups,placement){
- const useMaster=choiceId()==='17',name=title(seq),ref=useMaster?recordedPlan(groups,placement):name&&studies[name]
+ const name=title(seq),master=choiceId()==='17'&&name?masters.get(name):null
+ const useMaster=!!master,vivaldiMichaelMaster=useMaster&&name==='MICHAEL'
+ const ref=vivaldiMichaelMaster?recordedPlan(groups,placement):name&&studies[name]
  const [marks,resolution,length,rows]=ref||composeLines(groups,placement)
  const factor=Math.min(stretch*.9,90/length)
- const end=length*factor
+ const end=(master?.duration??length)*factor
+ const exactMaster=useMaster&&Math.abs(factor-1)<.0001
  const coda=resolution*factor,events=rows.map(([a,n,d,level,pan,k],i)=>({
-  time:a*factor,f:useMaster?motionHz[i]:degree(n)*pitch,d:d*factor,level,pan,k,bright:k===103?3100:5100
+  time:a*factor,f:vivaldiMichaelMaster?motionHz[i]:degree(n)*pitch,d:d*factor,level,pan,k,bright:k===103?3100:5100
  })).sort((a,b)=>a.time-b.time)
  groups.flat().forEach((e,i)=>{
   const [a,b,x,y,stop=marks[i+1]?.[0]??resolution]=marks[i]
@@ -151,9 +171,11 @@ function performance(keys,cues,idea,stretch,groups,placement){
  })
  cues.sort((a,b)=>a.time-b.time)
  return {idea,keys,cues,anchors:[],chord:[],stretch,opening:0,lead:0,beat:coda/(2*groups.length),frame:'',
- end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:events.findIndex(q=>q.time>=coda),useMaster}
+ end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:events.findIndex(q=>q.time>=coda),useMaster,vivaldiMichaelMaster,exactMaster,masterName:useMaster?name:null}
 }
-function render(out){
+function render(out,plan){
+ const master=masters.get(plan.masterName)?.audio
+ if(!master)throw Error('The recording could not be decoded for this sound setting. Use the original composer playback at normal speed.')
  // Normal speed copies the two channels directly. Manual tempo changes
  // stretch the same recording instead of switching to a generated arrangement.
  const channels=[0,1].map(i=>{
@@ -169,5 +191,12 @@ function render(out){
  for(let i=0;i<out.length;i++)out[i]=(channels[0][i]+channels[1][i])*.5
  return channels
 }
-return {prepare,performance,render}
+function file(plan){return masters.get(plan.masterName)?.file??null}
+function pcm(plan){
+ const audio=masters.get(plan.masterName)?.audio
+ if(!audio)return null
+ const L=audio.getChannelData(0),R=audio.getChannelData(1)
+ return L.map((x,i)=>(x+R[i])*.5)
+}
+return {prepare,performance,render,file,pcm}
 })()

@@ -3614,7 +3614,7 @@ function tangoReeds(f,rate){
 }
 function renderComposer(out,rate,plan){
  if(plan.beethoven16&&beethoven243.piano())return beethoven243.render(out,rate,plan)
- if(plan.useMaster)return vivaldi243.render(out)
+ if(plan.useMaster)return vivaldi243.render(out,plan)
  const style=+$('composerStyle').value
  const choice=+choiceId()
  const L=new Float32Array(out.length),R=new Float32Array(out.length),cache=new Map()
@@ -4100,8 +4100,8 @@ function endPass(){
 function tick(){
 if(!playing||paused||!player)return
 const t=scoreTime()
-if(t>=finish){endPass();return}
-paintAt(t)
+if(t>=finish&&!player.nativeVivaldi){endPass();return}
+paintAt(Math.min(t,finish))
 frame=requestAnimationFrame(tick)
 }
 function paintAt(t){
@@ -4193,11 +4193,17 @@ if(oldOpening!=null&&box?.twoPass){
  requestedSeek=seek
 }
 const offset=fromName&&box?.twoPass?box.opening:0
-player.roundsLeft=remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1)
+player.roundsLeft=box?.useMaster?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
-if(signature&&signature===lastRender?.signature){
+const nativeVivaldi=!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset&&vivaldi243.file(box)
+player.nativeVivaldi=!!nativeVivaldi
+if(nativeVivaldi){
+ latestFile=nativeVivaldi;melodyPCM=vivaldi243.pcm(box)
+ replay=encodeTune()+'~s'+plateSeed
+ track=URL.createObjectURL(nativeVivaldi)
+}else if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file;box.heartCycles=lastRender.heartCycles
  replay=encodeTune()+'~s'+plateSeed
  track=offset?excerptURL(melodyPCM,offset,gain):URL.createObjectURL(latestFile)
@@ -4347,7 +4353,8 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  sample?.stop()
  if(player||pendingStart)stop()
  if(instrument){composerMix=false;beforeGrieg=null}
- else if($('composerStyle').value==='7'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
+ else if($('composerStyle').value==='7'||$('composerStyle').value==='10'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
+  if($('composerStyle').value==='10'){manualTempo=false;setTempo(.85*.90)}
   if(beforeGrieg===null)beforeGrieg=composerMix
   composerMix=true
  }else if(beforeGrieg!==null){
@@ -4453,7 +4460,7 @@ function personalized(){
 }
 function audioName(){
  const to=labelName($('gift').value)
- return (to&&validName(to)?'For '+to:'A melody for you')+'.wav'
+ return (to&&validName(to)?'For '+to:'A melody for you')+(latestFile?.type==='audio/mpeg'?'.mp3':'.wav')
 }
 function giftText(){return $('message').value.trim()||orbitNote(labelName($('gift').value))}
 let editedNote=false
