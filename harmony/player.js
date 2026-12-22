@@ -2219,9 +2219,7 @@ $('keysLink').onclick=()=>{
 }
 const introHome=document.createComment('Geometry')
 $('melodyIntro').before(introHome)
-let readingObserver
 function parkSections(){
- readingObserver?.disconnect()
  if($('musicMath')){
   introHome.after($('melodyIntro'))
   $('story').append($('quickComposer'),$('learn'),$('originStory'))
@@ -5256,7 +5254,7 @@ function foldSection(label,id){
  summary.textContent=label;section.append(summary)
  return section
 }
-function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
+function personalizePage({events,duet,top,rose,total,range, readingLead,fullMessage,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
  const story=personalStory(events,duet,top,rose&&!spiralView()&&!signatureFlower()&&!callaView()&&!frostView(),total)
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your Reading'
@@ -5312,13 +5310,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  const explore=document.createElement('div')
  explore.id='readingExplore'
  explore.append($('skyDrawer'),strings)
- const intro=document.createElement('p')
- intro.id='readingMoment'
- const refreshMoment=()=>{intro.textContent=range.querySelector('.reflection')?.textContent||range.querySelector('.frequency p')?.textContent||''}
- refreshMoment()
- readingObserver=new MutationObserver(refreshMoment)
- readingObserver.observe(range,{childList:true,subtree:true,characterData:true})
- left.prepend(intro)
+ left.prepend(readingLead)
  const pair=document.createElement('div')
  pair.id='musicPair'
  pair.append(portrait,$('star'))
@@ -5337,12 +5329,19 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  }
  const button=$('showFullLetter')
  const field=$('written')
- const original=field.value
  const salutation=duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
- const basic=[salutation,story.moment,story.reflection,replayLine].filter(Boolean).join('\n\n')
- const options=[basic,original.replace('\n\n','\n\n'+story.moment+'\n\n')]
- let mode=0
+ const basic=()=>[salutation,readingLead.textContent,range.querySelector('.reflection')?.textContent,story.moment,replayLine].filter(Boolean).join('\n\n')
+ const templates=()=>[basic(),fullMessage().replace('\n\n','\n\n'+story.moment+'\n\n')]
+ let defaults=templates(),options=defaults.slice(),mode=0
  field.value=options[0]
+ range.onclick=event=>{
+  if(!event.target.closest('.toneChoices button'))return
+  options[mode]=field.value
+  const next=templates()
+  options=options.map((draft,i)=>draft===defaults[i]?next[i]:draft)
+  defaults=next
+  field.value=options[mode]
+ }
  button.textContent='Include all the numbers and symbols'
  button.setAttribute('aria-pressed','false')
  button.onclick=()=>{
@@ -5368,6 +5367,111 @@ window.addEventListener('afterprint',()=>{
  printState49.open.forEach(p=>p.open=false)
  $('readingEnd').hidden=printState49.end;printState49=null
 })
+// Each question opens a theme. Keep the two sentences together as a single scene.
+function readingPrompts(identity,frequencies,anchorFor){
+ const themes={
+  243:[
+   ['Whose voice makes you feel at home?','Who can you sit with in silence?','Who brings out your easy laugh?','When do your shoulders drop?','Who knows you by your hello?','Where can you let your guard down?','Who comes to mind when the room gets quiet?','Who do you miss on ordinary days?'],
+   ['Sometimes the greatest comfort is being with someone who expects nothing from you. Even silence feels different in their company.',
+    'A friend can tell from the way you say hello that it’s been a long day. There’s a little relief in getting to skip the explanation.',
+    'You can spend an hour on the phone doing separate things. Every so often, the sound of a page turning reminds you someone is there.',
+    'Someone puts the kettle on and takes down two cups. For the next few minutes, you have nowhere else to be.',
+    'There’s a particular pleasure in picking up a conversation after years apart. Somewhere in the first few minutes you slip back into your old shorthand.',
+    'An ordinary errand can turn into the best part of the day with the right company. You find yourself taking the long way back.',
+    'Sometimes the most welcome message is a photograph of something utterly ridiculous. Someone saw it and knew exactly who would laugh.',
+    'Think of the person you call with the smallest bit of news. A surprising amount of closeness lives in those little updates.']
+  ],
+  216:[
+   ['What did you notice first?','When did you last trust a hunch?','What feels different today?','Which detail keeps coming back?','What became clear overnight?','What caught your ear?'],
+   ['Someone says the usual words with a longer pause in the middle. You find yourself asking a different question.',
+    'A walk can give a stubborn problem a little room. Halfway home, you may find you’ve been trying to answer the wrong question.',
+    'Try describing a familiar place from memory. The first detail you reach for might surprise you.',
+    'Picture saying yes to a plan, then imagine the call that cancels it. That first flicker of relief or disappointment is worth noticing.',
+    'A friend tells a story you’ve heard before. This time you catch the part they always hurry past.',
+    'Put a difficult choice aside until morning. Notice which part of yesterday’s argument still makes sense over breakfast.']
+  ],
+  256:[
+   ['Where do you feel most at home?','Which ritual steadies you?','What makes a place yours?','Where do you always return?','What do you unpack first?','Which familiar sound settles you?'],
+   ['There’s a moment in a friend’s kitchen when you stop asking where the glasses are. Belonging can happen that quietly.',
+    'A well-worn path lets your feet do the remembering. For a few minutes your thoughts can wander.',
+    'On a difficult morning, making breakfast the usual way can help. Your hands already know how to begin.',
+    'A familiar recipe can bring a whole room back to you. Sometimes you can practically hear the chairs scraping across the floor.',
+    'The first night in a new place can feel strange. A familiar book beside the bed makes one small corner yours.',
+    'Some people leave a light on when they know you’re coming. Long before you reach the door, you know you’re expected.']
+  ],
+  288:[
+   ['What would you make just for fun?','What did you love making as a child?','When did you last lose track of time?','What would you try with an hour to spare?','What would you happily do badly?','What makes you curious enough to play?'],
+   ['Try drawing something with the hand you rarely use. The crooked line might be the part you keep.',
+    'Hum the beginning of a familiar song. Give it a different ending and see where your voice goes.',
+    'Some ideas begin as doodles in the margin. Give one of them a whole page.',
+    'Take a picture of the most ordinary thing in the room. Now try it from the floor.',
+    'A kitchen spoon and a tabletop are enough for a rhythm. Leave a beat out on purpose and listen to what happens.',
+    'Give yourself ten minutes to make something nobody else will see. You get to decide when it’s finished.']
+  ],
+  324:[
+   ['What have you already decided?','Which choice feels like yours?','What are you ready to try?','What deserves your next yes?','Where would you like to take the lead?','What would you choose without an audience?'],
+   ['Sometimes the hardest part of a decision is telling someone who hoped you’d choose differently. Try saying it aloud once while you’re alone.',
+    'Look at the one thing you keep moving to next week. Give it fifteen minutes today and see what changes.',
+    'Imagine a friend asking for your advice about the same choice. You may be much clearer on their behalf.',
+    'A small promise to yourself is a good place to start. Pick one you can keep before the day ends.',
+    'Think of something you once needed help to do. You might be the person someone asks for help now.',
+    'Notice the moment you start explaining a perfectly reasonable preference. Try ending the sentence a little earlier.']
+  ],
+  342:[
+   ['Who could use a little kindness today?','When did someone give you a break?','Who makes it easy to be yourself?','What can you forgive yourself for?','Who could use a patient listener?','When did you last let someone help?'],
+   ['Someone learning a new skill gets to make mistakes. Save a little of that patience for yourself.',
+    'There’s a kindness in letting someone finish a difficult sentence. A few extra seconds can give them room to say what they mean.',
+    'A friend who’s struggling may welcome a very ordinary invitation. A walk around the block leaves room to talk or simply walk.',
+    'Think of a small favor you still remember years later. The person who did it might love to know.',
+    'Sometimes a second invitation matters more than the first. It tells someone they’re still welcome after saying no.',
+    'It can be hard to accept an offer of help. Think of how good it feels when someone accepts yours.']
+  ],
+  384:[
+   ['What have you been meaning to say?','Who gets your unedited thoughts?','When do you sound most like yourself?','What would you say in a voice note?','Who would you love to thank?','Which words are you holding back?'],
+   ['Try saying a difficult sentence as if you were talking to an old friend. Notice which words you leave out.',
+    'A message can get more formal with every rewrite. Read the first draft aloud before you delete it.',
+    'The same three words can sound like a question or a promise. Listen to where your voice rises.',
+    'A compliment is easier to believe when it comes with a detail. Tell someone exactly what you noticed.',
+    'There’s a difference between writing a laugh and hearing it. Send a little of your actual voice with the next story you tell.',
+    'Try leaving a pause after the part that matters most. Give the other person a chance to answer.']
+  ],
+  0:[
+   ['Which sound stays with you?','What do you hear when you pause?','Which note would you hum again?','What sound brings back a memory?','Where does your attention go first?','What did you hear the second time?'],
+   ['Let the last note fade before you play it again. Listen for the first sound in the room that takes its place.',
+    'Try tapping along with one part of the melody. On the next pass, let a different part lead.',
+    'Close your eyes for the first few notes. Notice whether a place or a person comes to mind.',
+    'Try humming the part you remember. Play it again and listen for what your memory changed.',
+    'Pick a single note to follow. Notice how different it feels when its neighbors change.',
+    'Let the tune finish and wait a few seconds. See if you can find its opening note again.']
+  ]
+ }
+ const key=identity.trim().normalize('NFC').toUpperCase()
+ function pick(s,n){
+  let h=2166136261
+  for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)
+  h=Math.imul(h^(h>>>16),2246822507)
+  return ((h^(h>>>13))>>>0)%n
+ }
+ const used=new Set(),out=new Map()
+ for(const f of frequencies){
+  const base=anchorFor(f)||0,lists=themes[base]
+  const pair=lists.map((list,i)=>{
+   const reserved=base===243?1:0
+   let k=key==='LOVE'&&base===243&&f===486?0:reserved+pick(key+'|'+f+'|'+i,list.length-reserved)
+   for(let j=0;j<list.length&&used.has(list[k]);j++)k=(k+1)%list.length
+   used.add(list[k])
+   return list[k]
+  })
+  if(f===frequencies[0]&&key!=='LOVE'){
+   const name=orbitName()
+   const prefix=/^[0-9]{1,12}$/.test(key)?'As '+key+' plays':name&&name.length<=18&&validName(identity)&&name.length>1?name:''
+   if(prefix)pair[0]=prefix+', '+pair[0][0].toLowerCase()+pair[0].slice(1)
+  }
+  out.set(f,pair)
+ }
+ return out
+}
+
 function reading(events){
  resetExplanation()
  const panel=$('reading'),range=$('rangeNotes')
@@ -5662,26 +5766,28 @@ function reading(events){
  }
  const anchors=Object.keys(themesByHz).map(Number)
  const anchorFor=f=>anchors.find(p=>Number.isInteger(Math.log2(f/p)))
+ const identity=incoming&&!sharedName?events.map(e=>[e.v,e.source,e.t,...heard(e)].join('/')).join('|'):label
+ const readings=readingPrompts(identity,[sig,...hz.filter(f=>f!==sig)],anchorFor)
+ const readingLead=document.createElement('p')
+ readingLead.id='readingMoment'
  let selected=sig
+ let clearComparison=()=>{}
  const showMeaning=(host,f,full=true)=>{
   const saved=dest;dest=host
   const base=anchorFor(f),[center,element,hue,theme,mantra]=themesByHz[base]||[]
   const feature=add('div','');feature.className='frequency';dest=feature
   add('h4',noteLabel(f))
   dest=host
-  if(!base){add('p','This pitch has no match in the chakra chart.');dest=saved;return}
+  const [question,reflection]=readings.get(f)
+  if(full){
+   readingLead.textContent=question
+   clearComparison()
+  }else add('p',question).className='noteQuestion'
   dest=feature
-  add('p',theme)
-  const thought={
-    216:'When did you last know what someone was about to say, just from the way they said your name?',
-    243:'Think of a voice you would recognize from the next room, even in a house full of people.',
-    256:'Who can say your name in a way that makes you feel you’ve come home?',
-    288:'Remember the last time you made something just for the fun of it. What would you make today?',
-    324:'Is there a decision you’ve already made, quietly, that you haven’t said aloud yet?',
-    342:'Think of someone whose voice softens a little when they say your name.',
-    384:'Say your name out loud. How differently do you say it when you introduce yourself to someone you’d like to see again?'
-  }
-  add('p',thought[base]).className='reflection'
+  if(theme)add('p',theme)
+  add('p',reflection).className='reflection'
+  if(!base){dest=saved;return}
+  if(!full&&anchorFor(selected)===base){dest=saved;return}
   dest=host
   const body=add('div','');body.className='readingBody';dest=body
   add('h4','Symbolic reading').className='meaningTitle'
@@ -5825,6 +5931,7 @@ function reading(events){
  const compare=add('div','');compare.id='compare'
  const response=add('p','');response.setAttribute('role','status')
  const noteReading=add('div','')
+ clearComparison=()=>{noteReading.replaceChildren();response.textContent=''}
  for(const [i,f] of hz.entries()){
   const b=document.createElement('button')
   const title=(i===0?'Low ':i===hz.length-1?'High ':'')+pitchName(f)
@@ -5835,7 +5942,7 @@ function reading(events){
    if(b.getAttribute('aria-pressed')==='true'){sample?.stop();return}
    stop()
    if(!+$('level').value){response.textContent='Raise the volume to hear your notes.';return}
-   noteReading.replaceChildren();showMeaning(noteReading,f,false)
+   noteReading.replaceChildren();if(f!==selected)showMeaning(noteReading,f,false)
    const marks=chars(events.filter(e=>freqs(e).includes(f)))
    response.textContent=(marks?'Listen for it on '+marks+'. ':'')+(count(f)>1?'You hear it '+times(count(f))+' in your melody.':'')
    const done=()=>{b.setAttribute('aria-pressed','false');b.textContent=pitchName(f)==='Tone'?String(f):pitchName(f)}
@@ -5847,7 +5954,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
- $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',readingLead.textContent,lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
@@ -5858,7 +5965,7 @@ function reading(events){
  right.append($('star'),$('strings'))
  panel.append(left,right)
 
- personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine})
+ personalizePage({events,duet,top,rose,total,range, readingLead,fullMessage,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine})
  const print=document.createElement('button');print.textContent='Print reading';print.id='print';$('endActions').replaceChildren(save,print);$('endActions').hidden=false;print.onclick=()=>{stop();reveal(Infinity);window.print()}
 }
 let speed=.85*.90,manualTempo=false
