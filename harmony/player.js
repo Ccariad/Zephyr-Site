@@ -6217,10 +6217,10 @@ $('originStory').before($('quickComposer'))
  const fresh=document.createElement('button')
  fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
  fresh.onclick=()=>{$('first').focus();$('first').select()}
- nav.append($('endPlay'),fresh)
- $('instrumentPanel').append($('originalPiece'),$('views'),nav)
+ nav.append(fresh)
+ $('instrumentPanel').append($('endPlay'),$('originalPiece'),$('views'),nav)
  $('endOptions').hidden=true
- $('endPlay').textContent='↺ Restart'
+ $('endPlay').textContent='Restart'
  $('endPlay').onclick=()=>startArtwork()
  const syncFresh=()=>{fresh.hidden=!$('stage').classList.contains('finale')||!!incoming}
  syncFresh()

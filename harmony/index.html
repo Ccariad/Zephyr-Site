@@ -1821,6 +1821,26 @@ body:not(.waiting) .hero .invitation #instrumentPanel #nav63{
 #nav63 #endPlay{grid-area:1/1}
 #nav63 #newNameAction{grid-area:1/2}
 body.waiting #nav63 #newNameAction,#nav63 #newNameAction[hidden]{display:none!important}
+/* Keep Restart beside the instrument transport, including during playback. */
+body .hero .invitation #instrumentPanel{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;column-gap:clamp(3px,1vw,8px)
+}
+body .hero .invitation #instrumentPanel>#endPlay{
+ grid-area:2/3;align-self:end;display:inline-flex;align-items:center;justify-content:center;
+ min-height:44px;min-width:0;padding:0 3px;white-space:nowrap;
+ font:600 clamp(14px,3.7vw,17px) var(--book);color:#84172b;background:transparent;border:none;box-shadow:none
+}
+body .hero .invitation #instrumentPanel>#endPlay:hover{text-decoration:underline;text-underline-offset:4px}
+body .hero .invitation #instrumentPanel>#endPlay:focus-visible{outline:2px solid #13577a;outline-offset:1px}
+body:not(.waiting) .hero .invitation #instrumentPanel #nav63{grid-template-columns:auto}
+#nav63 #newNameAction{grid-area:1/1}
+@media(max-width:360px){body .hero .invitation #instrumentPanel{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) auto}}
+@media(max-width:480px){
+ body .hero .invitation #instrumentPanel>:is(#composerChoice,#instrumentChoice).soundSetting{grid-template-columns:minmax(0,1fr) 36px;grid-template-rows:auto auto}
+ body .hero .invitation #instrumentPanel :is(#composerChoice,#instrumentChoice)>label{grid-area:1/1/2/3}
+ body .hero .invitation #instrumentPanel :is(#composerChoice,#instrumentChoice)>select{grid-area:2/1;padding-inline:1px 14px;font-size:clamp(14px,3.9vw,16px)}
+ body .hero .invitation #instrumentPanel .choicePlay{grid-area:2/2;width:36px}
+}
 /* Size both rows to the available player width. */
 body .hero .invitation #instrumentPanel #views{
  display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;
@@ -1968,4 +1988,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/fine-flowers.js?v=149-protea-tulip"></script>
 <script src="/harmony/vivaldi.js?v=150-recordings"></script>
 <script src="/harmony/beethoven.js?v=150-recordings"></script>
-<script src="/harmony/player.js?v=layout-154"></script></html>
+<script src="/harmony/player.js?v=restart-155"></script></html>
