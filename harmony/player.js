@@ -2199,7 +2199,7 @@ $('keysLink').onclick=()=>{
  $('composer').hidden=!open
 }
 function parkSections(){
- $('originStory').before($('quickComposer'))
+ $('learn').before($('quickComposer'))
  $('skyHome').append($('star'),$('strings'))
 }
 function resetExplanation(){
@@ -5240,7 +5240,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  words.after(tray)
  const strings=foldSection('A little Pythagorean history','historyNotes')
  strings.append($('strings'));right.append(strings)
- $('originStory').before($('quickComposer'))
+ $('learn').before($('quickComposer'))
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
   const viewInfo=$('viewStory')
   if(viewInfo)viewInfo.append(original)
@@ -6213,7 +6213,7 @@ if(!/^#t[123467]-/.test(location.hash)){
  }).observe(listen,{childList:true})
 })()
 
-$('originStory').before($('quickComposer'))
+$('learn').before($('quickComposer'))
 
 ;(()=>{
  const nav=$('endPlay').parentNode
