@@ -1,10 +1,11 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
- return ({5:'Magnolia',12:'Bird of Paradise',9:'Sunflower',14:'Adagio'})[$('composerStyle').value]||''
+ return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',9:'Sunflower',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
+ if(title==='Tulip')return drawVivaldiTulip(svg,plan,letters,paths)
  svg.setAttribute('viewBox','0 0 800 800')
  svg.setAttribute('aria-label',title+' · '+$('composerStyle').selectedOptions[0].text)
  svg.replaceChildren()
