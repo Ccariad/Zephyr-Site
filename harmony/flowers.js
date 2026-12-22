@@ -172,10 +172,10 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
   const e=node('circle',{cx:pt[0],cy:pt[1],r:size,fill:color,stroke:'#fffcf6','stroke-width':.85},pollen)
   jobs.push(t=>e.setAttribute('opacity',clamp((t-at)/(.17*plan.stretch))))
  }
- function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1){
+ function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true){
   end=Math.max(start+.03,Math.min(last,end))
   const path=node('path',{d,stroke:c,'stroke-width':width,opacity,'stroke-linejoin':'round','data-start':start,'data-end':end,'data-letter':letter,'data-role':role},parent)
-  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=ringTip(guides,dark(c),.9),tails=[]
+  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),bach?.72:.9):null,tails=[]
   path.setAttribute('stroke-dasharray',len+' '+(len+2))
   const point=(u,r=0)=>{
    const p=path.getPointAtLength(u*len)
@@ -215,7 +215,7 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
    prev=u
    path.setAttribute('visibility',u?'visible':'hidden')
    path.setAttribute('stroke-dashoffset',len*(1-u))
-   pen(u>0&&u<1?path.getPointAtLength(len*u):null,u>0&&u<1?1:0)
+   pen?.(u>0&&u<1?path.getPointAtLength(len*u):null,u>0&&u<1?1:0)
    for(const fn of tails)fn(u)
   })
   return {point,branch}
@@ -241,6 +241,9 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
   // Two families of interlacing spiral ribs grow from the seed head.
   const rays=Math.max(1,Math.ceil(17/n))
   const count=n*rays
+  // Each ray has two edges and a vein. Preserve both edge pens and
+  // distribute the reduction over the narrow interior veins alone.
+  const unmarked=Math.round(.1*(3*count+2*n))
   for(const {id,i,start,reply,next,span,color,bend,slot,code} of score){
    const sector=slot*tau/n+phase
    for(let j=0;j<rays;j++){
@@ -254,7 +257,8 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
     const right=map(pt,'M12,-218 C34,-167 53,-127 29,-86 C10,-57 17,-28 0,0')
     trace(body,left,color,a,finish,2.25,id,j?'ray':'call',28)
     trace(body,right,color,b,finish,2.05,id,j?'ray':'answer',15)
-    const rib=trace(detail,map(pt,'M0,0 Q-16,-81 9,-174'),dark(color),b,finish+.28*span,1.14,id,'vein',0,.83)
+    const marked=Math.round(index*unmarked/count)===Math.round((index+1)*unmarked/count)
+    const rib=trace(detail,map(pt,'M0,0 Q-16,-81 9,-174'),dark(color),b,finish+.28*span,1.14,id,'vein',0,.83,marked)
     veins(rib,color,index%2?1:-1,4,15)
    }
    for(const dir of [-1,1]){
