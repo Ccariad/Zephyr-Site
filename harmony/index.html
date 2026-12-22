@@ -1950,6 +1950,34 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
  body main #story details#learn>summary{gap:6px;text-wrap:balance;min-height:48px!important;padding:8px 0;border:0;background:none}
  body main #story #learn>summary:before{display:none}
 }
+@media screen {
+ body .hero .invitation #instrumentPanel>#composerChoice.soundSetting {
+  grid-column:1/3!important;max-width:none!important;grid-template-columns:auto minmax(0,1fr) 44px;grid-template-rows:auto;align-items:center;gap:12px;padding:4px 0;position:relative;
+ }
+ body .hero .invitation #instrumentPanel #composerChoice>label {grid-area:1/1;font:600 18px/1.2 var(--book);text-align:left;margin:0;padding:0}
+ body .hero .invitation #instrumentPanel #composerChoice>select {grid-area:1/2;appearance:none;-webkit-appearance:none;min-height:44px;padding:0 27px 0 6px;border-bottom:1px solid #afbdc9;border-radius:0;background:transparent;font-size:18px}
+ body .hero .invitation #instrumentPanel #composerChoice>#composerPlay {grid-area:1/3;width:44px;height:44px}
+ body .hero .invitation #instrumentPanel>#endPlay {align-self:center}
+ body main details>summary {list-style:none}
+ body main details>summary::-webkit-details-marker {display:none}
+ body main :is(#reading,#story,#readingMenu,#readingEnd,#intro64,#experiments,.hero) details>summary,body main #experiments>summary,body main #story #quickComposer #keysLink {display:flex;align-items:center;justify-content:flex-start;column-gap:12px;text-align:left;min-height:44px}
+ body main #melodyIntro>summary {justify-content:center!important}
+ body main details>summary:not([hidden])::after,body main #story #quickComposer #keysLink::after,body .hero #instrumentPanel #composerChoice::after {
+  content:''!important;display:inline-block!important;position:static!important;box-sizing:border-box!important;width:9px!important;height:9px!important;flex:0 0 9px!important;border:solid #84172b!important;border-width:0 2px 2px 0!important;transform:translateY(-2px) rotate(45deg)!important;margin:0 4px!important;pointer-events:none;background:none!important;padding:0!important;opacity:1!important;
+ }
+ body main details[open]>summary:not([hidden])::after,body main #story #quickComposer #keysLink[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)!important}
+ body .hero #instrumentPanel #composerChoice::after {grid-area:1/2;justify-self:end;z-index:1;margin-right:9px!important}
+}
+@media screen and (max-width:540px){
+ body .hero .invitation #instrumentPanel>#composerChoice.soundSetting{grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto 44px;gap:1px 6px;padding-top:10px}
+ body .hero .invitation #instrumentPanel #composerChoice>label{grid-area:1/1/2/3;font-size:16px}
+ body .hero .invitation #instrumentPanel #composerChoice>select,body .hero #instrumentPanel #composerChoice::after{grid-area:2/1}
+ body .hero .invitation #instrumentPanel #composerChoice>#composerPlay{grid-area:2/2}
+ body .hero .invitation #instrumentPanel>#endPlay{align-self:end;margin-bottom:4px}
+}
+@media screen {
+ body main :is(#reading,#story,#readingMenu,#readingEnd,#experiments) details>summary,body main #experiments>summary,body main #story #quickComposer #keysLink {justify-content:flex-start!important;column-gap:8px!important}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics that transforms your name or numbers into music creates the geometry you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -1959,7 +1987,7 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 
 <div id="mixSettings" hidden><div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="90"><output for="tempo" id="speedText">90%</output></div>
 <div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div></div>
-<div class="soundSetting" id="composerChoice" style="grid-column:1/-1;max-width:340px;width:100%;justify-self:center"><label for="composerStyle">Composers</label><select id="composerStyle" aria-label="Composers" autocomplete="off"><option value="14">Albinoni (Adagio)</option><option value="2">Chopin</option><option value="1">Debussy</option><option value="3">Einaudi</option><option value="7">Grieg</option><option value="6">Liszt</option><option value="11">Scott Joplin</option><option value="5" selected>Tchaikovsky</option><option value="10">Vivaldi</option></select><button type="button" id="composerPlay" class="choicePlay" aria-label="Play composer"></button><span hidden><select hidden id="voice" aria-hidden="true" tabindex="-1"><option value="0">Piano</option><option value="3">Violin</option><option value="23">Harp</option><option value="2">Flute</option><option value="29">Trumpet</option><option value="30">Trombone</option><option value="24">Oboe</option><option value="31">French Horn</option><option hidden value="13">Singing Bowl</option></select></span></div>
+<div class="soundSetting" id="composerChoice" style="grid-column:1/-1;max-width:340px;width:100%;justify-self:center"><label for="composerStyle">Your composer</label><select id="composerStyle" aria-label="Your composer" autocomplete="off"><option value="14" selected>Albinoni (Adagio)</option><option value="2">Chopin</option><option value="1">Debussy</option><option value="3">Einaudi</option><option value="7">Grieg</option><option value="6">Liszt</option><option value="11">Scott Joplin</option><option value="5">Tchaikovsky</option><option value="10">Vivaldi</option></select><button type="button" id="composerPlay" class="choicePlay" aria-label="Play composer"></button><span hidden><select hidden id="voice" aria-hidden="true" tabindex="-1"><option value="0">Piano</option><option value="3">Violin</option><option value="23">Harp</option><option value="2">Flute</option><option value="29">Trumpet</option><option value="30">Trombone</option><option value="24">Oboe</option><option value="31">French Horn</option><option hidden value="13">Singing Bowl</option></select></span></div>
 <div class="soundSetting" id="instrumentChoice" hidden inert style="display:none!important"><label for="instrumentStyle">Instruments</label><select id="instrumentStyle" autocomplete="off"><option value="3" selected>Violin</option><option value="0">Piano</option><option value="23">Harp</option><option value="2">Flute</option><option value="29">Trumpet</option><option value="30">Trombone</option><option value="24">Oboe</option><option value="31">French Horn</option></select><button type="button" id="instrumentPlay" class="choicePlay" aria-label="Play instrument"></button></div>
 
 <div id="originalPiece">
@@ -2065,4 +2093,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/debussy-lily.js?v=orbit1"></script>
 <script src="/harmony/chopin243.js?v=orbit1"></script>
 <script src="/harmony/midnight243.js?v=orbit1"></script>
-<script src="/harmony/player.js?v=skyduet1"></script></html>
+<script src="/harmony/player.js?v=composer14"></script></html>
