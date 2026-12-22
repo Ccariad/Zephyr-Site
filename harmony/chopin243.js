@@ -167,23 +167,40 @@ function draw(svg,plan,letters,paths){
  const accent=ref?art.colors:letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e));
  const notes=plan.events.filter(x=>!x.left&&x.time<finish-.08);
  const adaptive=key==='keys';
- // Integrate the energy of each voice. Sample a smooth clock rather than stepping at attacks.
+ // Build each hand's travel from its note attacks and the rendered piano envelope.
+ // The player attaches strength() after drawing setup. Rebuild once when the PCM is ready.
  function clock(left){
-  const rate=80,N=Math.ceil(finish*rate),a=new Float64Array(N+1).fill(.39);
-  for(const e of plan.events)if(e.left===left){
-   const w=e.time>=plan.coda?.067:.14;
-   for(let i=Math.max(1,Math.floor((e.time-.12)*rate));i<=Math.min(N,(e.time+3*w)*rate);i++){
-    let d=i/rate-e.time-.034;
-    a[i]+=Math.pow(e.velocity/65,2.2)*Math.exp(-Math.pow(d/(d<0?.056:w),2))
+  const N=Math.ceil(finish*160),rate=N/finish,attack=new Float64Array(N+1),a=new Float64Array(N+1);
+  for(const e of plan.events){
+   const width=e.time>=plan.coda?.048:.077;
+   const force=(e.left===left?1:.18)*(e.velocity/65)**2;
+   for(let i=Math.max(0,Math.floor((e.time-.16)*rate));i<=Math.min(N,(e.time+3*width)*rate);i++){
+    const dt=i/rate-e.time-.012;
+    attack[i]+=force*Math.exp(-(dt*dt)/(dt<0?.0025:width*width));
    }
   }
-  a[0]=0;for(let i=1;i<=N;i++)a[i]+=a[i-1];
-  const at=t=>{let u=bound(t/finish)*N,i=Math.floor(u);return a[i]+(u-i)*((a[i+1]??a[i])-a[i])};
-  const inv=value=>{let i=0,j=N;while(j-i>1){let m=(i+j)>>1;if(a[m]<value)i=m;else j=m}
-   return finish*(i+bound((value-a[i])/(a[j]-a[i])))/N};
-  return {at,inv}
+  function build(){
+   a[0]=0;
+   for(let i=1;i<=N;i++){
+    const t=i/rate;
+    const power=plan.strength?(.16*plan.strength(Math.max(0,t-.05))+.23*plan.strength(Math.max(0,t-.025))+.26*plan.strength(t)+.21*plan.strength(t+.025)+.14*plan.strength(t+.05)):0;
+    a[i]=a[i-1]+.15+1.18*power*power+1.86*attack[i]/(1+.26*attack[i]);
+   }
+  }
+  build();
+  const at=t=>{const u=bound(t/finish)*N,i=Math.floor(u);return a[i]+(u-i)*((a[i+1]??a[i])-a[i])};
+  return {at,build}
  }
  const right=clock(false),low=clock(true);
+ let envelope=null;
+ function progress(t,a,b,hand){
+  if(t<=a)return 0;
+  if(t>=b)return 1;
+  const start=hand.at(a),q=.12*(t-a)/(b-a)+.88*(hand.at(t)-start)/(hand.at(b)-start);
+  // Ease into and out of each curve, preserving the speed changes between notes.
+  const r=Math.min(.16,.10/(b-a));
+  return q<r?q*q/(2*r*(1-r)):q>1-r?1-(1-q)**2/(2*r*(1-r)):(q-r/2)/(1-r)
+ }
  // Work in score time, with a separate continuous stroke clock per hand.
  const attacks=notes.map(e=>e.time),bass=plan.events.filter(e=>e.left).map(e=>e.time);
  const cues=plan.cues.map(q=>q.time);
@@ -234,26 +251,73 @@ function draw(svg,plan,letters,paths){
   const twist=.062*u*Math.sin(a*3+ids[Math.floor(n/2)]);
   return [z*r*Math.cos(a+twist),z*r*Math.sin(a+twist)];
  };
+ // Round successive segments without moving the endpoints. Cache arc lengths so the
+ // pen follows the curve without forcing an SVG layout after every dash update.
+ const curves=new WeakMap();
  const line=(pts,c,w,group=g)=>{
-  let d='';for(let i=0;i<pts.length;i+=2){let [x,y]=xy(pts[i],pts[i+1]);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}
-  return node('path',{d,stroke:c,'stroke-width':w,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},group)
+  const points=[];
+  for(let i=0;i<pts.length;i+=2)points.push(xy(pts[i],pts[i+1]).map(k=>Math.round(k*100)/100));
+  let [x,y]=points[0],length=0,d='M'+x+' '+y;
+  const arc=[[0,x,y]];
+  function sample(px,py){
+   length+=Math.hypot(px-x,py-y);x=px;y=py;arc.push([length,x,y])
+  }
+  for(let i=1;i<points.length-1;i++){
+   const [cx,cy]=points[i],a=x,b=y,ex=(cx+points[i+1][0])/2,ey=(cy+points[i+1][1])/2;
+   d+='Q'+cx+' '+cy+' '+ex.toFixed(3)+' '+ey.toFixed(3);
+   const steps=w>=1.3?8:2;
+   for(let j=1;j<=steps;j++){
+    const u=j/steps,v=1-u;
+    sample(v*v*a+2*v*u*cx+u*u*ex,v*v*b+2*v*u*cy+u*u*ey)
+   }
+  }
+  sample(...points.at(-1));d+='L'+x+' '+y;
+  const path=node('path',{d,stroke:c,'stroke-width':w,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},group);
+  curves.set(path,{length,point(u){
+   const target=length*u;let i=0,j=arc.length-1;
+   while(j-i>1){const k=(i+j)>>1;if(arc[k][0]<target)i=k;else j=k}
+   const [s,x,y]=arc[i],[e,a,b]=arc[j],f=(target-s)/(e-s||1);
+   return {x:x+(a-x)*f,y:y+(b-y)*f}
+  }});
+  return path
+ };
+ // Keep inactive paths out of the dashed-stroke rasterizer. Seeking is reversible.
+ const update=(el,u)=>{
+  const state=u===0?0:u===1?2:1;
+  if(el.inkState!==state){
+   el.inkState=state;
+   el.style.visibility=state?'visible':'hidden';
+   el.style.strokeDasharray=state===2?'none':'1 1';
+  }
+  el.style.strokeDashoffset=String(1-u)
  };
  const tips=node('g',{transform:g.getAttribute('transform')},guides);
  let index=0;
+ const batches=new Map(),rank=new Map();
+ for(const [start,,,,,,ring] of art.paths)if(!ring)batches.set(start,(batches.get(start)||0)+1);
  for(const [a,b,id,hex,w,profile,ring,pts] of art.paths){
   const owner=ref?id:Math.min(n-1,Math.floor((a/art.end)*n)),tone=accent[owner];
   const c=ref?hex:w>=4?shadeNote(tone,.77):tone;
-  const el=line(pts,c,w/3);
+  const width=ring?[2.42,1.48,1.94,1.4,2.16,1.6][index++%6]:w===3?1.14:w/3;
+  const el=line(pts,c,width);
+  const curve=curves.get(el);
   if(!ref&&w<4)el.setAttribute('opacity',w===1?.47:.78);
   const hand=ring||w===3?right:low;
-  const from=adaptive&&!ring?closest(hand===low?bass:attacks,time(a)):time(a);
+  const onset=time(a);
+  const beat=adaptive&&!ring?closest(hand===low?bass:attacks,onset):onset;
+  const earliest=Math.max(0,finish-Math.min(finish*.2,.27+curve.length/185));
+  const slot=rank.get(a)||0;
+  if(!ring)rank.set(a,slot+1);
+  const delay=slot*Math.min(.026,.32/(batches.get(a)||1),.33*(time(b)-onset)/(batches.get(a)||1));
+  const from=adaptive&&!ring?Math.min(earliest,.88*onset+.12*beat+delay):onset;
   const endTime=adaptive&&ring&&b<art.end?closest(attacks,time(b)):time(b);
-  const to=Math.min(finish,Math.max(from+.06,endTime)),speeds=values(profile);
-  const t0=hand.at(from),span=hand.at(to)-t0;
+  const minimum=adaptive?Math.min(finish*.2,.24+curve.length/200):.06;
+  const to=Math.min(finish,Math.max(from+minimum,endTime)),speeds=values(profile);
+
   const marker=ring?node('g',{visibility:'hidden'},tips):null;
-  let size,fade;
+  let fade;
   if(marker){
-   size=el.getTotalLength();fade=values(ring);
+   fade=values(ring);
    node('circle',{r:3.2,stroke:c,'stroke-width':.88,fill:'#fffcf6'},marker);
    node('circle',{r:1.25,fill:c},marker);
   }
@@ -261,19 +325,19 @@ function draw(svg,plan,letters,paths){
   jobs.push(t=>{
    const f=bound((t-from)/(to-from));
    if(f===last)return;last=f;
-   const u=adaptive?(f===0||f===1?f:.12*f+.88*bound((hand.at(t)-t0)/span)):lerp(speeds,f);
-   el.style.strokeDashoffset=String(1-u);
+   const u=adaptive?progress(t,from,to,hand):lerp(speeds,f);
+   update(el,u);
    if(marker){
     const m=adaptive?bound(Math.min(f,1-f)*9):f===0||f===1?0:lerp(fade,f);
     marker.setAttribute('visibility',m>.09?'visible':'hidden');
-    if(m>.09){let p=el.getPointAtLength(u*size);marker.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+m+')')}
+    if(m>.09){let p=curve.point(u);marker.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+m+')')}
    }
   });
  }
  const run=ref?art.run.map(time):notes.filter(e=>e.time>=plan.coda).map(e=>e.time);
  const balls=node('g',{transform:g.getAttribute('transform')},guides);
  art.stems.forEach(([pts,id,start,stop,r],i)=>{
-  const c=accent[ref?id:i%n],el=line(pts,shadeNote(c,.88),1.54),len=el.getTotalLength();
+  const c=accent[ref?id:i%n],el=line(pts,shadeNote(c,.88),[1.55,2.1,1.7,2.35][i%4]),stem=curves.get(el);
   const grad=node('radialGradient',{id:'jewel243-'+i,cx:'.32',cy:'.24',r:'.8'},defs);
   for(const [o,fill] of [[0,'#fff'],[.33,c],[1,shadeNote(c,.54)]])node('stop',{offset:o,'stop-color':fill},grad);
   const pin=node('g',{visibility:'hidden'},balls);
@@ -283,24 +347,28 @@ function draw(svg,plan,letters,paths){
   const halo=node('circle',{fill:'none',stroke:c,'stroke-width':.83},pin);
   const b=adaptive?arrivals[i]:Math.max(time(start)+.08,time(stop));
   const a=adaptive?Math.max(plan.events[0].time,Math.min(b-.06,closest(bass,b-.72*plan.nocturne.factor))):time(start);
-  const begin=low.at(a),range=low.at(b)-begin;
-  let previous=-1;
+  
+  let previous=-1,previousHit=-1;
   jobs.push(t=>{
-   const f=bound((t-a)/(b-a)),u=adaptive?(f===0||f===1?f:.15*f+.85*bound((low.at(t)-begin)/range)):.38*f+.62*(1-(1-f)**2.15);
+   const f=bound((t-a)/(b-a)),u=adaptive?progress(t,a,b,low):.38*f+.62*(1-(1-f)**2.15);
    if(previous!==u){
    previous=u;
-   const p=el.getPointAtLength(u*len);
-   el.style.strokeDashoffset=String(1-u);pin.setAttribute('visibility',u?'visible':'hidden');
+   const p=stem.point(u);
+   update(el,u);pin.setAttribute('visibility',u?'visible':'hidden');
    pin.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+Math.min(1,u*6)+')');
    }
    let hit=t>=b?Math.exp(-(t-b)/.148):0;
    if(t>=b)run.forEach((nt,j)=>{if(t>=nt&&i===(j*5)%(adaptive?art.stems.length:9))hit=Math.max(hit,.96*Math.exp(-(t-nt)/.088))});
    if(adaptive&&t>=b&&cues.length>art.stems.length)cues.forEach((nt,j)=>{if(t>=nt&&i===j%art.stems.length)hit=Math.max(hit,Math.exp(-(t-nt)/.11))});
    if(t>=finish)hit=Math.max(hit,Math.exp(-(t-finish)/.27));
+   if(hit===previousHit)return;previousHit=hit;
    halo.setAttribute('r',r*(1.56+1.12*(1-hit)));halo.setAttribute('opacity',hit*.69)
   })
  });
- paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){for(const fn of jobs)fn(t)}};
+ paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
+  if(adaptive&&plan.strength&&envelope!==plan.strength){envelope=plan.strength;right.build();low.build()}
+  for(const fn of jobs)fn(t)
+ }};
 }
 return {prepare,score,render,draw,file,pcm};
 })();
