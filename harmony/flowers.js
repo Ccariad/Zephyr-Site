@@ -243,7 +243,12 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
   const count=n*rays
   // Each ray has two edges and a vein. Preserve both edge pens and
   // distribute the reduction over the narrow interior veins alone.
-  const unmarked=Math.round(.1*(3*count+2*n))
+  const totalTips=3*count+2*n
+  const unmarked=Math.round(.1*totalTips)
+  // Skip another 5% of the remaining tips without restoring any omitted ones.
+  const extra=Math.round(.05*(totalTips-unmarked))
+  const visibleBefore=k=>k-Math.round(k*unmarked/count)
+  const keepBefore=k=>k-Math.round(k*extra/(count-unmarked))
   for(const {id,i,start,reply,next,span,color,bend,slot,code} of score){
    const sector=slot*tau/n+phase
    for(let j=0;j<rays;j++){
@@ -257,7 +262,7 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
     const right=map(pt,'M12,-218 C34,-167 53,-127 29,-86 C10,-57 17,-28 0,0')
     trace(body,left,color,a,finish,2.25,id,j?'ray':'call',28)
     trace(body,right,color,b,finish,2.05,id,j?'ray':'answer',15)
-    const marked=Math.round(index*unmarked/count)===Math.round((index+1)*unmarked/count)
+    const marked=keepBefore(visibleBefore(index+1))>keepBefore(visibleBefore(index))
     const rib=trace(detail,map(pt,'M0,0 Q-16,-81 9,-174'),dark(color),b,finish+.28*span,1.14,id,'vein',0,.83,marked)
     veins(rib,color,index%2?1:-1,4,15)
    }
