@@ -1494,7 +1494,7 @@ function draw(events,perform=false){
  }
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
- $('tally').textContent=rose?events.length+' note pairs · '+(frostView()?'Nordic Frost Flower':callaView()?callaCaption():(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
+ $('tally').textContent=rose?events.length+' note pairs · '+(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
  if(rose&&!perform){
    const saved=box;box=null;draw(events,true);box=saved;reveal(Infinity)
    $('pairs').hidden=$('caption').hidden=true
@@ -1617,7 +1617,7 @@ function draw(events,perform=false){
   base+='<defs>'+petalGlass(e)+'</defs>'
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
-  if(box?.events&&(callaView()||frostView()))return
+  if(box?.events&&(signatureFlower()||callaView()||frostView()))return
   const rank=(i+.5)/chain.length
   const style=box?.events&&!classicRose?+$('composerStyle').value:-1
   const peak=outer-24*rank+4
@@ -1902,7 +1902,9 @@ function draw(events,perform=false){
  svg.innerHTML=base+'<g id="melody">'+ink+'</g>'+pens
  }
  strokes=layers.map((s,i)=>({...s,node:s.path?$('melody').children[i].firstElementChild:$('melody').children[i]}))
- if(rose){
+ if(rose&&box?.events&&signatureFlower()){
+  strokes=[];drawSignature(svg,box,events,strokes)
+ }else if(rose){
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
   if(box?.events&&!classicRose&&+$('composerStyle').value===3){
@@ -2310,7 +2312,7 @@ function showOrbitEnd(){
  const amount=(i,noun)=>(small[i]||i)+' '+noun+(i===1?'':'s')
  const facts=[amount(n,letters?'letter':'note pair')]
  if(letters)facts.push(amount(n*2,'note'))
- if(strokes.rosePen)facts.push(frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'Ten spiral petals':amount(count,'petal'))
+ if(strokes.rosePen)facts.push(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
  $('endOptions').setAttribute('aria-expanded','false')
@@ -4355,7 +4357,7 @@ function openTuneShare(fromReading){
  const mini=heartDrawingCopy();mini.removeAttribute('id');
  for(const node of mini.querySelectorAll('#roseGuide,#phrasePearl'))node.remove()
  if(strokes.rosePen)for(const path of mini.querySelectorAll('#melody path[pathLength]')){
-  path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
+  if(mini.querySelector('[data-flower]'))path.style.visibility='visible';path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
  }
  mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
  $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text+(choiceId()==='17'||legacyBowl?'':' · '+$('instrumentStyle').selectedOptions[0].text)
@@ -5057,7 +5059,7 @@ function foldSection(label,id){
  return section
 }
 function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
- const story=personalStory(events,duet,top,rose&&!spiralView()&&!callaView()&&!frostView(),total)
+ const story=personalStory(events,duet,top,rose&&!spiralView()&&!signatureFlower()&&!callaView()&&!frostView(),total)
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your reading'
  header.append(tools,shareReading)
@@ -5079,10 +5081,10 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
    note.textContent='Einaudi weaves your notes into ten spiral petals. Classic Rose gives each interval its own petal count.'
    words.append(note)
   }
-  if(!callaView()&&!frostView())portrait.append(flower)
+  if(!signatureFlower()&&!callaView()&&!frostView())portrait.append(flower)
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
-  if(!callaView()&&!frostView())portrait.append(counts)
+  if(!signatureFlower()&&!callaView()&&!frostView())portrait.append(counts)
  }else if($('pattern').value==='fingerprint'){
   petalSection.querySelector('h3').textContent='Your musical fingerprint'
   petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
@@ -5300,7 +5302,7 @@ function reading(events){
   const hear=add('button','♪ Hear the original E and F')
   hear.onclick=()=>{stop();soundPair(243,256)}
  }
- const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
+ const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
   (direct()?heard(first)[0]+' Hz to '+heard(last)[1]+' Hz':duet?'Two voices':mirror?'The same notes in both directions':events.length===1?move[first.k]:'Opening on '+notes[first.k]+'   ·   Closing on '+noteEnd[last.k]),
   hz.map(f=>pitchName(f)+' '+f).join('   ·   ')+' Hz']
  const proof=document.createElement('div')
@@ -5365,7 +5367,7 @@ function reading(events){
    if(same)return
    showCalculation(e)
    const [a,z]=freqs(e),d=digitOf(e)
-   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(spiralView()||callaView()||frostView()?' petals in Classic Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
+   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(signatureFlower()||spiralView()||callaView()||frostView()?' petals in Classic Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
    detail.textContent=description
    if(!+$('level').value){detail.textContent='Raise the volume to hear both notes.';return}
    const match=$('pair'+e.id)
@@ -5552,7 +5554,7 @@ function reading(events){
    cite('How beats work','https://www.physicsclassroom.com/reviews/sound/Sound-Waves-and-Music-Review-Answers')
    add('h4','Symbols in your reading')
    add('p','I use Pythagorean intervals for the music. For the reading, I look up the frequency in a separate chakra chart. A pitch can have a different name in each tuning.')
-   add('p','I use the same symbolism across octaves. The chakra colors are separate from the colors of your rose. I offer the meanings and mantras as prompts for reflection.')
+   add('p','I use the same symbolism across octaves. The chakra colors are separate from the colors of your flower. I offer the meanings and mantras as prompts for reflection.')
    for(const f of top){
     const base=anchorFor(f)
     if(!base)continue
@@ -5619,7 +5621,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
- $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ $('written').value=[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
