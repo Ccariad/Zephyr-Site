@@ -1,7 +1,7 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
- return ({5:'Magnolia',12:'Bird of Paradise'})[$('composerStyle').value]||''
+ return ({5:'Magnolia',12:'Bird of Paradise',9:'Sunflower',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
@@ -17,6 +17,7 @@ function drawSignature(svg,plan,letters,paths){
  const guides=node('g',{id:'roseGuide','pointer-events':'none'})
  const notes=plan.events.slice().sort((a,b)=>a.time-b.time)
  const cues=plan.performance.filter(q=>!q.answer)
+ if(title==='Sunflower'||title==='Adagio')return scoreFlowers(title,paper,guides,notes,plan,letters,paths,node)
  const sets=letters.map(()=>[])
  const frames=[]
  const family=(i,root,left,right,n=38,fold=.18)=>{
@@ -125,4 +126,185 @@ function drawSignature(svg,plan,letters,paths){
  }
  paths.rosePen={list:[{alpha:1}],paint(t){for(const paint of jobs)paint(t)}}
  illuminate=followNotes(letters,[...new Set(letters.map(jewel))],plan.performance)
+}
+
+function ringTip(parent,tone,scale=1){
+ const make=(tag,attrs,p)=>{
+  const n=document.createElementNS(parent.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v)
+  p.append(n);return n
+ }
+ const g=make('g',{visibility:'hidden','pointer-events':'none'},parent)
+ const r=scale*3.1*800/420
+ make('circle',{r:r*1.52,fill:'#fffdf8',stroke:tone,'stroke-width':1.28*scale},g)
+ make('circle',{r,fill:tone},g)
+ return (p,opacity)=>{
+  g.setAttribute('visibility',p&&opacity>0?'visible':'hidden')
+  if(p)g.setAttribute('transform','translate('+p.x+' '+p.y+')')
+ }
+}
+function penTempo(a,b,notes,stretch){
+ const clock=strokeClock(a,b,notes,.095*stretch)
+ // Remove the opening jump while retaining the note-driven speed changes.
+ const span=b-a,attack=Math.min(.085,span*.23),jump=Math.min(.155,span*.29)
+ return f=>f<=0||f>=1?f:.11*f+.89*(clock(f)-jump*Math.expm1(-span*f/attack)/Math.expm1(-span/attack))/(1-jump)
+}
+
+function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
+ const bach=title==='Sunflower'
+ const cues=plan.performance.filter(q=>!q.answer),n=cues.length
+ const answers=new Map(plan.performance.filter(q=>q.answer).map(q=>[q.id,q.time]))
+ const hue=letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e))
+ const sequence=letters.map(e=>e.c.codePointAt(0)),jobs=[],pi=Math.PI,tau=2*pi
+ const phase=(sequence.reduce((h,k)=>(h*31+k)%991,7)/991-.5)*.5
+ const layer=()=>node('g',{},paper)
+ const back=layer(),body=layer(),detail=layer(),pollen=layer()
+ const xy=p=>p.map(k=>+k.toFixed(2)).join(' ')
+ const radial=(a,r)=>[400+Math.sin(a)*r,400-Math.cos(a)*r]
+ const local=(x,y,a,s=1,w=1)=>(u,v)=>[x+s*(w*u*Math.cos(a)-v*Math.sin(a)),y+s*(w*u*Math.sin(a)+v*Math.cos(a))]
+ const map=(pt,d)=>d.replace(/(-?[0-9.]+),(-?[0-9.]+)/g,(_,x,y)=>xy(pt(+x,+y)))
+ const attacks=[...new Set(notes.map(q=>q.time))]
+ const nearest=t=>attacks.reduce((a,b)=>Math.abs(a-t)<=Math.abs(b-t)?a:b)
+ const first=attacks[0],last=plan.end,resolve=plan.resolution
+ const late=u=>nearest(resolve+(last-resolve)*u)
+ const dark=c=>shadeNote(c,.69)
+ function bead(pt,color,at,size){
+  const e=node('circle',{cx:pt[0],cy:pt[1],r:size,fill:color,stroke:'#fffcf6','stroke-width':.85},pollen)
+  jobs.push(t=>e.setAttribute('opacity',clamp((t-at)/(.17*plan.stretch))))
+ }
+ function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1){
+  end=Math.max(start+.03,Math.min(last,end))
+  const path=node('path',{d,stroke:c,'stroke-width':width,opacity,'stroke-linejoin':'round','data-start':start,'data-end':end,'data-letter':letter,'data-role':role},parent)
+  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=ringTip(guides,dark(c),.9),tails=[]
+  path.setAttribute('stroke-dasharray',len+' '+(len+2))
+  const point=(u,r=0)=>{
+   const p=path.getPointAtLength(u*len)
+   if(!r)return [p.x,p.y]
+   const b=path.getPointAtLength(Math.min(len,u*len+1)),a=path.getPointAtLength(Math.max(0,u*len-1))
+   const theta=Math.atan2(b.y-a.y,b.x-a.x)
+   return [p.x-r*Math.sin(theta),p.y+r*Math.cos(theta)]
+  }
+  // Draw a tapered filament by advancing both edges along the traced path.
+  if(band){
+   const m=62
+   for(const [low,high,alpha] of [[0,1,.18],[0,.62,.32],[.04,.32,.62],[.38,.43,.98],[.84,.89,.59]]){
+    const edge=v=>Array.from({length:m+1},(_,j)=>{
+     const u=j/m
+     return xy(point(u,band*v*Math.sin(pi*u)**1.45*(.83+.17*Math.sin(3*pi*u))))
+    })
+    const a=edge(low),b=edge(high),r=node('path',{fill:c,opacity:alpha},parent)
+    let prev=-1
+    tails.push(u=>{
+     const j=Math.floor(u*m)
+     if(prev!==j){prev=j;r.setAttribute('d',j?'M'+a.slice(0,j+1).join(' ')+' '+b.slice(0,j+1).reverse().join(' ')+'Z':'')}
+    })
+   }
+  }
+  function branch(d,f,duration,weight,color,alpha){
+   const e=node('path',{d,stroke:color,'stroke-width':weight,opacity:alpha,pathLength:1,'stroke-dasharray':'1 1'},parent)
+   tails.push(u=>{
+    const x=clamp((u-f)/duration)
+    e.setAttribute('visibility',x?'visible':'hidden')
+    e.setAttribute('stroke-dashoffset',1-x)
+   })
+  }
+  let prev=-1
+  jobs.push(t=>{
+   const f=clamp((t-start)/(end-start)),u=.72*clock(f)+.28*(1-(1-f)**2)
+   if(prev===u)return
+   prev=u
+   path.setAttribute('visibility',u?'visible':'hidden')
+   path.setAttribute('stroke-dashoffset',len*(1-u))
+   pen(u>0&&u<1?path.getPointAtLength(len*u):null,u>0&&u<1?1:0)
+   for(const fn of tails)fn(u)
+  })
+  return {point,branch}
+ }
+ function veins(stem,c,side,count,extent){
+  for(let k=0;k<count;k++){
+   const f=.15+.58*k/count,dist=side*extent*Math.sin(pi*f)
+   const p=stem.point
+   const b='M'+xy(p(f))+' Q'+xy(p(f+.065,dist*.84))+' '+xy(p(f+.17,dist))
+   stem.branch(b,f,.18,1.25,dark(c),.86)
+   if(k%2===0)stem.branch('M'+xy(p(f))+' Q'+xy(p(f+.044,dist*.61))+' '+xy(p(f+.067,dist*.83)),f,.14,.89,c,.85)
+  }
+ }
+ const slots=Array.from({length:n},(_,i)=>Math.floor(i/2)+(i%2?Math.ceil(n/2):0))
+ const score=cues.map((q,i)=>{
+  const id=q.id,start=q.time,reply=answers.get(id),color=hue[id]
+  const next=cues.slice(i+1).find(x=>x.time>reply)?.time??resolve,span=next-start
+  const code=sequence[id],neighbor=sequence[(id+1)%sequence.length]
+  const bend=((code*13+neighbor*7+letters[id].k*11+i*3)%23-11)/11
+  return {id,i,start,reply,next,span,color,bend,slot:slots[i],code}
+ })
+ if(bach){
+  // Two families of interlacing spiral ribs grow from the seed head.
+  const rays=Math.max(1,Math.ceil(17/n))
+  const count=n*rays
+  for(const {id,i,start,reply,next,span,color,bend,slot,code} of score){
+   const sector=slot*tau/n+phase
+   for(let j=0;j<rays;j++){
+    const index=slot+j*n,theta=sector+j*tau/count+(bend*.09-j*.012)*Math.min(1,10/n)
+    const h=1+.07*bend+.075*Math.sin(2.4*index+phase)-(j%2?.12:0)
+    const pt=local(...radial(theta,107),theta+.11*bend,h,Math.min(1.2,18/count))
+    const a=j?nearest(start+span*j/(2*rays)):start
+    const b=j?nearest(reply+(next-reply)*j/rays):reply
+    const finish=next+span*(.34+.23*j/rays)
+    const left=map(pt,'M0,0 C-12,-54 -61,-77 -36,-129 C-22,-160 7,-160 12,-218')
+    const right=map(pt,'M12,-218 C34,-167 53,-127 29,-86 C10,-57 17,-28 0,0')
+    trace(body,left,color,a,finish,2.25,id,j?'ray':'call',28)
+    trace(body,right,color,b,finish,2.05,id,j?'ray':'answer',15)
+    const rib=trace(detail,map(pt,'M0,0 Q-16,-81 9,-174'),dark(color),b,finish+.28*span,1.14,id,'vein',0,.83)
+    veins(rib,color,index%2?1:-1,4,15)
+   }
+   for(const dir of [-1,1]){
+    const seed=Array.from({length:41},(_,k)=>radial(sector+dir*(1-k/40)*1.92,9+112*(k/40)**.82))
+    if(dir===1)seed.reverse()
+    const a=dir===1?late(.46*i/n):nearest(start+.76*span)
+    const end=dir===1?last:next+.73*span
+    trace(detail,'M'+seed.map(xy).join(' '),dir===1?dark(color):color,a,end,1.5,id,'spiral',dir*10)
+    for(let j=3;j<=38;j+=4)bead(seed[j],dark(color),a+(end-a)*j/40,1.65+j*.039)
+   }
+  }
+ }
+ if(!bach){
+  // Each letter is an independent strand of the adagio. The paired
+  // pitches travel in opposite directions across the same interval.
+  const centre=[400,383],theta=phase*.72
+  for(const {id,i,start,reply,next,span,color,bend,code} of score){
+   const interval=letters[id].k
+   const a=tau*i/n+theta+.57+.085*bend
+   const h=Math.min(1.035,.85+.041*interval+.04*bend)
+   const hand=i%2?-1:1
+   const pt=local(...centre,a,h,Math.min(1.2,4.5/n))
+   const curve=d=>map(pt,d),join=next+.34*span
+   const x=18+21*bend,y=-338+18*bend
+   const apex=xy(pt(x,y))
+   const left=curve('M0,0 C-8,-71 -163,-67 -123,-184 C-102,-246 -36,-232 ')+apex
+   const right='M'+apex+curve(' C-9,-238 121,-183 91,-110 C76,-74 29,-68 0,0')
+   trace(body,left,color,start,join,2.45,id,'call',29)
+   trace(body,right,color,reply,join,2.25,id,'answer',17)
+   const rib=trace(detail,curve('M0,0 C-7,-93 -96,-118 -42,-206 Q-24,-235 ')+apex,dark(color),nearest(start+.31*span),next+.56*span,1.55,id,'rib',6)
+   veins(rib,color,1,8,31)
+   veins(rib,color,-1,7,19)
+   const twist=curve('M-123,-184 C-114,-79 13,-199 91,-110 Q118,-71 73,-33')
+   const bridge=trace(detail,twist,color,nearest(start+.74*span),next+.67*span,1.7,id,'crossing',-10)
+   bead(bridge.point(1),dark(color),next+.67*span,3.15)
+   const orbit=local(...centre,a+pi/n,h,Math.min(1,5/n))
+   const entry=nearest((cues[i].downbeat??start))
+   trace(back,map(orbit,'M-161,-277 C-95,-322 64,-304 105,-187 C139,-91 45,-35 0,0'),dark(color),entry,next+.85*span,1.45,id,'suspension',-5,.83)
+   const tip=map(orbit,'M0,0 C49,-92 -53,-119 7,-208 C-12,-110 100,-97 0,0')
+   trace(back,tip,color,nearest(reply+.18*span),next+.93*span,1.8,id,'counterline',-12)
+   const small=local(...centre,a+.17,1,hand)
+   const t=late(.42*i/n)
+   const close=trace(pollen,map(small,'M0,-117 C38,-74 -36,-41 0,0 Q23,25 1,47'),dark(color),t,last,1.9,id,'resolution',-8)
+   bead(close.point(1),color,last-.18,3.1)
+  }
+  const accent=hue.at(-1)
+  const desc=trace(back,'M400 383 C302 478 553 549 440 674 Q407 710 402 749',accent,late(0),last,2.45,-1,'descent',16)
+  trace(back,'M402 749 C385 651 307 616 365 507 Q410 435 400 383',dark(hue[0]),late(.21),last,1.84,-1,'descent',9)
+  veins(desc,accent,1,7,19)
+ }
+ paths.rosePen={list:[{alpha:1}],paint(t){for(const f of jobs)f(t)}}
+ illuminate=followNotes(letters,[...new Set(hue)],plan.performance)
 }
