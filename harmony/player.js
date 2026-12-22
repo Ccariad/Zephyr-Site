@@ -1436,7 +1436,7 @@ function centreWords(label){
 function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
- const words=incoming?(recipient||((box?.lily||box?.nocturne)&&events.length===1&&events[0].lily243?'243':'For you')):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
+ const words=incoming?(recipient||((box?.lily||box?.midnight||box?.nocturne)&&events.length===1&&events[0].lily243?'243':'For you')):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
  const rows=centreWords(words)
  const radius=Math.min(116,Math.max(82,rows.length*6+69)),maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
@@ -1902,11 +1902,12 @@ function draw(events,perform=false){
  }
  strokes=layers.map((s,i)=>({...s,node:s.path?$('melody').children[i].firstElementChild:$('melody').children[i]}))
  if(rose&&box?.events&&signatureFlower()){
-  strokes=[];if(box.nocturne)nocturne243.draw(svg,box,events,strokes);else drawSignature(svg,box,events,strokes)
+  strokes=[];if(box.midnight)midnight243.draw(svg,box,events,strokes);else if(box.nocturne)nocturne243.draw(svg,box,events,strokes);else drawSignature(svg,box,events,strokes)
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
+  if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fffcf6"/>')
   labelPlate(svg,events)
-  const center={2:'400 400',0:'400 400',10:'400 413',5:'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  const center={2:'400 400',0:'400 400',10:'400 413',5:box.midnight?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
   if(box.nocturne){
    const circles=svg.querySelectorAll('.dialName circle')
@@ -3210,8 +3211,10 @@ function takeOne(p,s){
  return p
 }
 
+function useMidnight(){return !legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='5'}
 function useNocturne(){return !legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='2'}
 function composerScore(keys,cues,idea,stretch){
+ if(useMidnight())return midnight243.score(keys,cues,idea,stretch)
  if(useNocturne())return nocturne243.score(keys,cues,idea,stretch)
  const s=+$('composerStyle').value, D=phraseUnits[s]
  if(s===1&&choiceId()==='17')return debussyLily.score(keys,cues,idea,stretch)
@@ -3583,6 +3586,7 @@ function tangoReeds(f,rate){
  return v
 }
 function renderComposer(out,rate,plan){
+ if(plan.midnight?.ref)return midnight243.render(out,rate,plan)
  if(plan.nocturne)return nocturne243.render(out,rate,plan)
  if(plan.beethoven16&&beethoven243.piano())return beethoven243.render(out,rate,plan)
  if(plan.useMaster)return vivaldi243.render(out,plan)
@@ -4108,7 +4112,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:useMidnight()?[]:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4134,6 +4138,7 @@ score.forEach(e=>{
 })
 let solo=$('solo').selectedIndex
 seq=score.filter(e=>!solo||e.v===solo-1)
+if(useMidnight()){await midnight243.prepare(seq);if(token!==run)return}
 if(useNocturne()){await nocturne243.prepare(seq);if(token!==run)return}
 if(!oldArrangement&&choiceId()==='17'&&$("composerStyle").value==='10'){await vivaldi243.prepare();if(token!==run)return}
 if(!oldArrangement&&!oldBeethoven&&$('composerStyle').value==='0'){await beethoven243.prepare(seq);if(token!==run)return}
@@ -4165,14 +4170,15 @@ if(oldOpening!=null&&box?.twoPass){
  requestedSeek=seek
 }
 const offset=fromName&&box?.twoPass?box.opening:0
-player.roundsLeft=(box?.lily||box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
+player.roundsLeft=(box?.lily||box?.midnight||box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&!box?.nocturne&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 // Play the unmodified stereo file once. Only explicit speed or heartbeat effects need a mix.
 const originalLily=!test&&box?.lily?.reference&&Math.abs(box.lily.rate-1)<.00001&&$('pattern').value!=='waves'&&!offset
 if(originalLily)player.roundsLeft=1
-const recording=originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
+const originalWaltz=!test&&box?.midnight?.ref&&Math.abs(box.midnight.factor-1)<.00001&&$('pattern').value!=='waves'&&!offset
+const recording=originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
  (box.nocturne?nocturne243:box.beethoven16?beethoven243:vivaldi243):null
 if(token!==run)return
 player.nativeRecording=!!recording
@@ -4368,7 +4374,7 @@ function encodeTune(){
  // Flag 1 is Fingerprint. Decode former flag 9 as Your Flower (8) and re-share as 8.
  const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
- const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(((box?.lily||box?.nocturne)&&(e.lily243||(!incoming&&e.c==='243')))||e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
+ const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(((box?.lily||box?.midnight||box?.nocturne)&&(e.lily243||(!incoming&&e.c==='243')))||e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
@@ -4385,7 +4391,7 @@ function readTune(hash){
   if(k>4||t>544||t<=last[v]||t<Math.max(...last))throw Error()
   last[v]=t
   const packed=data[j+3],source=stride===4?packed%32:undefined
-  const lily243=packed===46&&instrument===17&&[1,2].includes(packedFlags>>4)&&hash.startsWith('#t6-')
+  const lily243=packed===46&&instrument===17&&[1,2,5].includes(packedFlags>>4)&&hash.startsWith('#t6-')
   if(stride===4&&packed>=32&&!lily243&&(!/^#t[467]-/.test(hash)||packed>41))throw Error()
   const digit=stride===4&&packed>=32&&!lily243?source:undefined
   if(stride===4&&catalog[source]?.k!==k)throw Error()
