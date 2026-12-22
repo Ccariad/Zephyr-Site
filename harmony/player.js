@@ -656,6 +656,7 @@ function frostFlower(svg,plan,paths,tones){
  paths.rosePen={list:[{alpha:1}],paint(t){for(const job of jobs)job(t)}}
 }
 function callaLilies(svg,plan,paths,tones){
+ if(plan.lily)return debussyLily.draw(svg,plan,paths)
  const make=(tag,parent,attrs={})=>{
   const n=document.createElementNS(svg.namespaceURI,tag)
   for(const [key,v] of Object.entries(attrs))n.setAttribute(key,v)
@@ -1230,7 +1231,7 @@ function inkRose(pen,t){
 }
 function roseFinal(t,score){
  const g=$('melody')
- if(!Number.isFinite(t)||t<score.resolution){
+ if(score.lily||!Number.isFinite(t)||t<score.resolution){
   if(score.events)g.removeAttribute('transform')
   if(g.style.filter)g.style.removeProperty('filter')
   return
@@ -1435,7 +1436,7 @@ function centreWords(label){
 function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
- const words=incoming?(recipient||'For you'):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
+ const words=incoming?(recipient||(box?.lily&&events.length===1&&events[0].lily243?'243':'For you')):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
  const rows=centreWords(words)
  const radius=Math.min(116,Math.max(82,rows.length*6+69)),maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
@@ -1476,7 +1477,7 @@ function callaView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='1'&&$('pattern').value==='music'
 }
 function callaCaption(){
- return 'Thirteen calla folds'
+ return box?.lily?'Water Lily':'Thirteen calla folds'
 }
 function spiralView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='3'&&$('pattern').value==='music'
@@ -3206,6 +3207,7 @@ function takeOne(p,s){
 
 function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
+ if(s===1&&choiceId()==='17')return debussyLily.score(keys,cues,idea,stretch)
  if(s===0&&!oldBeethoven)return beethoven243.performance(keys,cues,idea,stretch,idea.times.map(t=>seq.filter(e=>e.t===t)))
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
   [-2,-3,-4,-1,-5,-6],null,[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
@@ -4159,8 +4161,11 @@ player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice')
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 // Play the unmodified stereo file once. Only explicit speed or heartbeat effects need a mix.
-const recording=!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
+const originalLily=!test&&box?.lily?.reference&&Math.abs(box.lily.rate-1)<.00001&&$('pattern').value!=='waves'&&!offset
+if(originalLily)player.roundsLeft=1
+const recording=originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
  (box.beethoven16?beethoven243:vivaldi243):null
+if(token!==run)return
 player.nativeRecording=!!recording
 if(recording){
  latestFile=recording.file(box);melodyPCM=recording.pcm(box)
@@ -4354,7 +4359,7 @@ function encodeTune(){
  // Flag 1 is Fingerprint. Decode former flag 9 as Your Flower (8) and re-share as 8.
  const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
- const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
+ const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*((box?.lily&&(e.lily243||(!incoming&&e.c==='243')))||e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
@@ -4371,10 +4376,11 @@ function readTune(hash){
   if(k>4||t>544||t<=last[v]||t<Math.max(...last))throw Error()
   last[v]=t
   const packed=data[j+3],source=stride===4?packed%32:undefined
-  if(stride===4&&packed>=32&&(!/^#t[467]-/.test(hash)||packed>41))throw Error()
-  const digit=stride===4&&packed>=32?source:undefined
+  const lily243=packed===46&&instrument===17&&(packedFlags>>4)===1&&hash.startsWith('#t6-')
+  if(stride===4&&packed>=32&&!lily243&&(!/^#t[467]-/.test(hash)||packed>41))throw Error()
+  const digit=stride===4&&packed>=32&&!lily243?source:undefined
   if(stride===4&&catalog[source]?.k!==k)throw Error()
-  events.push({t,k,v,source,digit,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
+  events.push({t,k,v,source,digit,lily243,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
  legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!/^#t[67]-/.test(hash)
