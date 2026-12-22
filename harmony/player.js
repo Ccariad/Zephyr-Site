@@ -5595,7 +5595,7 @@ function reading(events){
     b.setAttribute('aria-pressed','false');match?.classList.remove('active')
     detail.textContent=error?'Tap again to play these notes.':description
    }
-   try{playLetterPair(a,z,done,(f)=>{detail.textContent=e.c+' · '+f+' Hz · '+palette[d][1]})}catch{done(true)}
+   try{playReadingNotes([a,z],done,(f)=>{detail.textContent=e.c+' · '+f+' Hz · '+palette[d][1]})}catch{done(true)}
   }
  })
 
@@ -5707,7 +5707,7 @@ function reading(events){
    stop();message.textContent=''
    if(!+$('level').value){message.textContent='Raise the volume to listen.';return}
    try{
-    soundPair(0,undefined,restore,false,false,{mode:'turn',frequencies:[selected,2*selected]})
+    playReadingNotes([selected,2*selected],error=>{restore();if(error)message.textContent='Tap again to listen.'})
     octave.textContent='■ Stop';octave.setAttribute('aria-pressed','true')
    }catch{restore();message.textContent='Tap again to listen.'}
   }
@@ -5739,7 +5739,13 @@ function reading(events){
       selected=f;readingForNote.replaceChildren();showMeaning(readingForNote,f);setPythagorean(f)
       choiceStatus.textContent=''
       if(!+$('level').value){choiceStatus.textContent='Raise the volume to listen.';return}
-      try{soundPair(f)}catch{choiceStatus.textContent='Tap again to hear the note.'}
+      const title='♪ '+noteLabel(f)
+      const finish=error=>{
+       option.textContent=title
+       if(error)choiceStatus.textContent='Tap again to hear the note.'
+      }
+      option.textContent='♫ '+noteLabel(f)
+      try{playReadingNotes([f],finish)}catch{finish(true)}
      }
     }
     showMeaning(readingForNote,sig)
@@ -5805,7 +5811,8 @@ function reading(events){
    if(index===2&&!melodyPCM){feedback.textContent='Play the melody first.';return}
    try{
     const mode=index===0?'turn':index===1?'chord':'mix'
-    soundPair(0,undefined,reset,false,false,{mode,frequencies:index?hz:top,track:index===2?melodyPCM:null})
+    if(index===0)playReadingNotes(top,error=>{reset();if(error)feedback.textContent='Tap again to hear the notes.'})
+    else soundPair(0,undefined,reset,false,false,{mode,frequencies:hz,track:index===2?melodyPCM:null})
     b.textContent='■ Stop';b.setAttribute('aria-pressed','true')
     feedback.textContent=''
    }catch{sample?.stop();reset();feedback.textContent='Tap again to start the sound.'}
@@ -5832,7 +5839,7 @@ function reading(events){
    const marks=chars(events.filter(e=>freqs(e).includes(f)))
    response.textContent=(marks?'Listen for it on '+marks+'. ':'')+(count(f)>1?'You hear it '+times(count(f))+' in your melody.':'')
    const done=()=>{b.setAttribute('aria-pressed','false');b.textContent=pitchName(f)==='Tone'?String(f):pitchName(f)}
-   try{soundPair(f,undefined,done);b.setAttribute('aria-pressed','true');b.textContent='Ⅱ'}
+   try{playReadingNotes([f],error=>{done();if(error)response.textContent='Tap again to hear the note.'});b.setAttribute('aria-pressed','true');b.textContent='Ⅱ'}
    catch{done();response.textContent='Tap Play and try again.'}
   }
   compare.append(b)
@@ -6060,37 +6067,50 @@ function mixPitches(mix,rate,{frequencies,mode,track,stretch=1}){
   }
  })
 }
-function playLetterPair(a,z,done,report){
- const rate=24000,n=rate*3,pcm=new Float32Array(n*2),voice=+$('voice').value
- for(const [i,f] of [a,z].entries()){
+// Start directly in the tap handler, even when the instrument bank is still loading.
+function playReadingNotes(notes,done=()=>{},report=()=>{}){
+ const rate=24000,seconds=6,n=rate*seconds,pcm=new Float32Array(n*notes.length)
+ const voice=+$('voice').value
+ for(const [i,f] of notes.entries()){
+  if(!(Number.isFinite(f)&&f>0))throw Error('Invalid pitch')
   const start=i*n
-  strike(voice,pcm,rate,start,f,3,.75)
-  // Sustain the fundamental as the instrument decays, fading out before the next note.
+  strike(recorded.has(voice)?voice:0,pcm,rate,start,f,seconds,.65)
+  // Keep the pitch audible after the sampled attack has died away.
+  let peak=.001
   for(let j=0;j<n;j++){
-   const t=j/rate
-   pcm[start+j]+=.075*Math.min(1,t/.32,(3-t)/.24)*Math.sin(2*Math.PI*f*t)
+   const t=j/rate,phase=2*Math.PI*f*t
+   const sustain=.15*Math.min(1,t/.14)*(.86+.14*Math.exp(-t))
+   const fade=Math.min(1,j/96,(n-1-j)/3600)
+   pcm[start+j]=fade*(pcm[start+j]+sustain*(Math.sin(phase)+.1*Math.sin(2*phase)))
+   peak=Math.max(peak,Math.abs(pcm[start+j]))
   }
+  for(let j=start;j<start+n;j++)pcm[j]*=.8/peak
  }
- let peak=.001
- for(const x of pcm)peak=Math.max(peak,Math.abs(x))
- const url=pcmURL(pcm,rate,.78/peak,false),audio=new Audio(url)
- let ended=false
- const handle={update:()=>mediaLevel(audio),stop:()=>finish(false)}
+ const url=pcmURL(pcm,rate,1,false),audio=new Audio()
+ let ended=false,current=0
+ const handle={update(){
+  const level=+$('level').value/100
+  audio.muted=!level
+  try{audio.volume=level}catch{}
+ },stop:()=>finish(false)}
  function finish(error){
   if(ended)return
   ended=true;audio.onended=audio.onerror=audio.ontimeupdate=null
-  audio.pause();unplug(audio);audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url)
+  audio.pause();audio.removeAttribute('src');audio.load();URL.revokeObjectURL(url)
   if(sample===handle)sample=null
   done(error)
  }
  sample=handle
- if(context?.state==='suspended')context.resume().catch(()=>{})
- handle.update()
- let second=false
- report(a)
- audio.ontimeupdate=()=>{if(!second&&audio.currentTime>=3){second=true;report(z)}}
- audio.onended=()=>finish(false);audio.onerror=()=>finish(true)
- audio.play().catch(()=>finish(true))
+ try{
+  handle.update();report(notes[0])
+  audio.ontimeupdate=()=>{
+   const next=Math.min(notes.length-1,Math.floor(audio.currentTime/seconds))
+   if(next!==current){current=next;report(notes[next])}
+  }
+  audio.onended=()=>finish(false);audio.onerror=()=>finish(true)
+  audio.src=url
+  audio.play()?.catch(()=>finish(true))
+ }catch{finish(true)}
 }
 function soundPair(a,b,done,beats=false,stringDemo=false,portrait=null){
  const voiceId=+$('voice').value,loading=prepareVoice(voiceId)
