@@ -2948,7 +2948,7 @@ function tuningFork(mix,rate,at,f,len,g){
 // 16 kHz mono PCM. Decode the closest recorded pitch only when needed.
 const loads=new Map()
 function loadSound(mode){
- if(![2,3,20,23,24,25,29,30,31].includes(mode)||recorded.has(mode))return null
+ if(![2,3,20,23,24,25,29,30,31,103].includes(mode)||recorded.has(mode))return null
  if(!loads.has(mode))loads.set(mode,fetch('/harmony/samples-'+mode+'.json').then(r=>{
   if(!r.ok)throw Error('Tap Play again to load the instrument.')
   return r.json()
@@ -3182,6 +3182,7 @@ function composerScore(keys,cues,idea,stretch){
   line.forEach((e,i)=>{if(e.source===14&&(home||s<4))path[i]=home?[-5,-4]:[2,3]})
   line.forEach((e,i)=>placement.set(e,[...path[i],path[i+1]?.[0]]))
  }
+ if(s===10)return vivaldi243.performance(keys,cues,idea,stretch,groups,placement)
  const unit=Math.min(stretch,Math.min(44*stretch,100)/(D*N)),opening=.1*stretch
  let t=opening,scale=unit,gain=1
  function n(u,i,v,d=2,k=0,pan){
@@ -3527,6 +3528,7 @@ function tangoReeds(f,rate){
  return v
 }
 function renderComposer(out,rate,plan){
+ if(plan.useMaster)return vivaldi243.render(out)
  const style=+$('composerStyle').value
  const choice=+choiceId()
  const L=new Float32Array(out.length),R=new Float32Array(out.length),cache=new Map()
@@ -3567,7 +3569,7 @@ function renderComposer(out,rate,plan){
    v=src;cache.set(id,v)
   }
   const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
-  const attack=Math.min(rate*(k===-2?.043:k===3&&(style===10||style===12)?.044:k===3?.18:k===2?.09:k===23?.018:k===24?.03:k>=29?.035:.006),len*.46),fade=Math.min(rate*(k===-2?.135:k===3&&(style===10||style===12)?.13:k===3?.78:.92),len*.46)
+  const attack=Math.min(rate*(k===103?.090:k===-2?.043:k===3&&(style===10||style===12)?.044:k===3?.18:k===2?.09:k===23?.018:k===24?.03:k>=29?.035:.006),len*.46),fade=Math.min(rate*(k===-2?.135:k===3&&(style===10||style===12)?.13:k===3?.78:.92),len*.46)
   for(let i=0;i<len;i++){
    let y
    if(k===-1){
@@ -4049,7 +4051,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],9:[2],10:[3,23],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],9:[2],10:[3,23,103],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4064,7 +4066,7 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo)setTempo(.85*($('pattern').value==='waves'?.63:.90))
+if(!manualTempo)setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'?.63:.90))
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4075,6 +4077,7 @@ score.forEach(e=>{
 })
 let solo=$('solo').selectedIndex
 seq=score.filter(e=>!solo||e.v===solo-1)
+if(!oldArrangement&&choiceId()==='17'&&$("composerStyle").value==='10'){await vivaldi243.prepare();if(token!==run)return}
 if(!harmony()&&Number($('tone').value)===6)box=planBox()
 if(harmony()||Number($('tone').value)>=7)box=nameEcho()
 seq.forEach((e,i)=>e.id=i);if(harmony())(box.performance||box.cues).forEach(e=>e.id=seq.findIndex(x=>x.v===e.v&&x.t===e.t));draw(seq,true)
@@ -4106,7 +4109,7 @@ const offset=fromName&&box?.twoPass?box.opening:0
 player.roundsLeft=remaining??(!test&&!readOnly&&seek===0&&!offset?2:1)
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
-const signature=!test&&box?.twoPass?JSON.stringify([$('pattern').value==='waves',oldArrangement,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
+const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
 if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file;box.heartCycles=lastRender.heartCycles
  replay=encodeTune()+'~s'+plateSeed
