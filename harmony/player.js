@@ -1260,7 +1260,7 @@ function reveal(t,withIntro=false){
   box.paintName?.(t)
   if(pen.paint)pen.paint(t)
   else inkRose(pen,t)
-  if(!pen.fineFlower)roseFinal(t,box)
+  roseFinal(t,box)
  }
  for(const s of strokes){
   if(pen&&s.order!=null)continue
@@ -1922,7 +1922,7 @@ function draw(events,perform=false){
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
   labelPlate(svg,events)
-  const center={0:'400 400',10:$('melody').dataset.tulipCenter,5:'395 421',9:'400 400',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  const center={10:$('melody').dataset.tulipCenter,5:'395 421',9:'400 400',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
  }else if(rose){
   const tones=[...new Set(events.map(jewel))]
