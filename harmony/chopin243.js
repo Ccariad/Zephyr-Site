@@ -157,51 +157,86 @@ function render(out,rate,plan){
 }
 const pcm=plan=>{const [a,b]=cache.get(plan.nocturne.key).channels;return a.map((x,i)=>(x+b[i])*.5)};
 const file=plan=>cache.get(plan.nocturne.key).file;
+// Sample the actual piano waveform at 10 ms intervals. Use broad energy for the
+// bass, high frequencies for the pen and score onsets for fast ornaments.
+function pianoMotion(plan,pcm){
+ const finish=plan.nocturne.finish,N=Math.ceil(finish*100),rate=N/finish;
+ const energy=new Float64Array(N+1),edge=energy.slice(),melody=edge.slice(),bass=edge.slice();
+ let sum=0,bright=0;
+ for(let i=1;i<=N;i++){
+  let power=0,treble=0;
+  const end=Math.min(pcm.length,Math.round(24000*i/rate));
+  for(let j=Math.max(1,Math.round(24000*(i-1)/rate));j<end;j++){
+   power+=pcm[j]*pcm[j];treble+=(pcm[j]-pcm[j-1])**2
+  }
+  sum+=energy[i]=Math.sqrt(power);bright+=edge[i]=Math.sqrt(treble)
+ }
+ for(const e of plan.events){
+  const w=e.time>=plan.coda?.046:.069;
+  const a=e.left?bass:melody;
+  for(let i=Math.max(1,Math.floor(rate*(e.time-3*w)));i<=Math.min(N,rate*(e.time+3*w));i++){
+   const dt=(i-.5)/rate-e.time-.019;
+   a[i]+=(e.velocity/70)**2*Math.exp(-((dt/w)**2))
+  }
+ }
+ function travel(left){
+  const table=new Float64Array(N+1);
+  for(let i=1;i<=N;i++){
+   let e=0,h=0;
+   for(let j=-5;j<=5;j++){
+    const k=Math.max(1,Math.min(N,i+j)),weight=(6-Math.abs(j))/36;
+    e+=weight*energy[k];h+=weight*edge[k]
+   }
+   e*=N/(sum||1);h*=N/(bright||1);
+   const hit=left?bass[i]+.48*melody[i]:melody[i]+.32*bass[i];
+   const force=left?.65*e+.35*h:.35*e+.65*h;
+   const speed=.035+.52*force**1.55+1.32*hit;
+   table[i]=table[i-1]+(i/rate<plan.events[0].time?0:Math.min(4.8,speed))
+  }
+  for(let i=0;i<=N;i++)table[i]/=table[N];
+  return t=>{
+   if(t>=finish)return 1;
+   if(t<=0)return 0;
+   const x=t*rate,j=Math.floor(x);return table[j]+(x-j)*(table[j+1]-table[j])
+  }
+ }
+ return [travel(false),travel(true)]
+}
+// Different amounts of ink overlap at each stage. Invert the total visible
+// distance so dense shading cannot cause a burst of motion in a quiet passage.
+function inkMap(lines){
+ const n=2600,cum=new Float64Array(n+1);
+ for(const [a,b,weight] of lines){
+  const i=Math.floor(a*n),j=Math.ceil(b*n);
+  for(let k=i+1;k<=j;k++){
+   const q=bound((k/n-a)/(b-a));
+   cum[k]+=weight*ease(q)
+  }
+ }
+ const delta=new Float64Array(n+1);
+ for(const [,b,weight] of lines){const j=Math.ceil(b*n);if(j<n)delta[j+1]+=weight}
+ let done=0;
+ for(let i=0;i<=n;i++){done+=delta[i];cum[i]+=done}
+ for(let i=0;i<=n;i++)cum[i]=.94*cum[i]/cum[n]+.06*i/n;
+ return q=>{
+  if(q>=1||q<=0)return bound(q);
+  let a=0,b=n;
+  while(b-a>1){const m=(a+b)>>>1;if(cum[m]<q)a=m;else b=m}
+  return (a+(q-cum[a])/(cum[b]-cum[a]))/n
+ }
+}
+function ease(q){return q<.12?q*q/.2112:q>.88?1-(1-q)**2/.2112:(q-.06)/.88}
 function draw(svg,plan,letters,paths){
  svg.replaceChildren();svg.setAttribute('viewBox','0 0 800 800');
  const node=(tag,a,g)=>{let n=document.createElementNS(svg.namespaceURI,tag);for(let k in a)n.setAttribute(k,a[k]);g.append(n);return n};
  const {key,finish}=plan.nocturne,ref=key==='robert',n=letters.length,ids=letters.map(symbol);
  const angle=ref?0:ids.reduce((a,b,i)=>a+(i+1)*b,0)%360;
  const g=node('g',{id:'melody','data-flower':'Japanese Camellia',fill:'none',transform:'translate(400 400) scale(1.58) rotate('+angle+')','stroke-linecap':'round','stroke-linejoin':'round'},svg);
- const jobs=[],guides=node('g',{id:'roseGuide'},svg),defs=node('defs',{},svg);
+ const guides=node('g',{id:'roseGuide'},svg),defs=node('defs',{},svg);
  const accent=ref?art.colors:letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e));
  const notes=plan.events.filter(x=>!x.left&&x.time<finish-.08);
- const adaptive=key==='keys';
- // Build each hand's travel from its note attacks and the rendered piano envelope.
- // The player attaches strength() after drawing setup. Rebuild once when the PCM is ready.
- function clock(left){
-  const N=Math.ceil(finish*160),rate=N/finish,attack=new Float64Array(N+1),a=new Float64Array(N+1);
-  for(const e of plan.events){
-   const width=e.time>=plan.coda?.048:.077;
-   const force=(e.left===left?1:.18)*(e.velocity/65)**2;
-   for(let i=Math.max(0,Math.floor((e.time-.16)*rate));i<=Math.min(N,(e.time+3*width)*rate);i++){
-    const dt=i/rate-e.time-.012;
-    attack[i]+=force*Math.exp(-(dt*dt)/(dt<0?.0025:width*width));
-   }
-  }
-  function build(){
-   a[0]=0;
-   for(let i=1;i<=N;i++){
-    const t=i/rate;
-    const power=plan.strength?(.16*plan.strength(Math.max(0,t-.05))+.23*plan.strength(Math.max(0,t-.025))+.26*plan.strength(t)+.21*plan.strength(t+.025)+.14*plan.strength(t+.05)):0;
-    a[i]=a[i-1]+.15+1.18*power*power+1.86*attack[i]/(1+.26*attack[i]);
-   }
-  }
-  build();
-  const at=t=>{const u=bound(t/finish)*N,i=Math.floor(u);return a[i]+(u-i)*((a[i+1]??a[i])-a[i])};
-  return {at,build}
- }
- const right=clock(false),low=clock(true);
- let envelope=null;
- function progress(t,a,b,hand){
-  if(t<=a)return 0;
-  if(t>=b)return 1;
-  const start=hand.at(a),q=.12*(t-a)/(b-a)+.88*(hand.at(t)-start)/(hand.at(b)-start);
-  // Ease into and out of each curve, preserving the speed changes between notes.
-  const r=Math.min(.16,.10/(b-a));
-  return q<r?q*q/(2*r*(1-r)):q>1-r?1-(1-q)**2/(2*r*(1-r)):(q-r/2)/(1-r)
- }
- // Work in score time, with a separate continuous stroke clock per hand.
+ const lanes=[[],[]],phase=[0,0],pen=[],jewels=[];
+ let clocks=null;
  const attacks=notes.map(e=>e.time),bass=plan.events.filter(e=>e.left).map(e=>e.time);
  const cues=plan.cues.map(q=>q.time);
  function closest(list,t){return list.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)}
@@ -219,30 +254,7 @@ function draw(svg,plan,letters,paths){
   }
   return hits.sort((a,b)=>a-b)
  }
- const arrivals=accents(art.stems.length,attacks,cues);
- // Launch large folds on actual melody attacks. Keep space for the final run.
- const leads=art.paths.filter(p=>p[6]).map(p=>p[0]);
- const starts=accents(leads.length-4,attacks.filter(x=>x<plan.coda-.26),[attacks[0],...cues]);
- const flourish=attacks.filter(x=>x>=plan.coda);
- for(const f of [0,.31,.61,.81])starts.push(flourish[Math.floor(f*flourish.length)]);
- function scoreAt(x){
-  if(x>=art.end)return finish;
-  let i=0;while(i+1<leads.length&&leads[i+1]<=x)i++;
-  const u=bound((x-leads[i])/((leads[i+1]??art.end)-leads[i]));
-  return starts[i]+u*((starts[i+1]??finish)-starts[i])
- }
- const time=x=>{
-  if(adaptive)return scoreAt(x);
-  if(ref)return x*plan.nocturne.factor;
-  const pos=x/art.end;
-  if(pos>=1)return finish;
-  const bar=pos<.86?pos/.86*plan.coda:plan.coda+(pos-.86)/.14*(finish-plan.coda);
-  if(x<.1)return plan.events[0].time;
-  const beat=notes.reduce((a,b)=>Math.abs(b.time-bar)<Math.abs(a.time-bar)?b:a).time;
-  return Math.abs(beat-bar)<.16?beat:bar;
- };
- const values=s=>s.match(/../g).map(v=>parseInt(v,16)/255);
- function lerp(v,f){const k=f*(v.length-1),i=Math.floor(k);return v[i]+(k-i)*((v[i+1]??v[i])-v[i])}
+ const arrivals=accents(art.stems.length,attacks.filter(t=>t>=.46*plan.nocturne.factor),cues);
  const xy=(x,y)=>{
   x/=10;y/=10;
   if(ref)return [x,y];
@@ -302,39 +314,32 @@ function draw(svg,plan,letters,paths){
   const el=line(pts,c,width);
   const curve=curves.get(el);
   if(!ref&&w<4)el.setAttribute('opacity',w===1?.47:.78);
-  const hand=ring||w===3?right:low;
-  const onset=time(a);
-  const beat=adaptive&&!ring?closest(hand===low?bass:attacks,onset):onset;
-  const earliest=Math.max(0,finish-Math.min(finish*.2,.27+curve.length/185));
+  const side=ring||w>=3?0:1;
   const slot=rank.get(a)||0;
   if(!ring)rank.set(a,slot+1);
-  const delay=slot*Math.min(.026,.32/(batches.get(a)||1),.33*(time(b)-onset)/(batches.get(a)||1));
-  const from=adaptive&&!ring?Math.min(earliest,.88*onset+.12*beat+delay):onset;
-  const endTime=adaptive&&ring&&b<art.end?closest(attacks,time(b)):time(b);
-  const minimum=adaptive?Math.min(finish*.2,.24+curve.length/200):.06;
-  const to=Math.min(finish,Math.max(from+minimum,endTime)),speeds=values(profile);
-
+  const spread=slot*Math.min(.03,.35/(batches.get(a)||1),.33*(b-a)/(batches.get(a)||1));
+  const from=Math.min(.964,(a+spread)/art.end);
+  const to=Math.min(1,Math.max(from+Math.min(.09,.029+curve.length/4200),b/art.end));
+  lanes[side].push([from,to,curve.length*width*(ref||w>=4?1:w===1?.47:.78)]);
   const marker=ring?node('g',{visibility:'hidden'},tips):null;
-  let fade;
   if(marker){
-   fade=values(ring);
    node('circle',{r:3.2,stroke:c,'stroke-width':.88,fill:'#fffcf6'},marker);
    node('circle',{r:1.25,fill:c},marker);
   }
   let last=-1;
-  jobs.push(t=>{
-   const f=bound((t-from)/(to-from));
+  pen.push(()=>{
+   const f=bound((phase[side]-from)/(to-from));
    if(f===last)return;last=f;
-   const u=adaptive?progress(t,from,to,hand):lerp(speeds,f);
+   const u=ease(f);
    update(el,u);
    if(marker){
-    const m=adaptive?bound(Math.min(f,1-f)*9):f===0||f===1?0:lerp(fade,f);
+    const m=bound(Math.min(f,1-f)*9);
     marker.setAttribute('visibility',m>.09?'visible':'hidden');
     if(m>.09){let p=curve.point(u);marker.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+m+')')}
    }
   });
  }
- const run=ref?art.run.map(time):notes.filter(e=>e.time>=plan.coda).map(e=>e.time);
+ const run=notes.filter(e=>e.time>=plan.coda).map(e=>e.time);
  const balls=node('g',{transform:g.getAttribute('transform')},guides);
  art.stems.forEach(([pts,id,start,stop,r],i)=>{
   const c=accent[ref?id:i%n],el=line(pts,shadeNote(c,.88),[1.55,2.1,1.7,2.35][i%4]),stem=curves.get(el);
@@ -345,12 +350,12 @@ function draw(svg,plan,letters,paths){
   node('circle',{r,fill:'url(#jewel243-'+i+')'},pin);
   node('circle',{cx:-r*.31,cy:-r*.37,r:r*.204,fill:'#fff'},pin);
   const halo=node('circle',{fill:'none',stroke:c,'stroke-width':.83},pin);
-  const b=adaptive?arrivals[i]:Math.max(time(start)+.08,time(stop));
-  const a=adaptive?Math.max(plan.events[0].time,Math.min(b-.06,closest(bass,b-.72*plan.nocturne.factor))):time(start);
-  
+  const b=arrivals[i];
+  const a=Math.max(0,Math.min(b-.17,closest(bass,b-.72*plan.nocturne.factor)));
   let previous=-1,previousHit=-1;
-  jobs.push(t=>{
-   const f=bound((t-a)/(b-a)),u=adaptive?progress(t,a,b,low):.38*f+.62*(1-(1-f)**2.15);
+  jewels.push(t=>{
+   const f=bound((t-a)/(b-a)),lo=clocks?.[1];
+   const u=ease(!lo||f===0||f===1?f:bound(.27*f+.73*(lo(t)-lo(a))/(lo(b)-lo(a)||1)));
    if(previous!==u){
    previous=u;
    const p=stem.point(u);
@@ -358,16 +363,19 @@ function draw(svg,plan,letters,paths){
    pin.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+Math.min(1,u*6)+')');
    }
    let hit=t>=b?Math.exp(-(t-b)/.148):0;
-   if(t>=b)run.forEach((nt,j)=>{if(t>=nt&&i===(j*5)%(adaptive?art.stems.length:9))hit=Math.max(hit,.96*Math.exp(-(t-nt)/.088))});
-   if(adaptive&&t>=b&&cues.length>art.stems.length)cues.forEach((nt,j)=>{if(t>=nt&&i===j%art.stems.length)hit=Math.max(hit,Math.exp(-(t-nt)/.11))});
+   if(t>=b)run.forEach((nt,j)=>{if(t>=nt&&i===(j*5)%art.stems.length)hit=Math.max(hit,.96*Math.exp(-(t-nt)/.088))});
+   if(t>=b&&cues.length>art.stems.length)cues.forEach((nt,j)=>{if(t>=nt&&i===j%art.stems.length)hit=Math.max(hit,Math.exp(-(t-nt)/.11))});
    if(t>=finish)hit=Math.max(hit,Math.exp(-(t-finish)/.27));
    if(hit===previousHit)return;previousHit=hit;
    halo.setAttribute('r',r*(1.56+1.12*(1-hit)));halo.setAttribute('opacity',hit*.69)
   })
  });
+ const maps=lanes.map(inkMap);
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
-  if(adaptive&&plan.strength&&envelope!==plan.strength){envelope=plan.strength;right.build();low.build()}
-  for(const fn of jobs)fn(t)
+  if(!clocks&&plan.strength&&typeof melodyPCM!=='undefined'&&melodyPCM)clocks=pianoMotion(plan,melodyPCM);
+  for(let k=0;k<2;k++)phase[k]=maps[k](clocks?clocks[k](t):bound(t/finish));
+  for(const fn of pen)fn();
+  for(const fn of jewels)fn(t)
  }};
 }
 return {prepare,score,render,draw,file,pcm};
