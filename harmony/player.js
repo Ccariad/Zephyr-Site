@@ -4356,7 +4356,7 @@ $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
- beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
+ beforeGrieg=null;legacyBowl=false;composerMix=true;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='5';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
@@ -4406,7 +4406,7 @@ function readTune(hash){
   // Keep old ID 9 links readable with the default composer. Never renumber other scores.
   const composer=$('composerStyle'),savedId=packedFlags>>4,id=String(savedId===9?1:savedId)
   // Old gifts retain their saved arrangement only while the entry form is closed.
-  if(id==='12'||id==='13'){
+  if(['0','4','8','12','13'].includes(id)){
    const original=new Option('Original',id,false,true)
    original.dataset.replayOnly='true'
    composer.add(original)
