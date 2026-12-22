@@ -4865,7 +4865,7 @@ function compareStar(events,hz,label){
   caption.hidden=false
   if(!body.years){
    if(!picks.includes(body))caption.textContent='Exploring the sky'
-   else if(!caption.textContent)caption.textContent='One star comes close.'
+   else if(!caption.textContent)caption.textContent='Meet your duet partner in the sky.'
    const note=closestSky(entries,[body]).pitch
    const colors=events.map(digitOf)
    const score=e=>colors.filter(d=>d===digitOf(e)).length+(heard(e).includes(note)?.5:0)
@@ -4883,7 +4883,7 @@ function compareStar(events,hz,label){
   const place=skyDrawer.querySelector('summary')
   place.textContent=body.years?'Meet the planet & explore the sky':'Meet the star & explore the sky'
   if(body.years){
-   evocation.textContent='I gave the orbit of '+body.name+' a musical voice. Listen for the '+planetVoices[body.name][1].toLowerCase()+' alongside your melody.'
+   evocation.textContent='Listen for the rhythm of '+body.name+'’s orbit on the '+planetVoices[body.name][1].toLowerCase()+' alongside your melody.'
   }
   const portrait=portraits[body.name]
   if(!body.years){
@@ -4896,13 +4896,13 @@ function compareStar(events,hz,label){
    const focus=entries[0].title==='note'?'your melody':'your numbers'
    const invitation='Tap “Play together” and listen for the '+voice+'.'
    if(!picks.includes(body)){
-    evocation.textContent='Try a different duet. I gave '+name+' the '+voice+' part. Can you pick it out in the music?'
+    evocation.textContent='Can you pick out '+name+' on '+voice+' in your duet?'
    }else if(duet){
     evocation.textContent=(shared.length?'You both found a note close to the same star. ':'Now let a star join in. ')+invitation
-   }else if(letter){
-    evocation.textContent='The '+letter+' in your name has a duet partner. Listen for '+name+' on '+voice+' when you play them together.'
    }else{
-    evocation.textContent='I wrote a part for '+name+' to play along with '+focus+'. '+invitation
+    const spot=letter?'one of the two notes hidden in '+(owner==='LOVE'?'the '+letter+' in LOVE':'your letter '+letter):'a note in '+focus
+    evocation.textContent='Your star has a rhythm too slow to hear. Follow it up the octaves and guess where it lands? '+(near.distance<.00001?'Right on ':'Almost on ')+spot+'. '
+    node('strong',evocation,'Can you hear the two of you together?')
    }
    const tone=Number(near.tone.toFixed(3)),direction=near.tone<near.pitch?'below':'above'
    const pitch=note==='Tone'?'your note':'your '+note
@@ -4914,20 +4914,19 @@ function compareStar(events,hz,label){
     opening='The letter '+letter+' plays two notes. Listen for the '+which+' one. '
    }
    const target=letter&&note==='Tone'?'it':pitch
-   node('p',profile,opening+'When I bring '+name+' into your octave, the star’s note lands '+where+' '+target+'.','skyFact')
+   node('p',profile,opening+'In your octave, the note for '+name+' lands '+where+' '+target+'.','skyFact')
    const notesLine=node('p',profile,'','skyNotes')
    node('span',notesLine,(note==='Tone'?'Your note':'Your '+note)+' · '+near.pitch+' Hz')
    node('span',notesLine,body.name+' · '+tone+' Hz')
   }
   if(!portrait&&body.fact)node('p',profile,body.fact,'skyFact')
   const line=text=>node('p',copy,text)
-  line('I held a little audition. Every star got one note.')
-  line('Imagine playing the same note higher and higher on a piano. That’s how I turned each star’s slow pulse into a note you can hear. I started with a rhythm astronomers measured and went up one octave at a time.')
-  line(duet?'I tried each star with both melodies. If the same star came closest to a note in each, you share a star.':'I tried each star against '+(entries[0].title==='note'?'every note in your melody':'the pitches I made from your numbers')+'. The closest match got the part.'+(picks.length>1?' This time it was a tie. Try each star and see which duet you like best.':''))
+  line('Imagine playing the same note higher and higher on a piano. Each step up an octave doubles the speed of the vibration. That’s how a rhythm measured in starlight becomes a note you can hear.')
+  line(duet?'If the same star comes closest to a note in each of your melodies, you share a star.':'Your star is the closest match among the stars here to one of the notes in '+(entries[0].title==='note'?'your melody':'the music of your numbers')+'.'+(picks.length>1?' It’s a tie! Try each star and see which duet you like best.':''))
   line('Johannes Kepler imagined music in the heavens. Four centuries later, the space telescope named for him caught tiny changes in starlight that let astronomers measure some of those rhythms.')
   if(duet)voices.forEach((group,i)=>line((i?'Second melody':'First melody')+' · '+list(group)))
   if(portrait)line(body.fact)
-  if(body.years)line('For '+body.name+', I used the time it takes to travel around the Sun. Listen for the '+planetVoices[body.name][1].toLowerCase()+'.')
+  if(body.years)line('The rhythm of '+body.name+' comes from the time it takes to travel around the Sun. Listen for the '+planetVoices[body.name][1].toLowerCase()+'.')
   node('a',copy,'Kepler LEGACY measurements · Table 1').href='https://arxiv.org/abs/1612.00436'
   line('Closest planet · '+planet.names+'.')
   if(portrait){node('h4',copy,'Symbolism');portrait.forEach(t=>node('p',copy,t))}
@@ -5270,7 +5269,11 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  // Keep the keys with their explanation even when the sky column is taller.
  words.after(tray)
  const strings=foldSection('A little Pythagorean history','historyNotes')
- strings.append($('strings'));right.append(strings)
+ strings.append($('strings'))
+ const explore=document.createElement('div')
+ explore.id='readingExplore'
+ explore.append($('skyDrawer'),strings)
+ $('reading').append(explore)
  $('learn').before($('quickComposer'))
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
   const viewInfo=$('viewStory')

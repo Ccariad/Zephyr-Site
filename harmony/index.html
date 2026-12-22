@@ -1057,6 +1057,11 @@ svg [stroke="#fffcf6" i]{stroke:#f8fcff}
  body main #reading :is(h3,details.moreMusic>summary){font-size:23px!important;line-height:1.22!important}
  body main #reading :is(.portraitWords,#starResult,.roseColors,details.moreMusic) p {font-size:18px!important;line-height:1.5!important}
 }
+#reading #readingExplore{grid-column:1/-1;width:min(100%,740px);margin:16px auto 0;min-width:0}
+#reading #readingExplore>details{width:100%;margin:0;padding:0}
+#reading #readingExplore>details>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;box-sizing:border-box;padding:8px 0}
+#reading #readingExplore select{max-width:100%}
+#reading .skyInvitation strong{display:block;margin-top:.45em}
 </style></head><header><a class="brand" href="https://www.zephyreweatherford.com/#harmony"><i class="seal">ZW</i> Zephyre Weatherford</a><h1 id="siteTitle">The Architecture of <em>Harmony</em></h1><h1 id="greeting" hidden>The Architecture of <em>Harmony</em></h1><nav><a href="#learn">How it works</a><a href="https://www.zephyreweatherford.com/harmony/faq.html" target="_blank" rel="noopener">FAQ</a><a href="#story">How it began</a></nav></header>
 <style>
 @media screen {
@@ -1741,21 +1746,21 @@ html,body,body *,body *::before,body *::after,body input::placeholder,body texta
   font-size:clamp(19px,1.72vw,21px);line-height:1.3;font-weight:600;
   color:var(--reading-red);letter-spacing:normal;text-transform:none;font-style:normal
  }
- body main #reading #star #starResult #skyDrawer,body main #reading #star #starResult #skyDrawer details{
+ body main #reading #readingExplore #skyDrawer,body main #reading #readingExplore #skyDrawer details{
   width:100%;max-width:none;text-align:left;margin:0
  }
- body main #reading #star #starResult #skyDrawer :is(p,.starPortrait){margin:6px 0 10px;text-align:left;max-width:56ch}
- body main #reading #star #starResult #skyDrawer .skyPicker{justify-content:flex-start;color:var(--reading-ink);font-size:18px}
- body main #reading #star #starResult #skyDrawer #skyChoice{color:var(--reading-red);font-size:18px}
+ body main #reading #readingExplore #skyDrawer :is(p,.starPortrait){margin:6px 0 10px;text-align:left;max-width:56ch}
+ body main #reading #readingExplore #skyDrawer .skyPicker{justify-content:flex-start;color:var(--reading-ink);font-size:18px}
+ body main #reading #readingExplore #skyDrawer #skyChoice{color:var(--reading-red);font-size:18px}
  body main #reading #star #starResult .playRow button{background:transparent}
  body main #reading #star #starResult .playRow button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
  body main #reading #star #starResult .skyInvitation{font-size:clamp(19px,1.65vw,22px);text-wrap:pretty}
 }
 @media screen{
- body main #reading #star #starResult #skyDrawer .skyNotes{
+ body main #reading #readingExplore #skyDrawer .skyNotes{
   display:flex;gap:4px 1.4em;flex-wrap:wrap;font-variant-numeric:tabular-nums
  }
- body main #reading #star #starResult #skyDrawer .skyNotes span{white-space:nowrap;font-size:17px}
+ body main #reading #readingExplore #skyDrawer .skyNotes span{white-space:nowrap;font-size:17px}
  body main #reading #rangeNotes .readingBody :is(.elementLine,.chakraLine),
  body main #reading #rangeNotes .readingBody :is(.elementLine,.chakraLine) :is(strong,span){
   font-size:18px;font-style:normal;line-height:1.35;color:var(--reading-ink)
@@ -1764,9 +1769,9 @@ html,body,body *,body *::before,body *::after,body input::placeholder,body texta
  body main #reading #rangeNotes :is(.earMenu,.exploreSound){display:block;width:100%;max-width:none;margin:0}
  body main #reading #rangeNotes :is(.earMenu,.exploreSound)>summary{display:flex;text-align:left;padding-inline:0}
  body main #reading #rangeNotes :is(.earMenu,.exploreSound)>summary::after,
- body main #reading #star #starResult #skyDrawer details>summary::after{content:'+';margin-left:auto}
+ body main #reading #readingExplore #skyDrawer details>summary::after{content:'+';margin-left:auto}
  body main #reading #rangeNotes :is(.earMenu,.exploreSound)[open]>summary::after,
- body main #reading #star #starResult #skyDrawer details[open]>summary::after{content:'−'}
+ body main #reading #readingExplore #skyDrawer details[open]>summary::after{content:'−'}
  body main #reading #historyNotes #strings,body main #readingMenu #learn #mathDetail,body main #readingEnd #inside{border-block:0}
 }
 /* Opening copy, followed by the existing player and the expandable geometry note. */
@@ -1967,7 +1972,7 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Your Flower</option><option value="waves">Heartbeat</option><option value="fingerprint">Fingerprint</option><option value="resonance">Resonance</option><option value="loops">Musical loops</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
 </div><details id="melodyIntro"><summary>The hidden geometry of your name</summary><p>Try changing a single letter. Listen for the new interval and watch how it changes the drawing. Play your name again with your birthday added. Listen for the change in rhythm.</p></details></section>
-<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><aside id="gift55"><button type="button" id="makeGift">Give someone their name in music</button><p>Create a flower they can watch unfold and a melody they can hear.</p><button type="button" id="giftStart">Enter their name</button></aside><article id="story"><details id="learn"><summary>How do your numbers become music?</summary><div id="mathKey"><div id="position" aria-live="polite"></div>
+<section id="reading" aria-labelledby="readingTitle" hidden><section id="rangeNotes" hidden></section></section><article id="story"><details id="learn"><summary>How do your numbers become music?</summary><div id="mathKey"><div id="position" aria-live="polite"></div>
 <p>Tap a letter and you’ll hear two notes. Listen for how far the second one moves.</p>
 <p>I gave each letter a pair of notes. Try the A in LIAM, then the A in MILA. Same octave drop, quite a different ending. I bring each pair into earshot by moving both notes together, an octave at a time.</p>
 <p>My mathematics determines the distance between the two notes in each pair. The letters in your name put the pairs in order. Your choice of composer shapes the rhythm and accompaniment.</p>
@@ -2048,7 +2053,7 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 </div>
 <p id="musicNotice" role="status"></p>
 </section>
-</details><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
+</details><aside id="gift55"><button type="button" id="makeGift">Give someone their name in music</button><p>Create a flower they can watch unfold and a melody they can hear.</p><button type="button" id="giftStart">Enter their name</button></aside><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/notes.js?v=154"></script>
 <script src="/harmony/fingerprint.js?v=129"></script>
 <script src="/harmony/cardiac.js?v=118"></script>
@@ -2060,4 +2065,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/debussy-lily.js?v=orbit1"></script>
 <script src="/harmony/chopin243.js?v=orbit1"></script>
 <script src="/harmony/midnight243.js?v=orbit1"></script>
-<script src="/harmony/player.js?v=orbit1"></script></html>
+<script src="/harmony/player.js?v=skyduet1"></script></html>
