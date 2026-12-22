@@ -4113,7 +4113,7 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo)setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
+if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4192,6 +4192,7 @@ if(readOnly){
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
 if(!test)$('entry').classList.add('editing')
 player.src=track
+if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
 if(seek>0&&!offset)player.currentTime=Math.min(seek,finish-.08)
 player.onended=()=>{if(token===run&&player?.ended)endPass()}
 player.onerror=()=>{if(token===run){stop();status.textContent='The audio file could not play. Open this page in Safari and tap Play again.'}}
@@ -4267,6 +4268,7 @@ function startArtwork(){
 }
 function setInstrument(){
  legacyBowl=false
+ refreshTempoControl()
  const value=$('instrumentStyle').value
  $('voice').value=value==='17'?'0':value
  fitInstrument()
@@ -5757,11 +5759,24 @@ function reading(events){
  const print=document.createElement('button');print.textContent='Print reading';print.id='print';$('endActions').replaceChildren(save,print);$('endActions').hidden=false;print.onclick=()=>{stop();reveal(Infinity);window.print()}
 }
 let speed=.85*.90,manualTempo=false
+// The tulip uses the playhead in the original recording, including after seeks.
+let vivaldiPercent=110
+function recordedVivaldi(){
+ return !oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='10'
+}
+function applyVivaldiSpeed(audio){
+ audio.preservesPitch=true
+ if('webkitPreservesPitch' in audio)audio.webkitPreservesPitch=true
+ audio.defaultPlaybackRate=audio.playbackRate=vivaldiPercent/100
+}
+function refreshTempoControl(){
+ const pct=recordedVivaldi()?vivaldiPercent:Math.round(speed/.85*100)
+ $('tempo').value=pct;showSpeed(pct)
+}
 let chosenVolume=80
 function restoreControls(){
  $('level').value=chosenVolume;$('levelText').textContent=chosenVolume+'%'
- const pct=Math.round(speed/.85*100)
- $('tempo').value=pct;showSpeed(pct)
+ refreshTempoControl()
 }
 restoreControls()
 window.addEventListener('pageshow',restoreControls)
@@ -5770,11 +5785,15 @@ function showSpeed(pct){
 }
 function setTempo(n){
  const old=speed;speed=n
- const pct=Math.round(n/.85*100)
- $('tempo').value=pct;showSpeed(pct)
+ refreshTempoControl()
  return old/n
 }
 function changeSpeed(pct){
+ if(recordedVivaldi()&&!sample?.setSpeed){
+  vivaldiPercent=pct
+  if(player&&!lab&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
+  return
+ }
  manualTempo=true
  const ratio=setTempo(.85*pct/100)
  if(sample?.setSpeed){sample.setSpeed(pct);return}
@@ -6083,7 +6102,7 @@ if(/^#t[123467]-/.test(location.hash)){
   sharedSeed=seeded?Number(second.slice(1)):null
  const name=labelName(decodeURIComponent(tag))
  recipient=validName(name)?name:''
- incoming=readTune(code);syncViews()
+ incoming=readTune(code);syncViews();refreshTempoControl()
  const letters=recipient.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'')
  const matches=letters.length===incoming.length&&incoming.every((e,i)=>!e.v&&e.c==='♪'&&e.digit==null&&(letters.charCodeAt(i)-65)%catalog.length===e.source)
  incoming.forEach((e,i)=>{
