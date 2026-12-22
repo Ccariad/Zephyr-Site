@@ -1900,6 +1900,30 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
  body main #story #originStory .authorNote em{font:italic 17px/1.3 var(--book);color:#183549}
  body main #story #originStory>p{margin:0 0 10px;text-align:left;text-wrap:pretty;color:#112940}
 }
+@media screen{
+ body .hero .invitation{width:min(92%,650px);max-width:none;justify-self:center;margin-top:14px}
+ body .hero #intro64 :is(#sharedMath,#harmonyDefinition){font-size:clamp(16px,2vw,19px);line-height:1.38;margin:3px auto}
+ body .hero #intro64 #sharedMath{max-width:32em}
+ body .hero .invitation #instrumentPanel #views{max-width:none;width:100%;margin:0 auto 5px;border-top:1px solid #17344e20;padding-top:4px}
+ body .hero .invitation #instrumentPanel #views button[data-view]{min-height:46px}
+ body .hero .invitation #instrumentPanel #originalPiece{margin:6px auto 7px}
+ body .hero .invitation #instrumentPanel #move243 .beginPiece{font-weight:500}
+ body .hero .invitation #instrumentPanel #originalPiece #move243{min-height:44px}
+ body .hero .invitation #instrumentPanel .choicePlay{color:#84172b}
+ body .hero .invitation #instrumentPanel .choicePlay[data-active=true]:before{background:#84172b}
+ body .hero .invitation #instrumentPanel .choicePlay[data-active=true]:after{background:white}
+ @media(min-width:640px){
+  body .hero .invitation #entry .row{gap:20px}
+  body .hero .invitation #entry #first{padding-left:0;font-size:20px}
+  body .hero .invitation #instrumentPanel{column-gap:20px}
+  body .hero .invitation #instrumentPanel>:is(#composerChoice,#instrumentChoice).soundSetting{padding:14px 0 0}
+  body .hero .invitation #instrumentPanel :is(#composerChoice,#instrumentChoice)>select{padding-left:0;font-size:18px}
+  body .hero .invitation #instrumentPanel :is(#composerChoice,#instrumentChoice)>label{font-size:16px}
+  body .hero .invitation #instrumentPanel #endPlay,body .hero .invitation #toggleMix{width:104px;font-size:17px;justify-content:center}
+  body .hero .invitation #instrumentPanel #originalPiece{margin:9px auto 10px}
+  body .hero .invitation #instrumentPanel #views button[data-view]{font-size:18px}
+ }
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same math that turns your name or numbers into music also draws the shapes you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
