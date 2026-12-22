@@ -4357,10 +4357,10 @@ $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(doc
 function resetPlayer(){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
- if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
+ if($('composerStyle').value==='original'){$('composerStyle').value='5';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
-$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='2';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
+$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='5';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
@@ -6068,7 +6068,7 @@ function soundPair(a,b,done,beats=false,stringDemo=false,portrait=null){
 
 
 $('newTune').onclick=()=>{
- resetPlayer();$('first').focus()
+ resetPlayer();composerMix=true;setInstrument();$('first').focus()
 }
 for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
  const pattern=$('pattern').value,tone=$('tone').value,voice=$('voice').value
@@ -6102,7 +6102,7 @@ if(/^#t[123467]-/.test(location.hash)){
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play your tune</button> <button id="own">Make your own</button></div>')
   $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
-  $('own').onclick=()=>{resetPlayer();$('first').focus()}
+  $('own').onclick=()=>{resetPlayer();composerMix=true;setInstrument();$('first').focus()}
   score=incoming;waitForPlay();if(recipient){const label=document.querySelector('.invitationText strong');label.textContent='For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/(recipient.length+4))+')'}
   orbitTitle()
   $('greeting').style.color=red
@@ -6192,7 +6192,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  render()
 })()
 if(!/^#t[123467]-/.test(location.hash)){
- $('composerStyle').value='2'
+ $('composerStyle').value='5'
  composerMix=true
  $('tone').value='17';fitInstrument()
  showSecond(false)
