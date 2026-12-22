@@ -229,6 +229,20 @@ function flower(svg,plan,letters,paths){
   draw(4,'M'+v(th-.24,78)+' Q'+v(th+.47,148)+' '+v(th+.75,79),ink[i%N],1.23,.85,32.91+i*.48,34.97+i*.51,i===4)
  }
 
+ // Preserve the existing bloom and let up to four distinct non-red letter colors trace its outside.
+ const accents=[...new Set(letters.filter(e=>![1,7,8].includes(digitOf(e))).map(drawingInk))].slice(0,4)
+ const flourishes=[
+  ['M 461 175 C 527 39 706 252 676 328 C 668 349 659 350 650 337',4.1,11.1],
+  ['M 291 229 C 315 121 224 116 166 179 C 120 229 100 266 96 343',14.95,22.38],
+  ['M 349 664 C 280 705 152 602 106 510 C 87 473 83 429 99 404',19.84,27.95],
+  ['M 683 438 C 728 527 612 614 570 635 C 548 646 551 624 572 601',24.57,34.97]
+ ]
+ const nearest=t=>music.reduce((best,e)=>Math.abs(e[0]-t)<Math.abs(best-t)?e[0]:best,-1000)
+ accents.forEach((color,j)=>{
+  const [d,start,end]=flourishes[accents.length===2?j*2:j]
+  const from=nearest(start),to=nearest(end)
+  if(to>from)draw(0,d,color,j===1?2.9:2.38,.98,from,to)
+ })
  illuminate=followNotes(letters,[...new Set(letters.map(jewel))],plan.performance)
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
   const at=map(Math.min(t/factor,39.95),true)
