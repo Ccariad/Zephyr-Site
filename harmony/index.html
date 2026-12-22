@@ -1978,6 +1978,62 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 @media screen {
  body main :is(#reading,#story,#readingMenu,#readingEnd,#experiments) details>summary,body main #experiments>summary,body main #story #quickComposer #keysLink {justify-content:flex-start!important;column-gap:8px!important}
 }
+@media screen {
+body main #instrumentPanel #composerChoice #composerPlay{display:none!important}
+body .hero .invitation #instrumentPanel>#composerChoice.soundSetting{grid-column:1/-1!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto;gap:18px;padding:0}
+body .hero .invitation #instrumentPanel #composerChoice>label{grid-area:1/1}
+body .hero .invitation #instrumentPanel #composerChoice>select,body .hero #instrumentPanel #composerChoice::after{grid-area:1/2}
+body #entry .row #endPlay{display:inline-flex;align-items:center;justify-content:center;color:#84172b;background:none;border:0;min-height:44px;padding:0 6px;font:600 17px var(--book)}
+body #entry .row:has(#endPlay){grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px}
+body #entry .row:has(#endPlay)>:is(#play,#endPlay,#controlsLine,#first){grid-area:auto}
+body main #reading #readingMoment{margin:0 0 8px;font:normal 20px/1.42 var(--book);color:#112940;text-wrap:pretty}
+body main #reading #readingRight .roseColors>h3{display:block!important;font:600 20px var(--book);text-align:center;margin:0 0 9px}
+body main #reading #musicPair{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin:18px 0 12px}
+body main #reading #musicPair :is(#portrait,#star){margin:0;padding:0;display:block;width:100%;min-width:0;grid-column:auto}
+body main #reading #musicPair #star #starTitle,body main #reading #musicPair #portrait .portraitWords h3{margin:0 0 14px;font:italic 600 32px/1.2 var(--book)!important}
+body main #reading #musicPair #star #starResult .playRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start}
+body main #reading #musicPair #star #starResult .playRow button{font:600 17px var(--book);padding:0 14px;min-height:44px;border:1px solid #b9848d;border-radius:24px;max-width:100%}
+body main #reading #musicPair #star #starResult .playRow button.sing{background:#84172b;color:white!important}
+body main #reading .orbitHeader #shareReadingTop{border:1px solid #a4b2c0;border-radius:22px;text-decoration:none;padding:7px 16px;min-height:42px;font-size:17px}
+body main #reading #readingExplore{width:100%;max-width:none;margin:20px 0 0}
+body main #reading #readingExplore>details{border-top:1px solid #d5dfe6}
+body main #reading #readingExplore>details>summary{min-height:54px!important}
+body main #reading #readingExplore>details>details{margin:0 0 0 18px;max-width:calc(100% - 18px)!important}
+body main:has(#musicPair) :is(#story,#readingMenu,#readingEnd):empty{display:none}
+@media(max-width:800px){
+ body main #reading #musicPair{grid-template-columns:100%;gap:22px}
+ body .hero .invitation #instrumentPanel>#composerChoice.soundSetting{gap:6px}
+ body #entry .row:has(#endPlay){gap:4px}
+ body #entry .row #endPlay{font-size:15px;padding:0 3px}
+ body main #reading #musicPair #star #starResult .playRow button{font-size:15px;padding:0 9px}
+ body main #reading #musicPair #star #starResult .playRow{gap:6px}
+}
+}
+@media screen{
+ body main #reading #readingRight .roseColors>h3{position:static;clip-path:none;width:auto;height:auto;overflow:visible;text-transform:none;letter-spacing:0}
+ body main #reading #readingRight .roseColors{display:block;padding:0}
+ body main #reading #musicPair #star #starTitle{text-align:left!important;margin:12px 0 14px!important}
+ body main #reading #musicPair #star #starResult p.matchLine{display:block!important;text-align:left;font-size:19px}
+ body main #reading #musicPair #star #starResult p.matchLine strong{margin:0;font:600 20px var(--book)}
+ body main #reading #musicPair #star #starResult .playRow button.sing{color:#fff!important}
+ body main #reading #musicPair #star{margin:0!important}
+ body main .hero .invitation #instrumentPanel #originalPiece #move243{font-size:18px;font-style:italic}
+ body main .hero .invitation #instrumentPanel #views button{font-weight:400}
+ body main .hero .invitation #instrumentPanel #views button[aria-pressed=true]{font-weight:700}
+ @media(max-width:540px){
+ body main #reading .orbitHeader #shareReadingTop{font-size:15px;padding:6px 10px}
+ body main #reading .orbitHeader .readingLabel{font-size:26px!important}
+ body main #reading .orbitHeader{gap:5px;display:flex;justify-content:space-between;align-items:center}
+ body main #reading #readingExplore>details>summary{font-size:19px!important}
+ body main #reading #musicPair #star #starTitle{margin-top:0!important}
+ }
+}
+@media screen{
+ body main #musicMath #keysLink{display:flex;align-items:center;min-height:44px;font:600 19px var(--book);color:#112940;background:none;padding:0}
+ body main #musicMath #keysLink:after{content:'';width:7px;height:7px;border:solid #84172b;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:12px}
+ body main #musicMath #keysLink[aria-expanded=true]:after{transform:rotate(225deg)}
+ body main #reading #musicMath #melodyIntro>summary{justify-content:flex-start!important}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics that transforms your name or numbers into music creates the geometry you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -2093,4 +2149,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/debussy-lily.js?v=orbit1"></script>
 <script src="/harmony/chopin243.js?v=orbit1"></script>
 <script src="/harmony/midnight243.js?v=orbit1"></script>
-<script src="/harmony/player.js?v=sky6-1"></script></html>
+<script src="/harmony/player.js?v=layout243-1"></script></html>

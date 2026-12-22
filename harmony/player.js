@@ -2217,7 +2217,18 @@ $('keysLink').onclick=()=>{
  $('keysLink').setAttribute('aria-expanded',String(open))
  $('composer').hidden=!open
 }
+const introHome=document.createComment('Geometry')
+$('melodyIntro').before(introHome)
+let readingObserver
 function parkSections(){
+ readingObserver?.disconnect()
+ if($('musicMath')){
+  introHome.after($('melodyIntro'))
+  $('story').append($('quickComposer'),$('learn'),$('originStory'))
+  $('readingLinks').append($('lab'))
+  $('readingEnd').after($('experiments'))
+ }
+
  $('learn').before($('quickComposer'))
  $('skyHome').append($('star'),$('strings'))
 }
@@ -4024,6 +4035,7 @@ function pauseNow(){
  sample?.stop();resumeTicket++;paused=true;cancelAnimationFrame(frame);player.pause();showPlay(false)
 }
 async function toggle(test=false){
+ if(!test&&!incoming&&!entryText()&&composerMix)$('first').value='LOVE'
  if(!test&&!incoming&&!entryText()){
   if($('hearStudy').textContent!=='Listen'){sample?.stop();return}
   $('first').focus();$('error').textContent='Enter a name, date or number to play.';return
@@ -4843,7 +4855,7 @@ function compareStar(events,hz,label){
  const sideColors=[...new Set(events.map(jewel))]
  const mark=which=>{
   active=which
-  const labels=['Your melody',body.years?'Hear planet':picks.includes(body)?'Your star':'Hear star','Play together','Hear both stars']
+  const labels=['Your melody',body.name,'Play together','Hear both stars']
   buttons.forEach((b,i)=>{
    b.textContent=i===which?'■ Stop':'♪ '+labels[i]
    b.setAttribute('aria-pressed',String(i===which))
@@ -4881,7 +4893,7 @@ function compareStar(events,hz,label){
    color.title='A leading color in your melody'
   }else node('strong',caption,body.name,'starIdentity')
   const place=skyDrawer.querySelector('summary')
-  place.textContent=body.years?'Meet the planet & explore the sky':'Meet the star & explore the sky'
+  place.textContent='Explore your constellation'
   if(body.years){
    evocation.textContent='Listen for the rhythm of '+body.name+'’s orbit on the '+planetVoices[body.name][1].toLowerCase()+' alongside your melody.'
   }
@@ -4900,9 +4912,12 @@ function compareStar(events,hz,label){
    }else if(duet){
     evocation.textContent=(shared.length?'You both found a note close to the same star. ':'Now let a star join in. ')+invitation
    }else{
-    const spot=letter?'one of the two notes hidden in '+(owner==='LOVE'?'the '+letter+' in LOVE':'your letter '+letter):'a note in '+focus
-    evocation.textContent='Your star has a rhythm too slow to hear. Follow it up the octaves and guess where it lands? '+(near.distance<.00001?'Right on ':'Almost on ')+spot+'. '
-    node('strong',evocation,'Can you hear the two of you together?')
+    caption.replaceChildren('Meet ')
+    node('strong',caption,body.name)
+    caption.append(', your duet partner in the sky.')
+    const targetNote=letter?(owner==='LOVE'?'the '+letter+' in LOVE':'the letter '+letter+' in your name'):focus
+    evocation.textContent='Your star pulses too slowly to hear. Bring that rhythm up through the octaves and it '+(near.distance<.00001?'matches':'nearly matches')+' a note hidden in '+targetNote+'.'
+    node('strong',evocation,'Listen to your duet.')
    }
    const tone=Number(near.tone.toFixed(3)),direction=near.tone<near.pitch?'below':'above'
    const pitch=note==='Tone'?'your note':'your '+note
@@ -5297,8 +5312,25 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
  const explore=document.createElement('div')
  explore.id='readingExplore'
  explore.append($('skyDrawer'),strings)
- $('reading').append(explore)
- $('learn').before($('quickComposer'))
+ const intro=document.createElement('p')
+ intro.id='readingMoment'
+ const refreshMoment=()=>{intro.textContent=range.querySelector('.reflection')?.textContent||range.querySelector('.frequency p')?.textContent||''}
+ refreshMoment()
+ readingObserver=new MutationObserver(refreshMoment)
+ readingObserver.observe(range,{childList:true,subtree:true,characterData:true})
+ left.prepend(intro)
+ const pair=document.createElement('div')
+ pair.id='musicPair'
+ pair.append(portrait,$('star'))
+ $('reading').append(pair,explore)
+ const sections=(id,title,children)=>{
+  const fold=foldSection(title,id)
+  fold.append(...children)
+  explore.append(fold)
+ }
+ sections('musicMath','The mathematics behind your music',[$('quickComposer'),$('learn'),$('melodyIntro'),$('lab'),$('experiments')])
+ sections('harmonyStory','The story behind Harmony 243',[$('originStory'),strings,$('inside')])
+
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
   const viewInfo=$('viewStory')
   if(viewInfo)viewInfo.append(original)
@@ -5326,7 +5358,7 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
 let printState49
 window.addEventListener('beforeprint',()=>{
  if($('reading').hidden||printState49)return
- const panels=[$('signatureNotes'),$('skyDrawer'),$('historyNotes'),$('inside')].filter(Boolean)
+ const panels=[$('harmonyStory'),$('signatureNotes'),$('skyDrawer'),$('historyNotes'),$('inside')].filter(Boolean)
  printState49={open:panels.filter(p=>!p.open),end:$('readingEnd').hidden}
  $('readingEnd').hidden=false
  printState49.open.forEach(p=>p.open=true)
@@ -5466,7 +5498,7 @@ function reading(events){
  const colorStory=document.createElement('section');colorStory.className='roseColors'
  colorStory.setAttribute('aria-label',rose?'Rose colors':'Melody colors')
  dest=colorStory
- add('h3','Colors')
+ add('h3','Your colors')
  const ribbon=add('div','');ribbon.className='colorRibbon';dest=ribbon
  ribbon.setAttribute('tabindex','0');ribbon.setAttribute('role','group');ribbon.setAttribute('aria-label','Colors and their meanings')
  for(const d of all){
@@ -6155,8 +6187,16 @@ if(/^#t[123467]-/.test(location.hash)){
 }
 
 $('inactive').hidden=true
-document.querySelector('a[href="#learn"]').onclick=()=>$('learn').open=true
-document.querySelector('a[href="#story"]').onclick=()=>$('originStory').open=true
+for(const [anchor,group,child] of [['learn','musicMath','learn'],['story','harmonyStory','originStory']]){
+ document.querySelector('a[href="#'+anchor+'"]').onclick=e=>{
+  $(child).open=true
+  if($(group)){
+   e.preventDefault()
+   $(group).open=true
+   $(child).scrollIntoView({block:'start'})
+  }
+ }
+}
 if(location.hash==='#learn')$('learn').open=true
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',()=>resetPlayer())
@@ -6286,6 +6326,7 @@ $('learn').before($('quickComposer'))
  $('instrumentPanel').append($('endPlay'),$('originalPiece'),$('views'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='Restart'
+ $('endPlay').type='button';$('play').after($('endPlay'))
  $('endPlay').onclick=()=>startArtwork()
  const syncFresh=()=>{fresh.hidden=!$('stage').classList.contains('finale')||!!incoming}
  syncFresh()
