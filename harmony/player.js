@@ -3167,6 +3167,54 @@ function phrasePath(line,roots,shape){
 // Share the duration of each letter between the score and its drawing.
 // 8 Piazzolla, 9 Bach, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
 const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,2.88,2.64,4.32]
+// Take One at 90% speed. Scale added phrases with the playback clock.
+function takeOne(p,s){
+ const rate=p.stretch*.9
+ const events=p.events.slice(0,p.closingIndex)
+ const idx=f=>{for(let i=-40;i<40;i++)if(Math.abs(degree(i)-f)<.001)return i;throw Error(f)}
+ const pairs=seq.map(e=>e.played.map(idx)), N=seq.length
+ const [x,y]=pairs[0],last=pairs.at(-1)[1]
+ const fold=(z,lo)=>lo+((z-lo)%7+7)%7
+ const root=fold(last,-3), bass=root-14
+ const mel=(t,i,level,d,k=0,pan=.1)=>events.push({time:t<c?t:c+(t-c)*rate,f:degree(i),level,d:d*rate,k,pan,bright:k===103?3100:k?5100:3200})
+ const c=p.coda
+ for(const e of events){
+   const u=e.time/c,j=Math.max(0,seq.findLastIndex(a=>a.time<=e.time+.14*rate))
+   const swell=Math.sin(Math.PI*.5*Math.min(1,u/.84))**2
+   const arch=s===3?.93+.12*swell:s===7?.74+.47*swell:.64+.58*swell
+   const lead=seq[j].played.includes(e.f)&&e.level>.28
+   e.level*=arch*(u>.91?1-(u-.91)*2:1)*(lead?1.07:1)
+   if(!lead&&u<.32&&e.level<.22)e.level*=.64
+   if(!lead&&u>.42&&u<.53)e.level*=.68
+   if(s===2&&!lead&&e.d<.54&&j%2===0)e.level*=.56
+ }
+ // A brief answer from another register. Letter number shapes its entry.
+ for(let j=0;j<N;j++){
+  const [a,b]=pairs[j],t=seq[j].time,d=(seq.slice(j+1).find(q=>q.time>t)?.time??c)-t,letter=seq[j].source
+  const at=t+d*(.67+.026*(letter%5)), r=fold(b,-6)
+  if(s===3&&j>0){mel(at,r,.23,.98);if(j===N-2)mel(at+.35*rate,r+7,.29,1.15)}
+  if(s===7&&j===N-2){mel(at,r,.25,1.16,3,-.24);mel(at+.36*rate,r+4,.19,.88,23)}
+  if(s===2&&j===N-2){mel(at,r,.27,1.46);mel(at+.18*rate,r+7,.31,1.21)}
+ }
+ p.closingIndex=events.length
+ const a=fold(x,1),b=a+y-x, delay=.47+.045*(seq[0].source%5), k=s===7?2:0
+ const z=fold(root,0),lead=.43
+ const home=(t,mode,vol)=>[bass,bass+4,bass+7,root-5].forEach((n,i)=>mel(c+t+i*.049,n,vol*(1-i*.115),3.25,mode,-.22))
+ const echo=(u,n,l,d)=>mel(c+u,n,l,d,k)
+ mel(c,a-14,.31,1.68,s===7?23:0,-.22)
+ echo(.035,a,lead,delay+.24);echo(delay,b,lead*.94,1.06)
+ let land=1.9
+ if(s===3){mel(c+.42,a-10,.21,1.68);mel(c+1.05,b-7,.24,1.72);land=1.68}
+ if(s===2){let dir=b<z?-1:1;[z+dir*2,z+dir,z+dir*2,z+dir].forEach((n,i)=>echo(1.09+i*.154,n,.31-.029*i,.41));land=1.83}
+ if(s===7){mel(c+.99,a-7,.29,.91,23);mel(c+1.34,b,.23,1,23);land=2.04}
+ home(land,s===7?23:0,.29)
+ if(s===7)mel(c+land,bass+7,.24,2.82,3,-.18)
+ echo(land+.07,z,lead*.86,3.04)
+ if(s===3)mel(c+land+.63,z+7,.14,2.45)
+ p.end=c+(land+3.65)*rate;p.events=events
+ return p
+}
+
 function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
@@ -3509,7 +3557,8 @@ function composerScore(keys,cues,idea,stretch){
   n(0,-9,.26,4.62,-1)
  }
  cues.sort((a,b)=>a.time-b.time)
- return {idea,keys,cues,anchors:[],chord:[],stretch,opening,lead:opening,beat:unit*D/2,frame:'',end:resolution+6.9*stretch,coda:resolution,resolution,performance:cues,twoPass:true,events,closingIndex}
+ const plan={idea,keys,cues,anchors:[],chord:[],stretch,opening,lead:opening,beat:unit*D/2,frame:'',end:resolution+6.9*stretch,coda:resolution,resolution,performance:cues,twoPass:true,events,closingIndex}
+ return [2,3,7].includes(s)?takeOne(plan,s):plan
 }
 function tangoReeds(f,rate){
  const v=new Float32Array(rate*4)
