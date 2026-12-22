@@ -1437,7 +1437,7 @@ function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
  const words=incoming?(recipient||((box?.lily||box?.midnight||box?.nocturne)&&events.length===1&&events[0].lily243?'243':'For you')):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
- const rows=centreWords(words)
+ const rows=['My Orbit']
  const radius=Math.min(116,Math.max(82,rows.length*6+69)),maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
  g.setAttribute('transform','translate(540 210)');g.setAttribute('class','dialName')

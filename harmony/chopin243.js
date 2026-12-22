@@ -235,8 +235,28 @@ function draw(svg,plan,letters,paths){
  const guides=node('g',{id:'roseGuide'},svg),defs=node('defs',{},svg);
  const accent=ref?art.colors:letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e));
  const notes=plan.events.filter(x=>!x.left&&x.time<finish-.08);
- const lanes=[[],[]],phase=[0,0],pen=[],jewels=[];
- let clocks=null;
+ const lanes=[[],[]],pen=[],jewels=[];
+ let clocks=null,compiled=false;
+ // Keep the score's timing at each end of a stroke. Travel between those
+ // two instants in arc length, independent of attacks or neighboring ink.
+ const schedule=[];
+ function timeAt(side,q){
+  if(!clocks)return q*finish;
+  let lo=0,hi=finish;
+  for(let i=0;i<24;i++){
+   const mid=(lo+hi)/2;
+   if(maps[side](clocks[side](mid))<q)lo=mid;else hi=mid
+  }
+  return hi
+ }
+ function glide(f){
+  // Raised cosine speed ramps, constant cruise, continuous acceleration.
+  const ramp=.18;
+  if(f>=ramp&&f<=1-ramp)return (f-ramp/2)/(1-ramp);
+  const x=Math.min(f,1-f);
+  const d=(x-ramp/Math.PI*Math.sin(Math.PI*x/ramp))/(2*(1-ramp));
+  return f>.5?1-d:d
+ }
  const attacks=notes.map(e=>e.time),bass=plan.events.filter(e=>e.left).map(e=>e.time);
  const cues=plan.cues.map(q=>q.time);
  function closest(list,t){return list.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)}
@@ -326,11 +346,15 @@ function draw(svg,plan,letters,paths){
    node('circle',{r:3.2,stroke:c,'stroke-width':.88,fill:'#fffcf6'},marker);
    node('circle',{r:1.25,fill:c},marker);
   }
-  let last=-1;
-  pen.push(()=>{
-   const f=bound((phase[side]-from)/(to-from));
+  let last=-1,startTime,endTime;
+  schedule.push(()=>{
+   startTime=timeAt(side,from);
+   endTime=timeAt(side,to);
+  });
+  pen.push(t=>{
+   const f=bound((t-startTime)/Math.max(1e-6,endTime-startTime));
    if(f===last)return;last=f;
-   const u=ease(f);
+   const u=glide(f);
    update(el,u);
    if(marker){
     const m=bound(Math.min(f,1-f)*9);
@@ -354,8 +378,7 @@ function draw(svg,plan,letters,paths){
   const a=Math.max(0,Math.min(b-.17,closest(bass,b-.72*plan.nocturne.factor)));
   let previous=-1,previousHit=-1;
   jewels.push(t=>{
-   const f=bound((t-a)/(b-a)),lo=clocks?.[1];
-   const u=ease(!lo||f===0||f===1?f:bound(.27*f+.73*(lo(t)-lo(a))/(lo(b)-lo(a)||1)));
+   const u=glide(bound((t-a)/(b-a)));
    if(previous!==u){
    previous=u;
    const p=stem.point(u);
@@ -372,9 +395,12 @@ function draw(svg,plan,letters,paths){
  });
  const maps=lanes.map(inkMap);
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
-  if(!clocks&&plan.strength&&typeof melodyPCM!=='undefined'&&melodyPCM)clocks=pianoMotion(plan,melodyPCM);
-  for(let k=0;k<2;k++)phase[k]=maps[k](clocks?clocks[k](t):bound(t/finish));
-  for(const fn of pen)fn();
+  if(!compiled||(!clocks&&plan.strength&&typeof melodyPCM!=='undefined'&&melodyPCM)){
+   if(plan.strength&&typeof melodyPCM!=='undefined'&&melodyPCM)clocks=pianoMotion(plan,melodyPCM);
+   for(const setTimes of schedule)setTimes();
+   compiled=true
+  }
+  for(const fn of pen)fn(t);
   for(const fn of jewels)fn(t)
  }};
 }
