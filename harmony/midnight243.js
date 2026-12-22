@@ -165,8 +165,10 @@ function flower(svg,plan,letters,paths){
   tracks.push([t,b,L])
  }
  const defs=node('defs',{},svg)
+ const angles=[-9,-59,54,-107,104,178,-141,139,-32,25,-78,76,180]
+ const bloomInk=balancePetals(angles.map((_,i)=>ink[i%N]),x=>x,(_,i)=>angles[i])
  function bloom(id,layer,A,R,W,H,start,apex,end,lead,flip=1){
-  let color=ink[id%N],rose=layer>1?'#960534':'#ab103d'
+  let color=bloomInk[id],rose=layer>1?'#960534':'#ab103d'
   if(!ref){
    const a=tags[id%N],b=tags[(id+1)%N]
    A+=(seed%31-15)+(a%9-4)*1.2

@@ -3,7 +3,7 @@ const fineFlower=(()=>{
 function fineFlower(title,paper,guides,notes,plan,letters,paths,node){
  const cues=plan.performance.filter(q=>!q.answer),n=7
  const answers=new Map(plan.performance.filter(q=>q.answer).map(q=>[q.id,q.time]))
- const hue=letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e))
+ const hue=balancePetals(letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e)))
  const sequence=letters.map(e=>e.c.codePointAt(0)),jobs=[],pi=Math.PI,tau=2*pi
  const phase=(sequence.reduce((h,k)=>(h*31+k)%991,7)/991-.5)*.5
  const layer=()=>node('g',{},paper)

@@ -1604,13 +1604,16 @@ function draw(events,perform=false){
  svg.setAttribute('viewBox','330 0 420 420')
  const polar=(r,a)=>point(540+r*sin(a),210-r*cos(a))
  const chain=events.filter(e=>e.v===v)
+ const petalSlots=box?.events&&!classicRose&&['6','11'].includes($('composerStyle').value)?balancePetals(chain,jewel):chain
  const voices=[...new Set(events.map(x=>x.v))]
  const band=voices.indexOf(v),span=76/voices.length
  const outer=166-band*span
- chain.forEach((e,i)=>{
+ chain.forEach(e=>{
+  const i=petalSlots.indexOf(e)
   const call=cues.find(x=>x.t===e.t&&!x.answer),reply=cues.find(x=>x.t===e.t&&x.answer)
   const t=call?.time??0,u=reply?.time??t+.38
   const spiral=box?.events&&spiralView()
+  if(spiral&&box.performance?.length)return
   const pos=events.indexOf(e),per=Math.max(20,events.length)
   const offset=Math.floor(pos*per/events.length)
   const count=spiral?Math.floor((pos+1)*per/events.length)-offset:petals[e.k],tone=jewel(e),c=pigmentEdge(tone)
@@ -1663,7 +1666,7 @@ function draw(events,perform=false){
      break
     }
     case 4: { // Peony with scalloped petals in graduated, overlapping tiers.
-     const n=chain.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
+     const n=petalSlots.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
      angle=n*2.399963+band*.3
      const depth=chain.length===1?.19*(j%2):progress
      tip=root+radius*(1.025-.44*depth+.099*cos(n*2.16))
@@ -1676,7 +1679,7 @@ function draw(events,perform=false){
      sweep=1.54*(tip-root)/radius;spread=.54
      break
     case 6: { // Cherry blossom with twin lobes and a tapered base.
-     const n=chain.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
+     const n=petalSlots.slice(0,i).reduce((sum,z)=>sum+petals[z.k],0)+j
      angle=n*2.399963+band*.31
      tip=root+radius*(1.10-.42*progress+.08*cos(n*1.3))
      spread=1.06
@@ -1684,7 +1687,7 @@ function draw(events,perform=false){
     }
    }
    // The same interval counts feed four different botanical structures.
-   const ordinal=style>=8?chain.slice(0,i).reduce((n,e)=>n+petals[e.k],0)+j:0
+   const ordinal=style>=8?petalSlots.slice(0,i).reduce((n,e)=>n+petals[e.k],0)+j:0
    const rays=style>=8?chain.reduce((n,e)=>n+petals[e.k],0):0
    if(style>=8){
     root=voices.length===1?81:band?86:125
@@ -1916,8 +1919,16 @@ function draw(events,perform=false){
    circles[0].setAttribute('fill','#ffffff');circles[0].setAttribute('stroke','#9599a6')
    circles[1].setAttribute('stroke','#d3d5da');circles[1].removeAttribute('stroke-dasharray')
   }
- }else if(rose){
+ }else if(rose&&box?.events&&spiralView()&&box.performance?.length){
   const tones=[...new Set(events.map(jewel))]
+  svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
+  strokes=[]
+  shadedSpirals(svg,box,events,strokes)
+  labelPlate(svg,events)
+  svg.querySelector('.dialName').setAttribute('transform','translate(540 210) scale(.88)')
+  illuminate=followNotes(events,tones,box.performance)
+ }else if(rose){
+  const tones=balancePetals([...new Set(events.map(jewel))])
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
   if(box?.events&&!classicRose&&+$('composerStyle').value===3){
    $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fffbea" stop-opacity="0"/><stop offset=".65" stop-color="#ffdc93" stop-opacity=".38"/><stop offset=".74" stop-color="#fffdf2" stop-opacity=".88"/><stop offset=".83" stop-color="#fff4cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff9e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
@@ -5210,7 +5221,7 @@ function foldSection(label,id){
 function personalizePage({events,duet,top,rose,total,range,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
  const story=personalStory(events,duet,top,rose&&!spiralView()&&!signatureFlower()&&!callaView()&&!frostView(),total)
  const tools=document.createElement('span')
- tools.className='readingLabel';tools.textContent='Your reading'
+ tools.className='readingLabel';tools.textContent='Your Reading'
  header.append(tools,shareReading)
  const portrait=document.createElement('section')
  portrait.id='portrait'

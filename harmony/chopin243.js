@@ -233,7 +233,7 @@ function draw(svg,plan,letters,paths){
  const angle=ref?0:ids.reduce((a,b,i)=>a+(i+1)*b,0)%360;
  const g=node('g',{id:'melody','data-flower':'Japanese Camellia',fill:'none',transform:'translate(400 400) scale(1.58) rotate('+angle+')','stroke-linecap':'round','stroke-linejoin':'round'},svg);
  const guides=node('g',{id:'roseGuide'},svg),defs=node('defs',{},svg);
- const accent=ref?art.colors:letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e));
+ const accent=ref?art.colors:balancePetals(letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e)));
  const notes=plan.events.filter(x=>!x.left&&x.time<finish-.08);
  const lanes=[[],[]],pen=[],jewels=[];
  let clocks=null,compiled=false;

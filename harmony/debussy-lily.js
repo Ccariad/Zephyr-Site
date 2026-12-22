@@ -100,7 +100,7 @@ function waterLily(svg,plan,paths){
  const node=(tag,attrs,parent)=>{const x=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);parent.append(x);return x}
  const paper=node('g',{transform:'translate(340 10) scale(.5)',fill:'none','stroke-linecap':'round',id:'waterLily'},$('melody'))
  const guides=node('g',{transform:'translate(340 10) scale(.5)'},$('melody'))
- const jobs=[],tracks=[],ink=!a.reference?seq.map(e=>drawingInk(e)):['#756992','#007bb4','#da3817','#b719ad','#ef4c24','#7120c9','#008c58']
+ const jobs=[],tracks=[],ink=!a.reference?balancePetals(seq.map(e=>drawingInk(e)),x=>x,(_,i)=>(i%2?Math.ceil(Math.max(6,seq.length)/2):0)+Math.floor(i/2)):['#756992','#007bb4','#da3817','#b719ad','#ef4c24','#7120c9','#008c58']
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
  const pen=node('circle',{r:4.5,stroke:'#362650','stroke-width':2,fill:'none'},guides)
