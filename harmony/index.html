@@ -2034,6 +2034,15 @@ body main:has(#musicPair) :is(#story,#readingMenu,#readingEnd):empty{display:non
  body main #musicMath #keysLink[aria-expanded=true]:after{transform:rotate(225deg)}
  body main #reading #musicMath #melodyIntro>summary{justify-content:flex-start!important}
 }
+@media screen {
+ body main #reading #star #starResult .playRow button::before{content:"♪";display:inline-block;width:1em;text-align:center;font-style:normal}
+ body main #reading #star #starResult .playRow button[aria-pressed=true]::before{content:"■"}
+ body #stage #shareReadingTop{display:block;width:fit-content;margin:0 auto;min-height:44px;background:none;border:0;box-shadow:none;font:normal 18px var(--book);color:#84172b;text-decoration:underline;text-underline-offset:4px;padding:0 12px}
+ body:has(#reading[hidden]) #stage #shareReadingTop,body.waiting #stage #shareReadingTop,body #stage.studyPlaying #shareReadingTop{display:none}
+}
+@media screen and (max-width: 480px){
+ body main #reading #musicPair #star #starResult .playRow button{padding-inline:5px}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics that transforms your name or numbers into music creates the geometry you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -2149,4 +2158,4 @@ body main:has(#musicPair) :is(#story,#readingMenu,#readingEnd):empty{display:non
 <script src="/harmony/debussy-lily.js?v=orbit1"></script>
 <script src="/harmony/chopin243.js?v=orbit1"></script>
 <script src="/harmony/midnight243.js?v=orbit1"></script>
-<script src="/harmony/player.js?v=questions-1"></script></html>
+<script src="/harmony/player.js?v=sky-controls-2"></script></html>

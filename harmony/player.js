@@ -4830,7 +4830,7 @@ function compareStar(events,hz,label){
  const buttons=['Your melody','Your star','Play together'].map((name,i)=>{
   const b=node('button',playRow,name,i===2?'sing':'');b.type='button';b.onclick=()=>playSky(i);return b
  })
- const field=node('label',panel,'Explore the sky','skyPicker')
+ const field=node('label',panel,'Star or planet','skyPicker')
  const menu=node('select',field);menu.id='skyChoice';menu.setAttribute('aria-label','Star or planet')
  const byName=new Map()
  for(const [title,choices] of [['Your matches',[...new Set(duet?voices.flat():picks)]],['Stars',stars.slice().sort((a,b)=>a.name.localeCompare(b.name))],['Planets',planets]]){
@@ -4845,7 +4845,7 @@ function compareStar(events,hz,label){
  const more=node('details',panel)
  node('summary',more,duet?'How were your stars chosen?':'How is your star chosen?')
  const copy=node('div',more)
- const skyDrawer=foldSection('Meet the star & explore the sky','skyDrawer')
+ const skyDrawer=foldSection('Explore the sky','skyDrawer')
  panel.append(skyDrawer)
  skyDrawer.append(profile,field,more)
  let body,sky,active=-1
@@ -4853,9 +4853,11 @@ function compareStar(events,hz,label){
  const sideColors=[...new Set(events.map(jewel))]
  const mark=which=>{
   active=which
-  const labels=['Your melody',body.name,'Play together','Hear both stars']
+  const labels=['Your melody',body.years?'Hear planet':picks.includes(body)?'Your star':'Hear star','Play together','Hear both stars']
   buttons.forEach((b,i)=>{
-   b.textContent=i===which?'■ Stop':'♪ '+labels[i]
+   b.textContent=labels[i]
+   b.setAttribute('aria-label',labels[i])
+   b.title=i===which?'Tap again to stop':'Play for six seconds'
    b.setAttribute('aria-pressed',String(i===which))
   })
   for(const [i,orb] of [...document.querySelectorAll('.outerPlate .slowOrbit')].entries()){
@@ -4869,13 +4871,11 @@ function compareStar(events,hz,label){
   body=byName.get(menu.value);sky=null;mark(-1)
   status.textContent=''
   profile.replaceChildren();copy.replaceChildren()
-  node('strong',profile,body.name)
   const caption=panel.querySelector('.matchLine')
   caption.textContent=body.years?'A planet joins your melody.':duet?(shared.length?'Your two melodies share a star.':'One star for each of you.') :picks.length>1?'More than one star comes close.':''
   caption.hidden=false
   if(!body.years){
-   if(!picks.includes(body))caption.textContent='Exploring the sky'
-   else if(!caption.textContent)caption.textContent='Meet your duet partner in the sky.'
+   if(!picks.includes(body))caption.textContent=''
    const note=closestSky(entries,[body]).pitch
    const colors=events.map(digitOf)
    const score=e=>colors.filter(d=>d===digitOf(e)).length+(heard(e).includes(note)?.5:0)
@@ -4890,8 +4890,6 @@ function compareStar(events,hz,label){
    color.style.color=inkFor(main)
    color.title='A leading color in your melody'
   }else node('strong',caption,body.name,'starIdentity')
-  const place=skyDrawer.querySelector('summary')
-  place.textContent='Explore your constellation'
   if(body.years){
    evocation.textContent='Listen for the rhythm of '+body.name+'’s orbit on the '+planetVoices[body.name][1].toLowerCase()+' alongside your melody.'
   }
@@ -4910,12 +4908,8 @@ function compareStar(events,hz,label){
    }else if(duet){
     evocation.textContent=(shared.length?'You both found a note close to the same star. ':'Now let a star join in. ')+invitation
    }else{
-    caption.replaceChildren('Meet ')
-    node('strong',caption,body.name)
-    caption.append(', your duet partner in the sky.')
-    const targetNote=letter?(owner==='LOVE'?'the '+letter+' in LOVE':'the letter '+letter+' in your name'):focus
-    evocation.textContent='Your star pulses too slowly to hear. Bring that rhythm up through the octaves and it '+(near.distance<.00001?'matches':'nearly matches')+' a note hidden in '+targetNote+'.'
-    node('strong',evocation,'Listen to your duet.')
+    const spot=letter?'one of the two notes in '+(owner==='LOVE'?'the '+letter+' in LOVE':'your letter '+letter):'a note in '+focus
+    evocation.textContent='Shifted up by octaves, this star’s rhythm '+(near.distance<.00001?'matches ':'nearly matches ')+spot+'.'
    }
    const tone=Number(near.tone.toFixed(3)),direction=near.tone<near.pitch?'below':'above'
    const pitch=note==='Tone'?'your note':'your '+note
@@ -4924,7 +4918,7 @@ function compareStar(events,hz,label){
    if(letter){
     const pair=heard(events.find(e=>e.c===letter&&heard(e).includes(near.pitch)))
     const which=pair[0]===near.pitch?'first':'second'
-    opening='The letter '+letter+' plays two notes. Listen for the '+which+' one. '
+    opening='Listen for the '+which+' note in '+letter+'. '
    }
    const target=letter&&note==='Tone'?'it':pitch
    node('p',profile,opening+'In your octave, the note for '+name+' lands '+where+' '+target+'.','skyFact')
@@ -5258,7 +5252,8 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const story=personalStory(events,duet,top,rose&&!spiralView()&&!signatureFlower()&&!callaView()&&!frostView(),total)
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your Reading'
- header.append(tools,shareReading)
+ header.append(tools)
+ $('letterMath').after(shareReading)
  const portrait=document.createElement('section')
  portrait.id='portrait'
  const title=document.createElement('h3')
@@ -5503,6 +5498,7 @@ function reading(events){
  const orbit=add('h2','')
  orbit.id='readingTitle'
  orbit.replaceChildren(...Array.from($('greeting').childNodes,n=>n.cloneNode(true)))
+ $('shareReadingTop')?.remove()
  const shareReading=add('button','Send this reading')
  shareReading.type='button'
  shareReading.id='shareReadingTop'
