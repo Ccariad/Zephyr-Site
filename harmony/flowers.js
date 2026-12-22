@@ -1,11 +1,12 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
+ if(!oldBeethoven&&$('composerStyle').value==='0')return 'King Protea'
  return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
- if(title==='Tulip')return drawVivaldiTulip(svg,plan,letters,paths)
+
  svg.setAttribute('viewBox','0 0 800 800')
  svg.setAttribute('aria-label',title+' · '+$('composerStyle').selectedOptions[0].text)
  svg.replaceChildren()
@@ -18,6 +19,7 @@ function drawSignature(svg,plan,letters,paths){
  const guides=node('g',{id:'roseGuide','pointer-events':'none'})
  const notes=plan.events.slice().sort((a,b)=>a.time-b.time)
  const cues=plan.performance.filter(q=>!q.answer)
+ if(title==='King Protea'||title==='Tulip')return fineFlower(title,paper,guides,notes,plan,letters,paths,node)
  if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)
  const sets=letters.map(()=>[])
  const frames=[]
