@@ -4165,7 +4165,7 @@ if(oldOpening!=null&&box?.twoPass){
  requestedSeek=seek
 }
 const offset=fromName&&box?.twoPass?box.opening:0
-player.roundsLeft=(box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
+player.roundsLeft=(box?.lily||box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&!box?.nocturne&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null

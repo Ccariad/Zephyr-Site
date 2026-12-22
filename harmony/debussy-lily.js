@@ -19,35 +19,65 @@ function lilyScore(keys,cues,idea,stretch){
    const [x,y]=heard(e),a=tags[i],p=tags[(i+n-1)%n]
    return 3.22+.027*a+.52*Math.abs(Math.log2(y/x))+.09*((p+3*a+i)%5)+.07*Math.min(4,Math.max(0,e.t-(letters[i-1]?.t??-4)-4))
   })
-  const fit=Math.min(1,58/widths.reduce((x,y)=>x+y))
+  // Use the sequence to locate the crest, then stretch the opening and release.
+  const seed=tags.reduce((v,h,i)=>(v*31+h*(i+1))%65521,0)
+  const crest=.55+.024*(seed%8)
+  const waves=letters.map((e,i)=>{
+   const u=(i+.5)/n
+   const f=u<crest?u/crest:(1-u)/(1-crest)
+   return n===1?.42:Math.sin(Math.PI*.5*f)**2
+  })
+  const weight=widths.map((w,i)=>w*(1.085-.205*waves[i]))
+  const fit=Math.min(58,widths.reduce((x,y)=>x+y))/weight.reduce((x,y)=>x+y)
+  function pitch(f){
+   while(f<192)f*=2
+   while(f>=384)f/=2
+   return base.indexOf(f)
+  }
   for(let i=0;i<n;i++){
    const e=letters[i],a=tags[i],p=tags[(i+n-1)%n],z=tags[(i+1)%n]
-   const [x,y]=heard(e),dir=Math.sign(y-x),rank=base.indexOf(x)
-   const duration=widths[i]*fit,turn=.36+.015*((a+2*p+i)%11)
-   const energy=Math.sin(Math.PI*(i+.6)/(n+.55))
+   const [x,y]=heard(e),dir=Math.sign(y-x),rank=pitch(x)
+   const duration=weight[i]*fit,turn=.36+.015*((a+2*p+i)%11)
+   const energy=waves[i]
    const octave=n===1&&e.source===14?1:Math.min(x,y)<150?4:((a+p+i)%5===0&&Math.max(x,y)<=256?4:2)
-   const g=.63+.24*energy+.018*(a%5)
+   const g=.53+.36*energy+.016*(a%5)
    starts.push(t)
    add(t+.023*duration,x*octave,g,'call',i,duration*(turn+.13))
    add(t+turn*duration,y*octave,g*(.74+.035*(z%7)),'answer',i,duration*(1.05-turn))
-   const root=rank-7+(a%3===1?-2:a%3===2?2:0)
-   const contour=[0,4,7,9,12,14,16,18,15,13,11,9,8,6]
-   const count=Math.max(3,Math.min(14,Math.round(duration*(1.55+energy*.94+.115*(a%6)))))
+   const root=rank-7+[0,-2,2][a%3]
+   const count=Math.max(4,Math.min(19,Math.round(duration*(1.55+.083*(a%5)+3.25*energy**1.6))))
+   const color=(a+z+seed)%3
+   const line=[[0,4,7,8,11,14,16,18,15,13,11,8,7,4],
+               [0,4,6,9,11,13,16,18,16,14,11,9,6,4],
+               [0,4,7,9,11,14,15,18,16,13,9,8,7,4]][color]
    for(let j=0;j<count;j++){
     const r=j/count
-    const pos=r+.023*Math.sin(j*(a+z))*Math.min(1,8/count)
-    let k=root+contour[Math.round(r*13)]
-    if(j>0)k+=((j+p+z)%3-1)*dir
+    // Push forward through the ascent and relax into the next bass note.
+    const pos=r+(.14*Math.sin(j*(a+z))+.28*Math.sin(2*Math.PI*r))/count
+    const v=r*13,lo=Math.floor(v)
+    let k=root+Math.round(line[lo]+(line[lo+1]-line[lo])*(v-lo))
+    if(j>1&&j<count-1&&(j+p+z)%4===0)k+=dir
     while(k< -7)k+=7
     while(k>16)k-=7
-    add(t+duration*pos,scale(k),g*(j?.31+.035*((a+j)%5):.56),'echo',i,Math.min(j?2.1:3.8,duration*(1-r)+.39))
+    const swell=Math.sin(Math.PI*r)**2
+    const touch=j?.25+.09*swell+.095*energy*swell+.018*((a+j)%5):.61
+    add(t+duration*pos,scale(k),g*touch,'echo',i,Math.min(j?1.95-.86*energy:3.8,duration*(1-pos)+.46))
    }
    t+=duration
   }
   starts.push(t)
-  let last=heard(letters[n-1])[1];while(last<192)last*=2
-  const k=base.indexOf(last)
-  ;[0,4,7,9,11,15,14].forEach((v,j)=>add(t+[0,.09,.22,.35,.52,.8,1.34][j],scale(k-7+v),[.36,.24,.19,.21,.23,.26,.33][j],'ripple',n-1,4.81-[0,.09,.22,.35,.52,.8,1.34][j]))
+  // Resolve the last pair through a reflection of the opening and the crest.
+  const last=heard(letters[n-1]),first=heard(letters[0])
+  const k=pitch(last[1]),peak=heard(letters[waves.indexOf(Math.max(...waves))])
+  const inner=heard(letters[Math.floor(n/2)])
+  const tones=[k-7,k-3,pitch(peak[1]),pitch(first[0])+7,pitch(inner[seed%2])+7,pitch(last[0])+7,k+7]
+  const delays=[0,.105,.265,.47,.73,1.02,1.55]
+  let at=0
+  tones.forEach((tone,j)=>{
+   if(j)at+=(delays[j]-delays[j-1])*(.86+.04*((tags[(j+seed)%n]+seed+j)%9))
+   if(j&&tone===tones[j-1])tones[j]+=j===6?-7:(j<4?4:-3)
+   add(t+at,scale(tones[j]),[.36,.24,.19,.21,.24,.18,.31][j],'ripple',n-1,4.81-at)
+  })
  }
  rows.sort((a,b)=>a[0]-b[0])
  for(let [at,f,level,role,i,d] of rows){
@@ -106,6 +136,11 @@ function waterLily(svg,plan,paths){
   const xy=(x,y)=>pt(w*x+bend*y*y,base+(r-base)*y)
   let left='M'+xy(-.1,0)+' C'+xy(-.62,.11)+' '+xy(-1.13,.31)+' '+xy(-.89,.59)+' C'+xy(-.74,.78)+' '+xy(-.23,.88)+' '+xy(0,1)
   let right='M'+xy(0,1)+' C'+xy(.16,.87)+' '+xy(.96,.77)+' '+xy(.98,.46)+' C'+xy(1.02,.24)+' '+xy(.43,.12)+' '+xy(.1,0)
+  if(!a.reference){
+   const lean=.06*Math.sin(i+layer)
+   left='M'+xy(-.1,0)+' C'+xy(-.5,.1)+' '+xy(-1.13,.38)+' '+xy(-.91,.67)+' C'+xy(-.73,.93)+' '+xy(-.24,.91)+' '+xy(lean,1)
+   right='M'+xy(lean,1)+' C'+xy(.24,.92)+' '+xy(.86,.94)+' '+xy(.97,.61)+' C'+xy(1.1,.27)+' '+xy(.34,.13)+' '+xy(.1,0)
+  }
   const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fffcf6',opacity:0},layers[layer])
   const tint=node('path',{d:wash.getAttribute('d'),fill:color,opacity:0},layers[layer])
   jobs.push(t=>{const u=curve(clamp((t-tip)/(end-tip)));wash.setAttribute('opacity',u*(layer===1?.64:.90));tint.setAttribute('opacity',u*(layer===1?.052:.085))})
@@ -126,11 +161,11 @@ function waterLily(svg,plan,paths){
   const call=notes.find(q=>q[3]==='call')[0],answer=notes.find(q=>q[3]==='answer')[0]
   const h=a.tags[i],p=a.tags[(i+n-1)%n],wide=Math.max(6,n)
   const ang=a.reference?order[i]*360/7-3:((i%2?Math.ceil(wide/2):0)+Math.floor(i/2))*360/wide+(h%11-5)*.36+2*(a.tags[0]%8)
-  const w=Math.min(76,500/wide),r=264+1.43*h+6*Math.sin(p+i)
+  const w=Math.min(115,735/wide),r=264+1.43*h+6*Math.sin(p+i)
   petal(i,1,ang,a.reference?[314,293,307,316,298,308,291][i]:r,a.reference?68+(i%3)*4:w,a.reference?[13,-14,23,-9,17,-20,-16][i]:w*((p+h)%13-6)/18,call,answer,b,ink[i],true)
   const t1=notes[2][0],t2=notes.find(q=>q[0]>answer+.12*scale)?.[0]??answer+.48*(b-answer)
-  if(n>=6&&n<17)petal(i,2,ang+180,234+13*Math.cos(i*1.7),a.reference?54:.74*w,19*Math.sin(i+1),t,t1+(answer-t1)*.74,t2,ink[(i+3)%n])
-  if(n<12)petal(i,3,ang+7,151+12*Math.sin(i),a.reference?31:.44*w,-11,answer,t2,b,ink[(i+5)%n])
+  if(n>=6&&n<17)petal(i,2,ang+180+(!a.reference&&n%2===0?180/n:0),234+13*Math.cos(i*1.7),a.reference?54:.69*w,19*Math.sin(i+1),t,t1+(answer-t1)*.74,t2,ink[(i+3)%n])
+  if(n<12)petal(i,3,ang+7,151+12*Math.sin(i),a.reference?31:.49*w,-11,answer,t2,b,ink[(i+5)%n])
   if(n<6){
    const slots=[0,3,1,4,2,5]
    for(let j=n+i;j<6;j+=n)petal(j,2,ang+(slots[j]-slots[i])*60,262+14*Math.sin(j),57,11,t,answer,b,ink[i])
@@ -146,11 +181,26 @@ function waterLily(svg,plan,paths){
   let t=a.starts[i],b=a.starts[i+1],k=i%2
   arc(271+i*8,94+i*25,(k?0:pi)-.52,1.05,ink[i],1.35,.57,t,b)
  }
+ if(!a.reference){
+  // Spread three rings out from behind the petals on actual closing notes.
+  const hits=music.filter(q=>q[3]==='ripple')
+  ;[0,3,6].forEach((j,i)=>{
+   const ring=node('ellipse',{cx:400,cy:400,rx:0,ry:0,stroke:ink[(n-1+i)%n],'stroke-width':1.85-.22*i,opacity:0},layers[0])
+   const birth=hits[j][0],finish=st[n]+(3.33+.48*i)*scale
+   jobs.push(now=>{
+    const u=clamp((now-birth)/(finish-birth)),v=1-(1-u)**2
+    ring.setAttribute('rx',92+(263-13*i)*v)
+    ring.setAttribute('ry',58+(226-12*i)*v)
+    ring.setAttribute('opacity',curve(Math.min(1,u*7))*(.82-.43*v))
+   })
+  })
+ }else{
  arc(337,264,pi*.5,pi,ink[1%n],1.85,.85,st[n]+0.0*scale,st[n]+3.55*scale,true)
  arc(337,264,pi*.5,-pi,ink[n-1],1.15,.65,st[n]+0.22*scale,st[n]+3.55*scale)
  arc(346,282,pi*.5,-pi*1.998,ink[0],1.15,.7,st[n]+0.52*scale,st[n]+4.09*scale)
  arc(322,251,pi*.5,pi*1.998,ink[n-1],1,.62,st[n]+1.34*scale,st[n]+4.33*scale)
 
+ }
  paths.rosePen={list:[{alpha:1}],paint(t){pen.setAttribute('opacity',0);for(const j of jobs)j(t)}}
 }
 
