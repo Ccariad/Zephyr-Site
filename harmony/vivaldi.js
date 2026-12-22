@@ -11,18 +11,15 @@ function title(line){
  const name=line.map(e=>e.c).join('')
  return Object.hasOwn(studies,name)&&line.length===name.length&&line.every((e,i)=>!e.v&&e.t===4*i&&e.source===name.charCodeAt(i)-65)?name:null
 }
-// Preserve the approved original audio for each matching solo name.
+// The composer button always plays the audio stream copied from the approved tulip video.
+// The individual studies above remain available to the separate instrument controls.
 const recordings={
- MICHAEL:['vivaldi-michael-78decbf0.mp3','78decbf02ae2f7e6e3ed0b55c4626f4b6e13673846ccf8e8e27c0218c3607b14',41.7778125],
- PAMELA:['vivaldi-pamela.mp3','5f340ac4db27f94e3d9d11b534559d38ef13eb3b8a2cff718286bfc9a5f10f4c',studies.PAMELA[2]],
- AMANDA:['vivaldi-amanda.mp3','d8821d5ec710019adfe3dbff4841474c65b08a09687c36574587dd1f4b261cb4',studies.AMANDA[2]],
- LALO:['vivaldi-lalo.mp3','b0efb1f3443ee59b9fcbb453f7425d4ccd05ec6f0c97b0c6d479d611553e420e',studies.LALO[2]],
- MARTA:['vivaldi-marta.mp3','ef95872dba901577e77400f3f2b8178670afd79adf6fdd4bf705f99938fc6e11',studies.MARTA[2]]
+ MICHAEL:['vivaldi-michael-5be5cb13.m4a','5be5cb133c12c86631e431d6a32a77e6772872d28a05827708d4c0c10c5110f5',41.776667]
 }
 const masters=new Map(),pending=new Map()
 async function prepare(){
- const name=title(seq)
- if(!name||masters.has(name))return
+ const name='MICHAEL'
+ if(masters.has(name))return
  if(!pending.has(name))pending.set(name,(async()=>{
   const [path,digest,length]=recordings[name]
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000)
@@ -32,14 +29,14 @@ async function prepare(){
    const bytes=await r.arrayBuffer()
    const sum=await crypto.subtle.digest('SHA-256',bytes)
    if(Array.from(new Uint8Array(sum),x=>x.toString(16).padStart(2,'0')).join('')!==digest)throw Error('Recording mismatch')
-   const file=new File([bytes],path,{type:'audio/mpeg'})
+   const file=new File([bytes],path,{type:'audio/mp4'})
    let audio=null
    try{
     const ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,24000)
     const decoded=await ctx.decodeAudioData(bytes.slice(0))
     if(decoded.numberOfChannels===2&&Math.abs(decoded.duration-length)<.15)audio=decoded
    }catch{/* Native playback of the verified MP3 is still available. */}
-   masters.set(name,{file,audio,duration:audio?.duration??length})
+   masters.set(name,{file,audio,duration:length})
   }finally{clearTimeout(timer)}
  })().finally(()=>pending.delete(name)))
  try{await pending.get(name)}catch{throw Error('The approved Vivaldi recording could not load. Tap Play to retry.')}
@@ -149,9 +146,10 @@ function composeLines(groups,placement){
  return [marks,coda,t+1.1,events]
 }
 function performance(keys,cues,idea,stretch,groups,placement){
- const name=title(seq),master=choiceId()==='17'&&name?masters.get(name):null
- const useMaster=!!master,vivaldiMichaelMaster=useMaster&&name==='MICHAEL'
- const ref=vivaldiMichaelMaster?recordedPlan(groups,placement):name&&studies[name]
+ const useMaster=choiceId()==='17',master=useMaster?masters.get('MICHAEL'):null
+ const vivaldiMichaelMaster=useMaster
+ // Distribute the current letters over the recorded accents without changing the audio.
+ const ref=useMaster?recordedPlan(groups,placement):studies[title(seq)]
  const [marks,resolution,length,rows]=ref||composeLines(groups,placement)
  const factor=Math.min(stretch*.9,90/length)
  const end=(master?.duration??length)*factor
@@ -171,7 +169,7 @@ function performance(keys,cues,idea,stretch,groups,placement){
  })
  cues.sort((a,b)=>a.time-b.time)
  return {idea,keys,cues,anchors:[],chord:[],stretch,opening:0,lead:0,beat:coda/(2*groups.length),frame:'',
- end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:events.findIndex(q=>q.time>=coda),useMaster,vivaldiMichaelMaster,exactMaster,masterName:useMaster?name:null}
+ end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:events.findIndex(q=>q.time>=coda),useMaster,vivaldiMichaelMaster,exactMaster,masterName:useMaster?'MICHAEL':null}
 }
 function render(out,plan){
  const master=masters.get(plan.masterName)?.audio

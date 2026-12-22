@@ -4061,7 +4061,7 @@ function endPass(){
 function tick(){
 if(!playing||paused||!player)return
 const t=scoreTime()
-if(t>=finish&&!player.nativeVivaldi){endPass();return}
+if(t>=finish&&!player.nativeRecording){endPass();return}
 paintAt(Math.min(t,finish))
 frame=requestAnimationFrame(tick)
 }
@@ -4098,7 +4098,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],10:[3,23,103],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4158,12 +4158,15 @@ player.roundsLeft=box?.useMaster?1:(remaining??(!test&&!readOnly&&seek===0&&!off
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
-const nativeVivaldi=!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset&&vivaldi243.file(box)
-player.nativeVivaldi=!!nativeVivaldi
-if(nativeVivaldi){
- latestFile=nativeVivaldi;melodyPCM=vivaldi243.pcm(box)
+// Play the unmodified stereo file once. Only explicit speed or heartbeat effects need a mix.
+const recording=!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
+ (box.beethoven16?beethoven243:vivaldi243):null
+player.nativeRecording=!!recording
+if(recording){
+ latestFile=recording.file(box);melodyPCM=recording.pcm(box)
+ if(!latestFile)throw Error('The recording is not ready. Tap Play to retry.')
  replay=encodeTune()+'~s'+plateSeed
- track=URL.createObjectURL(nativeVivaldi)
+ track=URL.createObjectURL(latestFile)
 }else if(signature&&signature===lastRender?.signature){
  melodyPCM=lastRender.pcm;latestFile=lastRender.file;box.heartCycles=lastRender.heartCycles
  replay=encodeTune()+'~s'+plateSeed
@@ -4315,7 +4318,7 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  if(player||pendingStart)stop()
  if(instrument){composerMix=false;beforeGrieg=null}
  else if($('composerStyle').value==='7'||$('composerStyle').value==='10'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
-  if($('composerStyle').value==='10'){manualTempo=false;setTempo(.85*.90)}
+  if(['10','0'].includes($('composerStyle').value)){manualTempo=false;setTempo(.85*.90)}
   if(beforeGrieg===null)beforeGrieg=composerMix
   composerMix=true
  }else if(beforeGrieg!==null){
@@ -4374,7 +4377,7 @@ function readTune(hash){
  }
  legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!/^#t[67]-/.test(hash)
- oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0
+ oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0&&instrument!==17
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
@@ -4422,7 +4425,7 @@ function personalized(){
 }
 function audioName(){
  const to=labelName($('gift').value)
- return (to&&validName(to)?'For '+to:'A melody for you')+(latestFile?.type==='audio/mpeg'?'.mp3':'.wav')
+ return (to&&validName(to)?'For '+to:'A melody for you')+(latestFile?.type==='audio/mp4'?'.m4a':latestFile?.type==='audio/mpeg'?'.mp3':'.wav')
 }
 function giftText(){return $('message').value.trim()||orbitNote(labelName($('gift').value))}
 let editedNote=false

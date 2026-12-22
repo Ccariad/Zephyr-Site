@@ -1,28 +1,32 @@
 // Harmony 243 — Beethoven XVI. Approved recording and independent name scores.
 // Acoustic upright piano: existing VSCO-2-CE CC0 sample bank.
 const beethoven243=(()=>{
-const approvedName='JOAQUIN', approvedDigest='4f05ce01c7f302ac39df347834f0e7cb49164303b9b378d4cc14df997818dcf4';
-const approvedURL='/harmony/beethoven-joaquin-4f05ce01.mp3';
+const approvedName='JOAQUIN', approvedDigest='92b92fa4ea55b557b71d30956359c26365d3a493d444f35d86be18148e05d116';
+const approvedURL='/harmony/beethoven-joaquin-92b92fa4.m4a';
 const approvedRows=[[0.04,324.0,0.3887,91,0],[0.048,162.0,0.774583,81,1],[0.466609,384,0.121117,80,0],[0.475089,192,0.38025,69,1],[0.488656,243.0,0.38025,66,1],[0.604957,364.5,0.2535,84,0],[0.885,243.0,0.5408,97,0],[0.89457,121.5,0.774583,81,1],[1.320776,151.703703704,0.38025,69,1],[1.330283,182.25,0.38025,66,1],[1.448456,324.0,0.259133,79,0],[1.73,243.0,0.3795,78,0],[1.738,192,0.75625,68,1],[2.005923,288.0,0.33,54,1],[2.134345,288.0,0.11825,74,0],[2.271869,324.0,0.2475,80,0],[2.279201,486.0,0.33,56,1],[2.555,256.0,0.374,87,0],[2.568536,128.0,0.75625,68,1],[2.84079,192,0.33,54,1],[2.97214,324.0,0.12925,80,0],[3.098988,384,0.2585,85,0],[3.120146,324.0,0.33,56,1],[3.38,384,0.509833,94,0],[3.388,96.0,0.737917,89,1],[3.795997,243.0,0.36225,77,1],[3.809003,288.0,0.36225,74,1],[3.912321,486.0,0.115383,86,0],[4.053749,432.0,0.115383,82,0],[4.185,192,0.372983,102,0],[4.19248,96.0,0.737917,89,1],[4.586824,288.0,0.115383,85,0],[4.597696,144.0,0.36225,77,1],[4.617834,243.0,0.36225,74,1],[4.713664,384,0.252233,92,0],[4.99,486.0,0.370667,98,0],[4.998,162.0,0.733333,93,1],[5.265523,243.0,0.32,79,1],[5.397361,576.0,0.114667,90,0],[5.526309,648.0,0.24,103,0],[5.526819,384,0.32,81,1],[5.787951,486.0,0.386667,81,0],[5.795369,648.0,0.386667,77,0],[5.79566,768,0.370667,108,0],[5.804157,162.0,0.733333,93,1],[6.05789,243.0,0.32,79,1],[6.198774,729.0,0.114667,99,0],[6.318777,648.0,0.250667,101,0],[6.324619,324.0,0.32,81,1],[6.59,512.0,0.485667,96,0],[6.598,128.0,0.710417,90,1],[6.994239,162.0,0.34875,78,1],[7.002679,192,0.34875,75,1],[7.099327,648.0,0.111083,104,0],[7.230492,576.0,0.111083,98,0],[7.365,486.0,0.369417,107,0],[7.377966,121.5,0.710417,90,1],[7.756865,576.0,0.111083,100,0],[7.756989,151.703703704,0.34875,78,1],[7.786579,182.25,0.34875,75,1],[7.87888,729.0,0.24025,107,0],[8.14,768,0.350267,114,0],[8.14,486.0,0.345333,92,0],[8.147457,648.0,0.345333,88,0],[8.148,162.0,0.678333,106,1],[8.502463,729.0,0.111,101,0],[8.520434,192,0.333,94,1],[8.542005,243.0,0.333,91,1],[8.638693,648.0,0.226933,106,0],[8.882082,606.814814815,0.345333,99,0],[8.882985,729.0,0.345333,95,0],[8.883781,972.0,0.345333,119,0],[8.89439,121.5,0.678333,106,1],[9.250559,151.703703704,0.333,94,1],[9.257008,864.0,0.113467,108,0],[9.269014,216.0,0.333,91,1],[9.365092,768,0.115933,104,0],[9.495841,729.0,0.111,97,0],[9.62,648.0,0.78375,96,0],[9.628,162.0,0.78375,72,1],[9.764163,243.0,0.5985,53,1],[9.776579,192,0.5985,53,1],[10.48217,486.0,0.399,79,0],[10.48443,162.0,0.78375,72,1],[10.61658,243.0,0.5985,53,1],[10.621596,384,0.5985,53,1],[10.7,216.0,0.284,88,0],[10.708,108.0,0.544333,89,1],[10.710618,162.0,0.544333,85,1],[10.992762,256.0,0.153833,92,0],[11.173333,324.0,0.307667,105,0],[11.296816,256.0,0.295833,76,1],[11.310136,324.0,0.295833,72,1],[11.527416,432.0,0.165667,106,0],[11.711296,512.0,0.165667,113,0],[11.7689,108.0,0.355,96,1],[11.779106,216.0,0.355,92,1],[11.877852,648.0,0.213,117,0],[12.12,288.0,0.208333,103,0],[12.128,144.0,0.333333,94,1],[12.137292,216.0,0.333333,90,1],[12.324928,364.5,0.102083,99,0],[12.426896,432.0,0.097917,104,0],[12.493214,182.25,0.229167,78,1],[12.495321,256.0,0.229167,74,1],[12.530982,576.0,0.1,110,0],[12.63831,486.0,0.1,101,0],[12.745,384,0.322917,112,0],[12.752357,96.0,0.5,93,1],[12.759476,144.0,0.5,89,1],[12.766986,243.0,0.5,85,1],[13.113194,486.0,0.083333,94,0],[13.172337,144.0,0.166667,75,1],[13.217461,576.0,0.147917,104,0],[13.37,972.0,0.448,94,0],[13.378,192,0.224,64,1],[13.561281,288.0,0.224,69,1],[13.75341,243.0,0.224,64,1],[13.842342,864.0,0.084,83,0],[13.932759,162.0,0.224,67,1],[13.93316,768,0.252,88,0],[14.119198,243.0,0.224,68,1],[14.213261,576.0,0.084,78,0],[14.306374,512.0,0.169867,83,0],[14.307593,192,0.224,71,1],[14.49,486.0,0.1274,99,0],[14.498,108.0,0.326667,92,1],[14.506444,162.0,0.326667,88,1],[14.508994,256.0,0.326667,84,1],[14.653333,432.0,0.179667,110,0],[14.85168,512.0,0.076767,99,0],[14.866957,121.5,0.187833,94,1],[14.870063,182.25,0.187833,90,1],[14.9375,648.0,0.076767,108,0],[15.022518,768,0.109433,115,0],[15.074203,303.407407407,0.245,99,1],[15.077883,432.0,0.245,95,1],[15.146631,729.0,0.114333,109,0],[15.260563,606.814814815,0.076767,103,0],[15.3123,121.5,0.147,103,1],[15.342797,486.0,0.115967,111,0],[15.47,324.0,0.375833,91,0],[15.478,162.0,0.403167,76,1],[15.823852,243.0,0.403167,72,1],[15.892417,384,0.239167,85,0],[16.157533,486.0,0.3075,88,0],[16.162053,192,0.403167,73,1],[16.499485,128.0,0.403167,74,1],[16.500928,648.0,0.56375,96,0],[16.848837,192,0.403167,72,1],[17.090655,486.0,0.187917,85,0],[17.186323,324.0,0.403167,77,1],[17.318754,384,0.187917,80,0],[17.52,972.0,0.59125,83,0],[17.528,192,0.43,70,1],[17.888393,288.0,0.43,70,1],[18.151187,864.0,0.250833,80,0],[18.250149,243.0,0.43,73,1],[18.419312,768,0.43,86,0],[18.608769,216.0,0.43,76,1],[18.90465,729.0,0.179167,83,0],[18.958762,324.0,0.43,79,1],[19.133682,648.0,0.215,89,0],[19.320152,121.5,0.43,88,1],[19.405413,606.814814815,0.258,97,0],[19.67,648.0,0.222333,99,0],[19.678,162.0,0.270667,84,1],[19.916033,768,0.111167,101,0],[19.918243,243.0,0.270667,88,1],[20.035752,972.0,0.111167,104,0],[20.148829,1296.0,0.222333,108,0],[20.159632,324.0,0.270667,91,1],[20.396945,1152.0,0.10875,103,0],[20.404888,128.0,0.270667,95,1],[20.510293,1024.0,0.10875,105,0],[20.632554,972.0,0.10875,108,0],[20.645475,192,0.270667,99,1],[20.756343,864.0,0.10875,110,0],[20.879629,768,0.10875,112,0],[20.891717,121.5,0.270667,103,1],[20.999154,729.0,0.113583,114,0],[21.12,648.0,0.0915,109,0],[21.128,81.0,0.315167,102,1],[21.137135,162.0,0.315167,98,1],[21.143098,243.0,0.315167,94,1],[21.227241,768,0.0915,111,0],[21.324364,972.0,0.0915,113,0],[21.430338,1296.0,0.142333,118,0],[21.539606,192,0.294833,105,1],[21.539705,128.0,0.294833,109,1],[21.541052,324.0,0.294833,101,1],[21.582099,1152.0,0.0915,111,0],[21.685058,972.0,0.0915,113,0],[21.77619,768,0.0915,115,0],[21.877689,648.0,0.0915,117,0],[21.943827,60.75,0.382267,115,1],[21.951634,121.5,0.382267,111,1],[21.952582,216.0,0.382267,103,1],[21.955454,182.25,0.382267,107,1],[21.987246,972.0,0.0915,120,0],[22.086134,1213.62962963,0.0915,121,0],[22.182271,1458.0,0.142333,123,0],[22.34,1296.0,0.205,124,0],[22.348,81.0,0.478333,116,1],[22.360413,162.0,0.478333,112,1],[22.366086,192,0.478333,108,1],[22.371464,243.0,0.478333,104,1],[22.607884,972.0,0.123,115,0],[22.755831,768,0.123,117,0],[22.891668,648.0,0.123,119,0],[22.900088,121.5,0.464667,122,1],[22.900428,182.25,0.464667,118,1],[22.91423,216.0,0.464667,114,1],[22.922159,303.407407407,0.464667,110,1],[23.018547,972.0,0.123,121,0],[23.154939,1296.0,0.232333,125,0],[23.436747,648.0,0.519333,120,0],[23.438251,648.0,0.492,127,0],[23.439034,486.0,0.519333,124,0],[23.446507,81.0,0.519333,127,1],[23.448137,768,0.519333,116,0],[23.450899,162.0,0.519333,123,1],[23.457411,972.0,0.519333,112,0],[23.458462,243.0,0.519333,119,1],[23.467441,1296.0,0.519333,108,0],[23.467618,324.0,0.519333,115,1],[23.476496,384,0.519333,111,1]];
 const approvedAnchors=[[0.04,0.885,324.0,243.0,91,97],[1.73,2.555,243.0,256.0,78,87],[3.38,4.185,384,192,94,102],[6.59,7.365,512.0,486.0,96,107],[10.7,11.173333,216.0,324.0,88,105],[12.12,12.745,288.0,384,103,112],[14.49,14.653333,486.0,432.0,99,110]];
 const approvedCoda=19.67;
-let master=null,loading=null;
+let master=null,masterFile=null,loading=null;
 const mod=(n,m)=>(n%m+m)%m;
 const piano=()=>['0','17'].includes(choiceId());
 const matches=line=>line.length===approvedName.length&&line.every((e,i)=>!e.v&&e.source===approvedName.charCodeAt(i)-65&&e.t===4*i&&e.dur===4&&e.accent===(i%4===0)&&e.digit==null&&(e.c===approvedName[i]||e.c==='♪'));
+const usesRecording=line=>choiceId()==='17'||(piano()&&matches(line));
 async function prepare(line){
- if(!piano()||!matches(line)||master)return;
+ if(!usesRecording(line)||masterFile)return;
  if(!loading)loading=(async()=>{
   const r=await fetch(approvedURL,{signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw Error('audio fetch failed');
   const bytes=await r.arrayBuffer();
-  if(bytes.byteLength!==798410)throw Error('audio size mismatch');
+  if(bytes.byteLength!==762494)throw Error('audio size mismatch');
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
   if(digest!==approvedDigest)throw Error('audio checksum mismatch');
-  const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-  const decoded=await new Context(2,1,24000).decodeAudioData(bytes);
-  if(decoded.numberOfChannels!==2||Math.abs(decoded.duration-24.9)>.12)throw Error('audio decode mismatch');
-  master=decoded;
+  const file=new File([bytes],approvedURL.split('/').pop(),{type:'audio/mp4'});
+  try{
+   const Context=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   const decoded=await new Context(2,1,24000).decodeAudioData(bytes);
+   if(decoded.numberOfChannels===2&&Math.abs(decoded.duration-24.88)<.12)master=decoded;
+  }catch{/* A native player can still play the verified file. */}
+  masterFile=file;
  })().finally(()=>{loading=null});
  try{await loading}catch{throw Error('The approved Beethoven recording could not load. Tap Play to retry.')}
 }
@@ -111,13 +115,26 @@ function create(groups){
  }
  return {marks,rows,coda,end:duration};
 }
+// Match any number of letters to the same piano phrases. These marks only drive the drawing.
+function recordedMarks(groups){
+ const times=approvedAnchors.flatMap(([a,b])=>[a,b]).concat(approvedCoda);
+ const at=j=>{
+  const p=j*approvedAnchors.length/groups.length,k=Math.floor(p);
+  return times[k]+(p-k)*((times[k+1]??times[k])-times[k]);
+ };
+ return groups.flatMap((group,i)=>{
+  const a=at(2*i),b=at(2*i+1),stop=at(2*i+2);
+  const index=Math.floor(i*approvedAnchors.length/groups.length);
+  const [,,x,y,v,w]=approvedAnchors[index];
+  return group.map(e=>({e,a,b,x,y,v,w,stop}));
+ });
+}
 function performance(keys,cues,idea,stretch,groups){
- const ref=matches(groups.flat()),useMaster=ref&&piano();
- if(useMaster&&!master)throw Error('The approved Beethoven recording is not ready. Tap Play again.');
+ const line=groups.flat(),useMaster=usesRecording(line);
+ if(useMaster&&!masterFile)throw Error('The approved Beethoven recording is not ready. Tap Play again.');
  let data;
- if(ref){
-  const marks=groups.map((g,i)=>{const [a,b,x,y,v,w]=approvedAnchors[i];return {e:g[0],a,b,x,y,v,w,stop:approvedAnchors[i+1]?.[0]??approvedCoda}});
-  data={marks,rows:approvedRows.map(r=>event(...r)),coda:approvedCoda,end:useMaster?master.duration:24.88};
+ if(useMaster||matches(line)){
+  data={marks:recordedMarks(groups),rows:approvedRows.map(r=>event(...r)),coda:approvedCoda,end:24.88};
  }else data=create(groups);
  const factor=Math.min(stretch*.9,90/data.end),end=data.end*factor,coda=data.coda*factor;
  const events=data.rows.map(e=>({...e,time:e.time*factor,d:e.d*factor})).sort((a,b)=>a.time-b.time);
@@ -130,10 +147,11 @@ function performance(keys,cues,idea,stretch,groups){
  }
  cues.sort((a,b)=>a.time-b.time);
  const closingIndex=events.findIndex(e=>e.time>=coda);
- return {idea,keys,cues,anchors:[],chord:[],stretch,opening:0,lead:0,beat:coda/(2*groups.length),frame:'',end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:closingIndex<0?events.length:closingIndex,useMaster,beethoven16:true};
+ return {idea,keys,cues,anchors:[],chord:[],stretch,opening:0,lead:0,beat:coda/(2*groups.length),frame:'',end,coda,resolution:coda,performance:cues,twoPass:true,events,closingIndex:closingIndex<0?events.length:closingIndex,useMaster,exactMaster:useMaster&&Math.abs(factor-1)<.0001,beethoven16:true};
 }
 // For tempo changes, overlap 55 ms grains at matching waveform phases. At the default speed copy the recording directly.
 function masterChannels(n){
+ if(!master)throw Error('Use the original Beethoven playback at normal speed.');
  const src=[master.getChannelData(0),master.getChannelData(1)];
  if(Math.abs(src[0].length-n)<=1)return src.map(x=>{const a=new Float32Array(n);a.set(x.subarray(0,n));return a});
  const size=1320,hop=660,overlap=size-hop,ratio=src[0].length/n;
@@ -165,5 +183,10 @@ function render(out,rate,plan){
  for(let i=0;i<out.length;i++)out[i]=(channels[0][i]+channels[1][i])*.5;
  return channels;
 }
-return {prepare,performance,render,matches,piano};
+function pcm(){
+ if(!master)return null;
+ const L=master.getChannelData(0),R=master.getChannelData(1);
+ return L.map((x,i)=>(x+R[i])*.5);
+}
+return {prepare,performance,render,matches,piano,file:()=>masterFile,pcm};
 })();
