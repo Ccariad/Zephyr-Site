@@ -166,7 +166,56 @@ function draw(svg,plan,letters,paths){
  const jobs=[],guides=node('g',{id:'roseGuide'},svg),defs=node('defs',{},svg);
  const accent=ref?art.colors:letters.map(e=>e.c==='243'||e.lily243?'#008bdc':jewel(e));
  const notes=plan.events.filter(x=>!x.left&&x.time<finish-.08);
+ const adaptive=key==='keys';
+ // Integrate the energy of each voice. Sample a smooth clock rather than stepping at attacks.
+ function clock(left){
+  const rate=80,N=Math.ceil(finish*rate),a=new Float64Array(N+1).fill(.39);
+  for(const e of plan.events)if(e.left===left){
+   const w=e.time>=plan.coda?.067:.14;
+   for(let i=Math.max(1,Math.floor((e.time-.12)*rate));i<=Math.min(N,(e.time+3*w)*rate);i++){
+    let d=i/rate-e.time-.034;
+    a[i]+=Math.pow(e.velocity/65,2.2)*Math.exp(-Math.pow(d/(d<0?.056:w),2))
+   }
+  }
+  a[0]=0;for(let i=1;i<=N;i++)a[i]+=a[i-1];
+  const at=t=>{let u=bound(t/finish)*N,i=Math.floor(u);return a[i]+(u-i)*((a[i+1]??a[i])-a[i])};
+  const inv=value=>{let i=0,j=N;while(j-i>1){let m=(i+j)>>1;if(a[m]<value)i=m;else j=m}
+   return finish*(i+bound((value-a[i])/(a[j]-a[i])))/N};
+  return {at,inv}
+ }
+ const right=clock(false),low=clock(true);
+ // Work in score time, with a separate continuous stroke clock per hand.
+ const attacks=notes.map(e=>e.time),bass=plan.events.filter(e=>e.left).map(e=>e.time);
+ const cues=plan.cues.map(q=>q.time);
+ function closest(list,t){return list.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a)}
+ function accents(count,source,mandatory){
+  const hits=[...new Set(mandatory)].sort((a,b)=>a-b);
+  if(hits.length>count)return Array.from({length:count},(_,i)=>hits[Math.round(i*(hits.length-1)/(count-1))]);
+  while(hits.length<count){
+   let best=-1,at;
+   for(const x of source){
+    const gap=Math.min(...hits.map(h=>Math.abs(h-x)));
+    if(gap>best){best=gap;at=x}
+   }
+   if(!(best>0))break;
+   hits.push(at)
+  }
+  return hits.sort((a,b)=>a-b)
+ }
+ const arrivals=accents(art.stems.length,attacks,cues);
+ // Launch large folds on actual melody attacks. Keep space for the final run.
+ const leads=art.paths.filter(p=>p[6]).map(p=>p[0]);
+ const starts=accents(leads.length-4,attacks.filter(x=>x<plan.coda-.26),[attacks[0],...cues]);
+ const flourish=attacks.filter(x=>x>=plan.coda);
+ for(const f of [0,.31,.61,.81])starts.push(flourish[Math.floor(f*flourish.length)]);
+ function scoreAt(x){
+  if(x>=art.end)return finish;
+  let i=0;while(i+1<leads.length&&leads[i+1]<=x)i++;
+  const u=bound((x-leads[i])/((leads[i+1]??art.end)-leads[i]));
+  return starts[i]+u*((starts[i+1]??finish)-starts[i])
+ }
  const time=x=>{
+  if(adaptive)return scoreAt(x);
   if(ref)return x*plan.nocturne.factor;
   const pos=x/art.end;
   if(pos>=1)return finish;
@@ -196,7 +245,11 @@ function draw(svg,plan,letters,paths){
   const c=ref?hex:w>=4?shadeNote(tone,.77):tone;
   const el=line(pts,c,w/3);
   if(!ref&&w<4)el.setAttribute('opacity',w===1?.47:.78);
-  const from=time(a),to=Math.min(finish,Math.max(from+.06,time(b))),speeds=values(profile);
+  const hand=ring||w===3?right:low;
+  const from=adaptive&&!ring?closest(hand===low?bass:attacks,time(a)):time(a);
+  const endTime=adaptive&&ring&&b<art.end?closest(attacks,time(b)):time(b);
+  const to=Math.min(finish,Math.max(from+.06,endTime)),speeds=values(profile);
+  const t0=hand.at(from),span=hand.at(to)-t0;
   const marker=ring?node('g',{visibility:'hidden'},tips):null;
   let size,fade;
   if(marker){
@@ -208,10 +261,10 @@ function draw(svg,plan,letters,paths){
   jobs.push(t=>{
    const f=bound((t-from)/(to-from));
    if(f===last)return;last=f;
-   const u=lerp(speeds,f);
+   const u=adaptive?(f===0||f===1?f:.12*f+.88*bound((hand.at(t)-t0)/span)):lerp(speeds,f);
    el.style.strokeDashoffset=String(1-u);
    if(marker){
-    const m=f===0||f===1?0:lerp(fade,f);
+    const m=adaptive?bound(Math.min(f,1-f)*9):f===0||f===1?0:lerp(fade,f);
     marker.setAttribute('visibility',m>.09?'visible':'hidden');
     if(m>.09){let p=el.getPointAtLength(u*size);marker.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+m+')')}
    }
@@ -228,13 +281,21 @@ function draw(svg,plan,letters,paths){
   node('circle',{r,fill:'url(#jewel243-'+i+')'},pin);
   node('circle',{cx:-r*.31,cy:-r*.37,r:r*.204,fill:'#fff'},pin);
   const halo=node('circle',{fill:'none',stroke:c,'stroke-width':.83},pin);
-  const a=time(start),b=Math.max(a+.08,time(stop));
+  const b=adaptive?arrivals[i]:Math.max(time(start)+.08,time(stop));
+  const a=adaptive?Math.max(plan.events[0].time,Math.min(b-.06,closest(bass,b-.72*plan.nocturne.factor))):time(start);
+  const begin=low.at(a),range=low.at(b)-begin;
+  let previous=-1;
   jobs.push(t=>{
-   const f=bound((t-a)/(b-a)),u=.38*f+.62*(1-(1-f)**2.15),p=el.getPointAtLength(u*len);
+   const f=bound((t-a)/(b-a)),u=adaptive?(f===0||f===1?f:.15*f+.85*bound((low.at(t)-begin)/range)):.38*f+.62*(1-(1-f)**2.15);
+   if(previous!==u){
+   previous=u;
+   const p=el.getPointAtLength(u*len);
    el.style.strokeDashoffset=String(1-u);pin.setAttribute('visibility',u?'visible':'hidden');
    pin.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+Math.min(1,u*6)+')');
+   }
    let hit=t>=b?Math.exp(-(t-b)/.148):0;
-   if(t>=b)run.forEach((nt,j)=>{if(t>=nt&&i===(j*5)%9)hit=Math.max(hit,.96*Math.exp(-(t-nt)/.088))});
+   if(t>=b)run.forEach((nt,j)=>{if(t>=nt&&i===(j*5)%(adaptive?art.stems.length:9))hit=Math.max(hit,.96*Math.exp(-(t-nt)/.088))});
+   if(adaptive&&t>=b&&cues.length>art.stems.length)cues.forEach((nt,j)=>{if(t>=nt&&i===j%art.stems.length)hit=Math.max(hit,Math.exp(-(t-nt)/.11))});
    if(t>=finish)hit=Math.max(hit,Math.exp(-(t-finish)/.27));
    halo.setAttribute('r',r*(1.56+1.12*(1-hit)));halo.setAttribute('opacity',hit*.69)
   })
