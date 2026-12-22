@@ -1918,6 +1918,11 @@ function draw(events,perform=false){
  strokes=layers.map((s,i)=>({...s,node:s.path?$('melody').children[i].firstElementChild:$('melody').children[i]}))
  if(rose&&box?.events&&signatureFlower()){
   strokes=[];drawSignature(svg,box,events,strokes)
+  const tones=[...new Set(events.map(jewel))]
+  svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
+  labelPlate(svg,events)
+  const center={5:'395 421',9:'400 400',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
  }else if(rose){
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
@@ -3243,7 +3248,12 @@ function composerScore(keys,cues,idea,stretch){
   const [a,h,l]=mid
   const delta=idea.times[j]-(idea.times[j-1]??-4)
   scale=unit*(1+Math.min(.28,(delta-4)*.038)+((group[0].t%4)*.018))
-  gain=1
+  // One dynamic arc across the whole name, independent of the six-bar pattern.
+  const progress=N===1?.64:j/(N-1)
+  const swell=Math.sin(Math.PI*.5*Math.min(1,progress/.79))**2
+  gain=s===12?.54+.63*swell:s===14?.78+.39*swell:s===5?.87+.25*swell:s===9?.9+.2*swell:1
+  if([5,9,12,14].includes(s)&&N>3&&j===N-1)gain*=.88
+  const phraseGain=gain
   const rise=.53+.09*q
   const v=[.74,.63,.77,.91,1,.66][q]
   if(s===13){
@@ -3255,7 +3265,13 @@ function composerScore(keys,cues,idea,stretch){
    // Albinoni: a descending bass and long, overlapping strings.
    n(0,b,.43*dyn,3.96,0,-.18)
    n(.03,b+7,.25*dyn,3.97,3,-.24)
-   block(.12,[h,l],.19*dyn,3.85,3,.11)
+   n(.12,h,.17*dyn,3.85,3,-.21)
+   // Delay the upper voice's resolution over the descending bass.
+   if(j){
+    const hold=1.24+.16*(group[0].source%4)
+    n(.015,l+1,.29,hold+.18,3,.22)
+    n(hold,l,.22,D-hold,3,.22)
+   }else n(.23,l,.16,3.68,3,.22)
    n(D/2,b+4,.28*dyn,2.34,0,-.13)
    n(D*.75,a,.22*dyn,1.45)
   }else if(s===8){
@@ -3287,8 +3303,10 @@ function composerScore(keys,cues,idea,stretch){
    const tick=D/12, swell=.71+.29*Math.sin(Math.PI*(j+.25)/N)
    for(let m=0;m<4;m++){
     const at=3*m*tick, strong=m%2===0
+    if(progress<.29&&!strong)continue
+    if(progress<.16){n(at,b,.36,tick*4,0,-.25);continue}
     n(at,strong?b:b+4,(strong?.65:.42)*swell,tick*2.7,0,-.25)
-    if(strong)n(at,b,.46*swell,tick*2.65,-1,0)
+    if(strong&&progress>.45)n(at,b,.46*swell,tick*2.65,-1,0)
     n(at+.015,strong?a:l,.32*swell,tick*1.7,3,-.21)
     if(m!==1||j%2)n(at+tick,h,.23*swell,tick*.88,0,.24)
     block(at+2*tick,[l,m===3?a+7:a],.285*swell,tick*.94,0,.009)
@@ -3313,8 +3331,10 @@ function composerScore(keys,cues,idea,stretch){
    block(2.2,mid,.29*v,1.26)
   }else if(s===5){
    n(0,b,.42,2.35)
-   for(const u of [1,2])block(u,mid,.21*v,1.27)
-   n(2.1,h,.36,1,24,-.25)
+   const lean=.038*Math.sin(j*2.1+group[0].source)
+   block(.95+lean,mid,.215*v,1.02,0,.028)
+   block(2.04-lean,[h,l],.15*v,.82,0,.047)
+   n(2.1-lean,h,.27,.91,24,-.25)
   }else if(s===6){
    // Liszt. A low octave launches a sweeping arpeggio. The second hand
    // answers high and tumbles back into the next bass entrance.
@@ -3361,7 +3381,7 @@ function composerScore(keys,cues,idea,stretch){
    if(j>=2){block(0,[a,l],.17*rise,3.61,3,.065);n(1.6,h,.23*rise,1.88,3)}
   }
   for(const e of group){
-   gain=1/Math.sqrt(group.length)
+   gain=phraseGain/Math.sqrt(group.length)
    const [X,Y,Z]=placement.get(e),x=X-7*e.v,y=Y-7*e.v
    let u,w
    if(s===13){
@@ -3391,7 +3411,9 @@ function composerScore(keys,cues,idea,stretch){
     const motif=[x,x+dir,x,y]
     motif.forEach((z,i)=>{
      n(beat*i,z,(i===0||i===3?.65:.43)*dyn,(i===3?2.01:1.19)*beat,2,.24)
-     n(beat*(i+2),z-7,(i===0||i===3?.61:.45)*dyn,(i===3?1.9:1.17)*beat,0,-.14)
+     const invert=j%3===1, delay=j%3===2?1:2
+     const answer=invert?x-7+Math.max(-4,Math.min(4,x-z)):z-7
+     n(beat*(i+delay),answer,(i===0||i===3?.51:.32)*dyn,(i===3?1.75:1.06)*beat,0,-.14)
     })
     ;[y-dir,y+dir,y].forEach((z,i)=>n(beat*(5+i),z,.37*dyn,beat*1.08,2,.24))
    }else if(s===10){
@@ -3426,7 +3448,8 @@ function composerScore(keys,cues,idea,stretch){
    }else if(s===4){
     u=.13;w=1.67;block(.09,[x-7,x],.62*v,2.2,0,.04);n(w,y,.81*v,1.8)
    }else if(s===5){
-    u=.06;w=1.15;n(u,x,.78*v,1.68);n(w,y,.7*v,1.59)
+    u=.06;w=1.12+.07*Math.sin(j+e.source);n(u,x,.78*v,1.68);n(w,y,.72*v,1.59)
+    if(j%2||N===1)n(2.46,y+Math.sign((Z==null?x:Z-7*e.v)-y),.24,.56,3,.21)
     n(.01,x,.31*v,1.64,3,.25);n(1.09,y,.36*v,1.95,3,.26)
    }else if(s===6){
     u=.045;w=1.44
@@ -3480,24 +3503,28 @@ function composerScore(keys,cues,idea,stretch){
  }
  gain=1;scale=stretch
  const resolution=t,closingIndex=events.length
+ const finalTone=placement.get(groups.at(-1)[0])[1]
+ const homeTone=((finalTone+3)%7+7)%7-3
  if(s===13){
   block(0,[-10,-6,-3],.24,1.18)
   ;[4,5,4,3,2,1].forEach((z,m)=>n(m*.18,z,.46,.38))
   block(1.12,[-14,-7,-3,0,2,7],.3,3.14,0,.016)
  }else if(s===14){
-  block(0,[-12,-8,-6],.23,2.65,3,.08)
-  n(0,-19,.32,2.45);n(.08,1,.52,2.33,3)
-  block(2.01,[-16,-9,-5,-2],.27,3.95,0,.08)
-  n(2.04,-2,.57,3.97,3,.16)
+  const r=homeTone
+  n(0,r-10,.34,2.48);n(.07,r+1,.59,2.67,3,.16)
+  block(.09,[r-6,r-3],.21,2.31,3,.13)
+  block(2.27,[r-14,r-7,r-5,r-3],.24,3.85,0,.095)
+  n(2.51,r,.48,3.97,3,.16)
  }else if(s===8){
   for(const at of [0,.84,1.68])block(at,[-16,-9,-7],.33,.29,0,.008)
   n(.03,5,.69,.8,-2);n(.86,4,.64,.77,-2);n(1.7,2,.72,.47,-2)
   block(2.5,[-16,-9,-7,-5],.32,3.8,0,.025)
   n(2.5,5,.62,3.48,3,.28);n(2.54,-2,.64,3.57,-2,-.13)
  }else if(s===9){
-  ;[4,3,2,1].forEach((z,i)=>{n(i*.38,z,.49,.53,2,.19);n((i+1)*.38,z-7,.46,.62,0,-.18)})
-  block(0,[-17,-10],.32,1.83);n(1.52,4,.45,.61,2,.19)
-  block(1.94,[-14,-7,-3,0,2],.3,3.8,0,.028);n(1.94,7,.48,3.77,2,.16)
+  const r=homeTone
+  ;[4,3,2,1].map(i=>i+r).forEach((z,i)=>{n(i*.38,z,.49,.53,2,.19);n((i+1)*.38,z-7,.46,.62,0,-.18)})
+  block(0,[r-17,r-10],.32,1.83);n(1.52,r+4,.45,.61,2,.19)
+  block(1.94,[r-14,r-7,r-3,r,r+2],.3,3.8,0,.028);n(1.94,r+7,.48,3.77,2,.16)
  }else if(s===10){
   ;[8,7,6,5,6,5,4,3,4,3,2,1].forEach((z,i)=>{
    n(i*.176,z,i%4?.52:.77,.22,3,.22)
@@ -3509,8 +3536,9 @@ function composerScore(keys,cues,idea,stretch){
   block(0,[-17,-10,-6],.48,.68)
   ;[-3,-1,1,3].forEach((z,i)=>n(.24+i*.24,z,.43+i*.07,.54))
   block(1.20,[-12,-8,2],.49,.46)
-  block(1.92,[-16,-9,-5,-2,0,2],.36,3.55,0,.025)
-  n(1.92,-16,.56,2.1,-1);n(1.94,5,.56,3.41,3,.16)
+  const r=homeTone
+  block(1.92,[r-14,r-7,r-3,r,r+2],.32,3.55,0,.025)
+  n(1.92,r-14,.48,2.1,-1);n(1.94,r+7,.54,3.41,3,.16)
 
 
 
@@ -3536,6 +3564,12 @@ function composerScore(keys,cues,idea,stretch){
   n(1.54,r+1,.27,.7,2,.2);n(2.11,r,.35,3.35,2,.2)
   block(2.28,[r-14,r-10,r-7,r],.24,1.65,23,.14)
   n(3.32,r+7,.235,3.52,2,.09)
+ }else if(s===5){
+  const r=homeTone
+  n(0,r-10,.33,1.85)
+  ;[2,3,2,1].forEach((i,m)=>n([.04,.57,.81,1.19][m],r+i,.41-m*.025,.76))
+  block(1.83,[r-14,r-7,r-5,r-3,r],.24,3.56,0,.067)
+  n(1.9,r,.38,3.82,3,.23);n(2.86,r+7,.18,2.76)
  }else if(s>=4){
   const r=roots[0]
   block(0,[r-17,r-8,r-6,r-3],.22,1.65)
