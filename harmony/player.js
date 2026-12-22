@@ -1520,7 +1520,7 @@ function draw(events,perform=false){
  svg.setAttribute('viewBox','0 0 1080 420')
  $('pairs').hidden=$('caption').hidden=$('plate').hidden=!perform
  const waves=$('pattern').value==='waves'
- svg.setAttribute('aria-label',waves?'A heartbeat traced by the notes of my melody':'A pattern traced by the notes of my melody')
+ svg.setAttribute('aria-label',waves?'A heartbeat traced by the notes of your melody':'A pattern traced by the notes of your melody')
  svg.classList.remove('idle')
  if(waves){
   // Both views sample the two pitches attached to each letter. The plotted
@@ -1984,7 +1984,7 @@ if(rose&&box?.events){
   }
  }
 }
-$('caption').textContent=incoming?'Play the tune or make your own.':''
+$('caption').textContent=incoming?'Play your tune or make your own.':''
 }
 function showCalculation(e){
  const target=$('letterMath')
@@ -2377,7 +2377,7 @@ $('play').hidden=false;if($('hear'))$('hear').hidden=false
 playing=paused=pendingStart=wantPause=false;resumeTicket++;showPlay(false);$('position').textContent=$('reading').hidden?'':shownPlan?.idea?.caption||'';$('info').textContent=''
 for(let v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
 document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))
-$('caption').textContent=incoming?'Play the tune or make your own.':''
+$('caption').textContent=incoming?'Play your tune or make your own.':''
 }
 // Render on the device, then play a single PCM track from the tap.
 // A chamber arrangement. Every name event keeps its own pitch and identity.
@@ -4796,7 +4796,7 @@ function compareStar(events,hz,label){
  }
  menu.value=picks[0].name
  const more=node('details',panel)
- node('summary',more,duet?'How did we find our stars?':'How is my star chosen?')
+ node('summary',more,duet?'How were your stars chosen?':'How is your star chosen?')
  const copy=node('div',more)
  const skyDrawer=foldSection('Meet the star & explore the sky','skyDrawer')
  panel.append(skyDrawer)
@@ -5061,7 +5061,7 @@ function personalStory(events,duet,top,rose,total){
  const repeated=events.find(e=>text(e)===text(last)&&e!==last)||
   events.find(e=>events.filter(x=>x.c===e.c).length>1)
  const meeting=duet&&a.find(e=>b.some(x=>x.k===e.k&&x.t===e.t))
- const title=duet?'The two of you':'The Sound of You'
+ const title=duet?'Your Duet':'Your Sound'
  let moment='',reflection=''
  if(duet){
   const pair=meeting&&b.find(x=>x.k===meeting.k&&x.t===meeting.t)
@@ -5215,13 +5215,13 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
  }
- const details=foldSection(range.querySelector('.mantraWords')?'My notes, symbols & mantra':'My notes & their meanings','signatureNotes')
- range.querySelector(':scope > h3').textContent='My signature notes'
+ const details=foldSection(range.querySelector('.mantraWords')?'Your notes, symbols & mantra':'Your notes & their meanings','signatureNotes')
+ range.querySelector(':scope > h3').textContent='Your signature notes'
  details.append(range)
  left.prepend(details,portrait)
  if(rose)petalSection.hidden=true
  else {
-  const more=foldSection('How the drawing follows the notes','viewStory')
+  const more=foldSection('How your drawing follows your notes','viewStory')
   more.append(petalSection)
   left.append(more)
  }
@@ -5376,7 +5376,7 @@ function reading(events){
  if(!rose){
   dest=petalSection
   const waves=$('pattern').value==='waves'
-  add('h3',waves?'The shape of your melody':'How the notes move')
+  add('h3',waves?'The shape of your melody':'How your notes move')
   add('p',waves?'Each note draws part of your heart. The orbits respond to the low, middle and high notes of your melody.':'Each note draws a loop from the center and returns there. Follow the gold line to see where the next loop begins.').className='petalIntro'
   dest=panel
  }
@@ -5394,7 +5394,7 @@ function reading(events){
 
  const interval=join(groups.map(i=>pairs[i][2]))
  
- const headline=groups.length===1?'My signature interval':'My leading intervals'
+ const headline=groups.length===1?'Your signature interval':'Your leading intervals'
  dest=panel
  
  const sourceLine=all.map(d=>distinct(events.filter(e=>digitOf(e)===d).map(e=>e.c)).join(', ')+' — '+palette[d][1]).join('   ·   ')
@@ -5458,13 +5458,13 @@ function reading(events){
  let a=events.filter(e=>!e.v),b=events.filter(e=>e.v)
  let shared=ranked.filter(k=>a.some(e=>e.k===k)&&b.some(e=>e.k===k))
  let together=a.filter(e=>b.some(x=>x.t===e.t&&x.k===e.k)).length
- add('p',shared.length?'Both voices use the '+join(shared.map(k=>pairs[k][2]))+'. '+(together?'They begin the same interval together '+(together===1?'once':together+' times')+'.':'Listen for each voice taking its turn with the same musical shapes.'):'My two voices draw from entirely different intervals. Listen for the lower voice answering the higher one.')
+ add('p',shared.length?'Both voices use the '+join(shared.map(k=>pairs[k][2]))+'. '+(together?'They begin the same interval together '+(together===1?'once':together+' times')+'.':'Listen for each voice taking its turn with the same musical shapes.'):'Your two voices draw from entirely different intervals. Listen for the lower voice answering the higher one.')
  }
  if(!incoming&&/[0-9]/.test(label)&&/[/.\-]/.test(label))add('p','A date beside a name shapes the rhythm. A date on its own plays the digits of the month and day.')
  dest=panel
  dest=leadSection
  if(assigned.length){
-  add('h3','The notes in '+subject)
+  add('h3','Your notes')
   add('p',incoming?(sharedName?'Tap a letter or number to hear both notes.':'Tap a number to hear both notes.'):spelling&&mirror?'Tap the letters from right to left. You’ll hear the very same tune.':events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter or number to hear both notes.':events.every(e=>/^\d+$/.test(e.c))?'Tap a number to hear both notes.':'Tap a letter or number to hear its two notes.')
   add('p',events.map(e=>e.c+' · '+calculation(e)).join('    ')).className='printNumbers'
  }else add('h3','Play your melody')
@@ -5548,7 +5548,7 @@ function reading(events){
  }
  dest=panel
  dest=range;range.hidden=false
- add('h3','The Sound of You')
+ add('h3','Your Sound')
  const many=top.length>1,even=top.length===hz.length
  const noteLabel=f=>(pitchName(f)==='Tone'?'':pitchName(f)+' at ')+f+' Hz'
  const soundLabel=spelling?events.length+' letter'+(events.length===1?'':'s'):duet?'Two voices':'Your tune'
@@ -5717,7 +5717,7 @@ function reading(events){
  })
  dest=range
  const explore=add('details','');explore.className='exploreSound';dest=explore
- add('summary','Explore my notes')
+ add('summary','Explore your notes')
  add('p',soundLabel+' · '+tones.length+' notes · '+hz.length+' distinct pitches').className='soundStats'
  const compare=add('div','');compare.id='compare'
  const response=add('p','');response.setAttribute('role','status')
@@ -6078,14 +6078,14 @@ if(/^#t[123467]-/.test(location.hash)){
  })
  if(matches)sharedName=recipient
   $('entry').hidden=true
-  $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play the tune</button> <button id="own">Make my own</button></div>')
+  $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play your tune</button> <button id="own">Make your own</button></div>')
   $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
   $('own').onclick=()=>{resetPlayer();$('first').focus()}
   score=incoming;waitForPlay();if(recipient){const label=document.querySelector('.invitationText strong');label.textContent='For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/(recipient.length+4))+')'}
   orbitTitle()
   $('greeting').style.color=red
-  $('hear').textContent='♪ Play my tune';$('own').textContent='Try another name or number'
+  $('hear').textContent='♪ Play your tune';$('own').textContent='Try another name or number'
  }catch{$('error').textContent='This tune link is incomplete. Try making your own.'}
 }
 
@@ -6137,7 +6137,7 @@ window.addEventListener('pagehide',()=>resetPlayer())
  function showKeys(){
 
   $('toggleKeys').textContent=letters?'Use numbers':'Use letters'
-  $('composeTitle').textContent=letters?'Compose by letter':'Compose by number'
+  $('composeTitle').textContent=letters?'Compose Your Letters':'Compose Your Numbers'
   $('composeHint').textContent=letters?'Tap a letter to add its two notes. Each pair lasts six seconds.':'Tap a number to add two notes. Each pair lasts six seconds.'
   const keys=$('numberKeys')
   keys.replaceChildren()
