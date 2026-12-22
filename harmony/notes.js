@@ -157,7 +157,7 @@ function readMovementEntries(updateSolo=false){
   for(const d of p.dates)voices.push({text:'',date:d})
  }
  if(voices.length>2&&voices[2].text===''&&voices.length===3)spare.push(voices.pop().date)
- if(voices.length>2)throw Error('A duet has two voices. Enter one name in each field.')
+ if(voices.length>2)throw Error('A duet has two voices. Separate two names with &.')
  let a=part(voices[0].text,voices[0].date,0),b=voices[1]?part(voices[1].text,voices[1].date,1):[],dt=spare[0]
  if(updateSolo){
   $('solo').hidden=!b.length

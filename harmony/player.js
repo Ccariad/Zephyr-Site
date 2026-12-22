@@ -4338,10 +4338,10 @@ function resetPlayer(){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='1';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
-$('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
+$('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
 $('dateInput').oninput=()=>{$('entry').dispatchEvent(new Event('input'))}
@@ -5803,39 +5803,7 @@ $('tempo').oninput=()=>{showSpeed(+$('tempo').value);sample?.setSpeed?.(+$('temp
 $('tempo').onchange=()=>changeSpeed(+$('tempo').value)
 function showSecond(show){
  $('secondBox').hidden=!show
- $('duet').textContent=show?'Remove duet':'Add a duet'
- $('duet').setAttribute('aria-expanded',String(show))
  if(!show)$('second').value=''
-}
-function editReplay(){
- if(!incoming)return
- const name=sharedName||recipient,voice=$('voice').value,view=$('pattern').value
- resetPlayer()
- sharedName=''
- $('first').value=name
- $('voice').value=voice;$('pattern').value=view;syncViews();centerEntry()
-}
-$('duet').onclick=()=>{
- editReplay()
- const show=$('secondBox').hidden
- showSecond(show)
- if(show){
-  $('entry').classList.add('editing')
-  const parts=$('first').value.split(/[+&]/)
-  if(parts.length===2){$('first').value=parts[0].trim();$('second').value=parts[1].trim()}
-  $($('first').value.trim()?'second':'first').focus()
- }else $('entry').dispatchEvent(new Event('input'))
-}
-$('birthday').onclick=()=>{
- editReplay()
- const show=$('dateBox').hidden
- showDate(show)
- if(!show){$('dateInput').value='';$('entry').dispatchEvent(new Event('input'))}
-}
-function showDate(show){
- $('dateBox').hidden=!show
- $('birthday').setAttribute('aria-expanded',String(show))
- $('birthday').textContent=show?'Remove date':'Add a date'
 }
 function entryText(){
  const raw=[$('first').value.trim(),$('second').value.trim()].filter(Boolean).join(' & '),d=$('dateInput').value.split('-')
@@ -6109,7 +6077,7 @@ if(/^#t[123467]-/.test(location.hash)){
   if(e.c==='♪')e.c=matches?letters[i]:String(e.digit??catalog[e.source]?.n??(i+1))
  })
  if(matches)sharedName=recipient
-  $('entry').hidden=true;$('additions').hidden=false
+  $('entry').hidden=true
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play the tune</button> <button id="own">Make my own</button></div>')
   $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
@@ -6213,7 +6181,6 @@ if(!/^#t[123467]-/.test(location.hash)){
 
 ;(()=>{
  const trigger=$('toggleMix'),panel=$('mixSettings')
- panel.append($('actions'),$('dateBox'))
  function show(open){
   trigger.setAttribute('aria-expanded',String(open))
   panel.hidden=!open
