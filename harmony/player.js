@@ -3747,7 +3747,7 @@ function studyFlower(times,pitches){
  const stage=$('stage')
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
  svg.id='movementRose';svg.setAttribute('viewBox','-210 -210 420 420')
- svg.setAttribute('aria-label','Movement 243 · Classic Rose')
+ svg.setAttribute('aria-label','Movement 243')
  let stride=5
  while(gcd(stride,times.length)!==1)stride++
  const widthScale=Math.min(1,Math.sqrt(17/times.length))
@@ -4250,11 +4250,10 @@ function adjust(ratio=1){
  start(false,Math.max(0,seek),!!active&&(paused||wantPause),pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
 }
 function syncViews(){
- for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===(classicRose&&$('pattern').value==='music'?'classic':$('pattern').value)))
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===$('pattern').value))
 }
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
- classicRose=b.dataset.view==='classic'
- $('pattern').value=classicRose?'music':b.dataset.view;syncViews()
+ $('pattern').value=b.dataset.view;syncViews()
  if(!incoming&&!entryText()){$('first').focus();return}
  startArtwork()
 }
@@ -4337,7 +4336,7 @@ function resetPlayer(){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').value='1';showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();showDate(false);$('dateInput').value='';waitForPlay()}
@@ -4350,11 +4349,11 @@ function forgetTune(){
  if($('send').open)$('send').close()
 }
 function encodeTune(){
- // Flag 1 is the fingerprint. Existing rose flags 8 and 9 are unchanged.
+ // Flag 1 is Fingerprint. Decode former flag 9 as Your Flower (8) and re-share as 8.
  const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
- return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+(classicRose&&$('pattern').value==='music'?1:0)+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function readTune(hash){
  if(!/^#t[123467]-[a-zA-Z0-9_-]{7,720}$/.test(hash))throw Error()
@@ -4378,7 +4377,7 @@ function readTune(hash){
  legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!/^#t[67]-/.test(hash)
  oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0&&instrument!==17
- classicRose=!oldArrangement&&flags===9
+ classicRose=false
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
   // Keep old ID 9 links readable with the default composer. Never renumber other scores.
@@ -4943,7 +4942,7 @@ function petalDance(host,events,total,spot=[]){
   for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val)
   el.textContent=text;parent.append(el);return el
  }
- element('p',host,{class:'classicCount',style:'text-align:center;color:#0e2232;margin:1em auto .3em'},'Classic Rose · '+total+(total===1?' petal':' petals'))
+ element('p',host,{class:'classicCount',style:'text-align:center;color:#0e2232;margin:1em auto .3em'},total+(total===1?' petal':' petals'))
  const svg=element('svg',host,{viewBox:'-187 -187 374 374','aria-hidden':'true'})
  const defs=element('defs',svg,{})
  defs.innerHTML=events.map(e=>petalGlass(e).replace('id="glass','id="miniGlass')).join('')
@@ -5200,13 +5199,13 @@ function personalizePage({events,duet,top,rose,total,range,left,right,leadSectio
   const flower=petalSection.querySelector('.flowerPlay')
   if(spiralView()){
    const note=document.createElement('p')
-   note.textContent='Einaudi weaves your notes into ten spiral petals. Classic Rose gives each interval its own petal count.'
+   note.textContent='Einaudi weaves your notes into ten spiral petals.'
    words.append(note)
   }
-  if(!signatureFlower()&&!callaView()&&!frostView())portrait.append(flower)
+  if(!signatureFlower()&&!spiralView()&&!callaView()&&!frostView())portrait.append(flower)
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
-  if(!signatureFlower()&&!callaView()&&!frostView())portrait.append(counts)
+  if(!signatureFlower()&&!spiralView()&&!callaView()&&!frostView())portrait.append(counts)
  }else if($('pattern').value==='fingerprint'){
   petalSection.querySelector('h3').textContent='Your musical fingerprint'
   petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
@@ -5489,7 +5488,7 @@ function reading(events){
    if(same)return
    showCalculation(e)
    const [a,z]=freqs(e),d=digitOf(e)
-   const description=e.c+' · '+palette[d][1]+(rose?' · '+petals[e.k]+(signatureFlower()||spiralView()||callaView()||frostView()?' petals in Classic Rose':' petals'):'')+' · '+(z>a?'up ':'down ')+plain[e.k]
+   const description=e.c+' · '+palette[d][1]+(rose&&!signatureFlower()&&!spiralView()&&!callaView()&&!frostView()?' · '+petals[e.k]+' petals':'')+' · '+(z>a?'up ':'down ')+plain[e.k]
    detail.textContent=description
    if(!+$('level').value){detail.textContent='Raise the volume to hear both notes.';return}
    const match=$('pair'+e.id)
@@ -5528,7 +5527,7 @@ function reading(events){
 
   dest=petalSection
   const counts=add('details','');counts.className='layerCounts';dest=counts
-  add('summary',spiralView()?'How Classic Rose counts petals':'How the petals add up')
+  add('summary','How the petals add up')
   if(spelling&&events.length>1&&events.length<=12)add('p','The letters run clockwise in playing order.'+(idea.rows.length?' A thread joins letters that span the same interval.':''))
   const repeats=ranked.find(k=>bins[k].length>1)
   const exampleGroup=bins[repeats??first.k]
@@ -6093,6 +6092,7 @@ if(/^#t[123467]-/.test(location.hash)){
  if(matches)sharedName=recipient
   $('entry').hidden=true;$('additions').hidden=false
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play the tune</button> <button id="own">Make my own</button></div>')
+  $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
   $('own').onclick=()=>{resetPlayer();$('first').focus()}
   score=incoming;waitForPlay();if(recipient){const label=document.querySelector('.invitationText strong');label.textContent='For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/(recipient.length+4))+')'}
@@ -6198,9 +6198,11 @@ if(!/^#t[123467]-/.test(location.hash)){
  function show(open){
   trigger.setAttribute('aria-expanded',String(open))
   panel.hidden=!open
+  // Reveal both sliders with the smallest movement needed on shorter screens.
+  if(open)$('level').scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
  }
  trigger.onclick=()=>show(panel.hidden)
- $('instrumentPanel').addEventListener('keydown',e=>{
+ trigger.closest('.invitation').addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!panel.hidden){show(false);trigger.focus()}
  })
 })()
@@ -6229,8 +6231,8 @@ $('originStory').before($('quickComposer'))
  const fresh=document.createElement('button')
  fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
  fresh.onclick=()=>{$('first').focus();$('first').select()}
- nav.append($('controlsLine'),$('endPlay'),fresh)
- $('mixSettings').before($('views'),$('originalPiece'),nav)
+ nav.append($('endPlay'),fresh)
+ $('instrumentPanel').append($('views'),$('originalPiece'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
  $('endPlay').onclick=()=>startArtwork()

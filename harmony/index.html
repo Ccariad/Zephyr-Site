@@ -1659,7 +1659,7 @@ body .hero .invitation #instrumentPanel #views #move243{grid-area:auto;justify-s
 @media(max-width:560px){body .hero .invitation #instrumentPanel #views #move243{font-size:clamp(13px,4vw,16px)}}
 body .hero .invitation #instrumentPanel #nav63{grid-area:3/1/4/-1;width:100%;margin:0;gap:2px}
 body .hero #instrumentPanel #mixSettings:not([hidden]){grid-area:4/1/5/-1}
-body.waiting .hero .invitation #instrumentPanel #nav63{display:flex!important;justify-content:flex-end;border:none}
+body.waiting .hero .invitation #instrumentPanel #nav63{display:none!important}
 body.waiting #nav63 :is(#endPlay){display:none}
 body .hero #instrumentPanel #nav63 button{font:normal clamp(14px,4.15vw,17px) var(--book);padding-inline:1px;white-space:nowrap;min-width:0}
 body #star #starResult .matchLine{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.55em;row-gap:3px;margin:4px 0 6px}
@@ -1765,27 +1765,29 @@ body .hero #intro64 #discoverHarmony{
 body .hero #intro64 #introChopin em{color:var(--reading-red);font-weight:600}
 #intro64 strong,#intro64 .systemName{white-space:nowrap}
 body .hero .invitation #instrumentPanel #nav63{flex-wrap:wrap;justify-content:center;gap:0 28px;border:none}
-body.waiting .hero .invitation #instrumentPanel #nav63{justify-content:center}
-body .hero .invitation #instrumentPanel #nav63 #controlsLine{
- display:flex;align-items:center;justify-content:center;flex:0 0 100%;gap:12px;min-width:0;
- color:var(--reading-ink);line-height:1.25;white-space:nowrap
+body .hero .invitation #controlsLine{display:flex;align-items:center;flex:none}
+body .hero .invitation #toggleMix{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;
+ padding:0 2px;border:none;background:none;box-shadow:none;white-space:nowrap;
+ font:600 clamp(16px,2.3vw,18px)/1.25 var(--book);color:var(--reading-red)
 }
-body .hero #instrumentPanel #nav63 #toggleMix{gap:5px;flex:none;min-height:44px;font-size:clamp(15px,2.3vw,18px);color:var(--reading-red)!important}
-body .hero #instrumentPanel #nav63 #toggleMix svg{color:inherit}
-body .hero #instrumentPanel #nav63 #toggleMix[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
+body .hero .invitation #toggleMix svg{color:inherit}
+body .hero .invitation #toggleMix[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
+body .hero .invitation #received{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+body .hero .invitation #received #own{max-width:100%}
 body .hero #melodyIntro{display:none}
 body.waiting:not(:has(#received)) .hero #melodyIntro{display:block;width:min(94%,560px);padding:0;margin:0 auto 8px;border:0}
 body .hero #melodyIntro summary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0;cursor:pointer;list-style:none}
 body .hero #melodyIntro summary::-webkit-details-marker{display:none}
 body .hero #melodyIntro summary::after{float:none;color:var(--reading-red);font:normal 20px var(--book)}
 body .hero #melodyIntro p{font:normal 18px/1.4 var(--book);text-wrap:balance;margin:2px auto 10px}
-@media(max-width:700px){
- body .hero #instrumentPanel #nav63 #toggleMix svg{display:none}
- body .hero .invitation #instrumentPanel #nav63 #controlsLine{gap:8px}
+@media(max-width:480px){
+ body .hero .invitation #toggleMix svg{display:none}
+ body .hero .invitation #entry #play{width:88px;flex-basis:88px;gap:5px;padding-inline:4px;font-size:16px}
 }
-@media(max-width:549px){
- body .hero #instrumentPanel #nav63 #toggleMix{font-size:clamp(13px,3.57vw,16px)}
- body .hero .invitation #instrumentPanel #nav63 #controlsLine{gap:6px}
+@media(max-width:365px){
+ body .hero .invitation #entry .row{flex-wrap:wrap;justify-content:center;row-gap:4px}
+ body .hero .invitation #entry #first{width:100%;flex-basis:100%}
 }
 </style><style>
 body .hero .invitation #instrumentPanel #views{
@@ -1815,26 +1817,23 @@ body:not(.waiting) .hero .invitation #instrumentPanel #nav63{
  display:grid;grid-template-columns:max-content max-content;justify-items:center;justify-content:center;
  column-gap:clamp(16px,6vw,42px);row-gap:0
 }
-#nav63 #controlsLine{grid-area:1/1/2/-1}
 #nav63:has(#newNameAction[hidden]) #endPlay{grid-column:1/-1}
-#nav63 #endPlay{grid-area:2/1}
-#nav63 #newNameAction{grid-area:2/2}
+#nav63 #endPlay{grid-area:1/1}
+#nav63 #newNameAction{grid-area:1/2}
 body.waiting #nav63 #newNameAction,#nav63 #newNameAction[hidden]{display:none!important}
-/* Keep the four main drawings together, even on narrow screens. */
+/* Keep all five patterns on one row where they fit, or center a second row on phones. */
 body .hero .invitation #instrumentPanel #views{
- display:grid;align-items:center;justify-items:center;grid-template-columns:repeat(12,minmax(0,1fr));
- width:100%;max-width:510px;margin:2px auto;
+ display:flex;align-items:center;justify-content:space-between;width:100%;max-width:510px;margin:2px auto
 }
-body .hero .invitation #instrumentPanel #views button{
- grid-column:span 3;width:100%;min-width:0;font-size:clamp(12px,3.65vw,17px)
+body .hero .invitation #instrumentPanel #views button[data-view]{
+ box-sizing:border-box;min-height:44px;min-width:0;padding:0;font-size:clamp(14px,2.8vw,17px)
 }
-/* Bring the two rows of labels closer while preserving 44px touch targets. */
-body .hero .invitation #instrumentPanel #views button[data-view]{box-sizing:border-box;min-height:44px}
-body .hero .invitation #instrumentPanel #views button:nth-child(-n+4){padding-top:12px}
-body .hero .invitation #instrumentPanel #views button:nth-child(n+5){padding-bottom:12px}
-body .hero .invitation #instrumentPanel #views button:nth-child(5){grid-column:3/span 4}
-body .hero .invitation #instrumentPanel #views button:nth-child(6){grid-column:7/span 4}
-body .hero .invitation #instrumentPanel #originalPiece{grid-area:3/1/4/-1;width:100%;min-width:0;text-align:center;margin:10px auto 4px}
+@media(max-width:540px){
+ body .hero .invitation #instrumentPanel #views{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+ body .hero .invitation #instrumentPanel #views button[data-view]{grid-column:span 2;width:100%;font-size:clamp(13px,4vw,17px)}
+ body .hero .invitation #instrumentPanel #views button[data-view=resonance]{grid-column:2/span 2}
+}
+body .hero .invitation #instrumentPanel #originalPiece{grid-area:4/1/5/-1;width:100%;min-width:0;text-align:center;margin:10px auto 4px}
 body .hero .invitation #instrumentPanel #originalPiece #move243{
  display:inline-block;max-width:100%;min-height:46px;white-space:normal;text-wrap:balance;
  padding:10px clamp(10px,3vw,23px);border:0;border-radius:0;box-shadow:none;
@@ -1844,9 +1843,13 @@ body .hero .invitation #instrumentPanel #originalPiece #move243:is(:hover,[aria-
 #originalPiece #move243:focus-visible{outline:3px solid #13577a;outline-offset:3px}
 #move243[aria-pressed=false] .stopPiece,#move243[aria-pressed=true] .beginPiece{display:none}
 body .hero .invitation #instrumentPanel #originalCaption{margin:8px auto 4px;max-width:27em;text-align:center;text-wrap:balance;color:#132e43;font:italic clamp(16px,2.1vw,18px)/1.32 var(--book)}
-body .hero .invitation #instrumentPanel #views{grid-area:2/1/3/-1}
-body .hero .invitation #instrumentPanel #nav63{grid-area:4/1/5/-1}
-body .hero .invitation #instrumentPanel #mixSettings:not([hidden]){grid-area:5/1/6/-1}
+/* The closed mixer takes no space. When expanded it is first in visual and keyboard order. */
+body .hero .invitation #instrumentPanel #mixSettings:not([hidden]){grid-area:1/1/2/-1;column-gap:16px}
+body .hero .invitation #instrumentPanel #mixSettings input[type=range]{flex:1 1 0;min-width:0;width:0}
+body .hero .invitation #instrumentPanel>#composerChoice.soundSetting{grid-area:2/1}
+body .hero .invitation #instrumentPanel>#instrumentChoice.soundSetting{grid-area:2/2}
+body .hero .invitation #instrumentPanel #views{grid-area:3/1/4/-1}
+body .hero .invitation #instrumentPanel #nav63{grid-area:5/1/6/-1}
 body #stage[data-artwork=fingerprint] #pairs b[role].ridgeLetter{
  color:var(--ridge-color,var(--petal-ink))!important;
  -webkit-text-stroke:1.3px var(--petal-ink);paint-order:stroke fill
@@ -1859,12 +1862,14 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
  background:radial-gradient(circle at 32% 27%,#fff 0 16%,#85f4ff 26%,#ae87ff 45%,#ffc6ea 57%,#fff 64%,#6338b6 77%,#351973 100%);
  box-shadow:0 0 0 1px #6035ba}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of my melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same math that turns your name or numbers into music also draws the shapes you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><div class="invitation"><p id="inactive" role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
-<label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button></div>
+<label for="first">Enter a name, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" id="first" placeholder="Name, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
+<div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed, volume, dates and duets"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
 <div id="secondBox" hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
 </form><div class="quick" id="instrumentPanel">
 
-<div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed, volume, dates and duets"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div>
+<div id="mixSettings" hidden><div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="90"><output for="tempo" id="speedText">90%</output></div>
+<div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div></div>
 <div class="soundSetting" id="composerChoice"><label for="composerStyle">Composers</label><select id="composerStyle" aria-label="Composers" autocomplete="off"><option value="3">Einaudi</option><option value="1" selected>Debussy</option><option value="2">Chopin</option><option value="4">Rachmaninoff</option><option value="5">Tchaikovsky</option><option value="6">Liszt</option><option value="7">Grieg</option><option value="8">Piazzolla</option><option value="11">Scott Joplin</option><option value="10">Vivaldi</option><option value="14">Albinoni (Adagio)</option><option value="0">Beethoven</option></select><button type="button" id="composerPlay" class="choicePlay" aria-label="Play composer"></button><span hidden><select hidden id="voice" aria-hidden="true" tabindex="-1"><option value="0">Piano</option><option value="3">Violin</option><option value="23">Harp</option><option value="2">Flute</option><option value="29">Trumpet</option><option value="30">Trombone</option><option value="24">Oboe</option><option value="31">French Horn</option><option hidden value="13">Singing Bowl</option></select></span></div>
 <div class="soundSetting" id="instrumentChoice"><label for="instrumentStyle">Instruments</label><select id="instrumentStyle" autocomplete="off"><option value="3" selected>Violin</option><option value="0">Piano</option><option value="23">Harp</option><option value="2">Flute</option><option value="29">Trumpet</option><option value="30">Trombone</option><option value="24">Oboe</option><option value="31">French Horn</option></select><button type="button" id="instrumentPlay" class="choicePlay" aria-label="Play instrument"></button></div>
 
@@ -1872,10 +1877,8 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <button id="move243" type="button" aria-pressed="false" aria-labelledby="originalLabel" aria-describedby="originalCaption"><span aria-hidden="true">♫ </span><span id="originalLabel"><span class="beginPiece">Hear Your Name in My Original Composition, 243</span><span class="stopPiece">Stop 243</span></span></button>
 <p id="originalCaption">Enter your name above to hear it woven into the melody. Leave the field blank to hear the original.</p>
 </div>
-<div id="mixSettings" hidden><div class="soundSetting"><label for="tempo">Speed</label><input id="tempo" autocomplete="off" aria-label="Speed" type="range" min="25" max="180" step="1" value="90"><output for="tempo" id="speedText">90%</output></div>
-<div class="soundSetting"><label for="level">Volume</label><input type="range" min="0" max="100" value="80" autocomplete="off" id="level"><output for="level" id="levelText">80%</output></div></div>
 </div>
-<div id="views" role="group" aria-label="Visual patterns"><button data-view="music">Your Flower</button><button data-view="waves">Heartbeat</button><button data-view="fingerprint" type="button">Fingerprint</button><button data-view="resonance">Resonance</button><button data-view="loops">Loops</button><button data-view="classic">Classic Rose</button></div>
+<div id="views" role="group" aria-label="Visual patterns"><button data-view="music">Your Flower</button><button data-view="waves">Heartbeat</button><button data-view="fingerprint" type="button">Fingerprint</button><button data-view="resonance">Resonance</button><button data-view="loops">Loops</button></div>
 
 <div id="actions"><div id="additions"><div id="extras"><button type="button" id="birthday" aria-expanded="false" aria-controls="dateBox">Add a date</button><button type="button" id="duet" aria-expanded="false" aria-controls="secondBox">Add a duet</button></div></div></div>
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
@@ -1970,4 +1973,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/fine-flowers.js?v=149-protea-tulip"></script>
 <script src="/harmony/vivaldi.js?v=150-recordings"></script>
 <script src="/harmony/beethoven.js?v=150-recordings"></script>
-<script src="/harmony/player.js?v=150-recordings"></script></html>
+<script src="/harmony/player.js?v=151-play-controls"></script></html>
