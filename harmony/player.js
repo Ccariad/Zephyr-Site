@@ -199,6 +199,16 @@ function resonanceArt(svg,plan,events){
  }
 }
 
+// Treat a rolled chord as one visual accent, anchored at its first attack.
+function zimmerPulse(notes,stretch){
+ const pulses=[]
+ for(const note of notes){
+  const last=pulses.at(-1)
+  if(last&&note.time-last.time<.065*stretch)last.level=Math.max(last.level,note.level)
+  else pulses.push({...note})
+ }
+ return pulses
+}
 function continuousArt(svg,plan,waves,events){
  const group=$('melody'),pen=$('phrasePearl')
  const ns=svg.namespaceURI
@@ -219,6 +229,8 @@ function continuousArt(svg,plan,waves,events){
  const waveRect=el('rect',{x:30,y:0,width:0,height:420},el('clipPath',{id:'waveWindow'}))
  wavePaths.setAttribute('clip-path','url(#waveWindow)')
  const attacks=(plan.events||[]).slice().sort((a,b)=>a.time-b.time)
+ const zLoops=!waves&&$('pattern').value==='loops'&&$('composerStyle').value==='12'&&attacks.length>0
+ const pulses=zLoops?zimmerPulse(attacks,plan.stretch):null
  const echoes=[{color:'#147675',sx:-.77,sy:.76,phase:0},{color:'#a33255',sx:.57,sy:-.61,phase:1}]
  if(waves){
   const colors=[...new Set(events.map(jewelEdge))]
@@ -237,9 +249,10 @@ function continuousArt(svg,plan,waves,events){
  }
  const sparks=[]
  function accents(t,points){
+  const taps=pulses??attacks
   let used=0
-  if(Number.isFinite(t))for(let n=attacks.findLastIndex(a=>a.time<=t);n>=0;n--){
-   const a=attacks[n],age=t-a.time
+  if(Number.isFinite(t))for(let n=taps.findLastIndex(a=>a.time<=t);n>=0;n--){
+   const a=taps[n],age=t-a.time
    if(age>.34)break
    const lane=waves?(a.f<245?1:2):a.f<205?1:a.f>340?2:0
    const life=Math.min(.34,Math.max(.095,a.d*.4))
@@ -262,6 +275,19 @@ function continuousArt(svg,plan,waves,events){
   for(const m of marks){
    if(slots.length&&Math.abs(slots.at(-1).time-m.time)<.00001){slots.at(-1).notes.push(m);continue}
    slots.push({time:m.time,notes:[m]})
+  }
+  if(zLoops){
+   // Keep the original timestamps for matching paths. Draw from the bass
+   // downbeat and group close chord tones for the closing retrace.
+   const timed=[]
+   for(const slot of slots){
+    slot.matchTime=slot.time
+    const cue=slot.notes[0]
+    if(cue.section==='closing'&&timed.at(-1)?.notes[0].section==='closing'&&slot.time-timed.at(-1).time<.065*plan.stretch)continue
+    if(!cue.answer&&cue.downbeat!=null)slot.time=cue.downbeat
+    timed.push(slot)
+   }
+   slots=timed
   }
   const count=slots.length
   const start=slots[0].time,stop=plan.end
@@ -307,7 +333,8 @@ function continuousArt(svg,plan,waves,events){
    slot.w=996*(slot.until-slot.time)/(stop-start)
    const m=slot.notes[0]
    if(!waves){
-    const hits=parts.filter(part=>Math.abs(part.p.start-((i===0?built[0].time:m.time)-(m.stage==='second'?plan.coda-plan.opening:0)))<.0001)
+    if(zLoops)slot.clock=strokeClock(slot.time,slot.until,pulses,.055*plan.stretch)
+    const hits=parts.filter(part=>Math.abs(part.p.start-((slot.matchTime??(i===0?built[0].time:m.time))-(m.stage==='second'?plan.coda-plan.opening:0)))<.0001)
     slot.parts=hits.length?hits:[parts[i%parts.length]]
     slot.parts.forEach(part=>part.at=Math.min(part.at,i))
     return
@@ -361,7 +388,8 @@ function continuousArt(svg,plan,waves,events){
   const marks=plan.motion||plan.performance
   if(marks!==built)build(marks)
   const i=slots.findLastIndex(s=>s.time<=t),slot=slots[i]
-  const f=slot?clamp((t-slot.time)/(slot.until-slot.time)):0
+  const linear=slot?clamp((t-slot.time)/(slot.until-slot.time)):0
+  const f=slot?.clock?slot.clock(linear):linear
   const finished=i===slots.length-1&&f===1
   const col=slot?jewel(events[slot.notes[0].id]||events[0]):'#132e43'
   let x=540,y=210
@@ -892,6 +920,11 @@ function planBloom(paths){
    slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36,.26,.31,.19,.24,.39][style]*unit,.42*duration)
    slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91,1.21,.76,.88,1.14,1.04][style]
    slot.accents=strikes.filter(note=>note.time>=time&&note.time<end)
+   if(style===12&&classicRose){
+    slot.accents=zimmerPulse(slot.accents,unit)
+    slot.zimmer=true
+    slot.life=.20*unit
+   }
    function orderOf(p){
     const angle=(p.angle-lead.angle+Math.PI*2)%(Math.PI*2)
     if(style===0)return Math.round((angle%Math.PI)*1000)/1000
@@ -962,7 +995,7 @@ function planBloom(paths){
     const hit=note?.time??time
     const i=lanes?n%lanes:0
     const gap=beats[k+1]?.time-hit
-    const span=style===2&&!classicRose&&!oldArrangement?
+    const span=slot.zimmer?Math.min(end-hit,.23*unit,(gap||unit)*.92):style===2&&!classicRose&&!oldArrangement?
      Math.min(end-hit,Math.max(.09,Math.min(.215*unit,gap>0?gap*1.1:unit))):
      Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43,.24,.39,.17,.21,.44][style])
     const p=lines[i]||lead
@@ -1072,7 +1105,7 @@ function inkRose(pen,t){
      node.style.fillOpacity=.85*f
      node.style.opacity=fade*fade*(3-2*fade)
     }
-    const beat=roseAccent(t,slot.time,slot.life)+roseAccent(t,slot.turn,slot.life)
+    const beat=slot.zimmer?slot.accents.reduce((peak,n)=>Math.max(peak,roseAccent(t,n.time,slot.life)*Math.min(1.3,n.level*1.65)),0):roseAccent(t,slot.time,slot.life)+roseAccent(t,slot.turn,slot.life)
     slot.lift=state?0:slot.gain*beat
     for(const s of slot.items){
      let f,fill,hop=0
