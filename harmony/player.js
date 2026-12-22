@@ -6291,23 +6291,25 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
    active.push(pick)
   }
  }
- // Zimmer: trace short interior branches too. Let dots follow the ink
- // for long enough to see them without changing when strokes appear.
+ // Zimmer: follow the arch and upper vessels across the score, with
+ // alternating accents on the two lower chambers. Keep the ink timing.
  if(style===12){
+  const upper=new Set([3,13,20,24,32,34,42,46,52,62,74,76,80])
+  const lower=new Set([23,27,31,41,49,55,63,69,75])
   const branches=new Map()
   for(const l of paths){
-   if(!l.tip||l.layer!==3||l.distance<6)continue
+   if(!l.tip||l.distance<6)continue
    const [x,y]=pt(l.P,.5)
-   if(y<445||x<220||x>620)continue
-   if(!branches.has(l.gesture)||branches.get(l.gesture).distance<l.distance)
-    branches.set(l.gesture,l)
+   if(!(upper.has(l.gesture)&&y<300||lower.has(l.gesture)&&y>=445))continue
+   const prev=branches.get(l.gesture)
+   if(!prev||l.distance>prev.distance)branches.set(l.gesture,l)
   }
   const placed=paths.filter(l=>l.showBall)
   for(const l of [...branches.values()].sort((a,b)=>a.t-b.t)){
-   if(!l.showBall&&placed.filter(m=>m.t<=l.t&&m.t+(m.ballDuration??m.d)>l.t).length>=6)continue
+   if(!l.showBall&&placed.filter(m=>m.t<=l.t&&m.t+(m.ballDuration??m.d)>l.t).length>=5)continue
    if(!l.showBall)placed.push(l)
    l.showBall=true
-   l.ballDuration=Math.min(plan.end-l.t,Math.max(l.d,1.65*unit))
+   l.ballDuration=Math.min(plan.end-l.t,Math.max(l.d,(upper.has(l.gesture)?2:1.5)*unit))
   }
  }
  // Give a third of the moving tips a Pearl centre, with the note colour
