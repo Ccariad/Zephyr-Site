@@ -1,7 +1,7 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
- return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',9:'Sunflower',14:'Adagio'})[$('composerStyle').value]||''
+ return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
@@ -18,7 +18,7 @@ function drawSignature(svg,plan,letters,paths){
  const guides=node('g',{id:'roseGuide','pointer-events':'none'})
  const notes=plan.events.slice().sort((a,b)=>a.time-b.time)
  const cues=plan.performance.filter(q=>!q.answer)
- if(title==='Sunflower'||title==='Adagio')return scoreFlowers(title,paper,guides,notes,plan,letters,paths,node)
+ if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)
  const sets=letters.map(()=>[])
  const frames=[]
  const family=(i,root,left,right,n=38,fold=.18)=>{
@@ -151,8 +151,7 @@ function penTempo(a,b,notes,stretch){
  return f=>f<=0||f>=1?f:.11*f+.89*(clock(f)-jump*Math.expm1(-span*f/attack)/Math.expm1(-span/attack))/(1-jump)
 }
 
-function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
- const bach=title==='Sunflower'
+function drawAdagio(paper,guides,notes,plan,letters,paths,node){
  const cues=plan.performance.filter(q=>!q.answer),n=cues.length
  const answers=new Map(plan.performance.filter(q=>q.answer).map(q=>[q.id,q.time]))
  const hue=letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e))
@@ -161,7 +160,6 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
  const layer=()=>node('g',{},paper)
  const back=layer(),body=layer(),detail=layer(),pollen=layer()
  const xy=p=>p.map(k=>+k.toFixed(2)).join(' ')
- const radial=(a,r)=>[400+Math.sin(a)*r,400-Math.cos(a)*r]
  const local=(x,y,a,s=1,w=1)=>(u,v)=>[x+s*(w*u*Math.cos(a)-v*Math.sin(a)),y+s*(w*u*Math.sin(a)+v*Math.cos(a))]
  const map=(pt,d)=>d.replace(/(-?[0-9.]+),(-?[0-9.]+)/g,(_,x,y)=>xy(pt(+x,+y)))
  const attacks=[...new Set(notes.map(q=>q.time))]
@@ -176,7 +174,7 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
  function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true){
   end=Math.max(start+.03,Math.min(last,end))
   const path=node('path',{d,stroke:c,'stroke-width':width,opacity,'stroke-linejoin':'round','data-start':start,'data-end':end,'data-letter':letter,'data-role':role},parent)
-  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),bach?.72:.9):null,tails=[]
+  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),.9):null,tails=[]
   path.setAttribute('stroke-dasharray',len+' '+(len+2))
   const point=(u,r=0)=>{
    const p=path.getPointAtLength(u*len)
@@ -230,58 +228,18 @@ function scoreFlowers(title,paper,guides,notes,plan,letters,paths,node){
    if(k%2===0)stem.branch('M'+xy(p(f))+' Q'+xy(p(f+.044,dist*.61))+' '+xy(p(f+.067,dist*.83)),f,.14,.89,c,.85)
   }
  }
- const slots=Array.from({length:n},(_,i)=>Math.floor(i/2)+(i%2?Math.ceil(n/2):0))
  const score=cues.map((q,i)=>{
   const id=q.id,start=q.time,reply=answers.get(id),color=hue[id]
   const next=cues.slice(i+1).find(x=>x.time>reply)?.time??resolve,span=next-start
   const code=sequence[id],neighbor=sequence[(id+1)%sequence.length]
   const bend=((code*13+neighbor*7+letters[id].k*11+i*3)%23-11)/11
-  return {id,i,start,reply,next,span,color,bend,slot:slots[i],code}
+  return {id,i,start,reply,next,span,color,bend}
  })
- if(bach){
-  // Two families of interlacing spiral ribs grow from the seed head.
-  const rays=Math.max(1,Math.ceil(17/n))
-  const count=n*rays
-  // Each ray has two edges and a vein. Preserve both edge pens and
-  // distribute the reduction over the narrow interior veins alone.
-  const totalTips=3*count+2*n
-  const unmarked=Math.round(.1*totalTips)
-  // Skip another 5% of the remaining tips without restoring any omitted ones.
-  const extra=Math.round(.05*(totalTips-unmarked))
-  const visibleBefore=k=>k-Math.round(k*unmarked/count)
-  const keepBefore=k=>k-Math.round(k*extra/(count-unmarked))
-  for(const {id,i,start,reply,next,span,color,bend,slot,code} of score){
-   const sector=slot*tau/n+phase
-   for(let j=0;j<rays;j++){
-    const index=slot+j*n,theta=sector+j*tau/count+(bend*.09-j*.012)*Math.min(1,10/n)
-    const h=1+.07*bend+.075*Math.sin(2.4*index+phase)-(j%2?.12:0)
-    const pt=local(...radial(theta,107),theta+.11*bend,h,Math.min(1.2,18/count))
-    const a=j?nearest(start+span*j/(2*rays)):start
-    const b=j?nearest(reply+(next-reply)*j/rays):reply
-    const finish=next+span*(.34+.23*j/rays)
-    const left=map(pt,'M0,0 C-12,-54 -61,-77 -36,-129 C-22,-160 7,-160 12,-218')
-    const right=map(pt,'M12,-218 C34,-167 53,-127 29,-86 C10,-57 17,-28 0,0')
-    trace(body,left,color,a,finish,2.25,id,j?'ray':'call',28)
-    trace(body,right,color,b,finish,2.05,id,j?'ray':'answer',15)
-    const marked=keepBefore(visibleBefore(index+1))>keepBefore(visibleBefore(index))
-    const rib=trace(detail,map(pt,'M0,0 Q-16,-81 9,-174'),dark(color),b,finish+.28*span,1.14,id,'vein',0,.83,marked)
-    veins(rib,color,index%2?1:-1,4,15)
-   }
-   for(const dir of [-1,1]){
-    const seed=Array.from({length:41},(_,k)=>radial(sector+dir*(1-k/40)*1.92,9+112*(k/40)**.82))
-    if(dir===1)seed.reverse()
-    const a=dir===1?late(.46*i/n):nearest(start+.76*span)
-    const end=dir===1?last:next+.73*span
-    trace(detail,'M'+seed.map(xy).join(' '),dir===1?dark(color):color,a,end,1.5,id,'spiral',dir*10)
-    for(let j=3;j<=38;j+=4)bead(seed[j],dark(color),a+(end-a)*j/40,1.65+j*.039)
-   }
-  }
- }
- if(!bach){
+ {
   // Each letter is an independent strand of the adagio. The paired
   // pitches travel in opposite directions across the same interval.
   const centre=[400,383],theta=phase*.72
-  for(const {id,i,start,reply,next,span,color,bend,code} of score){
+  for(const {id,i,start,reply,next,span,color,bend} of score){
    const interval=letters[id].k
    const a=tau*i/n+theta+.57+.085*bend
    const h=Math.min(1.035,.85+.041*interval+.04*bend)

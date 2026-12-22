@@ -58,7 +58,6 @@ function fingerprintArt(svg,plan,letters){
   6: [ 1,-1.38, 36, -18,  38, -.14], // Liszt: tight reverse spiral
   7: [ 1, .16, -34, -68,  79,  .02], // Grieg: high central arch
   8: [-1,-1.17, 59,  24, -10,  .16], // Piazzolla: diagonal counterturn
-  9: [-1, .05,   0,  48,  65,     0], // Bach: centered, nested arches
   11:[ 1, 1.28,-53,  49, -24,  .12]  // Joplin: offset whorl
  }[style] // Einaudi retains the original engraving.
  function engrave(x,y){

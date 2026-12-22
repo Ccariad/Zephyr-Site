@@ -921,12 +921,12 @@ function planBloom(paths){
    const {time,melody,turn,end,lead}=slot
    const duration=end-time
    const unit=duration/phraseUnits[style]
-   const decay=unit*[.087,.14,.081,.10,.092,.126,.064,.123,.063,.095,.055,.068,.12,.061,.16][style]
+   const decay=unit*[.087,.14,.081,.10,.092,.126,.064,.123,.063,null,.055,.068,.12,.061,.16][style]
    const transfer=Math.min((end-turn)*.28,(.11+Math.min(.26,(slot.travel||0)/700))*unit)
    slot.closed=end-transfer
    slot.wash=Math.min(transfer*.96,.16*unit)
-   slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36,.26,.31,.19,.24,.39,.22,.47][style]*unit,.42*duration)
-   slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91,1.21,.76,.88,1.14,1.04,.95,.78][style]
+   slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36,.26,null,.19,.24,.39,.22,.47][style]*unit,.42*duration)
+   slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91,1.21,null,.88,1.14,1.04,.95,.78][style]
    slot.accents=strikes.filter(note=>note.time>=time&&note.time<end)
    if(style===12&&classicRose){
     slot.accents=zimmerPulse(slot.accents,unit)
@@ -938,7 +938,6 @@ function planBloom(paths){
     if(style===0)return Math.round((angle%Math.PI)*1000)/1000
     if(style===1||style===2)return Math.min(angle,Math.PI*2-angle)
     if(style===7)return (p.angle-lead.angle+Math.PI*2)%(Math.PI*2)
-    if(style===9)return Math.min(angle,Math.PI*2-angle)
     if(style===10)return p.petalIndex
     if(style===11)return (p.petalIndex%2)*20+p.petalIndex
     if(style===8&&p.opal%2)return (2*Math.PI-angle)%(2*Math.PI)
@@ -1005,7 +1004,7 @@ function planBloom(paths){
     const gap=beats[k+1]?.time-hit
     const span=slot.zimmer?Math.min(end-hit,.23*unit,(gap||unit)*.92):style===2&&!classicRose&&!oldArrangement?
      Math.min(end-hit,Math.max(.09,Math.min(.215*unit,gap>0?gap*1.1:unit))):
-     Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43,.24,.39,.17,.21,.44,.22,.54][style])
+     Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43,.24,null,.17,.21,.44,.22,.54][style])
     const p=lines[i]||lead
     if(lanes)p.hits.push({hit,span:rach?Math.min(end-hit,unit*(p.fastReply?.26:.68)):span})
     if(style===0&&lines[i+lanes])lines[i+lanes].hits.push({hit,span})
@@ -1695,12 +1694,6 @@ function draw(events,perform=false){
      angle=startAngle+ordinal*sector
      tip=root+depth*(.865+.135*cos(sector*ordinal*Math.round(rays/3)))
      sweep=.67*(tip-root)/depth;bow=-.062
-    }else if(style===9){
-     // Two contrapuntal lines. Adjacent ribbons cross at the waist.
-     angle=startAngle+sector*(2*spoke+.5+.45*pair)
-     tip=root+depth*(.95+.045*cos(2*angle))
-     sweep=pair*Math.min(.51,Math.max(.235,sector*1.5))
-     if(ordinal===rays-1&&rays%2)sweep=0
     }else if(style===10){
      // Four descending cascades of bells, one step for every string attack.
      const tier=ordinal%4
@@ -1739,7 +1732,7 @@ function draw(events,perform=false){
     spread*=1.13-.22*depth
    }
    const spacing=tau*tip/(rays||1)
-   const width=style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,.30,.46,.86,.52,.59,.46][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
+   const width=style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,null,.46,.86,.52,.59,.46][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
     const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
@@ -1761,16 +1754,6 @@ function draw(events,perform=false){
      return line
     }
     outward=blade(-1);back=blade(1)
-   }else if(style===9){
-    const ribbon=(sign)=>{
-     let d=''
-     for(let m=1;m<=36;m++){
-      const u=sign<0?m/36:1-m/36
-      d+='L'+pt(u,sign*Math.sin(Math.PI*u)**.48*.8)
-     }
-     return d
-    }
-    outward=ribbon(-1);back=ribbon(1)
    }else if(style===10){
     outward=C(.26,-.1,.43,-.04,.58,-.21)+C(.7,-.36,.76,-.81,.97,-.9)+C(.89,-.52,.88,-.24,1,0)
     back=C(.88,.24,.89,.52,.97,.9)+C(.76,.81,.7,.36,.58,.21)+C(.43,.04,.26,.1,0,0)
@@ -1922,7 +1905,7 @@ function draw(events,perform=false){
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
   labelPlate(svg,events)
-  const center={10:$('melody').dataset.tulipCenter,5:'395 421',9:'400 400',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  const center={10:$('melody').dataset.tulipCenter,5:'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
  }else if(rose){
   const tones=[...new Set(events.map(jewel))]
@@ -3171,8 +3154,8 @@ function phrasePath(line,roots,shape){
  return [...dp.values()].sort((a,b)=>a.cost-b.cost||a.path.flat().reduce((c,x,i)=>c||x-b.path.flat()[i],0))[0].path
 }
 // Share the duration of each letter between the score and its drawing.
-// 8 Piazzolla, 9 Bach, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
-const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,2.88,2.64,4.32]
+// 8 Piazzolla, 9 reserved, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
+const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,null,2.76,3.04,2.88,2.64,4.32]
 // Take One at 90% speed. Scale added phrases with the playback clock.
 function takeOne(p,s){
  const rate=p.stretch*.9
@@ -3225,9 +3208,9 @@ function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
  if(s===0&&!oldBeethoven)return beethoven243.performance(keys,cues,idea,stretch,idea.times.map(t=>seq.filter(e=>e.t===t)))
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
-  [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
+  [-2,-3,-4,-1,-5,-6],null,[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
  const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3],[6,3,5,8,10,5],[7,3,2,5,9,4],[9,4,3,9,10,6],[5,1,0,4,6,3],
-  [5,1,4,0,6,3],[2,4,3,6,5,1],[8,7,6,4,3,6],[4,7,2,5,8,4],[1,5,3,7,8,4],[4,6,5,3,7,4],[5,4,3,2,5,3]][s]
+  [5,1,4,0,6,3],null,[8,7,6,4,3,6],[4,7,2,5,8,4],[1,5,3,7,8,4],[4,6,5,3,7,4],[5,4,3,2,5,3]][s]
  const events=[],groups=idea.times.map(t=>seq.filter(e=>e.t===t)),N=groups.length
  const placement=new Map()
  for(const v of [0,1]){
@@ -3241,7 +3224,7 @@ function composerScore(keys,cues,idea,stretch){
  const unit=Math.min(stretch,Math.min(44*stretch,100)/(D*N)),opening=.1*stretch
  let t=opening,scale=unit,gain=1
  function n(u,i,v,d=2,k=0,pan){
-  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:pan??Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:s>=8?[2300,2850,2150,4350,1760,2520,1180][s-8]+Math.round(v*3)*510:[1750,1230,2050,960,1750,1230,2050,1400][s]+v*(s>=4?3000:2750)})
+  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:pan??Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:s>=8?[2300,null,2150,4350,1760,2520,1180][s-8]+Math.round(v*3)*510:[1750,1230,2050,960,1750,1230,2050,1400][s]+v*(s>=4?3000:2750)})
  }
  function block(u,notes,v,d=2,k=0,roll=.015){notes.forEach((i,m)=>n(u+roll*m,i,v,d,k))}
  for(const [j,group] of groups.entries()){
@@ -3253,8 +3236,8 @@ function composerScore(keys,cues,idea,stretch){
   // One dynamic arc across the whole name, independent of the six-bar pattern.
   const progress=N===1?.64:j/(N-1)
   const swell=Math.sin(Math.PI*.5*Math.min(1,progress/.79))**2
-  gain=s===12?.54+.63*swell:s===14?.78+.39*swell:s===5?.87+.25*swell:s===9?.9+.2*swell:1
-  if([5,9,12,14].includes(s)&&N>3&&j===N-1)gain*=.88
+  gain=s===12?.54+.63*swell:s===14?.78+.39*swell:s===5?.87+.25*swell:1
+  if([5,12,14].includes(s)&&N>3&&j===N-1)gain*=.88
   const phraseGain=gain
   const rise=.53+.09*q
   const v=[.74,.63,.77,.91,1,.66][q]
@@ -3286,12 +3269,6 @@ function composerScore(keys,cues,idea,stretch){
    n(beat*5.56,b+3,.21*dyn,beat*.36)
    if(j%2===0)n(beat*.11,h,.31*dyn,beat*4.25,3,.3)
    else n(beat*3.24,a+7,.30*dyn,beat*2.5,3,.3)
-  }else if(s===9){
-   // A bass in even steps under two imitative lines.
-   const beat=D/8
-   ;[b,b+2,b+4,b+3].forEach((pitch,i)=>n(2*i*beat,pitch,(i?.34:.45)*dyn,2.19*beat,0,-.3))
-   n(1.02*beat,l,.20*dyn,beat*1.14,0,-.09)
-   n(7*beat,h,.22*dyn,beat*.95,0,-.09)
   }else if(s===10){
    // A violin solo over a plucked continuo. Each successive figure steps down.
    const beat=D/12,forte=(q%3===0?1:.76)
@@ -3407,17 +3384,6 @@ function composerScore(keys,cues,idea,stretch){
     n(w-.55*beat,y-dir,.39*dyn,.49*beat,-2,.08)
     n(w,y,.89*dyn,D-w-.27*beat,-2,.08)
     n(beat*6,y-7,.32*dyn,beat*.78,0,.12)
-   }else if(s===9){
-    const beat=D/8,dir=y>x?1:-1
-    u=0;w=beat*3
-    const motif=[x,x+dir,x,y]
-    motif.forEach((z,i)=>{
-     n(beat*i,z,(i===0||i===3?.65:.43)*dyn,(i===3?2.01:1.19)*beat,2,.24)
-     const invert=j%3===1, delay=j%3===2?1:2
-     const answer=invert?x-7+Math.max(-4,Math.min(4,x-z)):z-7
-     n(beat*(i+delay),answer,(i===0||i===3?.51:.32)*dyn,(i===3?1.75:1.06)*beat,0,-.14)
-    })
-    ;[y-dir,y+dir,y].forEach((z,i)=>n(beat*(5+i),z,.37*dyn,beat*1.08,2,.24))
    }else if(s===10){
     const beat=D/12,sgn=q%2?-1:1
     u=.025;w=6*beat
@@ -3522,11 +3488,6 @@ function composerScore(keys,cues,idea,stretch){
   n(.03,5,.69,.8,-2);n(.86,4,.64,.77,-2);n(1.7,2,.72,.47,-2)
   block(2.5,[-16,-9,-7,-5],.32,3.8,0,.025)
   n(2.5,5,.62,3.48,3,.28);n(2.54,-2,.64,3.57,-2,-.13)
- }else if(s===9){
-  const r=homeTone
-  ;[4,3,2,1].map(i=>i+r).forEach((z,i)=>{n(i*.38,z,.49,.53,2,.19);n((i+1)*.38,z-7,.46,.62,0,-.18)})
-  block(0,[r-17,r-10],.32,1.83);n(1.52,r+4,.45,.61,2,.19)
-  block(1.94,[r-14,r-7,r-3,r,r+2],.3,3.8,0,.028);n(1.94,r+7,.48,3.77,2,.16)
  }else if(s===10){
   ;[8,7,6,5,6,5,4,3,4,3,2,1].forEach((z,i)=>{
    n(i*.176,z,i%4?.52:.77,.22,3,.22)
@@ -4137,7 +4098,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],9:[2],10:[3,23,103],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],10:[3,23,103],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4417,7 +4378,8 @@ function readTune(hash){
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
-  const composer=$('composerStyle'),id=String(packedFlags>>4)
+  // Keep old ID 9 links readable with the default composer. Never renumber other scores.
+  const composer=$('composerStyle'),savedId=packedFlags>>4,id=String(savedId===9?1:savedId)
   // Old gifts retain their saved arrangement only while the entry form is closed.
   if(id==='12'||id==='13'){
    const original=new Option('Original',id,false,true)
@@ -6312,7 +6274,7 @@ function anatomicalHeartbeat(svg,plan,letters){
   [ .925, 36,-33, .99,[[378,105,-.92],[382,135,-.46],[386,166,.04]]], // Liszt, ascending fan
   [1.025,-16,-20, .96,[[370,149,.43],[370,149,-.43],[384,122,1.57]]], // Grieg, paired arches
   [ .985,-39, 37,1.13,[[386,105,-.91],[369,216,.36],[378,130,1.25]]], // Piazzolla
-  [1.045,  6,-18,1.00,[[380,193,-.69],[380,193,.69],[370,278,1.57]]], // Bach
+  null, // Reserved ID
   [ .944, 24, 32, .97,[[382,120,-.24],[373,194,.29],[367,261,.82]]], // Vivaldi
   [1.084,-18,-29,1.14,[[380,204,.21],[370,147,-.28],[373,125,1.3]]], // Joplin
   [1.06,0,14,1.12,[[384,126,-.58],[384,126,.58],[375,278,0]]] // Zimmer
@@ -6350,7 +6312,7 @@ function anatomicalHeartbeat(svg,plan,letters){
   const P=[]
   for(let k=0;k<xy.length;k+=2)P.push(chamber(xy[k]/10,xy[k+1]/10))
   // Differentiate primary and secondary vessels without adding extra branches.
-  const detail=layer===3&&tip?1+.21*Math.sin((id+style)*[1.57,.28,.74,0,.41,2.094,.94,1.25,2.37,1.05,.62,1.74,1.31,1.48,.65][style]||0):1
+  const detail=layer===3&&tip?1+.21*Math.sin((id+style)*[1.57,.28,.74,0,.41,2.094,.94,1.25,2.37,null,.62,1.74,1.31,1.48,.65][style]||0):1
   // Pearl accents use existing secondary contour lines. The main strokes
   // still carry the name's colours, even when the name has no Pearl.
   const inlay=(!tip&&layer===1&&pen)||(tip&&layer===3&&id%12===1)
@@ -6371,7 +6333,7 @@ function anatomicalHeartbeat(svg,plan,letters){
      // Main contours retain the first stroke. Choose accents from this name only.
      // Beethoven answers in pairs. Tchaikovsky alternates three accents.
      const accent=style===0?(i%2)*.5:style===5?(i%3)/3:
-      style===8?[0,0,.35,.68][i%4]:style===9?Math.floor(i/2)%2*.5:
+      style===8?[0,0,.35,.68][i%4]:
       style===10?(i%4)/4:style===11?(i%2)*.34:0
      const pigment=l.tip&&first===0?(index+Math.floor(accent*colors.length))%colors.length:index
      const d=life*l.span
@@ -6395,7 +6357,7 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
  // Keep every existing marker. Restore a first one when the score has
  // none, then add a single extra marker on a different sustained stroke.
  const marked=paths.filter(l=>l.showBall)
- const additions=(marked.length ? 1 : 2)+([0,9,11].includes(style) ? 2 : 0)
+ const additions=(marked.length ? 1 : 2)+([0,11].includes(style) ? 2 : 0)
  const candidates=paths.filter(l=>l.tip&&!l.showBall&&l.distance>0&&l.t<plan.end)
  for(let count=0;count<additions&&candidates.length;count++){
   let best=-Infinity,chosen
