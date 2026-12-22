@@ -4358,7 +4358,9 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
 new MutationObserver(choiceButtons).observe($('hearStudy'),{childList:true})
 $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
-function resetPlayer(){beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
+function resetPlayer(){
+ $('composerStyle').querySelector('[data-replay-only]')?.remove()
+ beforeGrieg=null;legacyBowl=false;composerMix=false;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='2';$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('additions').hidden=false;$('received').remove();if(/^#t[12346]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
@@ -4403,7 +4405,15 @@ function readTune(hash){
  classicRose=!oldArrangement&&flags===9
  if(!oldArrangement){
   if((packedFlags>>4)>=phraseUnits.length)throw Error()
-  $('composerStyle').value=String(packedFlags>>4)
+  const composer=$('composerStyle'),id=String(packedFlags>>4)
+  // Old gifts retain their saved arrangement only while the entry form is closed.
+  if(id==='12'||id==='13'){
+   const original=new Option('Original',id,false,true)
+   original.dataset.replayOnly='true'
+   composer.add(original)
+   composer.disabled=true
+  }
+  composer.value=id
   legacyBowl=instrument===13
   composerMix=![0,3,2,13,23,24,29,30,31].includes(instrument)
   if(!composerMix&&!legacyBowl)$('instrumentStyle').value=String(instrument)
