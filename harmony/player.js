@@ -1670,9 +1670,13 @@ function draw(events,perform=false){
      tip=root+depth*(.55+.45*(1-row/rows))
      sweep=.16;bow=-.075
     }else if(style===12){
+     // Sea dahlia. Interleaved curved petals with folded tips.
+     const inner=ordinal%2===1
      angle=startAngle+(ordinal+.5)*sector
-     tip=root+depth*(.80+.20*cos(ordinal*sector*4))
-     sweep=.075;bow=.045
+     tip=root+depth*(inner?.59+.06*cos(ordinal*sector*3):.93+.07*cos(ordinal*sector*5))
+     sweep=(inner?-.24:.32)*Math.min(1,rays/12);bow=inner?.10:-.13
+
+
     }else{
      // Ragtime. Stagger the two rounded ranks like the offbeats in the tune.
      const seats=Math.floor((rays+(pair<0?1:0))/2)
@@ -1725,8 +1729,8 @@ function draw(events,perform=false){
     outward=C(.3,-.04,.48,-.09,.61,-.49)+C(.81,-1.1,1,-.66,1,0)
     back=C(1,.66,.81,1.1,.61,.49)+C(.48,.09,.3,.04,0,0)
    }else if(style===12){
-    outward=C(.28,-.05,.54,-.9,1,0)
-    back=C(.62,.67,.38,.15,0,0)
+    outward=C(.24,-.12,.43,-.98,.72,-.82)+C(.86,-.74,.98,-.39,1,0)
+    back=C(.89,-.19,.83,.68,.62,.67)+C(.38,.68,.23,.09,0,0)
    }else if(style===5){
     const arc=sign=>{
      let line=''
@@ -2269,13 +2273,11 @@ function showOrbitEnd(){
  if(strokes.rosePen)facts.push(frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
- $('endGift').disabled=!latestFile
  $('endOptions').setAttribute('aria-expanded','false')
  $('stage').classList.remove('expanded55')
  $('stage').classList.add('finale');$('play').textContent='Replay'
 }
 $('endPlay').onclick=()=>toggle()
-$('endGift').onclick=()=>openTuneShare(false)
 $('endOptions').onclick=()=>{
  const open=$('stage').classList.toggle('expanded55')
  $('endOptions').setAttribute('aria-expanded',String(open))
@@ -3108,13 +3110,13 @@ function phrasePath(line,roots,shape){
 }
 // Share the duration of each letter between the score and its drawing.
 // 8 Piazzolla, 9 Bach, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
-const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,3.68]
+const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,2.88]
 function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
-  [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-4,0,-3,-2,-5]][s]
+  [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3]][s]
  const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3],[6,3,5,8,10,5],[7,3,2,5,9,4],[9,4,3,9,10,6],[5,1,0,4,6,3],
-  [5,1,4,0,6,3],[2,4,3,6,5,1],[8,7,6,4,3,6],[4,7,2,5,8,4],[2,3,4,6,7,4]][s]
+  [5,1,4,0,6,3],[2,4,3,6,5,1],[8,7,6,4,3,6],[4,7,2,5,8,4],[1,5,3,7,8,4]][s]
  const events=[],groups=idea.times.map(t=>seq.filter(e=>e.t===t)),N=groups.length
  const placement=new Map()
  for(const v of [0,1]){
@@ -3164,11 +3166,22 @@ function composerScore(keys,cues,idea,stretch){
     if(k%6===0)n(beat*k+.023,h,.19*forte,beat*2.17,3,-.13)
    }
   }else if(s===12){
-   const pulse=D/8, build=.62+.38*Math.sin(Math.PI*(j+.5)/N)
-   block(0,[b,b+4],.36*build,D*.96,0,.028)
-   ;[a,l,a,h,a,l,h,l].forEach((z,m)=>n(m*pulse,z,(m%2?.18:.32)*build,pulse*1.22,0,m%2?.18:-.18))
-   n(pulse*2,l,.19*build,D*.74,3,-.22)
-   n(pulse*4,a+7,.23*build,D*.52,3,.23)
+   // Four rolling groups of three, with an alternating bass and a rising string response.
+   const tick=D/12, swell=.71+.29*Math.sin(Math.PI*(j+.25)/N)
+   for(let m=0;m<4;m++){
+    const at=3*m*tick, strong=m%2===0
+    n(at,strong?b:b+4,(strong?.65:.42)*swell,tick*2.7,0,-.25)
+    if(strong)n(at,b,.46*swell,tick*2.65,-1,0)
+    n(at+.015,strong?a:l,.32*swell,tick*1.7,3,-.21)
+    if(m!==1||j%2)n(at+tick,h,.23*swell,tick*.88,0,.24)
+    block(at+2*tick,[l,m===3?a+7:a],.285*swell,tick*.94,0,.009)
+   }
+   n(tick*3,l,.25*swell,tick*5,3,.23)
+   if(j||N===1)n(tick*8,a+7,.37*swell,tick*4.3,3,.28)
+
+
+
+
   }else if(s===11){
    // Ragtime. Alternating bass and chords, with the tune stepping across them.
    const beat=D/8
@@ -3259,10 +3272,15 @@ function composerScore(keys,cues,idea,stretch){
      n(i*beat,z,(i%3===0?.7:.55)*dyn,beat*1.09,3,.20)
     }
    }else if(s===12){
-    u=.06;w=D*.5
-    n(u,x,.74*dyn,w+.12)
-    n(w,y,.84*dyn,D-w+.32)
-    n(w+.045,y,.22*dyn,D-w+.22,3,.14)
+    const tick=D/12
+    u=.025;w=tick*6
+    n(u,x,.88*dyn,tick*4.6);n(u,x,.42*dyn,tick*4.9,3,.14)
+    n(tick*4,x,.56*dyn,tick*1.5)
+    n(w,y,.99*dyn,tick*5.4);n(w,y,.53*dyn,tick*5.8,3,-.12)
+    n(tick*9,y-7,.46*dyn,tick*2.3)
+
+
+
    }else if(s===11){
     const beat=D/8,dir=y>x?1:-1
     u=beat*(q%2?.5:0);w=3.5*beat
@@ -3348,10 +3366,14 @@ function composerScore(keys,cues,idea,stretch){
   block(2.16,[-13,-9,-6,-4,1],.34,2.8,23,.052)
   block(2.16,[-6,1,8],.49,3.87,3,.023)
  }else if(s===12){
-  block(0,[-17,-10,-6],.31,2.3,0,.045)
-  n(.46,-3,.37,1.5);n(.92,-2,.46,1.34)
-  block(1.84,[-16,-9,-5,-2,2],.33,4.3,0,.063)
-  n(2.08,5,.25,3.94,3,.17)
+  block(0,[-17,-10,-6],.48,.68)
+  ;[-3,-1,1,3].forEach((z,i)=>n(.24+i*.24,z,.43+i*.07,.54))
+  block(1.20,[-12,-8,2],.49,.46)
+  block(1.92,[-16,-9,-5,-2,0,2],.36,3.55,0,.025)
+  n(1.92,-16,.56,2.1,-1);n(1.94,5,.56,3.41,3,.16)
+
+
+
  }else if(s===11){
   n(0,-17,.52,.47);block(.38,[-10,-6,-4],.27,.35)
   ;[4,5,6,7].forEach((z,i)=>n(.19+i*.19,z,.62,.26))
@@ -3454,7 +3476,7 @@ function renderComposer(out,rate,plan){
    v=src;cache.set(id,v)
   }
   const l=level*Math.sqrt(1-pan),r=level*Math.sqrt(1+pan)
-  const attack=Math.min(rate*(k===-2?.043:k===3&&style===10?.044:k===3?.18:k===2?.09:k===23?.018:k===24?.03:k>=29?.035:.006),len*.46),fade=Math.min(rate*(k===-2?.135:k===3&&style===10?.13:k===3?.78:.92),len*.46)
+  const attack=Math.min(rate*(k===-2?.043:k===3&&(style===10||style===12)?.044:k===3?.18:k===2?.09:k===23?.018:k===24?.03:k>=29?.035:.006),len*.46),fade=Math.min(rate*(k===-2?.135:k===3&&(style===10||style===12)?.13:k===3?.78:.92),len*.46)
   for(let i=0;i<len;i++){
    let y
    if(k===-1){
@@ -6052,16 +6074,14 @@ $('originStory').before($('quickComposer'))
  const fresh=document.createElement('button')
  fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
  fresh.onclick=()=>{$('first').focus();$('first').select()}
- nav.append($('controlsLine'),$('endGift'),$('endPlay'),fresh)
- $('mixSettings').before($('views'),nav)
+ nav.append($('controlsLine'),$('endPlay'),fresh)
+ $('mixSettings').before($('views'),$('originalPiece'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
  $('endPlay').onclick=()=>startArtwork()
  const syncFresh=()=>{fresh.hidden=!$('stage').classList.contains('finale')||!!incoming}
  syncFresh()
  new MutationObserver(syncFresh).observe($('stage'),{attributes:true,attributeFilter:['class']})
- $('endGift').textContent='Share my Orbit'
- $('endGift').onclick=()=>openTuneShare(true)
  $('first').addEventListener('focus',()=>{if(!document.body.classList.contains('waiting'))$('first').select()})
  $('entry').classList.add('editing')
 })()
