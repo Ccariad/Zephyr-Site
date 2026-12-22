@@ -5760,7 +5760,7 @@ function reading(events){
 }
 let speed=.85*.90,manualTempo=false
 // The tulip uses the playhead in the original recording, including after seeks.
-let vivaldiPercent=110
+let vivaldiPercent=121
 function recordedVivaldi(){
  return !oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='10'
 }
