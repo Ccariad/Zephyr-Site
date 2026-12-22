@@ -1986,6 +1986,14 @@ body .hero .invitation #instrumentPanel #composerChoice>select,body .hero #instr
 body #entry .row #endPlay{display:inline-flex;align-items:center;justify-content:center;color:#84172b;background:none;border:0;min-height:44px;padding:0 6px;font:600 17px var(--book)}
 body #entry .row:has(#endPlay){grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px}
 body #entry .row:has(#endPlay)>:is(#play,#endPlay,#controlsLine,#first){grid-area:auto}
+body main #reading #personalTheme summary{cursor:pointer;font:600 17px/44px var(--book);color:#84172b}
+body main #reading #personalTheme details button{margin-right:14px}
+body main #reading #personalTheme h3{font:600 24px/1.2 var(--book);color:#84172b;margin:0 0 10px}
+body main #reading #personalTheme #readingMoment{font-style:italic}
+body main #reading #personalTheme .reflection{font:18px/1.48 var(--book);margin:0 0 6px}
+body main #reading #personalTheme .toneChoices{display:flex;gap:0 18px;flex-wrap:wrap}
+body main #reading #personalTheme button{background:none;border:none;color:#84172b;padding:0;min-height:44px;font:600 17px var(--book)}
+body main #reading #personalTheme button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 body main #reading #readingMoment{margin:0 0 8px;font:normal 20px/1.42 var(--book);color:#112940;text-wrap:pretty}
 body main #reading #readingRight .roseColors>h3{display:block!important;font:600 20px var(--book);text-align:center;margin:0 0 9px}
 body main #reading #musicPair{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin:18px 0 12px}
@@ -2158,4 +2166,4 @@ body main:has(#musicPair) :is(#story,#readingMenu,#readingEnd):empty{display:non
 <script src="/harmony/debussy-lily.js?v=orbit1"></script>
 <script src="/harmony/chopin243.js?v=orbit1"></script>
 <script src="/harmony/midnight243.js?v=orbit1"></script>
-<script src="/harmony/player.js?v=sky-controls-2"></script></html>
+<script src="/harmony/player.js?v=personal-1"></script></html>

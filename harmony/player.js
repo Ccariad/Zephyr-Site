@@ -5284,7 +5284,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
  }
  const details=foldSection(range.querySelector('.mantraWords')?'Your notes, symbols & mantra':'Your notes & their meanings','signatureNotes')
- range.querySelector(':scope > h3').textContent='Your signature notes'
+ range.querySelector(':scope > h3').remove()
  details.append(range)
  left.prepend(details,portrait)
  if(rose)petalSection.hidden=true
@@ -5305,7 +5305,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const explore=document.createElement('div')
  explore.id='readingExplore'
  explore.append($('skyDrawer'),strings)
- left.prepend(readingLead)
+ left.prepend(readingLead.parentElement)
  const pair=document.createElement('div')
  pair.id='musicPair'
  pair.append(portrait,$('star'))
@@ -5325,11 +5325,11 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const button=$('showFullLetter')
  const field=$('written')
  const salutation=duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
- const basic=()=>[salutation,readingLead.textContent,range.querySelector('.reflection')?.textContent,story.moment,replayLine].filter(Boolean).join('\n\n')
+ const basic=()=>[salutation,readingLead.previousElementSibling.textContent,readingLead.textContent,readingLead.parentElement.querySelector('.reflection')?.textContent,story.moment,replayLine].filter(Boolean).join('\n\n')
  const templates=()=>[basic(),fullMessage().replace('\n\n','\n\n'+story.moment+'\n\n')]
  let defaults=templates(),options=defaults.slice(),mode=0
  field.value=options[0]
- range.onclick=event=>{
+ readingLead.parentElement.onclick=event=>{
   if(!event.target.closest('.toneChoices button'))return
   options[mode]=field.value
   const next=templates()
@@ -5661,7 +5661,7 @@ function reading(events){
  dest=leadSection
  if(assigned.length){
   add('h3','Your notes')
-  add('p',incoming?(sharedName?'Tap a letter or number to hear both notes.':'Tap a number to hear both notes.'):spelling&&mirror?'Tap the letters from right to left. You’ll hear the very same tune.':events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter or number to hear both notes.':events.every(e=>/^\d+$/.test(e.c))?'Tap a number to hear both notes.':'Tap a letter or number to hear its two notes.')
+  add('p',incoming?(sharedName?'Tap a letter to hear both notes.':'Tap a number to hear both notes.'):spelling&&mirror?'Tap the letters from right to left. You’ll hear the very same tune.':events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter to hear both notes.':events.every(e=>/^\d+$/.test(e.c))?'Tap a number to hear both notes.':'Tap a letter or number to hear its two notes.')
   add('p',events.map(e=>e.c+' · '+calculation(e)).join('    ')).className='printNumbers'
  }else add('h3','Play your melody')
  dest=panel
@@ -5670,14 +5670,6 @@ function reading(events){
  keys.id='listenKeys';detail.id='detail';detail.setAttribute('aria-live','polite')
  events.forEach((e,index)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Play '+e.c+(duet?', voice '+(e.v+1)+', letter '+(voices[e.v].children.length+1):', '+(index+1)+' of '+events.length));voices[e.v].append(b);b.textContent=e.c
-  if(catalog[e.source]){
-   const number=document.createElement('span')
-   number.className='numberHit';number.textContent=heard(e)[0]
-   b.append(number)
-   const playHint=b.getAttribute('aria-label');b.removeAttribute('aria-label')
-   b.setAttribute('data-number',heard(e)[0])
-   b.setAttribute('aria-description',playHint+' · Frequency '+heard(e)[0]+' Hz')
-  }
   b.style.color=letterInk(e);b.style.borderColor=inkFor(e)
   b.onclick=()=>{
    if(playing&&!paused)pauseNow()
@@ -5764,24 +5756,32 @@ function reading(events){
  const anchorFor=f=>anchors.find(p=>Number.isInteger(Math.log2(f/p)))
  const identity=incoming&&!sharedName?events.map(e=>[e.v,e.source,e.t,...heard(e)].join('/')).join('|'):label
  const readings=readingPrompts(identity,[sig,...hz.filter(f=>f!==sig)],anchorFor)
+ const personal=document.createElement('section')
+ personal.id='personalTheme'
+ const themeTitle=document.createElement('h3')
  const readingLead=document.createElement('p')
+ const reflectionText=document.createElement('p')
+ reflectionText.className='reflection'
+ personal.append(themeTitle,readingLead,reflectionText)
  readingLead.id='readingMoment'
  let selected=sig
  let clearComparison=()=>{}
  const showMeaning=(host,f,full=true)=>{
   const saved=dest;dest=host
   const base=anchorFor(f),[center,element,hue,theme,mantra]=themesByHz[base]||[]
-  const feature=add('div','');feature.className='frequency';dest=feature
-  add('h4',noteLabel(f))
-  dest=host
   const [question,reflection]=readings.get(f)
   if(full){
+   themeTitle.textContent=theme||'A moment to listen'
    readingLead.textContent=question
+   reflectionText.textContent=reflection
    clearComparison()
-  }else add('p',question).className='noteQuestion'
-  dest=feature
-  if(theme)add('p',theme)
-  add('p',reflection).className='reflection'
+  }else{
+   dest=add('div','')
+   dest.className='frequency'
+   add('h4',theme||'A moment to listen')
+   add('p',question).className='noteQuestion'
+   add('p',reflection).className='reflection'
+  }
   if(!base){dest=saved;return}
   if(!full&&anchorFor(selected)===base){dest=saved;return}
   dest=host
@@ -5818,7 +5818,7 @@ function reading(events){
  const phraseLabel=duet?'Opening duet':localLine.length===1?'Two notes':'Ending'
  const listening=document.createElement('div');listening.className='listening soundMoment'
  const insights=[
-  even?'Hear each note':many?'Hear the leading notes':'Hear '+sig+' Hz',
+  even?'Hear each note':many?'Hear the leading notes':'Hear your note',
   'All notes together',
   'Melody with harmony'
  ]
@@ -5826,14 +5826,22 @@ function reading(events){
   dest=range
   const block=index?listening:add('div','');if(!index)block.className='soundMoment';dest=block
   if(index===0){
-   if(many){
+   {
     const readingForNote=add('div','');readingForNote.setAttribute('aria-live','polite')
+    dest=personal
     const choices=add('div','');choices.className='toneChoices'
     const choiceStatus=add('span','');choiceStatus.setAttribute('role','status');choiceStatus.className='readStatus'
     const opts=[]
+    const moreChoices=top.length>2?document.createElement('details'):null
+    if(moreChoices){
+     const summary=document.createElement('summary')
+     summary.textContent='Hear your other notes'
+     moreChoices.append(summary)
+    }
     for(const f of top){
-     dest=choices
-     const option=add('button','♪ '+noteLabel(f));option.type='button'
+     dest=moreChoices&&opts.length?moreChoices:choices
+     const caption=opts.length===0?'Hear your note':top.length===2?'Hear your other note':'Hear note '+(opts.length+1)
+     const option=add('button','♪ '+caption);option.type='button'
      opts.push(option);option.setAttribute('aria-pressed',String(f===sig))
      option.onclick=()=>{
       stop()
@@ -5841,18 +5849,19 @@ function reading(events){
       selected=f;readingForNote.replaceChildren();showMeaning(readingForNote,f);setPythagorean(f)
       choiceStatus.textContent=''
       if(!+$('level').value){choiceStatus.textContent='Raise the volume to listen.';return}
-      const title='♪ '+noteLabel(f)
+      const title='♪ '+caption
       const finish=error=>{
        option.textContent=title
        if(error)choiceStatus.textContent='Tap again to hear the note.'
       }
-      option.textContent='♫ '+noteLabel(f)
+      option.textContent='♫ '+caption
       try{playReadingNotes([f],finish)}catch{finish(true)}
      }
     }
+    if(moreChoices)choices.append(moreChoices)
     showMeaning(readingForNote,sig)
     dest=block
-   }else showMeaning(block,sig)
+   }
    dest=range
    const playerDetails=add('details','');playerDetails.className='earMenu';dest=playerDetails
    add('summary',duet?'♪ Listen to your duet':spelling?'♪ Listen to '+heading:'♪ Listen to your music')
@@ -5902,7 +5911,7 @@ function reading(events){
   }
   dest=listening
   const b=add('button','');b.type='button'
-  if(!index)b.className='singlePitch'
+  if(!index){b.className='singlePitch';b.hidden=!many}
   const feedback=add('p','');feedback.setAttribute('role','status');feedback.className='soundFeedback'
   const reset=()=>{b.textContent='♪ '+label;b.setAttribute('aria-pressed','false');feedback.textContent=''}
   reset()
@@ -5923,6 +5932,7 @@ function reading(events){
  dest=range
  const explore=add('details','');explore.className='exploreSound';dest=explore
  add('summary','Explore your notes')
+ add('p',top.map(noteLabel).join(' · '))
  add('p',soundLabel+' · '+tones.length+' notes · '+hz.length+' distinct pitches').className='soundStats'
  const compare=add('div','');compare.id='compare'
  const response=add('p','');response.setAttribute('role','status')
@@ -5950,7 +5960,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
- const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',readingLead.textContent,lines('.frequency h4,.frequency p'),lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',themeTitle.textContent,readingLead.textContent,reflectionText.textContent,lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
