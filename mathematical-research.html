@@ -484,8 +484,8 @@ body main .harmony-entry:is(:hover,:focus-visible){color:#84172b!important;text-
 <div class="wrap">
 <a class="monogram" href="index.html" aria-label="ZW · Zephyre Weatherford, home">ZW</a>
 <nav class="nav-links" aria-label="Main navigation">
-<a href="index.html">Home</a><a href="mathematical-research.html" aria-current="page">Mathematical Research</a>
-<details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="/harmony/">The Architecture of Harmony</a><a href="financial-astronomy.html">Financial Astronomy</a><a href="astrolabe-243.html">Astrolabe 243</a>
+<a href="index.html">Home</a><a href="/harmony/">The Architecture of Harmony</a><a href="mathematical-research.html" aria-current="page">Mathematical Research</a>
+<details class="project-menu"><summary>Projects <span class="chevron" aria-hidden="true">⌄</span></summary><div class="project-menu-panel"><a href="financial-astronomy.html">Financial Astronomy</a><a href="astrolabe-243.html">Astrolabe 243</a>
 
 <a href="the-edge-experiment.html">The Edge Experiment</a>
 <a href="https://www.mycryptocalc.com/" target="_blank" rel="noopener noreferrer">MyCryptoCalc &rarr;</a>
@@ -816,7 +816,6 @@ button.addEventListener('click',async()=>{
    const total=table[n];
    return {group,path,tip,length,start,table,total};
  });
- let started=false,done=false,visible=false,mutedForLimma=false,frame=0,deadline=0,launchTimer=0,startTime=0,usingAudio=false,launched=false;
  function draw(t){
    const x=Math.min(600,Math.max(0,t/duration*600));
    const a=Math.floor(x),b=Math.min(600,a+1),f=x-a;
@@ -829,43 +828,74 @@ button.addEventListener('click',async()=>{
      l.tip.setAttribute('opacity',t>=l.start&&t<duration-.1?'1':'0');
    }
  }
- function finish(){if(done)return;done=true;clearTimeout(deadline);clearTimeout(launchTimer);cancelAnimationFrame(frame);audio.pause();draw(duration);rose.dataset.animationState='finished';}
- function tick(){
-   if(done)return;
-   const elapsed=(performance.now()-startTime)/1000;
-   if(elapsed>=duration){finish();return;}
-   const time=usingAudio&&!audio.paused?Math.min(duration,audio.currentTime):elapsed;
-   draw(time);frame=requestAnimationFrame(tick);
- }
- function begin(){
-   if(started||!visible||document.hidden)return;
-   started=true;
-   if(reduced.matches){finish();return;}
-   function launch(withAudio){
-     if(done||launched)return;
-     launched=true;clearTimeout(launchTimer);usingAudio=withAudio;
-     if(!withAudio)audio.pause();
-     startTime=performance.now();rose.dataset.animationState='playing';
-     deadline=setTimeout(finish,duration*1000);tick();
-   }
-   if(mutedForLimma){launch(false);return;}
-   // Start on the real audio clock if audible autoplay is allowed; otherwise
-   // begin a silent six-second run. A late play promise is never allowed to
-   // introduce sound after the visual performance has already begun.
-   launchTimer=setTimeout(()=>launch(false),800);
-   try{audio.play().then(()=>{
-     if(done||launched||mutedForLimma||document.hidden||!visible){audio.pause();if(!launched&&!done)launch(false);return;}
-     launch(true);
-   }).catch(()=>launch(false));}catch{launch(false);}
- }
- draw(0);rose.dataset.animationState='waiting';
- const limma=document.getElementById('hear-limma');
- limma?.addEventListener('click',()=>{mutedForLimma=true;usingAudio=false;audio.pause();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(started&&!done)finish();}else begin();});
- reduced.addEventListener?.('change',()=>{if(reduced.matches&&started&&!done)finish();});
- if('IntersectionObserver' in window){
-   const observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)begin();else if(started&&!done)finish();},{threshold:.15});observer.observe(rose);
- }else{visible=true;begin();}
+
+ function runSunflower(rose,audio,reduced,draw,doc,win){
+  const link=rose.closest('a'),duration=6;
+  const originalLabel=link?.getAttribute('aria-label'),originalTitle=link?.getAttribute('title');
+  let started=false,done=false,visible=false,limmaActive=false,heard=false,mode='idle',frame=0,deadline=0,launchTimer=0,startTime=0,attempt=0;
+  function restoreAttr(name,value){if(!link)return;if(value===null)link.removeAttribute(name);else link.setAttribute(name,value)}
+  function updateHint(){
+    if(!link)return;
+    if(heard){restoreAttr('aria-label',originalLabel);restoreAttr('title',originalTitle);}
+    else{link.setAttribute('aria-label','Sunflower: hear the 243 Melody for Harp');link.setAttribute('title','Tap the sunflower to hear the 243 Melody');}
+  }
+  function clearRun(){win.clearTimeout(deadline);win.clearTimeout(launchTimer);win.cancelAnimationFrame(frame);}
+  function finish(){
+    if(done)return;
+    done=true;mode='finished';attempt++;clearRun();audio.pause();draw(duration);rose.dataset.animationState='finished';updateHint();
+  }
+  function tick(){
+    if(done)return;
+    const elapsed=(win.performance.now()-startTime)/1000;
+    if(elapsed>=duration){finish();return;}
+    const time=mode==='audio'&&!audio.paused?Math.min(duration,audio.currentTime):elapsed;
+    draw(reduced.matches?duration:time);frame=win.requestAnimationFrame(tick);
+  }
+  function play(manual){
+    clearRun();const token=++attempt;
+    started=true;done=false;mode='starting';audio.pause();
+    try{audio.currentTime=0;}catch{}
+    draw(reduced.matches?duration:0);
+    if(reduced.matches&&!manual){finish();return;}
+    function launch(withAudio){
+      if(token!==attempt||done||mode!=='starting')return;
+      win.clearTimeout(launchTimer);
+      mode=withAudio?'audio':'silent';
+      if(withAudio){heard=true;updateHint();}else audio.pause();
+      startTime=win.performance.now();rose.dataset.animationState='playing';
+      deadline=win.setTimeout(finish,duration*1000);tick();
+    }
+    if(limmaActive&&!manual){launch(false);return;}
+    if(manual){limmaActive=false;doc.dispatchEvent(new win.Event('sunflower-harp-start'));}
+    launchTimer=win.setTimeout(()=>launch(false),800);
+    try{
+      const pending=audio.play();
+      Promise.resolve(pending).then(()=>{
+        if(token!==attempt){if(mode==='finished'||mode==='silent')audio.pause();return;}
+        if(done||mode!=='starting'||doc.hidden||limmaActive){if(mode!=='audio')audio.pause();return;}
+        launch(true);
+      }).catch(()=>launch(false));
+    }catch{launch(false);}
+  }
+  function begin(){if(!started&&visible&&!doc.hidden)play(false);}
+  link?.addEventListener('click',e=>{
+    if(heard||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button>0)return;
+    e.preventDefault();
+    if(mode==='starting')return;
+    play(true);
+  });
+  draw(0);rose.dataset.animationState='waiting';updateHint();
+  const limma=doc.getElementById('hear-limma');
+  limma?.addEventListener('click',()=>{limmaActive=true;audio.pause();if(!done&&(mode==='audio'||mode==='starting'))finish();});
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden){if(started&&!done)finish();}else begin();});
+  reduced.addEventListener?.('change',()=>{if(reduced.matches&&started&&!done)finish();});
+  if('IntersectionObserver' in win){
+    const observer=new win.IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)begin();else if(started&&!done)finish();},{threshold:.15});
+    observer.observe(rose);
+  }else{visible=true;begin();}
+  audio.addEventListener('ended',()=>{if(mode==='audio'&&!done)finish();});
+}
+ runSunflower(rose,audio,reduced,draw,document,window);
 })();
 </script></body>
 </html>
