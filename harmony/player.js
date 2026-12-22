@@ -920,12 +920,12 @@ function planBloom(paths){
    const {time,melody,turn,end,lead}=slot
    const duration=end-time
    const unit=duration/phraseUnits[style]
-   const decay=unit*[.087,.14,.081,.10,.092,.126,.064,.123,.063,.095,.055,.068,.12][style]
+   const decay=unit*[.087,.14,.081,.10,.092,.126,.064,.123,.063,.095,.055,.068,.12,.061,.16][style]
    const transfer=Math.min((end-turn)*.28,(.11+Math.min(.26,(slot.travel||0)/700))*unit)
    slot.closed=end-transfer
    slot.wash=Math.min(transfer*.96,.16*unit)
-   slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36,.26,.31,.19,.24,.39][style]*unit,.42*duration)
-   slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91,1.21,.76,.88,1.14,1.04][style]
+   slot.life=Math.min([.28,.41,.32,.31,.34,.38,.24,.36,.26,.31,.19,.24,.39,.22,.47][style]*unit,.42*duration)
+   slot.gain=[1.12,.74,.96,.84,1.08,.88,1.1,.91,1.21,.76,.88,1.14,1.04,.95,.78][style]
    slot.accents=strikes.filter(note=>note.time>=time&&note.time<end)
    if(style===12&&classicRose){
     slot.accents=zimmerPulse(slot.accents,unit)
@@ -1004,7 +1004,7 @@ function planBloom(paths){
     const gap=beats[k+1]?.time-hit
     const span=slot.zimmer?Math.min(end-hit,.23*unit,(gap||unit)*.92):style===2&&!classicRose&&!oldArrangement?
      Math.min(end-hit,Math.max(.09,Math.min(.215*unit,gap>0?gap*1.1:unit))):
-     Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43,.24,.39,.17,.21,.44][style])
+     Math.min(end-hit,unit*[.30,.51,.245,.48,.36,.53,.185,.43,.24,.39,.17,.21,.44,.22,.54][style])
     const p=lines[i]||lead
     if(lanes)p.hits.push({hit,span:rach?Math.min(end-hit,unit*(p.fastReply?.26:.68)):span})
     if(style===0&&lines[i+lanes])lines[i+lanes].hits.push({hit,span})
@@ -1709,6 +1709,14 @@ function draw(events,perform=false){
      angle=startAngle+(slot+.5)*sector
      tip=root+depth*(.55+.45*(1-row/rows))
      sweep=.16;bow=-.075
+    }else if(style===13){
+     angle=startAngle+sector*ordinal
+     tip=root+depth*(.84+.16*cos(6*(angle-startAngle)))
+     sweep=.105*pair
+    }else if(style===14){
+     angle=startAngle-sector*ordinal
+     tip=root+depth*(.83+.17*cos(3*(angle-startAngle)))
+     sweep=-.52;bow=.115
     }else if(style===12){
      // Sea dahlia. Interleaved curved petals with folded tips.
      const inner=ordinal%2===1
@@ -1730,7 +1738,7 @@ function draw(events,perform=false){
     spread*=1.13-.22*depth
    }
    const spacing=tau*tip/(rays||1)
-   const width=style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,.30,.46,.86,.52][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
+   const width=style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,.30,.46,.86,.52,.59,.46][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
     const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
@@ -1768,6 +1776,12 @@ function draw(events,perform=false){
    }else if(style===11){
     outward=C(.3,-.04,.48,-.09,.61,-.49)+C(.81,-1.1,1,-.66,1,0)
     back=C(1,.66,.81,1.1,.61,.49)+C(.48,.09,.3,.04,0,0)
+   }else if(style===13){
+    outward=C(.27,-.13,.54,-.76,.81,-.54)+C(.98,-.4,1,-.12,1,0)
+    back=C(1,.12,.98,.4,.81,.54)+C(.54,.76,.27,.13,0,0)
+   }else if(style===14){
+    outward=C(.24,-.14,.55,-.91,1,0)
+    back=C(.6,.06,.36,.82,0,0)
    }else if(style===12){
     outward=C(.24,-.12,.43,-.98,.72,-.82)+C(.86,-.74,.98,-.39,1,0)
     back=C(.89,-.19,.83,.68,.62,.67)+C(.38,.68,.23,.09,0,0)
@@ -3152,13 +3166,13 @@ function phrasePath(line,roots,shape){
 }
 // Share the duration of each letter between the score and its drawing.
 // 8 Piazzolla, 9 Bach, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
-const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,2.88]
+const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,3.36,2.76,3.04,2.88,2.64,4.32]
 function composerScore(keys,cues,idea,stretch){
  const s=+$('composerStyle').value, D=phraseUnits[s]
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
-  [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3]][s]
+  [-2,-3,-4,-1,-5,-6],[0,4,2,-2,-4,-3],[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
  const shape=[[5,2,3,7,9,4],[6,2,1,5,6,3],[7,3,2,6,8,4],[3,2,1,5,7,3],[6,3,5,8,10,5],[7,3,2,5,9,4],[9,4,3,9,10,6],[5,1,0,4,6,3],
-  [5,1,4,0,6,3],[2,4,3,6,5,1],[8,7,6,4,3,6],[4,7,2,5,8,4],[1,5,3,7,8,4]][s]
+  [5,1,4,0,6,3],[2,4,3,6,5,1],[8,7,6,4,3,6],[4,7,2,5,8,4],[1,5,3,7,8,4],[4,6,5,3,7,4],[5,4,3,2,5,3]][s]
  const events=[],groups=idea.times.map(t=>seq.filter(e=>e.t===t)),N=groups.length
  const placement=new Map()
  for(const v of [0,1]){
@@ -3171,7 +3185,7 @@ function composerScore(keys,cues,idea,stretch){
  const unit=Math.min(stretch,Math.min(44*stretch,100)/(D*N)),opening=.1*stretch
  let t=opening,scale=unit,gain=1
  function n(u,i,v,d=2,k=0,pan){
-  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:pan??Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:s>=8?[2300,2850,2150,4350,1760][s-8]+Math.round(v*3)*510:[1750,1230,2050,960,1750,1230,2050,1400][s]+v*(s>=4?3000:2750)})
+  events.push({time:t+u*scale,f:degree(i),level:v*gain,d:d*Math.min(1.45,scale),k,pan:pan??Math.max(-.32,Math.min(.32,i*.019)),bright:k?5100:s>=8?[2300,2850,2150,4350,1760,2520,1180][s-8]+Math.round(v*3)*510:[1750,1230,2050,960,1750,1230,2050,1400][s]+v*(s>=4?3000:2750)})
  }
  function block(u,notes,v,d=2,k=0,roll=.015){notes.forEach((i,m)=>n(u+roll*m,i,v,d,k))}
  for(const [j,group] of groups.entries()){
@@ -3183,7 +3197,19 @@ function composerScore(keys,cues,idea,stretch){
   gain=1
   const rise=.53+.09*q
   const v=[.74,.63,.77,.91,1,.66][q]
-  if(s===8){
+  if(s===13){
+   // Mozart: a light Alberti figure under paired phrases.
+   const beat=D/8
+   ;[a,l,h,l,a,l,h,l].forEach((z,m)=>n(m*beat,z,(m%4?.19:.29)*dyn,.48,0,-.24))
+   n(0,b,.26*dyn,1.18)
+  }else if(s===14){
+   // Albinoni: a descending bass and long, overlapping strings.
+   n(0,b,.43*dyn,3.96,0,-.18)
+   n(.03,b+7,.25*dyn,3.97,3,-.24)
+   block(.12,[h,l],.19*dyn,3.85,3,.11)
+   n(D/2,b+4,.28*dyn,2.34,0,-.13)
+   n(D*.75,a,.22*dyn,1.45)
+  }else if(s===8){
    // Tango. Three, three, two. Bass and dry piano chords mark the accents.
    const beat=D/8
    for(const [m,pitch,amt] of [[0,b,1],[3,b+4,.76],[6,b+7,.88]]){
@@ -3289,7 +3315,21 @@ function composerScore(keys,cues,idea,stretch){
    gain=1/Math.sqrt(group.length)
    const [X,Y,Z]=placement.get(e),x=X-7*e.v,y=Y-7*e.v
    let u,w
-   if(s===8){
+   if(s===13){
+    const beat=D/8
+    u=.02;w=(q%2?4:3)*beat
+    n(u,x,.84*dyn,w-.04)
+    n(w,y,.79*dyn,beat*2.55)
+    if(q%2===0){
+     n(beat*6,y+1,.39*dyn,beat*.84)
+     n(beat*7,y,.47*dyn,beat*.97)
+    }else n(beat*6.5,y-2,.31*dyn,beat)
+   }else if(s===14){
+    u=.06;w=D*(q%2?.56:.49)
+    n(u,x,.72*dyn,w+.39,3,.16)
+    n(w,y,.81*dyn,D-w+.55,3,.16)
+    n(u,x,.29*dyn,1.81);n(w,y,.31*dyn,2.08)
+   }else if(s===8){
     const beat=D/8,dir=y>=x?1:-1
     u=beat*(q%2?.45:.04);w=beat*(q%2?5.5:4.5)
     n(u,x,.83*dyn,w-u-.22*beat,-2,.08)
@@ -3391,7 +3431,16 @@ function composerScore(keys,cues,idea,stretch){
  }
  gain=1;scale=stretch
  const resolution=t,closingIndex=events.length
- if(s===8){
+ if(s===13){
+  block(0,[-10,-6,-3],.24,1.18)
+  ;[4,5,4,3,2,1].forEach((z,m)=>n(m*.18,z,.46,.38))
+  block(1.12,[-14,-7,-3,0,2,7],.3,3.14,0,.016)
+ }else if(s===14){
+  block(0,[-12,-8,-6],.23,2.65,3,.08)
+  n(0,-19,.32,2.45);n(.08,1,.52,2.33,3)
+  block(2.01,[-16,-9,-5,-2],.27,3.95,0,.08)
+  n(2.04,-2,.57,3.97,3,.16)
+ }else if(s===8){
   for(const at of [0,.84,1.68])block(at,[-16,-9,-7],.33,.29,0,.008)
   n(.03,5,.69,.8,-2);n(.86,4,.64,.77,-2);n(1.7,2,.72,.47,-2)
   block(2.5,[-16,-9,-7,-5],.32,3.8,0,.025)
@@ -4000,7 +4049,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],9:[2],10:[3,23],11:[],12:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({3:[3],5:[3,24],7:[23,2,3],8:[3],9:[2],10:[3,23],11:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
  const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4249,7 +4298,7 @@ function readTune(hash){
  const bytes=Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0))
  const [instrument,packedFlags,...data]=bytes
  const flags=packedFlags%16,voice=[0,2,3,5,11,14,15,20,23,24,25,13,27,28][packedFlags>>4]
- if(voice==null)throw Error()
+ if(voice==null&&!hash.startsWith('#t6-'))throw Error()
  const stride=/^#t[346]-/.test(hash)?4:3
  if((instrument>27&&(instrument<29||instrument>46||instrument===43))||(instrument>=17&&stride!==4)||(instrument>=8&&hash.startsWith('#t1-'))||flags>12||data.length%stride||!data.length)throw Error()
  const events=[],last=[-1,-1]
@@ -6193,7 +6242,7 @@ function anatomicalHeartbeat(svg,plan,letters){
   const P=[]
   for(let k=0;k<xy.length;k+=2)P.push(chamber(xy[k]/10,xy[k+1]/10))
   // Differentiate primary and secondary vessels without adding extra branches.
-  const detail=layer===3&&tip?1+.21*Math.sin((id+style)*[1.57,.28,.74,0,.41,2.094,.94,1.25,2.37,1.05,.62,1.74,1.31][style]||0):1
+  const detail=layer===3&&tip?1+.21*Math.sin((id+style)*[1.57,.28,.74,0,.41,2.094,.94,1.25,2.37,1.05,.62,1.74,1.31,1.48,.65][style]||0):1
   // Pearl accents use existing secondary contour lines. The main strokes
   // still carry the name's colours, even when the name has no Pearl.
   const inlay=(!tip&&layer===1&&pen)||(tip&&layer===3&&id%12===1)
