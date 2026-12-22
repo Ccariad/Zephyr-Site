@@ -1,6 +1,8 @@
 let legacyBowl=false
 let composerMix=false, beforeGrieg=null
-function choiceId(){return legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
+// Keep Try LOVE's approved violin magnolia isolated from normal composer playback.
+let loveExampleActive=false
+function choiceId(){return loveExampleActive?'3':legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
 let classicRose=false
 let oldArrangement=false
 let oldBeethoven=false
@@ -1907,7 +1909,7 @@ function draw(events,perform=false){
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
   if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fffcf6"/>')
   labelPlate(svg,events)
-  const center={2:'400 400',0:'400 400',10:'400 413',5:box.midnight?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  const center={2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
   if(box.nocturne){
    const circles=svg.querySelectorAll('.dialName circle')
@@ -4249,7 +4251,8 @@ function live(){
  waitForPlay()
  try{if(entryText())score=compose();showSpeed(+$('tempo').value)}catch{$('solo').hidden=true}
 }
-$('entry').oninput=(ev)=>{stop();forgetTune();waitForPlay()
+$('entry').oninput=(ev)=>{
+ loveExampleActive=false;stop();forgetTune();waitForPlay()
  let el=ev?.target
  if(el?.classList.contains('name')&&!ev.isComposing){
  let i=el.selectionStart,j=el.selectionEnd,v=el.value
@@ -4332,6 +4335,7 @@ function playChoice(mix){
 $('instrumentPlay').onclick=()=>playChoice(false)
 $('composerPlay').onclick=()=>playChoice(true)
 $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
+ loveExampleActive=false;
  const instrument=ev.target===$('instrumentStyle')
  const study=$('hearStudy').textContent!=='Listen'
  const restart=(playing||pendingStart)&&!paused&&!lab&&!study
@@ -4355,6 +4359,7 @@ new MutationObserver(choiceButtons).observe($('hearStudy'),{childList:true})
 $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
 function resetPlayer(){
+ loveExampleActive=false;
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=true;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').value='5';$('composerStyle').querySelector('[value=original]').remove()}
@@ -6075,6 +6080,7 @@ for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
  resetPlayer();$('voice').value=voice
  $('pattern').value=pattern;$('tone').value=tone;fitInstrument();syncViews()
  const [a,b]=ex.dataset.example.split('|')
+ loveExampleActive=a==='LOVE'&&!b&&pattern==='music'
  $('first').value=a
  if(b){showSecond(true);$('second').value=b}
  centerEntry()

@@ -22,6 +22,9 @@ function drawSignature(svg,plan,letters,paths){
  const cues=plan.performance.filter(q=>!q.answer)
  if(title==='King Protea'||title==='Tulip')return fineFlower(title,paper,guides,notes,plan,letters,paths,node)
  if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)
+ const love=title==='Magnolia'&&letters.map(e=>e.c).join('').toUpperCase()==='LOVE'
+ if(love)svg.dataset.loveMagnolia='true'
+ else delete svg.dataset.loveMagnolia
  const sets=letters.map(()=>[])
  const frames=[]
  const family=(i,root,left,right,n=38,fold=.18)=>{
@@ -34,7 +37,13 @@ function drawSignature(svg,plan,letters,paths){
     const wave=(k%6<2?1:-1)*fold*w*Math.sin(2*Math.PI*u)
     return +(a+(right[k]-a)*(t+wave)+((k%6<4)?bend*w*(k%2?110:-85):0)).toFixed(2)
    })
-   lines.push('M'+root.join(' ')+'C'+coords.join(' '))
+   if(love){
+    // The long diagonal petals and paired leaves need more room than the inner folds.
+    const scale=([.61,.725,.82,.71,.73][frames.length]??(frames.length<46?1:[.93,.88,1.06][frames.length-46]))
+    const fit=(v,k)=>+(400+(v-(k%2?421:395))*scale).toFixed(2)
+    const origin=root[0]===395?[400,400]:[391,659]
+    lines.push('M'+origin.join(' ')+'C'+coords.map(fit).join(' '))
+   }else lines.push('M'+root.join(' ')+'C'+coords.join(' '))
   }
   sets[id].push(lines)
   frames.push([id,lines[0],lines.at(-1),lines])
