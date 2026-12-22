@@ -808,7 +808,6 @@ body:not(.waiting) #stage figcaption{padding:3px 0}
  #dateBox,#options,#received{grid-column:1}
  #jumpReading{padding-inline:0}
  #soundTools{justify-content:flex-start}
- #received{grid-row:1/3}
  #readingTools #soundTools{gap:9px}
  #readingTools #level{width:80px}
  #instrumentPanel{grid-column:1/-1;width:100%;max-width:none}
@@ -1773,7 +1772,7 @@ body .hero .invitation #toggleMix{
 }
 body .hero .invitation #toggleMix svg{color:inherit}
 body .hero .invitation #toggleMix[aria-expanded=true]{text-decoration:underline;text-underline-offset:4px}
-body .hero .invitation #received{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+body .hero .invitation #received{grid-area:1/1/2/-1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
 body .hero .invitation #received #own{max-width:100%}
 body .hero #melodyIntro{display:none}
 body.waiting:not(:has(#received)) .hero #melodyIntro{display:block;width:min(94%,560px);padding:0;margin:0 auto 8px;border:0}
@@ -1782,6 +1781,7 @@ body .hero #melodyIntro summary::-webkit-details-marker{display:none}
 body .hero #melodyIntro summary::after{float:none;color:var(--reading-red);font:normal 20px var(--book)}
 body .hero #melodyIntro p{font:normal 18px/1.4 var(--book);text-wrap:balance;margin:2px auto 10px}
 @media(max-width:480px){
+ body .hero .invitation #received #hear{font-size:19px;padding-inline:12px}
  body .hero .invitation #toggleMix svg{display:none}
  body .hero .invitation #entry #play{width:88px;flex-basis:88px;gap:5px;padding-inline:4px;font-size:16px}
 }
