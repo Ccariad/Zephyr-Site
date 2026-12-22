@@ -6276,7 +6276,18 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
  // Give a third of the moving tips a Pearl centre, with the note colour
  // around the edge. Distribute them through the performance, not by layer.
  const tracers=paths.filter(l=>l.showBall).sort((a,b)=>a.t-b.t)
- tracers.forEach((l,i)=>{l.pearl=i%3===0})
+ if(style===12){
+  const inks=[8,2,3,6,7,4,1,9,5,0].map(digit=>drawingInk({digit}))
+  let next=0
+  const ends=new Map()
+  for(const l of tracers){
+   const order=inks.slice(next).concat(inks.slice(0,next))
+   const free=order.filter(c=>!ends.has(c)||ends.get(c)<=l.t)
+   l.ballColor=free.find(c=>c!==l.color)??free[0]??order.reduce((a,b)=>ends.get(a)<=ends.get(b)?a:b)
+   ends.set(l.ballColor,Math.max(l.t+l.d,ends.get(l.ballColor)||0))
+   next=(inks.indexOf(l.ballColor)+1)%inks.length
+  }
+ }else tracers.forEach((l,i)=>{l.pearl=i%3===0})
  // Chopin only: let the first five attacks launch overlapping tracing dots.
  // Leave the sustained markers and their Pearl order intact.
  if(style===2){
@@ -6427,7 +6438,7 @@ function render(t){
   if(l.showBall&&u<1){
    const [x,y]=contract(...pt(l.P,q))
    const attack=Math.exp(-Math.max(0,t-l.t)*13)
-   tips.push({x,y,color:l.color,pearl:l.pearl,r:(8.4+3.8*attack)*(l.openingDot?smooth((1-u)*l.d/(.085*unit)):1)})
+   tips.push({x,y,color:l.ballColor??l.color,pearl:l.pearl,r:(8.4+3.8*attack)*(l.openingDot?smooth((1-u)*l.d/(.085*unit)):1)})
   }
  }
  if(cut)c.restore()

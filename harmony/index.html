@@ -1828,6 +1828,10 @@ body .hero .invitation #instrumentPanel #views{
 body .hero .invitation #instrumentPanel #views button{
  grid-column:span 3;width:100%;min-width:0;font-size:clamp(12px,3.65vw,17px)
 }
+/* Bring the two rows of labels closer while preserving 44px touch targets. */
+body .hero .invitation #instrumentPanel #views button[data-view]{box-sizing:border-box;min-height:44px}
+body .hero .invitation #instrumentPanel #views button:nth-child(-n+4){padding-top:12px}
+body .hero .invitation #instrumentPanel #views button:nth-child(n+5){padding-bottom:12px}
 body .hero .invitation #instrumentPanel #views button:nth-child(5){grid-column:3/span 4}
 body .hero .invitation #instrumentPanel #views button:nth-child(6){grid-column:7/span 4}
 body .hero .invitation #instrumentPanel #originalPiece{grid-area:3/1/4/-1;width:100%;min-width:0;text-align:center;margin:10px auto 4px}
@@ -1962,4 +1966,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/notes.js?v=100"></script>
 <script src="/harmony/fingerprint.js?v=128"></script>
 <script src="/harmony/cardiac.js?v=118"></script>
-<script src="/harmony/player.js?v=133"></script></html>
+<script src="/harmony/player.js?v=134"></script></html>
