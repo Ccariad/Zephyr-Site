@@ -1821,23 +1821,19 @@ body:not(.waiting) .hero .invitation #instrumentPanel #nav63{
 #nav63 #endPlay{grid-area:1/1}
 #nav63 #newNameAction{grid-area:1/2}
 body.waiting #nav63 #newNameAction,#nav63 #newNameAction[hidden]{display:none!important}
-/* Keep all five patterns on one row where they fit, or center a second row on phones. */
+/* Size both rows to the available player width. */
 body .hero .invitation #instrumentPanel #views{
- display:flex;align-items:center;justify-content:space-between;width:100%;max-width:510px;margin:2px auto
+ display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;
+ width:100%;max-width:510px;margin:0 auto 4px;gap:0;container-type:inline-size
 }
 body .hero .invitation #instrumentPanel #views button[data-view]{
- box-sizing:border-box;min-height:44px;min-width:0;padding:0;font-size:clamp(14px,2.8vw,17px)
+ box-sizing:border-box;min-height:44px;min-width:0;width:auto;flex:none;padding:0;white-space:nowrap;font-size:clamp(11px,4cqi,17px)
 }
-@media(max-width:540px){
- body .hero .invitation #instrumentPanel #views{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
- body .hero .invitation #instrumentPanel #views button[data-view]{grid-column:span 2;width:100%;font-size:clamp(13px,4vw,17px)}
- body .hero .invitation #instrumentPanel #views button[data-view=resonance]{grid-column:2/span 2}
-}
-body .hero .invitation #instrumentPanel #originalPiece{grid-area:4/1/5/-1;width:100%;min-width:0;text-align:center;margin:10px auto 4px}
+body .hero .invitation #instrumentPanel #originalPiece{grid-area:3/1/4/-1;width:100%;min-width:0;text-align:center;margin:5px auto 0;container-type:inline-size}
 body .hero .invitation #instrumentPanel #originalPiece #move243{
- display:inline-block;max-width:100%;min-height:46px;white-space:normal;text-wrap:balance;
- padding:10px clamp(10px,3vw,23px);border:0;border-radius:0;box-shadow:none;
- font:400 clamp(15px,4.15vw,19px)/1.25 var(--book);background:transparent;color:#84172b;cursor:pointer
+ display:inline-block;max-width:100%;min-height:46px;white-space:nowrap;
+ padding:8px 0;border:0;border-radius:0;box-shadow:none;
+ font:400 clamp(12px,4.5cqi,19px)/1.25 var(--book);background:transparent;color:#84172b;cursor:pointer
 }
 body .hero .invitation #instrumentPanel #originalPiece #move243:is(:hover,[aria-pressed=true]){text-decoration:underline;text-underline-offset:4px}
 #originalPiece #move243:focus-visible{outline:3px solid #13577a;outline-offset:3px}
@@ -1848,7 +1844,7 @@ body .hero .invitation #instrumentPanel #mixSettings:not([hidden]){grid-area:1/1
 body .hero .invitation #instrumentPanel #mixSettings input[type=range]{flex:1 1 0;min-width:0;width:0}
 body .hero .invitation #instrumentPanel>#composerChoice.soundSetting{grid-area:2/1}
 body .hero .invitation #instrumentPanel>#instrumentChoice.soundSetting{grid-area:2/2}
-body .hero .invitation #instrumentPanel #views{grid-area:3/1/4/-1}
+body .hero .invitation #instrumentPanel #views{grid-area:4/1/5/-1}
 body .hero .invitation #instrumentPanel #nav63{grid-area:5/1/6/-1}
 body #stage[data-artwork=fingerprint] #pairs b[role].ridgeLetter{
  color:var(--ridge-color,var(--petal-ink))!important;
@@ -1875,7 +1871,7 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 
 <div id="originalPiece">
 <button id="move243" type="button" aria-pressed="false" aria-labelledby="originalLabel" aria-describedby="originalCaption"><span aria-hidden="true">♫ </span><span id="originalLabel"><span class="beginPiece">Hear Your Name in My Original Composition, 243</span><span class="stopPiece">Stop 243</span></span></button>
-<p id="originalCaption">Enter your name above to hear it woven into the melody. Leave the field blank to hear the original.</p>
+<p id="originalCaption" hidden>Enter your name above to hear it woven into the melody. Leave the field blank to hear the original.</p>
 </div>
 </div>
 <div id="views" role="group" aria-label="Visual patterns"><button data-view="music">Your Flower</button><button data-view="waves">Heartbeat</button><button data-view="fingerprint" type="button">Fingerprint</button><button data-view="resonance">Resonance</button><button data-view="loops">Loops</button></div>
@@ -1973,4 +1969,4 @@ body #stage[data-artwork=waves] #pairs b[role].active{color:var(--petal-ink)!imp
 <script src="/harmony/fine-flowers.js?v=149-protea-tulip"></script>
 <script src="/harmony/vivaldi.js?v=150-recordings"></script>
 <script src="/harmony/beethoven.js?v=150-recordings"></script>
-<script src="/harmony/player.js?v=vivaldi-rate-110"></script></html>
+<script src="/harmony/player.js?v=vivaldi-rate-110-layout-153"></script></html>

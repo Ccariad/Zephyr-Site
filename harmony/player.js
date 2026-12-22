@@ -6251,7 +6251,7 @@ $('originStory').before($('quickComposer'))
  fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
  fresh.onclick=()=>{$('first').focus();$('first').select()}
  nav.append($('endPlay'),fresh)
- $('instrumentPanel').append($('views'),$('originalPiece'),nav)
+ $('instrumentPanel').append($('originalPiece'),$('views'),nav)
  $('endOptions').hidden=true
  $('endPlay').textContent='↺ Restart'
  $('endPlay').onclick=()=>startArtwork()
