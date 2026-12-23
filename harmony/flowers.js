@@ -1,7 +1,7 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
- if(useNocturne())return 'Japanese Camellia'
+ if(useNocturne())return 'Unfolding Peony'
  if($('composerStyle').value==='15')return "Angel’s Fishing Rod"
  if(!oldBeethoven&&$('composerStyle').value==='0')return 'King Protea'
  return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
