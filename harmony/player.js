@@ -219,6 +219,79 @@ function zimmerPulse(notes,stretch){
  }
  return pulses
 }
+// Use the same 24 kHz mix and media time as playback. The fixed Adagio
+// has measured accents independent of the input's generated note count.
+function loopTiming(plan,pcm){
+ const first=pcm.findIndex(x=>Math.abs(x)>=.001)
+ const last=pcm.findLastIndex(x=>Math.abs(x)>=.001)
+ if(first<0||last<=first)return
+ const start=first/24000,stop=Math.min(plan.end,(last+1)/24000)
+ if(stop<=start)return
+ const notes=(plan.adagioAccents||plan.events||plan.performance||[]).slice().sort((a,b)=>a.time-b.time)
+ const taps=[]
+ for(const note of notes){
+  if(!Number.isFinite(note.time)||note.time>=stop)continue
+  const time=Math.max(start,note.time),level=note.level??.25
+  const prev=taps.at(-1)
+  // A spread chord gets one turn at its leading edge.
+  if(prev&&time-prev.time<.075){prev.level=Math.max(prev.level,level);continue}
+  taps.push({time,level,d:note.d??.46,f:note.f??280})
+ }
+ if(!taps.length||taps[0].time>start+.075)taps.unshift({time:start,level:.3,d:.46,f:280})
+ taps[0].time=start
+ if(taps.length>1&&stop-taps.at(-1).time<.06)taps.pop()
+ return {start,stop,taps}
+}
+// One uninterrupted path. On rapid notes, turn back along the ink, then
+// advance farther on the next attack. An odd number of legs ends at center.
+function loopSlots(timing,parts,events,plan){
+ const {taps,stop}=timing,spans=[]
+ for(let j=0;j<taps.length;){
+  let end=j+1
+  while(end+1<taps.length&&taps[end].time-taps[j].time<.48)end+=2
+  if(end+2===taps.length&&taps[end+1].time-taps[end].time<.48)end+=2
+  const time=taps[j].time,until=taps[end]?.time??stop
+  const legs=[]
+  let total=0
+  for(let k=j;k<end;k++){
+   const a=taps[k].time,b=taps[k+1]?.time??stop
+   const weight=(b-a)**.75*(.85+Math.min(.5,taps[k].level))
+   if((k-j)%2===0)total+=weight
+   legs.push({a,b,weight})
+  }
+  let high=0,pos=0
+  legs.forEach((l,i)=>{
+   l.from=pos;l.high=high
+   if(i%2)pos-=Math.min(.16,high*.48,l.weight/total*.52)
+   else pos=high=i===legs.length-1?1:high+l.weight/total
+   l.to=pos
+  })
+  const clock=u=>{
+   const t=time+u*(until-time),leg=legs.find(l=>t<l.b)||legs.at(-1)
+   const v=clamp((t-leg.a)/(leg.b-leg.a))
+   const f=leg.from+(leg.to-leg.from)*v*v*(3-2*v)
+   return {f,ink:Math.max(leg.high,f)}
+  }
+  spans.push({time,until,clock,legs})
+  j=end
+ }
+ // Keep the original loops, their companion strokes and duet voices.
+ const groups=[]
+ for(const p of parts){
+  p.at=Infinity
+  if(!groups.length||Math.abs(groups.at(-1)[0].p.start-p.p.start)>.00001)groups.push([])
+  groups.at(-1).push(p)
+ }
+ spans.forEach((s,i)=>{
+  const a=i%groups.length
+  s.parts=groups.length<=spans.length?groups[a]:groups.slice(Math.floor(i*groups.length/spans.length),Math.floor((i+1)*groups.length/spans.length)).flat()
+  for(const p of s.parts)p.at=Math.min(i,p.at)
+  const path=s.parts[0].p
+  const note=plan.cues.find(q=>q.v===path.v&&Math.abs(q.time-path.start)<.00001)
+  s.notes=[{id:note?.id??i%events.length}]
+ })
+ return spans
+}
 function continuousArt(svg,plan,waves,events){
  const group=$('melody'),pen=$('phrasePearl')
  const ns=svg.namespaceURI
@@ -259,7 +332,7 @@ function continuousArt(svg,plan,waves,events){
  }
  const sparks=[]
  function accents(t,points){
-  const taps=pulses??attacks
+  const taps=plan.loopTiming?.taps??pulses??attacks
   let used=0
   if(Number.isFinite(t))for(let n=taps.findLastIndex(a=>a.time<=t);n>=0;n--){
    const a=taps[n],age=t-a.time
@@ -281,6 +354,7 @@ function continuousArt(svg,plan,waves,events){
  let slots=[],built=null
  function build(marks){
   built=marks;slots=[]
+  if(!waves&&plan.loopTiming&&parts.length){slots=loopSlots(plan.loopTiming,parts,events,plan);return}
   if(waves&&attacks.length&&marks[0]?.time>attacks[0].time)marks=[{...marks[0],time:attacks[0].time},...marks.slice(1)]
   for(const m of marks){
    if(slots.length&&Math.abs(slots.at(-1).time-m.time)<.00001){slots.at(-1).notes.push(m);continue}
@@ -399,8 +473,9 @@ function continuousArt(svg,plan,waves,events){
   if(marks!==built)build(marks)
   const i=slots.findLastIndex(s=>s.time<=t),slot=slots[i]
   const linear=slot?clamp((t-slot.time)/(slot.until-slot.time)):0
-  const f=slot?.clock?slot.clock(linear):linear
-  const finished=i===slots.length-1&&f===1
+  const progress=slot?.clock?slot.clock(linear):linear
+  const f=progress?.f??progress,ink=progress?.ink??f
+  const finished=i===slots.length-1&&linear===1
   const col=slot?jewel(events[slot.notes[0].id]||events[0]):'#132a43'
   let x=540,y=210
   let breath=1
@@ -418,7 +493,7 @@ function continuousArt(svg,plan,waves,events){
    waveRect.setAttribute('width',finished?1050:slot?x-30:0)
   }else{
    for(const part of parts){
-    const u=finished||i>part.at?1:i===part.at?f:0
+    const u=finished||i>part.at?1:i===part.at?ink:0
     for(const item of [part.p,part.parallel,...part.echoes]){
      if(!item||item.last===u)continue
      item.last=u
@@ -453,7 +528,7 @@ function continuousArt(svg,plan,waves,events){
    marker.setAttribute('cx',px);marker.setAttribute('cy',py)
    points.push([px,py,color])
   })
-  if(!waves&&i<0&&attacks.length&&t>=attacks[0].time){
+  if(!waves&&!plan.loopTiming&&i<0&&attacks.length&&t>=attacks[0].time){
    const p=parts[0].p.node.getPointAtLength(0)
    points[0]=[p.x,p.y,col]
    for(const a of echoes)points.push([540+a.sx*(p.x-540),210+a.sy*(p.y-210),a.color])
@@ -4456,6 +4531,7 @@ if(!test&&box?.twoPass&&melodyPCM){
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)
  box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
  scoreMotion(box,melodyPCM)
+ if($('pattern').value==='loops')box.loopTiming=loopTiming(box,melodyPCM)
 
 }
 if(readOnly){
