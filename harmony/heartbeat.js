@@ -102,7 +102,47 @@ function sparseHatching(){
  omittedHatching=new Set(candidates.slice(0,Math.round(.44*candidates.length)).map(v=>v[0]))
  return omittedHatching
 }
-function anatomy(letters,music){
+// The name supplies the original engraved anatomy. Score proportions act on
+// every point, including the chambers, hatching, masks and vessel junctions.
+// Form is fixed for a performance. Only the two contractions move it.
+function heartForm(plan){
+ const music=plan?.artScore
+ if(!music)return (x,y)=>[x,y]
+ const {all,notes,attacks,band}=music
+ const {tanh}=Math
+ // Remove the listener's tempo multiplier before measuring articulation.
+ const tempo=plan.adagio?1:(plan.stretch||1)*.9
+ const durations=notes.map(e=>e.d/tempo).filter(t=>Number.isFinite(t)&&t>0).sort((a,b)=>a-b)
+ const held=durations[durations.length>>1]||.84
+ const rate=(attacks.length-1)*tempo/max(.25,attacks.at(-1).time-attacks[0].time)
+ const breadth=tanh(1.15*log2(held/.84)+.48*log2(3.6/max(.3,rate))+.9*(all.density-.55))
+ const overlap=tanh(log2(max(.3,held*rate)/3.2))
+ const leap=tanh(2.8*(all.leap-.38)),register=tanh(2.4*all.register)
+ const entry=band(0,3),middle=band(1,3),close=band(2,3)
+ const lift=tanh(1.3*(entry.register-close.register)+.85*entry.direction)
+ const tilt=tanh(1.2*middle.direction+.6*all.direction-.5*register)
+ const arc=tanh(1.6*close.direction-.75*leap)
+ // Long sustained phrases open the walls. Rapid attacks draw the apex
+ // out. The opening, middle and cadence bend different anatomical regions.
+ return (x,y)=>{
+  const side=(x-405)/245
+  const crown=smooth((310-y)/270),lower=smooth((y-390)/348)
+  const shoulder=bell((y-298)/122),belly=bell((y-518)/153)
+  const width=1+breadth*(.143+.125*belly)+.082*leap*shoulder
+  const centre=405+141*lower
+  const spread=(x-centre)*width
+  const neck=crown*((x-417)*(.20*lift-.12*leap)+53*register)
+  const flank=(33*tilt-39*overlap)*shoulder+belly*(25*middle.register-14*lift)
+  const apex=lower*(46*arc-47*breadth+36*overlap)+47*belly*lower*lift
+  const yy=(y-390)*(1-.10*breadth)+32*leap*bell((y-326)/215)
+    +side*(29*tilt*shoulder-19*lift*crown)+17*arc*lower
+  return [centre+spread+neck+flank+apex,390+yy]
+ }
+}
+
+function anatomy(letters,plan){
+ const music=plan?.artScore
+ const form=heartForm(plan)
  const {cuts,guides,portion,clock,ring,upper,lower}=unpack(),notes=score(letters)
  const groups=guides.map((_,j)=>notes.filter((q,i)=>i%4===j))
  const keys=groups.map((g,j)=>{
@@ -114,7 +154,7 @@ function anatomy(letters,music){
   return p
  })
  const [left,centre,right,lowerKey]=keys
- function warp([x,y]){
+ function byName([x,y]){
   const u=(x-402)/250,z=(y-365)/360,v=unit(.5+.55*z)
   const sx=.994+.028*(centre.span-.45)+.044*left.reg*(1-u)+.031*right.reg*(1+u)
   // Keep the ink, clipping boundary and vessel junctions in one coordinate system.
@@ -122,6 +162,23 @@ function anatomy(letters,music){
   const shoulder=bell((x-251)/123)*bell((y-329)/132)
   return [405+11*flank-6*shoulder+3*sin(y/49)*v+(x-405)*sx+(left.interval-right.interval)*14*v+lowerKey.end*9*(1-v)+8*sin(PI*v)*(centre.base+.26*u)+12*(centre.interval+.35)*v*v*v,
    y+8*shoulder-6*flank+4*v*sin(x/68)+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
+ }
+ // Fit once with one uniform scale to protect the margins. Keep the
+ // height differences and the proportions of the music-shaped silhouette.
+ let scale=1,dx=0,dy=0
+ function warp(p){
+  const [x,y]=form(...byName(p))
+  return [x*scale+dx,y*scale+dy]
+ }
+ if(music){
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
+  for(const line of cuts)for(const pt of line.p){
+   const [x,y]=warp(pt)
+   left=min(left,x);right=max(right,x);top=min(top,y);bottom=max(bottom,y)
+  }
+  scale=min(1,715/(bottom-top),702/(right-left))
+  dx=405-scale*(left+right)/2
+  dy=386-scale*(top+bottom)/2
  }
  function color(c,x){
   if(c===0x704539||c===0x4b3337||c>=0xf00000)return ({"4928311":4928307,"7357753":7354681,"15675904":15663104,"16372123":16370587,"16773316":16769732,"16775920":16775408})[c]??c
@@ -300,7 +357,8 @@ function anatomy(letters,music){
    return (weight?1+.62*weight[i]:1)*accent*l.w*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
   })
  }
- return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock}
+ return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock,
+  upperBeat:warp([293,279]),lowerBeat:warp([534,690])}
 }
 function pulse(plan,t){
  // Audio may finish preparing after the page creates the drawing. Read its clock at paint time.
@@ -328,10 +386,11 @@ function pulse(plan,t){
 // The 15% reduction applies only to displacement. The stroke clock, light and sound stay untouched.
 const motion=.85
 function flex([x,y],b){
- const u=unit((y-320)/419),v=smooth((y-263)/189),s=b.vent*v
- const a=b.atria*bell((x-304)*.0075)*bell((y-298)*.0089),h=b.atria*bell((y-304)*.0056)
- return [x+motion*(-(x-404-147*u*u)*(.033+.108*u*(1-u))*s-4.96*u*u*s+(365-x)*.055*a-1.4*h),
- y+motion*((7.1-16.8*u)*s+5.72*a+1.52*h-1.55*b.atria*v*(1-u)+1.8*b.vent*bell((y-202)*.007))]
+ const [ax,ay]=b.upper,[vx,vy]=b.lower,[rx,ry]=b.root
+ const u=unit((y-ry+49)/(vy-ry+98)),v=smooth((y-ay+16)/189),s=b.vent*v
+ const a=b.atria*bell((x-ax-11)*.0075)*bell((y-ay-19)*.0089),h=b.atria*bell((y-ay-25)*.0056)
+ return [x+motion*(-(x-mix(rx-16,vx+17,u*u))*(.033+.108*u*(1-u))*s-4.96*u*u*s+(ax+72-x)*.055*a-1.4*h),
+ y+motion*((7.1-16.8*u)*s+5.72*a+1.52*h-1.55*b.atria*v*(1-u)+1.8*b.vent*bell((y-ay+77)*.007))]
 }
 // Warp the current layer of wet ink as a single texture. Invert displacement twice
 // so the two pumps stay registered where a returning vessel crosses the chamber.
@@ -348,13 +407,16 @@ function projector(screen){
   precision highp float;
   uniform sampler2D ink;
   uniform vec2 beat;
+  uniform vec4 pumps;
+  uniform vec2 root;
   uniform float scale;
   float gauss(float t){return exp(-t*t);}
   vec2 delta(vec2 p){
-   float u=clamp((p.y-320.)/419.,0.,1.), v=smoothstep(263.,452.,p.y), s=beat.x*v;
-   float a=beat.y*gauss((p.x-304.)*.0075)*gauss((p.y-298.)*.0089),h=beat.y*gauss((p.y-304.)*.0056);
-   return vec2(-(p.x-404.-147.*u*u)*(.033+.108*u*(1.-u))*s-4.96*u*u*s+(365.-p.x)*.055*a-1.4*h,
-    (7.1-16.8*u)*s+5.72*a+1.52*h-1.55*beat.y*v*(1.-u)+1.8*beat.x*gauss((p.y-202.)*.007));
+   vec2 q=p-pumps.xy;
+   float u=clamp((p.y-root.y+49.)/(pumps.w-root.y+98.),0.,1.), v=smoothstep(-16.,173.,q.y), s=beat.x*v;
+   float a=beat.y*gauss((q.x-11.)*.0075)*gauss((q.y-19.)*.0089),h=beat.y*gauss((q.y-25.)*.0056);
+   return vec2(-(p.x-mix(root.x-16.,pumps.z+17.,u*u))*(.033+.108*u*(1.-u))*s-4.96*u*u*s+(72.-q.x)*.055*a-1.4*h,
+    (7.1-16.8*u)*s+5.72*a+1.52*h-1.55*beat.y*v*(1.-u)+1.8*beat.x*gauss((q.y+77.)*.007));
   }
   void main(){
    vec2 p=vec2(1.,-1.)*gl_FragCoord.xy*scale+vec2(0.,800.);
@@ -367,6 +429,7 @@ function projector(screen){
  gl.useProgram(program)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  const a=gl.getAttribLocation(program,'p'),beat=gl.getUniformLocation(program,'beat')
+ const pumps=gl.getUniformLocation(program,'pumps'),root=gl.getUniformLocation(program,'root')
  gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
  gl.uniform1f(gl.getUniformLocation(program,'scale'),800/screen.width)
  const target=gl.TEXTURE_2D
@@ -376,6 +439,8 @@ function projector(screen){
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
  return (ink,b)=>{
   gl.texImage2D(target,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ink)
+  gl.uniform4f(pumps,b.upper[0],b.upper[1],b.lower[0],b.lower[1])
+  gl.uniform2fv(root,b.root)
   gl.uniform2f(beat,motion*b.vent,motion*b.atria);gl.drawArrays(gl.TRIANGLES,0,3)
  }
 }
@@ -396,7 +461,7 @@ function outline(l,u,b,path=new Path2D()){
  path.closePath();return path
 }
 function drawing(svg,plan,letters){
- const {lines,ring,upper,lower,origin,first,clock}=anatomy(letters,plan.artScore)
+ const {lines,ring,upper,lower,origin,first,clock,upperBeat,lowerBeat}=anatomy(letters,plan)
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -495,6 +560,7 @@ function drawing(svg,plan,letters){
   if(t===prior)return
   const rewind=t<prior;prior=t
   const b=pulse(plan,t),z=penTime(t),deform=project?null:b
+  b.upper=upperBeat;b.lower=lowerBeat;b.root=origin
   const pos=project?q=>q:q=>flex(q,b)
   const pens=[],light=[],branches=[]
   c.clearRect(-10,-20,825,840)
@@ -560,8 +626,8 @@ function drawing(svg,plan,letters){
   }
   if(b.time>.45){
    halo(pos(origin),38+10*b.surge,'#e2994d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
-   halo(pos([534,690]),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
-   halo(pos([293,279]),25+17*b.atria,'#f19434',.48*b.atria*smooth((b.time-5.74)/1.1))
+   halo(pos(lowerBeat),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
+   halo(pos(upperBeat),25+17*b.atria,'#f19434',.48*b.atria*smooth((b.time-5.74)/1.1))
   }
   const tips=pens.slice(-2)
   const extra=[...pens.slice(0,-2),...branches].find(([p])=>tips.every(([q])=>hypot(p[0]-q[0],p[1]-q[1])>18))
