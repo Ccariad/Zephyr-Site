@@ -1449,7 +1449,7 @@ function centreWords(label){
 function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e2032',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
- const words=phraseTitle()||'My Orbit',rows=centreWords(words)
+ const words=phraseTitle()||'My Orbit',rows=centreWords('Your Orbit')
  const radius=82,maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
  g.setAttribute('transform','translate(540 210)');g.setAttribute('class','dialName')
@@ -2273,7 +2273,7 @@ function centerEntry(){
  const node=document.querySelector('.invitationText strong')
  const v=[$('first').value,$('second').value].map(x=>x.trim()).filter(Boolean).join(' & ')||$('dateInput').value
  if(!v){node.className='';node.style.fontSize='';node.innerHTML='What does<br>your name<br><em>sound like?</em>';return}
- const rows=centreWords(v)
+ const rows=centreWords('Your Orbit')
  node.className='typed';node.textContent=rows.join('\n')
  let scale=Math.min(.084,.55/Math.max(1,...rows.map(row=>row.length)),.30/Math.max(1,rows.length))
  node.style.fontSize='calc(var(--size) * '+scale+')'
@@ -4470,7 +4470,7 @@ function readTune(hash){
   // Keep old ID 9 links readable with the default composer. Never renumber other scores.
   const composer=$('composerStyle'),savedId=packedFlags>>4,id=String(savedId===9?1:savedId)
   // Old gifts retain their saved arrangement only while the entry form is closed.
-  if(['0','4','8','12','13'].includes(id)){
+  if(['0','4','8','10','12','13'].includes(id)){
    const original=new Option('Original',id,false,true)
    original.dataset.replayOnly='true'
    composer.add(original)
