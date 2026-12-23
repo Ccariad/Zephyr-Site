@@ -4605,6 +4605,7 @@ if(!test&&box?.twoPass&&melodyPCM){
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)
  box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
  scoreMotion(box,melodyPCM)
+ box.syncPrint?.(melodyPCM)
  if($('pattern').value==='loops')box.loopTiming=loopTiming(box,melodyPCM)
 
 }

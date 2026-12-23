@@ -123,23 +123,10 @@ function fingerprintArt(svg,plan,letters){
   const cue=cues.find(c=>c.t===e.t&&c.v===e.v&&!c.answer)
   return cue?.downbeat??cue?.time??e.time
  })
- const melody=score.slice(0,plan.closingIndex??score.length).sort((a,b)=>a.time-b.time)
  const keys=letters.map((e,index)=>{
-  const start=onset[index],end=onset.find(t=>t>start+.00001)??finish
-  const response=cues.find(c=>c.t===e.t&&c.v===e.v&&c.answer)?.time
-  const {n:a,m:b}=catalog[e.source],step=Math.log2(b/a),leap=Math.abs(step)
-  const attacks=[]
-  for(const q of melody){
-   if(q.time<start-1e-6||q.time>=end-1e-6)continue
-   const prev=attacks.at(-1)
-   if(prev&&q.time-prev.at<Math.min(.1*(plan.stretch||1),.12*(end-start)))prev.weight+=q.level||.32
-   else attacks.push({at:q.time,weight:q.level||.32})
-  }
-  if(!attacks.length||attacks[0].at>start+.001)attacks.unshift({at:start,weight:.36})
-  return {index,start,end,source:e.source??e.k,step,leap,attacks,sweep:.28+.72*leap,answer:response,register:Math.log2(a/486)}
+  const {n:a,m:b}=catalog[e.source],leap=Math.abs(Math.log2(b/a))
+  return {index,start:onset[index],source:e.source??e.k,leap,sweep:.28+.72*leap}
  })
- const close=[...new Set(score.slice(plan.closingIndex??score.length).map(n=>n.time).filter(t=>t>=finish&&t<plan.end-.04*rate))].sort((a,b)=>a-b)
- if(!close.length)close.push(finish,finish+(plan.end-finish)*.2,finish+(plan.end-finish)*.4)
  const widest=keys.reduce((a,b)=>a.leap>=b.leap?a:b).index
  const smooth=x=>clamp(x)**2*(3-2*clamp(x))
  let seed=keys.reduce((a,e)=>(Math.imul(a,31)+e.source)>>>0,0)
@@ -231,40 +218,64 @@ function fingerprintArt(svg,plan,letters){
   if(r.glint)r.glint.setAttribute('d','M'+r.center.slice(0,i+1).join(' ')+' '+Math.round(x)+' '+Math.round(y))
   return tip
  }
- for(const [id,group] of groups.entries()){
-  const e=keys[id],final=!e
-  let times=final?close.slice():e.attacks.map(q=>q.at)
-  if(!final&&e.answer>e.start&&e.answer<e.end){
-   let nearest=times.reduce((i,t,j)=>Math.abs(t-e.answer)<Math.abs(times[i]-e.answer)?j:i,0)
-   if(nearest&&Math.abs(times[nearest]-e.answer)<.09*rate)times[nearest]=e.answer
-   else if(!times.includes(e.answer))times.push(e.answer)
-   times.sort((a,b)=>a-b)
+ // The player supplies rendered audio after the artwork has been built.
+ // Keep point geometry independent of timing, including seeks and replays.
+ function schedule(start,stop){
+  const notes=(plan.adagioAccents||score).filter(q=>q.time>=start&&q.time<stop).slice().sort((a,b)=>a.time-b.time)
+  const beats=[start,...new Set(notes.map(q=>q.time).filter(t=>t>start))]
+  function nearest(time){
+   return beats.reduce((best,t)=>Math.abs(t-time)<Math.abs(best-time)?t:best,start)
   }
-  const target=final?Math.min(plan.end-.02*rate,Math.max(finish+4.9*rate,close.at(-1)+.65*rate)):e.end
-  const count=Math.min(times.length,7)
-  const starts=Array.from({length:count},(_,j)=>times[Math.round(j*(times.length-1)/Math.max(1,count-1))])
-  if(!final&&times.length===8)starts.splice(0,7,...times.slice(0,7))
-  group.forEach((r,i)=>{
-   const j=final?i%count:Math.min(count-1,Math.floor((id===widest?4.7:6.75)*count/7*i/group.length))
-   const offset=rate*(final?.043*Math.floor(i/count):.024*(i%3))
-   r.begin=starts[j]+Math.min(offset,(target-starts[j])*.35)
-   const available=target-r.begin
-   r.end=r.begin+Math.min(available,rate*(final?.85+1.45*r.span/1200:Math.max(.63,r.span/(410-75*e.sweep)+.36)))
-   if(!final&&r.span>=510&&!i)r.end=Math.min(target,r.begin+2.99*rate)
-   if(!final&&(r.span>185||group.length===1)&&i===group.length-1)r.end=target
-   if(!final&&id===widest)r.end=target-Math.min(available*.28,(group.length-i-1)*.04*rate)
-   const marks=[r.begin,...times.filter(t=>t>r.begin+.08*rate&&t<r.end-.025*rate),r.end]
-   const weights=marks.slice(0,-1).map((a,i)=>(marks[i+1]-a)*(.63+.37*(final?1:e.attacks.find(v=>Math.abs(v.at-a)<.09*rate)?.weight*2||1)))
-   const total=weights.reduce((a,b)=>a+b,0)
-   r.pace=t=>{
-    let v=0
-    for(let i=0;i<weights.length&&t>=marks[i];i++){
-     const u=clamp((t-marks[i])/(marks[i+1]-marks[i]))
-     v+=weights[i]*(.22*u+.78*(1-(1-u)**1.94))
-    }
-    return clamp(v/total)
+  const first=Math.min(...onset)
+  const coda=nearest(finish)
+  const bounds=onset.map(t=>t===first?start:nearest(t))
+  const changes=[...new Set([...bounds,coda,stop])].sort((a,b)=>a-b)
+  // Integrate smooth speed changes over the note attacks. The same media
+  // time always gives the same distance, even when a frame is skipped.
+  const n=Math.ceil((stop-start)*120),dt=(stop-start)/n
+  const speed=new Float64Array(n+1),distance=new Float64Array(n+1)
+  for(const q of notes){
+   const center=(q.time-start)/dt,radius=.16*rate/dt
+   for(let i=Math.max(0,Math.floor(center-radius));i<=Math.min(n,center+radius);i++){
+    const x=(i-center)/radius
+    speed[i]+=(.45+(q.level??.3))*Math.max(0,1-x*x)**2
    }
-  })
+  }
+  for(let i=1;i<=n;i++)distance[i]=distance[i-1]+1+1.4*Math.tanh(speed[i])
+  function at(t){
+   const x=clamp((t-start)/(stop-start))*n,i=Math.min(n-1,Math.floor(x))
+   return distance[i]+(x-i)*(distance[i+1]-distance[i])
+  }
+  for(const [id,group] of groups.entries()){
+   const key=keys[id],begin=key?bounds[id]:coda
+   if(key)key.start=begin
+   const end=key?(changes.find(t=>t>begin)??stop):stop
+   const times=[begin]
+   for(const t of beats){
+    if(t>=end-.12*rate)break
+    if(t-times.at(-1)>=.065*rate)times.push(t)
+   }
+   // Launch on attacks only. Spread successive ridges over the phrase,
+   // leaving one long line moving through the final sustain.
+   const ordered=group.slice().sort((a,b)=>b.span-a.span)
+   const lanes=Math.max(1,Math.ceil(ordered.length/3))
+   for(const [i,r] of ordered.entries()){
+    const lane=i%lanes
+    const j=Math.floor(lane*times.length/lanes)
+    r.begin=times[j]
+    const limit=Math.min(end,r.begin+rate*Math.max(.38,r.span/350))
+    r.end=i===0?end:(times.find(t=>t>=limit)??end)
+    const a=at(r.begin),span=at(r.end)-a
+    r.pace=t=>clamp((at(t)-a)/span)
+    r.state=-1
+   }
+  }
+ }
+ schedule(0,plan.end)
+ plan.syncPrint=pcm=>{
+  const first=pcm.findIndex(x=>Math.abs(x)>=.001)
+  const last=pcm.findLastIndex(x=>Math.abs(x)>=.001)
+  if(first>=0&&last>first)schedule(first/24000,Math.min(plan.end,(last+1)/24000))
  }
  const pens=Array.from({length:3},(_,i)=>{
   const pen=make('g',{id:i?'penFingerprint'+i:'penFingerprint','pointer-events':'none',visibility:'hidden'},layer)
@@ -292,7 +303,7 @@ function fingerprintArt(svg,plan,letters){
    if(done&&r.state===2)continue
    const tip=draw(r,done?1:r.pace(t))
    r.state=done?2:1
-   if(!done&&r.end-t>.008&&t>r.begin){
+   if(!done&&t>=r.begin){
     moving.push({r,tip})
    }
   }
@@ -307,7 +318,7 @@ function fingerprintArt(svg,plan,letters){
     const {r,tip}=pick
     chosen.push(tip)
     const energy=plan.strength?.(t)||0
-    const size=clamp((r.end-t)/(.12*rate))*clamp((t-r.begin)/(.045*rate))*(.76+.24*energy)
+    const size=clamp((r.end-t)/(.12*rate))*(.75+.25*clamp((t-r.begin)/(.045*rate)))*(.76+.24*energy)
     pen.setAttribute('transform','translate('+tip[0]+' '+tip[1]+') scale('+size+')')
     ink.setAttribute('fill',r.ink)
   }
