@@ -2220,9 +2220,9 @@ body main .hero .invitation #instrumentPanel #views .patternChoice button:before
 body .hero #instrumentPanel .adagioInfo{grid-column:1/-1;max-width:48ch;margin:0 auto 4px;font:16px/1.35 var(--book);color:#33465a;text-align:center}
 body #intro64 #harmonyDefinition{display:none!important}
 body #intro64 #sharedMath{max-width:42ch!important;font-weight:400!important}
-body #stage .readJump,body main #reading #discovery button,body main #reading #star .skyPath button{display:inline-block;border:none;background:transparent;box-shadow:none;color:#71132f;font:600 17px/1.35 var(--book);padding:8px 2px;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-body #stage .readJump{margin:0 auto}
-body:has(#reading[hidden]) #stage .readJump,body.waiting .readJump,body #stage.studyPlaying .readJump{display:none!important}
+body main .invitation .readJump,body main #reading #discovery button,body main #reading #star .skyPath button{display:inline-block;border:none;background:transparent;box-shadow:none;color:#71132f;font:600 17px/1.35 var(--book);padding:8px 2px;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+body main .invitation .readJump{margin:0 auto}
+body:has(#reading[hidden]) .readJump,body.waiting .readJump,body:has(#stage.studyPlaying) .readJump{display:none!important}
 body main #reading:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:none;align-items:start;column-gap:34px;row-gap:18px;margin:28px auto 20px;max-width:1020px}
 body main #reading:not([hidden])>:is(.orbitHeader,#readingLeft,#readingRight,#musicPair,#readingExplore){grid-area:auto!important;min-width:0;margin:0!important;padding:0!important}
 body main #reading:not([hidden])>:is(.orbitHeader,#musicPair,#readingExplore){grid-column:1/-1!important}
@@ -2374,6 +2374,19 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
   body:not(.waiting) main .hero #entry:not(.editing) .row #editName{flex:0 0 100%;min-height:44px;justify-content:center!important;text-align:center!important;margin:0!important}
  }
 }
+
+@media screen {
+ body:not(.waiting) main .hero #intro64{display:none!important}
+ body main #stage #pairs b[role=button]{font-size:24.15px!important}
+ body main #stage #pairs.longSequence b[role=button]{font-size:21.85px!important}
+ body main #stage #letterMath{font-size:17px!important}
+ body:not(.waiting) main .hero #entry:not(.editing) .row #editName{
+  font:normal 15px/1.3 var(--book)!important;color:#36495b!important;
+  text-decoration-thickness:1px!important;text-underline-offset:3px!important;order:5
+ }
+ body:not(.waiting) main .hero:has(#entry:not(.editing):not([hidden])) #stage.finale #newTune{display:none!important}
+ body main .hero .invitation .readJump{display:block;margin:5px auto 0;font:normal 16px/1.35 var(--book)!important}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div id="resultActions"><button type="button" id="share" hidden>Share</button><button type="button" id="newTune">Play another name</button></div></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original musical system I developed through my mathematical research.</p><p id="sharedMath">Enter your name. Choose a composer. Listen as your melody takes shape.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Tap O to hear 243 Hz.</span></p><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" autocorrect="off" id="first" autocomplete="off" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <button type="button" id="endPlay" hidden>Restart</button><div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -2508,7 +2521,7 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
 <button type="button" id="reviewKeep"></button>
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
-<script src="/harmony/discover.js?v=reading-controls-1"></script>
+<script src="/harmony/discover.js?v=name-layout-1"></script>
 <script src="/harmony/player.js?v=one-name-1"></script>
 <script src="/harmony/heartbeat.js?v=vein-sync-1"></script>
 </body></html>

@@ -285,7 +285,7 @@ const harmonyDiscovery=(()=>{
   }
   const link=node('button','Read your hidden harmony ↓','readJump')
   link.type='button';link.onclick=()=>visit('reading')
-  $('letterMath').after(link)
+  $('instrumentPanel').after(link)
   const note=node('p','Your drawing changes with your notes. The Adagio recording stays the same.','adagioInfo')
   $('composerChoice').after(note)
   const refresh=()=>note.hidden=!recordedAdagio()
