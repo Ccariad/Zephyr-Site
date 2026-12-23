@@ -123,6 +123,50 @@ function ridgeLines(p){
  for(let y=-450;y<450;y+=gap*.65)for(let x=-340;x<340;x+=gap*.65)if(inside(x,y))trace(x,y)
  return lines
 }
+// Measure changes in the rendered sound, including recorded performances.
+// 24 kHz mono, 512-sample Hann window, one analysis frame every 5 ms.
+function fingerprintAttacks(pcm,start,stop){
+ const N=512,hop=120,rev=new Uint16Array(N)
+ const buffer=()=>new Float32Array(N)
+ const re=buffer(),im=buffer(),prev=buffer(),cs=buffer(),sn=buffer()
+ for(let i=0;i<N;i++){
+  rev[i]=(rev[i>>1]>>1)|((i&1)<<8)
+  cs[i]=Math.cos(i*2*Math.PI/N);sn[i]=-Math.sin(i*2*Math.PI/N)
+ }
+ const flux=new Float32Array(Math.ceil(stop*200))
+ for(let frame=0;frame<flux.length;frame++){
+  const offset=frame*hop-N/2
+  im.fill(0)
+  for(let i=0;i<N;i++)re[rev[i]]=(pcm[offset+i]||0)*(.5-.5*cs[i])
+  for(let half=1;half<N;half*=2){
+   const step=N/(2*half)
+   for(let base=0;base<N;base+=2*half)for(let j=0;j<half;j++){
+    const a=base+j,b=a+half,k=j*step
+    const x=re[b]*cs[k]-im[b]*sn[k],y=re[b]*sn[k]+im[b]*cs[k]
+    re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y
+   }
+  }
+  for(let i=1;i<=150;i++){
+   const mag=Math.log1p(4*Math.sqrt(re[i]*re[i]+im[i]*im[i]))
+   flux[frame]+=Math.max(0,mag-prev[i])
+   prev[i]=mag
+  }
+ }
+ const peaks=[],floor=flux.slice().sort()[Math.floor(flux.length*.8)]
+ for(let i=1;i<flux.length-1;i++){
+  if(flux[i]<floor||flux[i]<flux[i-1]||flux[i]<=flux[i+1])continue
+  const time=Math.max(start,i/200)
+  if(time<stop-.035)peaks.push({time,level:flux[i]})
+ }
+ peaks.sort((a,b)=>b.level-a.level)
+ const hits=[],max=peaks[0]?.level||1
+ for(const q of peaks){
+  if(q.level<.035*max||hits.some(p=>Math.abs(p.time-q.time)<.065))continue
+  hits.push({time:q.time,level:Math.sqrt(q.level/max)})
+ }
+ return hits.sort((a,b)=>a.time-b.time)
+}
+
 function fingerprintArt(svg,plan,letters){
  const N=letters.length,tau=Math.PI*2,rate=(plan.stretch||1)*.9
  const finish=plan.resolution??plan.coda??plan.end*.78
@@ -247,11 +291,14 @@ function fingerprintArt(svg,plan,letters){
  }
  // The player supplies rendered audio after the artwork has been built.
  // Keep point geometry independent of timing, including seeks and replays.
+ let hits=[]
  function schedule(start,stop){
   const notes=(plan.adagioAccents||score).filter(q=>q.time>=start&&q.time<stop).slice().sort((a,b)=>a.time-b.time)
   const beats=[start,...new Set(notes.map(q=>q.time).filter(t=>t>start))]
   function nearest(time){
-   return beats.reduce((best,t)=>Math.abs(t-time)<Math.abs(best-time)?t:best,start)
+   const beat=beats.reduce((best,t)=>Math.abs(t-time)<Math.abs(best-time)?t:best,start)
+   const hit=hits.reduce((best,q)=>Math.abs(q.time-time)<Math.abs(best-time)?q.time:best,Infinity)
+   return Math.abs(hit-time)<.045?hit:beat
   }
   const first=Math.min(...onset)
   const coda=nearest(finish)
@@ -261,14 +308,16 @@ function fingerprintArt(svg,plan,letters){
   // time always gives the same distance, even when a frame is skipped.
   const n=Math.ceil((stop-start)*120),dt=(stop-start)/n
   const speed=new Float64Array(n+1),distance=new Float64Array(n+1)
-  for(const q of notes){
-   const center=(q.time-start)/dt,radius=.16*rate/dt
-   for(let i=Math.max(0,Math.floor(center-radius));i<=Math.min(n,center+radius);i++){
+  // Each fresh attack pulls the stroke forward and then releases it.
+  // No movement is borrowed from the next note before it sounds.
+  for(const q of hits.length?hits:notes){
+   const center=(q.time-start)/dt,radius=.15/dt
+   for(let i=Math.ceil(center);i<=Math.min(n,center+radius);i++){
     const x=(i-center)/radius
-    speed[i]+=(.45+(q.level??.3))*Math.max(0,1-x*x)**2
+    speed[i]+=(.3+2*(q.level??.35))*(1-x)**2
    }
   }
-  for(let i=1;i<=n;i++)distance[i]=distance[i-1]+1+1.4*Math.tanh(speed[i])
+  for(let i=1;i<=n;i++)distance[i]=distance[i-1]+.32+speed[i]
   function at(t){
    const x=clamp((t-start)/(stop-start))*n,i=Math.min(n-1,Math.floor(x))
    return distance[i]+(x-i)*(distance[i+1]-distance[i])
@@ -278,18 +327,20 @@ function fingerprintArt(svg,plan,letters){
    if(key)key.start=begin
    const end=key?(changes.find(t=>t>begin)??stop):stop
    const times=[begin]
-   for(const t of beats){
-    if(t>=end-.12*rate)break
-    if(t-times.at(-1)>=.065*rate)times.push(t)
-   }
-   // Launch on attacks only. Spread successive ridges over the phrase,
-   // leaving one long line moving through the final sustain.
    const ordered=group.slice().sort((a,b)=>b.span-a.span)
-   const lanes=Math.max(1,Math.ceil(ordered.length/3))
+   // Give individual ridges to strong strikes before filling quieter passages.
+   const strong=hits.filter(q=>q.time>begin&&q.time<end-.075).sort((a,b)=>b.level-a.level)
+   for(const q of strong){
+    if(times.length>=ordered.length)break
+    if(times.every(t=>Math.abs(t-q.time)>.052))times.push(q.time)
+   }
+   for(const t of beats){
+    if(times.length>=ordered.length||t>=end-.085)break
+    if(t>begin&&times.every(x=>Math.abs(t-x)>.085))times.push(t)
+   }
+   times.sort((a,b)=>a-b)
    for(const [i,r] of ordered.entries()){
-    const lane=i%lanes
-    const j=Math.floor(lane*times.length/lanes)
-    r.begin=times[j]
+    r.begin=times[i%times.length]
     const limit=Math.min(end,r.begin+rate*Math.max(.38,r.span/350))
     r.end=i===0?end:(times.find(t=>t>=limit)??end)
     const a=at(r.begin),span=at(r.end)-a
@@ -302,14 +353,21 @@ function fingerprintArt(svg,plan,letters){
  plan.syncPrint=pcm=>{
   const first=pcm.findIndex(x=>Math.abs(x)>=.001)
   const last=pcm.findLastIndex(x=>Math.abs(x)>=.001)
-  if(first>=0&&last>first)schedule(first/24000,Math.min(plan.end,(last+1)/24000))
+  if(first>=0&&last>first){
+   const start=first/24000,stop=Math.min(plan.end,(last+1)/24000)
+   if(stop<=start)return
+   hits=fingerprintAttacks(pcm,start,stop)
+   plan.printAccents=hits.map(q=>q.time)
+   schedule(start,stop)
+  }
  }
  const pens=Array.from({length:3},(_,i)=>{
   const pen=make('g',{id:i?'penFingerprint'+i:'penFingerprint','pointer-events':'none',visibility:'hidden'},layer)
   make('circle',{r:100,fill:'#fff'},pen)
   const ink=make('circle',{r:89},pen)
   make('circle',{r:38,fill:'#ffead5'},pen)
-  return {pen,ink}
+  const ring=make('circle',{fill:'none','stroke-width':18,opacity:0},pen)
+  return {pen,ink,ring}
  })
  plan.paintArt=t=>{
   for(const key of keys){
@@ -336,7 +394,9 @@ function fingerprintArt(svg,plan,letters){
   }
   moving.sort((a,b)=>b.r.span-a.r.span)
   const chosen=[]
-  for(const {pen,ink} of pens){
+  const strike=hits.findLast(q=>q.time<=t)
+  const pulse=strike?clamp(1-(t-strike.time)/.135):0
+  for(const {pen,ink,ring} of pens){
     const available=({tip})=>chosen.every(q=>Math.hypot(tip[0]-q[0],tip[1]-q[1])>235)
     const pick=moving.find(q=>q.r===pen.ridge&&available(q))||moving.find(available)
     pen.setAttribute('visibility',pick?'visible':'hidden')
@@ -348,6 +408,9 @@ function fingerprintArt(svg,plan,letters){
     const size=clamp((r.end-t)/(.12*rate))*(.75+.25*clamp((t-r.begin)/(.045*rate)))*(.76+.24*energy)
     pen.setAttribute('transform','translate('+tip[0]+' '+tip[1]+') scale('+size+')')
     ink.setAttribute('fill',r.ink)
+    ring.setAttribute('stroke',r.ink)
+    ring.setAttribute('r',105+95*(1-pulse))
+    ring.setAttribute('opacity',pulse*pulse*(strike?.level||0))
   }
   svg.classList.toggle('finished',t>=plan.end)
  }
