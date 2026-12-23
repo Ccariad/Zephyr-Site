@@ -1701,11 +1701,6 @@ function draw(events,perform=false){
  illuminate=null;$('drawing').style.filter=''
  pigments=$('pattern').value==='music'?pitchColors():['#117777','#af3464','#484ba1','#bb6b19','#743e85'];$('drawing').classList.remove('finished')
  $('stage').dataset.artwork=$('pattern').value
- const printKey=$('printKey')
- printKey.hidden=$('pattern').value!=='fingerprint'
- if(!printKey.hidden){
-  printKey.innerHTML='<strong>Your Harmonic Fingerprint</strong><br><em>Your mathematics. Your music. Your fingerprint.</em>'
- }
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
  $('tally').textContent=rose?events.length+' note pairs · '+(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():(spiralView()?10:events.reduce((n,e)=>n+petals[e.k],0))+' petals'):''
@@ -2235,9 +2230,7 @@ function draw(events,perform=false){
    svg.setAttribute('viewBox',[540-half,210-height,half*2,height*2].join(' '))
   }
  }
- if(perform&&box&&$('pattern').value==='fingerprint'){
-  strokes=[];fingerprintArt(svg,box,events)
- }else if(perform&&box&&waves){
+ if(perform&&box&&waves){
   strokes=[];anatomicalHeartbeat(svg,box,events)
  }else if(perform&&box?.twoPass){
   if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae7943" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae7943"/></g>')
@@ -4618,7 +4611,6 @@ if(!test&&box?.twoPass&&melodyPCM){
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)
  box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
  scoreMotion(box,melodyPCM)
- box.syncPrint?.(melodyPCM)
  if(box.artScore&&['waves','resonance'].includes($('pattern').value)){
   bindArtClock(box,melodyPCM,first)
  }
@@ -4813,8 +4805,8 @@ function forgetTune(){
  if($('send').open)$('send').close()
 }
 function encodeTune(){
- // Flag 1 is Fingerprint. Decode former flag 9 as Your Flower (8) and re-share as 8.
- const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
+ // Preserve the original flag values for existing shared tunes.
+ const flags=2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(((box?.lily||box?.midnight||box?.nocturne)&&(e.lily243||(!incoming&&e.c==='243')))||e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -4839,7 +4831,7 @@ function readTune(hash){
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,lily243,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===3&&/^#t[67]-/.test(hash)?'music':flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ legacy=hash.startsWith('#t1-');$('pattern').value=(flags===3&&/^#t[67]-/.test(hash)||flags===1&&/^#t[467]-/.test(hash))?'music':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!/^#t[67]-/.test(hash)
  oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0&&instrument!==17
  classicRose=false
@@ -5538,9 +5530,6 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
   if(!signatureFlower()&&!spiralView()&&!callaView()&&!frostView())portrait.append(counts)
- }else if($('pattern').value==='fingerprint'){
-  petalSection.querySelector('h3').textContent='Your Harmonic Fingerprint'
-  petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
  }else if($('pattern').value==='resonance'){
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'

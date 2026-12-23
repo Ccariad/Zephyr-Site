@@ -128,7 +128,7 @@ function adagioSpectrum(plan){
 }
 
 // Tie ink distance to the actual audible span. The dedicated piano, pulse,
-// Adagio, Fingerprint and continuous loop clocks keep their own timing.
+// Adagio and continuous loop clocks keep their own timing.
 function bindArtClock(plan,pcm,first){
  const music=plan.artScore
  if(first<0||plan.pianoProgress)return
