@@ -133,10 +133,37 @@ function flower(svg,plan,letters,paths){
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
  const pen=node('circle',{r:4.15,stroke:ink[0],'stroke-width':2,fill:'none'},guides)
+ // Four additional pens trace existing secondary paths. No new ink or musical cues.
+ const extraTracks=[]
+ const extraPens=Array.from({length:4},()=>node('circle',{r:4.15,stroke:ink[0],'stroke-width':2,fill:'none',opacity:0,'data-magnolia-extra-tip':'true'},guides))
+ function chooseTips(candidates,occupied,limit=4){
+ const chosen=[]
+ for(const c of candidates){
+  if(occupied.some(q=>Math.hypot(c.x-q.x,c.y-q.y)<11))continue
+  chosen.push(c);occupied.push(c)
+  if(chosen.length===limit)break
+ }
+ return chosen
+}
+ function paintExtraPens(at){
+  const occupied=Number(pen.getAttribute('opacity'))>0?[{x:Number(pen.getAttribute('cx')),y:Number(pen.getAttribute('cy'))}]:[]
+  const candidates=extraTracks.filter(q=>at>q.t&&at<q.b&&q.u>0&&q.u<1).sort((a,b)=>b.w*b.o-a.w*a.o).map(q=>{
+   const p=q.p.getPointAtLength(q.L*q.u)
+   return {x:p.x,y:p.y,col:q.col,opacity:clamp(Math.min((at-q.t)/.07,(q.b-at)/.07))}
+  })
+  const chosen=chooseTips(candidates,occupied)
+  extraPens.forEach((tip,i)=>{
+   const q=chosen[i]
+   tip.setAttribute('opacity',q?q.opacity:0)
+   if(q){tip.setAttribute('cx',q.x);tip.setAttribute('cy',q.y);tip.setAttribute('stroke',q.col)}
+  })
+ }
  const music=a.events
  function draw(layer,d,col,w,o,t,b,lead=false){
   let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])
   const L=p.getTotalLength();p.setAttribute('pathLength',L);p.setAttribute('stroke-dasharray',L+' '+(L+1))
+  const extra=lead?null:{p,L,col,w,o,t,b,u:0}
+  if(extra)extraTracks.push(extra)
   const cues=music.filter(q=>q[0]>=t&&q[0]<b)
   let steps=180,v=[0],last=-1
   for(let j=0;j<steps;j++){
@@ -152,6 +179,7 @@ function flower(svg,plan,letters,paths){
   }
   jobs.push(s=>{
    const k=clamp((s-t)/(b-t))*steps,i=Math.min(steps-1,Math.floor(k)),u=(v[i]+(v[i+1]-v[i])*(k-i))/v[steps]
+   if(extra)extra.u=u
    if(u===last)return
    last=u
    p.setAttribute('visibility',u?'visible':'hidden')
@@ -251,6 +279,7 @@ function flower(svg,plan,letters,paths){
   const at=map(Math.min(t,plan.end)/factor,true)
   pen.setAttribute('opacity',0)
   for(const j of jobs)j(at)
+  paintExtraPens(at)
  }}
 }
 return {score,prepare,render,draw:flower}
