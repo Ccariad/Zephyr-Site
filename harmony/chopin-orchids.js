@@ -125,9 +125,9 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  }
  const bez=pts=>'M'+xy(pts[0])+' C'+pts.slice(1).map(xy).join(' ')
  const mix=(a,b,u)=>a.map((x,k)=>x+(b[k]-x)*u)
- function blade(id,t,span,a,b,count,petal=false){
+ function blade(id,t,span,a,b,count,petal=false,led=true){
   const pal=palette(id)
-  draw(bez(a)+' C'+b.slice(0,3).reverse().map(xy).join(' ')+'Z',id,t,span,petal?2.9:2.2,pal.ink,pal.silk,true,!petal)
+  draw(bez(a)+' C'+b.slice(0,3).reverse().map(xy).join(' ')+'Z',id,t,span,petal?2.9:2.2,pal.ink,pal.silk,led,!petal)
   for(let j=1;j<count;j++){
    const p=a.map((q,k)=>mix(q,b[k],j/count))
    const mid=j===Math.ceil(count/2)
@@ -196,7 +196,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   const a=-1.05+.38*wave(i+10),x=q[0],y=q[1],dx=s*cos(a),dy=s*sin(a)
   const P=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
   branch(arc(p,[p[0]+.36*(x-p[0]),p[1]+.47*(y-p[1])+9],P(-19,5),q),t,.09,4.6)
-  blade(leaf,t+.06,.079,[q,P(27,-36),P(54,-4),P(84,0)],[q,P(18,31),P(54,12),P(84,0)],7)
+  blade(leaf,t+.06,.079,[q,P(27,-36),P(54,-4),P(84,0)],[q,P(18,31),P(54,12),P(84,0)],7,false,s>=.9)
   const id=i%n
   draw(arc(P(19,-11),P(54,-13),P(76,3),P(86,-5))+' Q'+xy(P(61,16))+' '+xy(P(19,-11)),id,t+.1,.05,1.8,palette(id).ink,palette(id).lip)
  }
@@ -217,7 +217,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   const pal=palette(id),heart=palette(gold)
   const sign=(i===2||i===4||i===7)?-1:1
   // Keep the central bloom fully lit. On the seven supporting orchids,
-  // leave the two ribbon veins and the centre fan vein without moving tips.
+  // keep one side vein lit and let the folded underside draw without a tip.
   const mount='translate('+xy([x,y])+') rotate('+angle+') scale('+sign*scale+' '+scale+')'
   const group=layer(paper,{'data-orchid':i,'data-pigment':pal.col,transform:mount})
   const lamps=layer(guides,{transform:mount})
@@ -297,7 +297,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     const stroke=arc(start,c1,c2,end)
     if(k===Math.round(count*.38)||k===Math.round(count*.73)){
      const first=k<count*.5
-     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first&&(hero||side!==0))
+     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first&&(hero||side===sign))
     }else lines[k%6]+=stroke
    }
    rim.remove()
@@ -305,7 +305,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     k===1||k===4?'#fff':k===0?pal.col:pal.ink,k%2?1.15:1.52,k===1||k===4?.77:.47))
   }
   // Lower skirt and the rolled-under shadows remain visible between folds.
-  form('M-5 5 C-32 118 -142 123 -102 222 C-84 279 -59 257 -47 281 C-32 311 -26 275 -9 294 C20 322 17 284 53 284 C91 280 72 246 114 253 C168 271 158 163 115 139 Q41 96 -5 5Z',.221,.225,pal,pal.reverse)
+  form('M-5 5 C-32 118 -142 123 -102 222 C-84 279 -59 257 -47 281 C-32 311 -26 275 -9 294 C20 322 17 284 53 284 C91 280 72 246 114 253 C168 271 158 163 115 139 Q41 96 -5 5Z',.221,.225,pal,pal.reverse,2.62,hero)
   fan([0,42],'M-11 19 C27 59 40 68 83 56 C139 39 179 107 203 104 C229 102 234 132 222 153',
    'M222 153 C214 168 245 175 220 199 C209 211 205 195 194 217 C176 254 158 219 140 242 C122 271 118 213 85 229 C46 250 29 212 13 224',
    'C-2 181 22 96 -11 19Z',.263,.271,54,1)
