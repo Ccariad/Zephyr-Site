@@ -1,4 +1,4 @@
-// Original letter pairs choose the family before voicing bends its ridges.
+// Original letter pairs supply the core, proportions and fallback family.
 function ridgeProfile(letters){
  const n=letters.length, steps=letters.map(e=>{const p=catalog[e.source];return Math.log2(p.m/p.n)})
  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
@@ -104,7 +104,7 @@ function ridgeLines(p){
    else pts.unshift(...arm.reverse())
    if(closed)break
   }
-  if(pts.length<16)return
+  if(pts.length<24)return
   for(const [u,v] of pts){
    const r=gap*(.79+.052*sin(u/67+v/85+p.phase))
    for(let j=-floor(r);j<=r;j++){
@@ -172,9 +172,9 @@ function fingerprintArt(svg,plan,letters){
  const finish=plan.resolution??plan.coda??plan.end*.78
  const cues=plan.performance||plan.cues||[]
  const score=plan.events||cues
- const onset=letters.map(e=>{
+ const onset=letters.map((e,i)=>{
   const cue=cues.find(c=>c.t===e.t&&c.v===e.v&&!c.answer)
-  return cue?.downbeat??cue?.time??e.time
+  return plan.lily?.starts?.[i]??cue?.downbeat??cue?.time??e.time
  })
  const keys=letters.map((e,index)=>{
   const {n:a,m:b}=catalog[e.source],leap=Math.abs(Math.log2(b/a))
@@ -187,15 +187,20 @@ function fingerprintArt(svg,plan,letters){
 
  const profile=ridgeProfile(letters),music=plan.artScore
  if(music){
-  // Preserve the family and handedness. Move the core and let closer
-  // harmony pack more ridges into the same upright silhouette.
+  // Close, sustained harmony curls inward. Large melodic jumps split
+  // the core or lift the arch. No composer IDs or arbitrary palettes.
   const a=music.all,mid=a.sample('register',.5)
-  profile.x+=27*a.direction+16*mid
-  profile.y-=35*a.register
-  profile.gap=Math.max(9.8,profile.gap*(1.18-.33*a.density))
-  profile.lean+=.078*a.direction+.052*a.sample('direction',.25)
-  profile.turn+=.28*mid
-  profile.lift+=.28*(a.leap-.35)
+  const contour=a.direction+.2*profile.bias
+  profile.side=contour>0?1:-1
+  profile.family=a.leap>.52
+   ? (a.density>.56?'double loop':Math.abs(contour)>.52?'tented arch':'arch')
+   : a.density>.7?'whorl':a.leap>.36?'central pocket':profile.side>0?'right loop':'left loop'
+  profile.x=profile.x*.74+58*a.direction+19*mid
+  profile.y=profile.y*.74-74*a.register
+  profile.gap=Math.max(11.5,profile.gap*(1.32-.40*a.density)+Math.max(0,14-plan.end)*.62)
+  profile.lean=.62*profile.lean+.145*a.direction+.055*a.sample('direction',.25)
+  profile.turn=.64*profile.turn+.54*mid
+  profile.lift=.66*profile.lift+.86*(a.leap-.35)
   profile.music=music
  }
  const lines=ridgeLines(profile)
@@ -301,9 +306,9 @@ function fingerprintArt(svg,plan,letters){
    return Math.abs(hit-time)<.045?hit:beat
   }
   const first=Math.min(...onset)
-  const coda=nearest(finish)
-  const bounds=onset.map(t=>t===first?start:nearest(t))
-  const changes=[...new Set([...bounds,coda,stop])].sort((a,b)=>a-b)
+  const coda=Math.min(stop,Math.max(start,nearest(finish)))
+  const bounds=onset.map(t=>t===first?start:Math.min(stop-.001,nearest(t)))
+  const changes=[...new Set([...bounds,...(joins.length&&coda>Math.max(...bounds)&&coda<stop?[coda]:[]),stop])].sort((a,b)=>a-b)
   // Integrate smooth speed changes over the note attacks. The same media
   // time always gives the same distance, even when a frame is skipped.
   const n=Math.ceil((stop-start)*120),dt=(stop-start)/n
@@ -311,41 +316,77 @@ function fingerprintArt(svg,plan,letters){
   // Each fresh attack pulls the stroke forward and then releases it.
   // No movement is borrowed from the next note before it sounds.
   for(const q of hits.length?hits:notes){
-   const center=(q.time-start)/dt,radius=.15/dt
+   const center=(q.time-start)/dt,radius=.245/dt
    for(let i=Math.ceil(center);i<=Math.min(n,center+radius);i++){
     const x=(i-center)/radius
-    speed[i]+=(.3+2*(q.level??.35))*(1-x)**2
+    speed[i]+=(.12+.76*(q.level??.35))*Math.sin(Math.PI*Math.sqrt(x))**2
    }
   }
-  for(let i=1;i<=n;i++)distance[i]=distance[i-1]+.32+speed[i]
+  for(let i=1;i<=n;i++)distance[i]=distance[i-1]+.62+Math.tanh(speed[i])
   function at(t){
    const x=clamp((t-start)/(stop-start))*n,i=Math.min(n-1,Math.floor(x))
    return distance[i]+(x-i)*(distance[i+1]-distance[i])
   }
-  for(const [id,group] of groups.entries()){
-   const key=keys[id],begin=key?bounds[id]:coda
-   if(key)key.start=begin
-   const end=key?(changes.find(t=>t>begin)??stop):stop
-   const times=[begin]
-   const ordered=group.slice().sort((a,b)=>b.span-a.span)
-   // Give individual ridges to strong strikes before filling quieter passages.
-   const strong=hits.filter(q=>q.time>begin&&q.time<end-.075).sort((a,b)=>b.level-a.level)
-   for(const q of strong){
-    if(times.length>=ordered.length)break
-    if(times.every(t=>Math.abs(t-q.time)>.052))times.push(q.time)
+  // Work in musical distance. Each tip owns a serial chain of strokes.
+  // A short cue introduces its letter immediately but leaves excess work
+  // in the queue. The final phrase closes the reserved ends.
+  const cost=r=>r.span+90
+  const queue=[]
+  let remaining=all.reduce((s,r)=>s+cost(r),0)
+  keys.forEach((k,i)=>k.start=bounds[i])
+  const accents=hits.length?hits:notes
+  function timeAt(d){
+   let lo=0,hi=n
+   while(hi-lo>1){const m=(lo+hi)>>1;if(distance[m]<d)lo=m;else hi=m}
+   return start+dt*(lo+(d-distance[lo])/(distance[hi]-distance[lo]))
+  }
+  for(const [index,begin] of changes.entries()){
+   if(begin>=stop)break
+   const end=changes[index+1],last=end===stop
+   const from=at(begin),to=at(end)
+   let budget=remaining*(to-from)/(at(stop)-from)
+   const batch=[]
+   for(const [id,group] of groups.entries()){
+    if((bounds[id]??(coda===stop?Math.max(...bounds):Math.max(coda,...bounds)))!==begin||!group.length)continue
+    const sorted=group.slice().sort((r,s)=>s.span-r.span)
+    // Lead with a complete sweep sized for the available phrase.
+    const lead=sorted.findIndex(r=>cost(r)<=budget/2)
+    batch.push(sorted.splice(lead<0?sorted.length-1:lead,1)[0])
+    queue.push(...sorted)
    }
-   for(const t of beats){
-    if(times.length>=ordered.length||t>=end-.085)break
-    if(t>begin&&times.every(x=>Math.abs(t-x)>.085))times.push(t)
+   let used=batch.reduce((s,r)=>s+cost(r),0)
+   while(queue.length){
+    const r=queue[0]
+    if(!last&&batch.length&&used+cost(r)*.5>budget)break
+    batch.push(queue.shift());used+=cost(r)
    }
-   times.sort((a,b)=>a-b)
-   for(const [i,r] of ordered.entries()){
-    r.begin=times[i%times.length]
-    const limit=Math.min(end,r.begin+rate*Math.max(.38,r.span/350))
-    r.end=i===0?end:(times.find(t=>t>=limit)??end)
-    const a=at(r.begin),span=at(r.end)-a
-    r.pace=t=>clamp((at(t)-a)/span)
-    r.state=-1
+   remaining-=used
+   const lanes=Array.from({length:3},()=>({sum:0,list:[]}))
+   for(const r of batch){
+    const lane=lanes.reduce((a,b)=>a.sum<=b.sum?a:b)
+    lane.list.push(r);lane.sum+=cost(r)
+   }
+   for(const [pen,lane] of lanes.entries()){
+    let cursor=begin,drawn=0
+    for(const [i,r] of lane.list.entries()){
+     drawn+=cost(r)
+     r.pen=pen;r.begin=cursor
+     if(i===lane.list.length-1)cursor=end
+     else{
+      const target=timeAt(from+(to-from)*drawn/lane.sum)
+      const margin=Math.min(.075,(target-cursor)*.26,(end-target)*cost(lane.list[i+1])/(lane.sum-drawn)*.24)
+      let best=margin
+      cursor=target
+      for(const q of accents){
+       const delta=Math.abs(q.time-target)
+       if(delta<best){best=delta;cursor=q.time}
+      }
+     }
+     r.end=cursor
+     const a=at(r.begin),span=at(r.end)-a
+     r.pace=t=>{const u=clamp((at(t)-a)/span);return u*.62+smooth(u)*.38}
+     r.state=-1
+    }
    }
   }
  }
@@ -392,20 +433,15 @@ function fingerprintArt(svg,plan,letters){
     moving.push({r,tip})
    }
   }
-  moving.sort((a,b)=>b.r.span-a.r.span)
-  const chosen=[]
   const strike=hits.findLast(q=>q.time<=t)
   const pulse=strike?clamp(1-(t-strike.time)/.135):0
-  for(const {pen,ink,ring} of pens){
-    const available=({tip})=>chosen.every(q=>Math.hypot(tip[0]-q[0],tip[1]-q[1])>235)
-    const pick=moving.find(q=>q.r===pen.ridge&&available(q))||moving.find(available)
+  for(const [id,{pen,ink,ring}] of pens.entries()){
+    const pick=moving.find(q=>q.r.pen===id)
     pen.setAttribute('visibility',pick?'visible':'hidden')
-    pen.ridge=pick?.r
     if(!pick)continue
     const {r,tip}=pick
-    chosen.push(tip)
     const energy=plan.strength?.(t)||0
-    const size=clamp((r.end-t)/(.12*rate))*(.75+.25*clamp((t-r.begin)/(.045*rate)))*(.76+.24*energy)
+    const size=(.7+.3*clamp((r.end-t)/(.12*rate)))*(.75+.25*clamp((t-r.begin)/(.045*rate)))*(.76+.24*energy)
     pen.setAttribute('transform','translate('+tip[0]+' '+tip[1]+') scale('+size+')')
     ink.setAttribute('fill',r.ink)
     ring.setAttribute('stroke',r.ink)
