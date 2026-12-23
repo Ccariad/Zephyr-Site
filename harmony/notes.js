@@ -33,10 +33,11 @@ function heard(e){
  if(direct()&&p)return [p.n,p.m].map(hz=>hz/2**(e.v||0))
  return [pitches[e.k],e.k?pitches[pairs[e.k][1]]:96].map(f=>f/2**(e.v||0))
 }
-function calculation(e){return heard(e).join(' → ')+' Hz'}
+function displayHz(f){return Number.isFinite(f)?String(Number(f.toFixed(2))):String(f)}
+function calculation(e){return heard(e).map(displayHz).join(' → ')+' Hz'}
 function arithmeticStory(e){
  const [f,g]=heard(e)
- return 'Listen for the '+(g>f?'rise':'fall')+' from '+f+' to '+g+' Hz. That distance is '+(['an octave','a whole tone','a small step called a limma','a perfect fourth','a perfect fifth'][e.k])+'.'
+ return 'Listen for the '+(g>f?'rise':'fall')+' from '+displayHz(f)+' to '+displayHz(g)+' Hz. That distance is '+(['an octave','a whole tone','a small step called a limma','a perfect fourth','a perfect fifth'][e.k])+'.'
 }
 const studies={"17":[243,[256],1,""]}
 

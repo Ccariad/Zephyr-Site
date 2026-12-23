@@ -189,237 +189,229 @@ function pcm(){
 }
 return {prepare,performance,render,matches,piano,file:()=>masterFile,pcm};
 })();
-// Angel's Fishing Rod. Draw engraved vector ridges on the same clock as the piano.
+// Beethoven · Sculptural Protea. The ordered input and its score generate the folds.
 function drawDierama(paper,guides,plan,letters,paths,node){
- const {sin,cos,PI,exp,abs,min,max,log2,sqrt}=Math
- const unit=x=>min(1,max(0,x)),smooth=x=>unit(x)**2*(3-2*unit(x)),bell=x=>exp(-x*x)
- const lerp=(x,y,t)=>x+(y-x)*t, pt=p=>p.map(x=>+x.toFixed(2)).join(' ')
- const point=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)),shift=([x,y],u,v)=>[x+u,y+v]
- const curve=(a,b,c,d)=>t=>point(point(point(a,b,t),point(b,c,t),t),point(point(b,c,t),point(c,d,t),t),t)
- const line=(f,a=0,b=1,n=24)=>Array.from({length:n+1},(_,i)=>pt(f(lerp(a,b,i/n)))).join('L')
- const tone=(h,k)=>'#'+[1,3,5].map((i,j)=>Math.round(lerp(parseInt(h.slice(i,i+2),16),(k<0?[21,23,37]:[255,253,246])[j],abs(k))).toString(16).padStart(2,'0')).join('')
- const set=(n,k,v)=>n.setAttribute(k,v)
- const end=38.81,scale=end/plan.end
- const hits=plan.events.map(e=>({t:e.time*scale,p:Math.tanh(log2(e.f/265)),v:Math.min(1,e.level),left:e.left}))
- const ticks=new Float64Array(2331)
- for(let i=1;i<ticks.length;i++)ticks[i]=.41
- for(const e of hits)for(let j=max(1,Math.floor(e.t*60)-3);j<min(ticks.length,e.t*60+38);j++){
-  const d=j/60-e.t-.043
-  ticks[j]+=(.38+1.47*e.v)*bell(d/(d<0?.044:.142))
+ const {PI,sin,cos,log2,abs,min,max,hypot}=Math, tau=2*PI
+ const clamp=x=>min(1,max(0,x)), mod=(x,n)=>(x%n+n)%n
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+ const add=(p,u,k)=>[p[0]+u[0]*k,p[1]+u[1]*k]
+ const xy=p=>p.map(v=>Number(v.toFixed(2))).join(' ')
+ const unit=a=>[sin(a),-cos(a)], perp=u=>[-u[1],u[0]]
+ const center=[400,400],lim=307
+ function fit(p){
+  const x=p[0]-400,y=p[1]-400,r=hypot(x,y)
+  return r>lim?[400+x*lim/r,400+y*lim/r]:p
  }
- for(let j=1;j<ticks.length;j++)ticks[j]+=ticks[j-1]
- function clock(t){const x=min(2329,max(0,t*60)),i=Math.floor(x);return lerp(ticks[i],ticks[i+1],x-i)}
- let now,t,energy,lean,lift,surge,settle
- const jobs=[],tips=[]
- const pct=(a,b)=>unit((now-clock(a))/max(.0001,clock(b)-clock(a)))
- const palette=letters.map(jewel)
- const keys=Array.from({length:7},(_,j)=>{
-  const owners=letters.filter((_,i)=>i%7===j)
-  if(!owners.length)owners.push(letters[j%letters.length])
-  const avg=fn=>owners.reduce((a,e)=>a+fn(...heard(e)),0)/owners.length
-  const entry=owners[0],reply=plan.performance.find(q=>q.answer&&q.id===entry.id)
-  const a=plan.useMaster?entry.time*scale:min(32.8,max([4.1,5.2,6.3,7.6,9,12,14][j],.55*[5.1357,10.48,11.25,13.59,20.32,24.41,31.96][j]+.45*entry.time*scale))
-  const b=plan.useMaster?reply.time*scale:a+max(.54,min(1.7,entry.len*scale*.4))
-  return {a,b,h:jewel(entry),span:avg((x,y)=>log2(y/x)),level:avg((x,y)=>log2(sqrt(x*y)/324))}
- })
- const core=node('g',{transform:'translate(400 400) scale(.785)'},paper)
- set(guides,'transform','translate(400 400) scale(.785)')
- const group=(p,attrs={})=>node('g',attrs,p)
- const path=(p,d,col,w,fill='none',opacity=1)=>node('path',{d,stroke:col,'stroke-width':w,fill,opacity,'stroke-linejoin':'round'},p)
- // Knock out the lines behind overlapping petals using the page's own paper.
- const ground='var(--paper, #fafcff)'
- const pens=Array.from({length:3},()=>{
-  const g=group(guides)
-  for(const r of [19,14,10,8])node('circle',{r,fill:'currentColor',opacity:.09},g)
-  for(const [r,fill] of [[6.2,'white'],[5,'currentColor'],[2.4,'#ffffe4']])node('circle',{r,fill},g)
-  return g
- })
- function run(a,b,fn){
-  let prev=-1
-  jobs.push(()=>{const f=pct(a,b);if(f!==prev){fn(f);prev=f}})
+ const layer=(parent,attrs={})=>node('g',attrs,parent)
+ const bassLayer=layer(paper),body=layer(paper),inner=layer(paper),closing=layer(paper)
+ paper.setAttribute('data-flower','King Protea')
+ const end=plan.end,events=plan.events.filter(e=>Number.isFinite(e.time)&&e.time>=0&&e.time<end).sort((a,b)=>a.time-b.time)
+ if(!letters.length||!events.length)return
+ const attacks=events.map(e=>e.time),first=attacks[0],last=attacks.at(-1)
+ const finish=max(first+.001,last),resolve=min(finish,max(first,Number.isFinite(plan.coda)?plan.coda:plan.resolution||first))
+ const bass=events.filter(e=>e.left),treble=events.filter(e=>!e.left)
+ const cues=plan.performance||[],keys=letters.map((e,i)=>{
+  const own=cues.filter(q=>q.id===e.id&&e.id!=null||q.v===e.v&&q.t===e.t)
+  const a=own.find(q=>!q.answer),b=own.find(q=>q.answer)
+  const start=min(finish,max(first,a?.time??e.time??first))
+  const reply=min(finish,max(start,b?.time??(start+max(.04,(e.len||0)*.48))))
+  const [x,y]=heard(e),ratio=log2(y/x)
+  const code=Array.from(String(e.c??e.source??i)).reduce((s,c)=>(31*s+c.codePointAt(0))%997,0)
+  return {e,i,start,reply,ratio,span:min(1,abs(ratio)),reg:max(-1,min(1,log2(Math.sqrt(x*y)/324))),code,h:jewel(e)}
+ }).sort((a,b)=>a.start-b.start||a.i-b.i)
+ const n=keys.length
+ let seed=243;for(const k of keys)seed=mod(seed*37+k.code+Math.round(113*k.ratio),65521)
+ const phase=(seed/65521-.5)*.54
+ for(const k of keys){
+  k.stop=min(finish,keys.find(q=>q.start>k.reply+.001)?.start??resolve)
+  if(k.stop<=k.reply+.02)k.stop=min(finish,k.reply+max(.06,(finish-k.reply)*.15))
  }
- function nib(p,h,f,priority){
-  if(f>.001&&f<.999)tips.push({p,h,priority,alpha:smooth(f*24)*smooth((1-f)*17)})
- }
- function rod(f,w,h,a,b,leaf=false,tip=true){
-  const layer=group(core)
-  const rail=(x,z)=>{
-   const [dx,dy]=pointDiff(f(min(1,z+.003)),f(max(0,z-.003)))
-   const k=x*w*(leaf?Math.pow(max(0,sin(PI*z)),.75):.5-.15*z)/max(.001,Math.hypot(dx,dy))
-   return shift(f(z),-dy*k,dx*k)
-  }
-  const body=path(layer,'',tone(h,-.52),leaf?1.24:1.08,ground)
-  const tracks=leaf?(w>=6?[-.73,-.36,.02,.76]:[-.38]):w>=5?[-.47]:[]
-  const ribs=tracks.map((x,i)=>[x,path(layer,'',tone(h,i===2?-.48:-.20),i===2?1.24:.99,'none',i===3?.53:.84)])
-  run(a,b,q=>{
-   set(layer,'visibility',q?'visible':'hidden')
-   if(!q)return
-   set(body,'d','M'+line(z=>rail(1,z),0,q,40)+'L'+line(z=>rail(-1,z),q,0,40)+'Z')
-   for(const [x,r] of ribs){
-    const start=leaf?.06+.15*abs(x):0,end=min(q,leaf?.96-.16*abs(x):1)
-    set(r,'d',end>start?'M'+line(z=>rail(x,z),start,end,32):'')
+ const set=(el,k,v)=>el.setAttribute(k,v)
+ const dark=h=>snowEdges[h]||shadeNote(h,.62)
+ const light=h=>shadeNote(h,.85)
+ // An integrated, continuous clock responds to the real onset velocities.
+ // Independent voices keep separate travel curves; no second animation timer.
+ function makeClock(source){
+  const count=max(2,Math.ceil(end*100)+1),a=new Float64Array(count)
+  for(let i=1;i<count;i++)a[i]=.44
+  for(const e of source){
+   const time=e.time,amp=.52+1.5*clamp(e.level??.6)
+   for(let j=max(1,Math.floor((time-.025)*100));j<min(count,Math.ceil((time+.23)*100));j++){
+    const z=(j/100-time)/(j/100<time?.018:.079)
+    a[j]+=amp*Math.exp(-z*z)
    }
-   if(tip)nib(f(q),h,q,leaf?1:3)
-  })
- }
- function pointDiff(a,b){return [a[0]-b[0],a[1]-b[1]]}
- function sheath(p,h,a,b,size=32){
-  for(const s of [-1,1])rod(curve(p,shift(p,0,size*.33),shift(p,s*size*.54,size*.43),shift(p,s*size*.46,size)),size*.093,h,a,b,true,false)
- }
- const bases=[[-255,-165],[240,-201],[-146,-109],[177,71],[140,-83],[-138,92],[-16,160]].map(([x,y],j)=>{
-  const m=keys[j];return [x+Math.sign(x)*(10*m.level+6*m.span),y+7*(m.level+m.span)]
- })
- for(const s of [-1,1]){
-  const l=s<0,h=keys[l?0:1].h,foot=l?[-338,187]:[336,188]
-  const top=[s*(185+13*keys[l?0:1].level),-286-s*20+12*keys[l?2:4].span]
-  const up=curve(foot,[s*414,-75],[s*314,top[1]-24],top)
-  const fall=l?curve(top,[-60,-235],[-9,22],bases[6]):curve(top,[76,-295],[17,-143],[29,26])
-  const pivot=l?3.13:4.15
-  rod(up,7.8,h,l?0:.64,pivot)
-  rod(fall,5.4,h,pivot,l?9.65:10.42)
-  const blades=[[399,56,319,14,359,-121,0,10],[301,119,292,77,244,56,5.48,6.8],[381,93,390,58,390,-39,13.21,6.8],[242,228,223,346,99,323,22.55,6.8],[318,67,356,32,331,-112,14.37,5.2],[349,121,312,43,248,12,18.47,3.22],[222,212,211,313,96,298,30,3.84]]
-  for(const [x,y,u,v,r,z,at,w] of blades){
-   const a=at+(l?.31:1.06)
-   rod(curve(foot,[x*s,y],[u*s,v],[r*s,z]),w,h,a,a+4.05,true)
   }
-  rod(curve(foot,[s*393,-105],[s*342,top[1]-6],top),2.64,h,l?20.8:21.78,l?25.6:26.87)
-  const forks=l?[[0,up,.762,-1,26,2.63],[2,fall,.183,-12,48,7.06],[5,fall,.749,-64,-4,17]]:[[1,up,.814,11,36,6.64],[3,fall,.173,168,44,10.95],[4,fall,.263,12,34,16.31]]
-  for(const [j,f,z,x,y,at] of forks){
-   const p=f(z),q=bases[j],a=plan.useMaster?at:min(at,max([2.63,3.85,4.8,5.5,6.5,9.5][j],keys[j].a*.7)),b=keys[j].a
-   const axis=curve(p,shift(p,x,y),shift(q,0,-abs(p[1]-q[1])*.41),q)
-   rod(axis,3.78,h,a,b)
-   sheath(p,h,a,b,28);sheath(axis(.69),h,lerp(a,b,.65),b+.34,24)
-  }
-  const buds=l?[[up,.57,-290,-2,46,5.95,8.88,6],[fall,.07,-193,-190,48,8,10.96,2],[fall,.234,-88,-138,47,12.64,15.93,0],[fall,.756,-76,150,53,26.11,30.23,6]]:[[up,.608,302,-87,53,9.65,12.64,4],[fall,.098,165,-233,53,13.87,17.87,4],[fall,.306,9,-169,57,18.11,21.49,6],[fall,.683,63,74,47,22.69,24.99,1]]
-  for(const [idx,[stem,z,x,y,size,a,b,j]] of buds.entries()){
-   const p=stem(z),q=[x,y],mid=lerp(a,b,.52)
-   rod(curve(p,point(p,[x,p[1]],.81),shift(q,-s*8,-(y-p[1])*.37),q),3,h,a,mid)
-   sheath(p,h,a,mid,23)
-   rod(curve(q,shift(q,s*3,size*.4),shift(q,s*size*.42,size*.75),shift(q,s*size*.35,size)),size*.165,palette[7+idx+(l?0:4)]||keys[j].h,mid,b,true)
-   sheath(q,h,mid,b,17)
-  }
+  for(let j=1;j<count;j++)a[j]+=a[j-1]
+  return t=>{const x=max(0,min(count-1,t*100)),j=Math.floor(x);return a[j]+(a[min(count-1,j+1)]-a[j])*(x-j)}
  }
- function bloom(j,echo=false){
-  const m=keys[j],h=m.h,base=echo?[29,26]:bases[j]
-  const start=echo?15.95:m.a,reply=echo?18.09:m.b
-  const finish=echo?21.13:plan.useMaster?[9.71,13.55,15.65,18.67,24.88,28.86,37.27][j]:min(37.27,reply+3.65)
-  const aim=(echo?.115:[.196,-.215,-.071,-.149,.157,.284,-.161][j])+m.span*.088
-  const length=(echo?79:[110,116,150,136,144,126,175][j])*(1+.052*m.level+.044*abs(m.span))
-  const R=length*(.445+.064*abs(m.span)+.011*cos(j*2.83)),phase=.18+.42*sin(j*2.89+m.span*2.33)
-  const layer=group(core,{'data-bell':j}),dark=tone(h,-.71)
-  let project
-  jobs.push(()=>{
-   const open=smooth(pct(reply,finish+.46)),rise=smooth(pct(23.12+j*.29,26.4+j*.31))
-   const sway=settle*(.042*sin((t-start)*2.14+j*.86)+.13*lean+.041*lift+.059*surge*sin(j*1.4+2.7*t))
-   const angle=aim+sway,x=(echo?.54:1)*(.66+.19*open+.15*rise+.03*lift),y=1+.017*lift+.018*bell((t-reply-.05)/.16)
-   set(layer,'transform','translate('+pt(base)+') rotate('+angle*180/PI+') scale('+x+' '+y+')')
-   project=([a,b])=>shift(base,a*x*cos(angle)-b*y*sin(angle),a*x*sin(angle)+b*y*cos(angle))
-  })
-  const order=[0,1,2,3,4,5].sort((a,b)=>cos(a*PI/3+phase)-cos(b*PI/3+phase))
-  for(const [i,k] of order.entries()){
-   if(i===3)for(const n of [-1,0,1]){
-    const x=length*(n*.105+.041+.04*m.span),y=length*(1.127+.044*cos(n*1.86+j))
-    const stem=path(layer,'',dark,1.8)
-    const pollen=node('ellipse',{cx:x,cy:y,rx:2.3,ry:4.4,fill:dark},layer)
-    run(lerp(reply,finish,.3+n*.12),finish+n*.08,q=>{
-     set(stem,'d',q?'M'+line(curve([0,length*.37],[x*.23,length*.67],[x*.57,y-.11*length],[x,y]),0,q):'')
-     set(pollen,'opacity',smooth((q-.92)/.08))
+ const clocks={bass:makeClock(bass),melody:makeClock(treble),all:makeClock(events)}
+ const jobs=[],active=[]
+ const pens=Array.from({length:3},()=>{const g=layer(guides,{visibility:'hidden'})
+  node('circle',{r:4.8,fill:'#fafcff',stroke:'currentColor','stroke-width':1.2},g)
+  node('circle',{r:2.5,fill:'currentColor'},g);return g})
+ function cubic(a,b,c,d){
+  const points=Array.from({length:65},(_,i)=>{
+   const t=i/64,u=1-t
+   return [0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])
+  }),distance=[0]
+  for(let i=1;i<points.length;i++)distance.push(distance.at(-1)+hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]))
+  const length=distance.at(-1)
+  function point(u){
+   const target=clamp(u)*length;let lo=0,hi=64
+   while(hi-lo>1){const m=(lo+hi)>>1;if(distance[m]<=target)lo=m;else hi=m}
+   return mix(points[lo],points[hi],(target-distance[lo])/max(1e-9,distance[hi]-distance[lo]))
+  }
+  return {points,length,point,d:'M'+points.map(xy).join('L')}
+ }
+ const curve=(a,b,c,d)=>cubic(fit(a),fit(b),fit(c),fit(d))
+ function intervalProgress(clock,t,a,b){
+  if(t<=a)return 0
+  if(t>=b)return 1
+  return clamp((clock(t)-clock(a))/max(1e-9,clock(b)-clock(a)))
+ }
+ function trace(parent,shape,h,a,b,width,band=0,side=1,voice='all',owner=-1,role='detail',priority=0,opacity=.96){
+  a=min(finish,max(first,a));b=min(finish,max(a+.001,b));if(b<=a||shape.length<.4)return null
+  const group=layer(parent,{'data-letter':owner,'data-role':role,'data-start':a,'data-end':b,visibility:'hidden'})
+  const clock=clocks[voice],bands=[]
+  if(band){
+   // The shallow transparent ribbon and its dark spine travel together.
+   // Their width tapers to zero at the tip, leaving the paper visible.
+   const m=38
+   function edge(f){
+    return Array.from({length:m+1},(_,i)=>{
+     const u=i/m,p=shape.point(u),a=shape.point(max(0,u-.013)),b=shape.point(min(1,u+.013))
+     const dx=b[0]-a[0],dy=b[1]-a[1],r=hypot(dx,dy)||1
+     const w=band*side*f*sin(PI*u)**1.32*(.85+.15*sin(3*PI*u))
+     return fit([p[0]-dy*w/r,p[1]+dx*w/r])
     })
    }
-   const heading=k*PI/3+phase+.065*sin(k*4.23+j*.86),side=k%2?1:-1
-   const tip=1+.079*sin(j*1.9+k*4.26)+(k%2?.006:-.023)
-   const light=unit(.22+.5*(cos(k*PI/3+phase)*.5+.5)+.07*sin(j+k*1.48)-.08*sin(heading))
-   function petal(v,r){
-    const w=sqrt(max(0,sin(PI*v**2.32))),s=smooth((v-.06)/.86)
-    const angle=heading+r*((.72+.11*sin(k*2.28+j*.63))*w+.42*(1-v)**1.7)-.10*(1-v)*side
-    const rad=R*((.065+.215*sin(v*PI*.87)+.72*s*v**1.7+.065*sin(1.4*PI*v)*v)*(1.02+.032*cos(k*4.8+j))+.057*r*r*w*cos(3.6*v+heading)+.019*w*sin(9*r+3*v))
-    const x=sin(angle)*rad+(.10*sin(3.81*j-1.1)+m.span*.045)*length*s*.47+R*(.055*r*sqrt(max(0,sin(PI*v)))+.062*side*v**5)
-    const y=tip*length*(v+.051*sin(v*PI)-.056*v**7)-cos(angle)*rad*(.19+.105*cos(2.8*j-.76))+length*(-.058*r*r*w*v+.012*sin(2*PI*v+heading)*v+.023*side*r*w*w)
-    return [x,y]
+   for(const [l,r,alpha] of [[0,1,.17],[0,.58,.32],[.06,.28,.48],[.73,.82,.48]]){
+    const A=edge(l),B=edge(r)
+    const el=node('path',{fill:h,stroke:'none',opacity:alpha},group)
+    bands.push({A,B,el,m})
    }
-   const begin=i<3?lerp(start,reply,i*.24):lerp(start,reply,.55+.15*(i-3))
-   const stop=i<3?lerp(reply,finish,.08+.097*i):lerp(reply,finish,.53+.155*(i-3))
-   const shape=path(layer,'',tone(h,-.60),1.55,ground)
-   // Short strokes follow the curved surface. Keep the petal's brightest fold open.
-   const hatch=[
-    path(layer,'',tone(h,-.40),1.18,'none',.84),
-    path(layer,'',tone(h,-.12),1.32,'none',.82),
-    path(layer,'',tone(h,-.24),.93,'none',.62)
-   ]
-   const marks=[]
-   function etch(ink,lo,hi,r1,r2,bow=0){
-    const n=max(3,Math.ceil((hi-lo)*18)),points=[]
-    for(let u=0;u<=n;u++){
-     const z=u/n
-     points.push(pt(petal(lerp(lo,hi,z),lerp(r1,r2,z)+bow*sin(z*PI))))
-    }
-    marks.push({ink,lo,hi,n,points,d:'M'+points.join('L')})
-   }
-   const edge=sin(heading+.36)>0?1:-1
-   for(let n=0;n<11;n++){
-    const r=(n-5)*.17, wobble=sin(3.71*n+1.31*k+j)
-    const depth=unit(.32+.5*(1-light)+.18*edge*r+.16*wobble)
-    etch(n%3===0?0:1,.025+.05*(n%4),.19+.44*depth,r*.81,r,.045*wobble)
-    etch(n%4===0?0:1,.96-(.11+.32*depth)*(.82+.18*wobble),.998,r*.83,r,-.042*wobble)
-   }
-   etch(0,.14,.96,edge*.71,edge*.87,-.04*edge)
-   etch(2,.27,.88,-.78*edge,-.9*edge,.05*edge)
-   etch(1,.16,.89,-.26,-.18,.052*side)
-   // Denser, oblique hatching beside the shadowed seam and under the lip.
-   for(let n=0;n<15;n++){
-    const z=.33+.037*n, w=.5+.5*sin(n*.93+k+j)
-    etch(2,z,z+.064+.037*w,edge*.98,edge*(.47+.18*w+.16*light),-.04*edge)
-   }
-   let last=-1
-   jobs.push(()=>{
-    const f=pct(begin,stop)
-    if(f>0&&f<1)nib(project(petal(f,1)),h,f,echo?2:6-i*.1)
-    if(last===f)return
-    last=f
-    set(shape,'d',f?'M'+line(z=>petal(z,-1),0,f)+'L'+line(z=>petal(z,1),f,0)+'Z':'')
-    const d=['','','']
-    for(const mark of marks){
-     const {ink,lo,hi,n,points}=mark
-     if(f<=lo)continue
-     if(f>=hi){d[ink]+=mark.d;continue}
-     const count=Math.floor(n*(f-lo)/(hi-lo))
-     if(count)d[ink]+='M'+points.slice(0,count+1).join('L')
-    }
-    hatch.forEach((e,n)=>set(e,'d',d[n]))
-   })
   }
-  sheath(base,h,start,reply,16)
+  const el=node('path',{d:shape.d,fill:'none',stroke:band?dark(h):h,'stroke-width':width,opacity,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':shape.length+' '+(shape.length+2),'stroke-dashoffset':shape.length},group)
+  let previous=-1
+  jobs.push(t=>{
+   const u=intervalProgress(clock,t,a,b)
+   if(priority&&u>0&&u<1)active.push({p:shape.point(u),h:dark(h),priority,alpha:min(1,u*10,(1-u)*14)})
+   if(previous===u)return;previous=u
+   set(group,'visibility',u>0?'visible':'hidden')
+   set(el,'stroke-dashoffset',shape.length*(1-u))
+   for(const {A,B,el,m} of bands){
+    if(!u){set(el,'d','');continue}
+    const j=Math.floor(u*m),z=u*m-j
+    const left=A.slice(0,j+1),right=B.slice(0,j+1)
+    if(j<m&&z>0){left.push(mix(A[j],A[j+1],z));right.push(mix(B[j],B[j+1],z))}
+    set(el,'d','M'+left.concat(right.reverse()).map(xy).join('L')+'Z')
+   }
+  })
+  return {a,b,clock,shape}
  }
- bloom(4,true)
- for(const i of [0,1,3,2,5,4,6])bloom(i)
+ function tAt(line,u){
+  if(!line)return first
+  let lo=line.a,hi=line.b
+  for(let i=0;i<21;i++){const m=(lo+hi)/2;if(intervalProgress(line.clock,m,line.a,line.b)<u)lo=m;else hi=m}
+  return hi
+ }
+ function pick(source,a,b,target,fallback){
+  let best=fallback,loss=Infinity
+  for(const e of source){if(e.time<a||e.time>b)continue;const d=abs(e.time-target);if(d<loss){loss=d;best=e.time}}
+  return best
+ }
+ // Sculptural crown: broad, asymmetric bracts gathered toward a low junction.
+ // Every letter owns a distinct contour and its answer; repeated letters retain
+ // their hue but gain a different position from the ordered sequence.
+ const hub=[400+18*sin(phase*9),474+15*cos(phase*7)]
+ const slots=Array.from({length:n},(_,i)=>i).sort((a,b)=>{
+  const rank=j=>j%2===0?j/2:n-1-(j-1)/2
+  return rank(a)-rank(b)
+ })
+ const forms=[]
+ for(const [j,k] of keys.entries()){
+  const slot=slots.indexOf(j),spread=4.35+.18*sin(phase*5)
+  let a=phase-spread/2+spread*(slot+.5)/n
+  a+=.15*sin(k.code*.43+j*1.8)+k.ratio*.12
+  const u=unit(a),v=perp(u),s=k.ratio<0?-1:1
+  const reach=(278-22*abs(a)+42*k.span+22*k.reg+17*sin(k.code*.29+j*2.2))*(n>24?.91:1)
+  const wide=min(96,max(14,260/max(3,n)*(.96+.38*k.span+.12*sin(k.code))))
+  const foot=fit(add(add(hub,v,13*sin(k.code*.33+j)),u,12+12*cos(j*2.4)))
+  const tip=fit(add(add(foot,u,reach),v,s*(15+22*k.span)))
+  const R=hypot(tip[0]-foot[0],tip[1]-foot[1])
+  const apex=(a,b)=>fit(add(add(foot,u,a*R),v,b*wide))
+  const tail=fit(add(foot,v,wide*.24*s))
+  const out=curve(foot,apex(.19,-s*1.08),add(tip,v,-s*wide*.83),tip)
+  const back=curve(tip,add(tip,v,s*wide*.88),apex(.34,s*1.19),tail)
+  const fold=curve(foot,apex(.26,s*.16),apex(.77,-s*.28),tip)
+  const b0=j===0?first:pick(bass,k.start,k.reply,k.start,k.start)
+  const supportTip=fit(add(add(hub,unit(a+s*.63),R*.84),v,-s*22))
+  const support=curve(foot,fit(add(foot,v,-s*wide*1.58)),fit(add(supportTip,u,-R*.27)),supportTip)
+  trace(bassLayer,support,k.h,b0,max(k.reply,b0+.045),1.42,wide*.075,s,'bass',k.i,'bass-support',1,.79)
+  const petal=layer(body)
+  trace(petal,out,k.h,k.start,k.reply,2.65,wide*.20,s,'melody',k.i,'call',9)
+  trace(petal,back,k.h,k.reply,k.stop,2.26,wide*.13,s,'melody',k.i,'answer',8)
+  const ribStart=pick(treble,k.start,k.reply,k.start+(k.reply-k.start)*.48,k.start)
+  const spine=trace(petal,fold,light(k.h),ribStart,k.stop,1.19,wide*.038,-s,'all',k.i,'rib',0,.87)
+  // Branches are rooted on the real spine and grow only after their parent reaches the join.
+  const veinCount=n>24?2:n>10?3:5
+  for(let q=0;q<veinCount&&spine;q++){
+   const f=.20+.57*q/veinCount,p=fold.point(f),z=fold.point(min(.98,f+.17))
+   const direction=(q%2?-s:s),length=wide*(.47+.24*sin(PI*f))*(.88+.12*cos(k.code+q))
+   const dest=fit(add(z,v,length*direction))
+   const twig=curve(p,add(p,u,R*.055),mix(p,dest,.62),dest)
+   const ready=tAt(spine,f),when=pick(treble,ready,k.stop,ready,ready)
+   const until=min(k.stop,max(when+.025,tAt(spine,min(1,f+.26))))
+   trace(petal,twig,dark(k.h),when,until,.86,0,1,'melody',k.i,'vein',0,.81)
+  }
+  // Shorter inner folds echo the directed interval, not a fixed second flower.
+  if(n<=16){
+   const aa=a+s*(.28+.12*k.span),uu=unit(aa),vv=perp(uu)
+   const base=fit(add(hub,v,wide*.16*s))
+   const l=R*(.48+.19*k.span+.08*sin(k.code*.31+j))
+   const t=fit(add(add(base,uu,l),vv,-s*wide*.18))
+   const w=wide*(.60+.11*k.span)
+   const one=curve(base,add(add(base,uu,l*.26),vv,-s*w),add(t,vv,-s*w*.68),t)
+   const two=curve(t,add(t,vv,s*w*.86),add(add(base,uu,l*.25),vv,s*w*.91),fit(add(base,vv,s*w*.18)))
+   const turn=pick(treble,k.reply,k.stop,k.reply+(k.stop-k.reply)*.44,k.reply)
+   trace(inner,one,k.h,turn,k.stop,1.92,w*.18,-s,'melody',k.i,'inner-call',4)
+   const retStart=pick(treble,turn,k.stop,turn+.55*(k.stop-turn),turn)
+   trace(inner,two,k.h,retStart,min(finish,max(k.stop,retStart+.04)),1.55,w*.11,-s,'all',k.i,'inner-answer',3)
+  }
+  forms.push({k,tip,foot,u,v,s,wide})
+ }
+ // The last harmonic phrase completes long, related crossings in the crown.
+ // Begin on genuine closing attacks; finish on the last chord, then hold still.
+ const closingAttacks=events.filter(e=>e.time>=resolve)
+ const count=min(5,max(2,Math.ceil(n/2)))
+ for(let j=0;j<count;j++){
+  const left=forms[Math.floor(j*forms.length/count)%forms.length],right=forms[(Math.floor(j*forms.length/count)+max(1,Math.floor(n*.43)))%forms.length]
+  const a=left.foot,b=right.foot,h=left.k.h
+  const aa=unit(phase+(j%2?1:-1)*(1.05+.21*j)),bb=perp(aa)
+  const reach=170+38*left.k.span+18*j
+  const peak=fit(add(hub,aa,reach))
+  const bend=left.s*(32+left.wide*.36)
+  const start=closingAttacks.length?closingAttacks[Math.floor(j*(closingAttacks.length-1)/max(1,count*1.7))].time:resolve
+  const middle=pick(events,start,finish,start+(finish-start)*.55,start+(finish-start)*.55)
+  const out=curve(a,fit(add(add(a,aa,reach*.38),bb,-bend)),fit(add(peak,bb,-bend*.77)),peak)
+  const back=curve(peak,fit(add(peak,bb,bend*.8)),fit(add(add(b,aa,reach*.24),bb,bend)),b)
+  trace(closing,out,h,start,middle,2.13,7.2,left.s,'all',left.k.i,'closing-rise',7)
+  trace(closing,back,h,middle,finish,1.83,5.6,left.s,'all',right.k.i,'closing-return',7)
+ }
  paths.rosePen={list:[{alpha:1}]}
- plan.paintArt=value=>{
-  t=min(end,max(0,value*scale));now=clock(t)
-  surge=smooth((t-20.31)/6.53)*(1-smooth((t-27.75)/2.35))
-  settle=1-smooth((t-36.85)/.76)
-  lean=lift=energy=0
-  for(const e of hits){
-   const d=t-e.t
-   if(d<-.04||d>2.95)continue
-   energy+=bell((d-.027)/(d<.027?.038:.113))*(.22+e.v)
-   if(d>0){
-    lean+=(.2+.75*e.v)*sin(d*6.1)*exp(-d*2.8)*e.p
-    lift+=sin(d*8.3)*exp(-d*4.5)*(e.v+.26)
-   }
+ plan.paintArt=t=>{
+  t=max(0,min(end,t));active.length=0
+  for(const job of jobs)job(t)
+  const shown=[]
+  for(const tip of active.sort((a,b)=>b.priority-a.priority)){
+   if(shown.length>=pens.length)break
+   if(shown.some(p=>hypot(p[0]-tip.p[0],p[1]-tip.p[1])<22))continue
+   const g=pens[shown.length]
+   set(g,'visibility','visible');set(g,'color',tip.h);set(g,'opacity',tip.alpha);set(g,'transform','translate('+xy(tip.p)+')')
+   shown.push(tip.p)
   }
-  lift=Math.tanh(lift)*settle;lean=Math.tanh(lean);energy=unit(energy)*settle
-  tips.length=0
-  for(const job of jobs)job()
-  const drawn=[]
-  for(const tip of tips.sort((a,b)=>b.priority-a.priority)){
-   if(drawn.length>=3)break
-   if(drawn.some(q=>Math.hypot(...pointDiff(q,tip.p))<32))continue
-   const pen=pens[drawn.length]
-   set(pen,'color',tip.h);set(pen,'opacity',tip.alpha)
-   set(pen,'transform','translate('+pt(tip.p)+') scale('+(.92+.31*energy)+')')
-   drawn.push(tip.p)
-  }
-  for(let i=drawn.length;i<3;i++)set(pens[i],'opacity',0)
-  paper.ownerSVGElement.classList.toggle('finished',value>=plan.end)
+  for(let i=shown.length;i<pens.length;i++)set(pens[i],'visibility','hidden')
+  paper.ownerSVGElement.classList.toggle('finished',t>=end)
  }
+ plan.paintArt(0)
 }

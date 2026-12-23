@@ -2041,7 +2041,7 @@ $('pairs').addEventListener('click',event=>{
  row?.children[pos]?.click()
 })
 $('pairs').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('b')){e.preventDefault();e.target.closest('b').click()}})
-function summary(es){return [0,1].map(v=>es.filter(e=>e.v===v).map(e=>direct()?heard(e).join(' → ')+' Hz':notes[e.k]).join('  ·  ')).filter(Boolean).join('   /   ')}
+function summary(es){return [0,1].map(v=>es.filter(e=>e.v===v).map(e=>direct()?heard(e).map(displayHz).join(' → ')+' Hz':notes[e.k]).join('  ·  ')).filter(Boolean).join('   /   ')}
 function mediaLevel(el){
  const gain=+$('level').value/100
  el.muted=gain===0
@@ -2152,7 +2152,7 @@ function musicalCaption(plan,t){
   const event=seq[active.id]
   if(event&&active.stage==='second'){
    const pair=plan.performance.filter(q=>q.stage==='second'&&q.id===active.id&&q.v===active.v)
-   return (incoming?'':event.c+'   ·   ')+pair.map(q=>plan.keys[q.keyIndex].f).join(' → ')+' Hz'
+   return (incoming?'':event.c+'   ·   ')+pair.map(q=>displayHz(plan.keys[q.keyIndex].f)).join(' → ')+' Hz'
   }
   return event?(incoming?'':event.c+'   ·   ')+calculation(event):''
  }
@@ -2184,7 +2184,7 @@ function musicalCaption(plan,t){
   if(e.c==='O'&&e.k===2)return answering?'F · 256 Hz · 13 petals':'There’s 243 in the O. You’re hearing E.'
   const key=answering?pairs[e.k][1]:e.k
   const hz=answering&&!e.k?96:pitches[key]
-  return e.c+' sings '+(hz===96?'low ':'')+'CDEFG'[key]+' at '+hz+' Hz.'
+  return e.c+' sings '+(hz===96?'low ':'')+'CDEFG'[key]+' at '+displayHz(hz)+' Hz.'
  }
  return e.c+' '+['drops low','rises','takes a tiny step up','falls','leaps down'][e.k]+'.'
 }
@@ -4155,7 +4155,7 @@ for(let v of [0,1]){
  const paired=box?.idea?.rows.find(b=>b.some(q=>q.id===e.id)&&b[1].time<=t)
  if(paired&&!box.twoPass)for(const q of paired)$('pair'+q.id)?.classList.add('active')
  showCalculation(seq[e.id])
- $('pair'+e.id).style.setProperty('--lit',inkFor(e));$('pair'+e.id).classList.add('active');words.push(direct()?box.keys[e.keyIndex].f+' Hz':(e.answer?(Number($('tone').value)===9?'Piano answers ':'Reply ' ):e.c+' plays ')+notes[e.k]);$('key'+e.id).classList.add('on')
+ $('pair'+e.id).style.setProperty('--lit',inkFor(e));$('pair'+e.id).classList.add('active');words.push(direct()?displayHz(box.keys[e.keyIndex].f)+' Hz':(e.answer?(Number($('tone').value)===9?'Piano answers ':'Reply ' ):e.c+' plays ')+notes[e.k]);$('key'+e.id).classList.add('on')
 }
 const owner=strokes.rosePen?.active?.opal
 if(owner!=null&&(!box?.events||t>=seq[owner].time)){
@@ -5044,7 +5044,7 @@ function compareStar(events,hz,label){
    const target=letter&&note==='Tone'?'it':pitch
    node('p',profile,opening+'In your octave, the note for '+name+' lands '+where+' '+target+'.','skyFact')
    const notesLine=node('p',profile,'','skyNotes')
-   node('span',notesLine,(note==='Tone'?'Your note':'Your '+note)+' · '+near.pitch+' Hz')
+   node('span',notesLine,(note==='Tone'?'Your note':'Your '+note)+' · '+displayHz(near.pitch)+' Hz')
    node('span',notesLine,body.name+' · '+tone+' Hz')
   }
   if(!portrait&&body.fact)node('p',profile,body.fact,'skyFact')
@@ -5176,7 +5176,7 @@ function petalDance(host,events,total,spot=[]){
    const i=one?0:Math.min(1,Math.floor(elapsed/1.8)),e=spot[i]
    const answer=elapsed-i*1.8>=(one?3:.33)
    const pitch=answer?(e.k?pitches[pairs[e.k][1]]:96):pitches[e.k]
-   const text=direct()?e.c+' · '+heard(e)[+answer]+' Hz':e.c+' · '+(answer?notes[pairs[e.k][1]]:notes[e.k])+' · '+pitch+' Hz'
+   const text=direct()?e.c+' · '+displayHz(heard(e)[+answer])+' Hz':e.c+' · '+(answer?notes[pairs[e.k][1]]:notes[e.k])+' · '+displayHz(pitch)+' Hz'
    if(previous!==text){
     previous=text;status.textContent=text
     caption.textContent=e.c;sub.textContent=petals[e.k]+' petals'
@@ -5209,7 +5209,7 @@ function petalDance(host,events,total,spot=[]){
     caption.textContent=current.map(e=>e.c).join(' & ')
     caption.setAttribute('font-size',Math.min(45,178/caption.textContent.length))
     sub.textContent=count+' of '+total
-    status.textContent=current.map(e=>e.c+' · '+(direct()?heard(e)[+(age>=.33)]+' Hz':age<.33?notes[e.k]:e.k?notes[pairs[e.k][1]]:'low C')+' · '+petals[e.k]+' petals').join('   /   ')
+    status.textContent=current.map(e=>e.c+' · '+(direct()?displayHz(heard(e)[+(age>=.33)])+' Hz':age<.33?notes[e.k]:e.k?notes[pairs[e.k][1]]:'low C')+' · '+petals[e.k]+' petals').join('   /   ')
    }
    for(const {layer,e,index} of marks){
     if(index!==now){
@@ -5681,13 +5681,13 @@ function reading(events){
     const u=i/320
     return (i?'L':'M')+(3+306*u).toFixed(2)+' '+(y-15*Math.sin(Math.PI*u)**.45*Math.sin(2*Math.PI*freq*cycles*u)).toFixed(2)
    }).join('')
-   return '<path stroke="#b7997b" opacity=".55" stroke-dasharray="1 3" d="M3 '+y+'H317"/><path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+wave+'"/><circle cx="309" cy="'+y+'" r="3" fill="'+color+'"/><text x="415" y="'+(y+5)+'" text-anchor="end" font-size="17" font-family="Georgia,serif" fill="'+color+'">'+freq+' Hz</text>'
+   return '<path stroke="#b7997b" opacity=".55" stroke-dasharray="1 3" d="M3 '+y+'H317"/><path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+wave+'"/><circle cx="309" cy="'+y+'" r="3" fill="'+color+'"/><text x="415" y="'+(y+5)+'" text-anchor="end" font-size="17" font-family="Georgia,serif" fill="'+color+'">'+displayHz(freq)+' Hz</text>'
   }).join('')
   $('stringsTitle').textContent='A little Pythagorean history'
   const ancient=[0,3,4].includes(match.k)?'a harmony':'a musical step'
   $('stringIntro').textContent=subject+names[match.k]+', '+ancient+' the Pythagoreans described over 2,000 years ago.'
   $('stringAnswer').textContent='';$('intervalStatus').textContent=''
-  $('commaNumbers').textContent='Your '+f+' Hz note comes back at '+Number(second.toFixed(2))+' Hz. Listen as the second note joins in. The tiny difference makes the sound pulse.'
+  $('commaNumbers').textContent='Your '+displayHz(f)+' Hz note comes back at '+Number(second.toFixed(2))+' Hz. Listen as the second note joins in. The tiny difference makes the sound pulse.'
  }
  setPythagorean(top[0])
  const petalSection=add('section','');petalSection.id='petalStory'
@@ -5744,8 +5744,8 @@ function reading(events){
   hear.onclick=()=>{stop();soundPair(243,256)}
  }
  const rows=[events.length+(events.length===1?' note pair':' note pairs')+(rose?'   ·   '+(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'')+'   ·   '+all.length+(all.length===1?' color':' colors'),
-  (direct()?heard(first)[0]+' Hz to '+heard(last)[1]+' Hz':duet?'Two voices':mirror?'The same notes in both directions':events.length===1?move[first.k]:'Opening on '+notes[first.k]+'   ·   Closing on '+noteEnd[last.k]),
-  hz.map(f=>pitchName(f)+' '+f).join('   ·   ')+' Hz']
+  (direct()?displayHz(heard(first)[0])+' Hz to '+displayHz(heard(last)[1])+' Hz':duet?'Two voices':mirror?'The same notes in both directions':events.length===1?move[first.k]:'Opening on '+notes[first.k]+'   ·   Closing on '+noteEnd[last.k]),
+  hz.map(f=>pitchName(f)+' '+displayHz(f)).join('   ·   ')+' Hz']
  const proof=document.createElement('div')
  proof.id='proof'
  const line=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;proof.append(el);return el}
@@ -5809,7 +5809,7 @@ function reading(events){
     b.setAttribute('aria-pressed','false');match?.classList.remove('active')
     detail.textContent=error?'Tap again to play these notes.':description
    }
-   try{playReadingNotes([a,z],done,(f)=>{detail.textContent=e.c+' · '+f+' Hz · '+palette[d][1]})}catch{done(true)}
+   try{playReadingNotes([a,z],done,(f)=>{detail.textContent=e.c+' · '+displayHz(f)+' Hz · '+palette[d][1]})}catch{done(true)}
   }
  })
 
@@ -5860,7 +5860,7 @@ function reading(events){
  dest=range;range.hidden=false
  add('h3','Your Sound')
  const many=top.length>1,even=top.length===hz.length
- const noteLabel=f=>(pitchName(f)==='Tone'?'':pitchName(f)+' at ')+f+' Hz'
+ const noteLabel=f=>(pitchName(f)==='Tone'?'':pitchName(f)+' at ')+displayHz(f)+' Hz'
  const soundLabel=spelling?events.length+' letter'+(events.length===1?'':'s'):duet?'Two voices':'Your tune'
  const sig=top[0]
  const localLine=duet?events.filter(e=>!e.v):events
@@ -6089,8 +6089,8 @@ function reading(events){
   const b=document.createElement('button')
   const title=(i===0?'Low ':i===hz.length-1?'High ':'')+pitchName(f)
   b.type='button';b.textContent=pitchName(f)==='Tone'?String(f):pitchName(f);b.style.setProperty('--note',inkFor(events.find(e=>freqs(e).includes(f))))
-  b.setAttribute('data-level',f+' Hz');b.setAttribute('data-count',times(count(f)))
-  b.setAttribute('aria-label','Play '+title+' at '+f+' Hz, heard '+times(count(f)))
+  b.setAttribute('data-level',displayHz(f)+' Hz');b.setAttribute('data-count',times(count(f)))
+  b.setAttribute('aria-label','Play '+title+' at '+displayHz(f)+' Hz, heard '+times(count(f)))
   b.onclick=()=>{
    if(b.getAttribute('aria-pressed')==='true'){sample?.stop();return}
    stop()
