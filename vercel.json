@@ -1,7 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    {"source": "/financial-astrology.html", "destination": "/financial-astronomy.html", "statusCode": 301},
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "zephyre-weatherford-site\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://www.zephyreweatherford.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/harmony/index.html",
+      "destination": "/harmony/",
+      "permanent": true
+    },
+    {
+      "source": "/financial-astrology.html",
+      "destination": "/financial-astronomy.html",
+      "statusCode": 301
+    },
     {
       "source": "/index.html",
       "destination": "/",
@@ -29,6 +49,25 @@
         {
           "key": "Content-Disposition",
           "value": "inline; filename=\"Weatherford-Current-Manuscript.pdf\""
+        },
+        {
+          "key": "Link",
+          "value": "<https://www.zephyreweatherford.com/six-divisor-pairs-abc-triples-2026.pdf>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "zephyre-weatherford-github\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }

@@ -1,1 +1,6 @@
 harmony/harmony[0-9]*-*.js
+/README.md
+/MIGRATION_STATUS.md
+/SEO_Research_Audit_2026-12-06.md
+/PRODUCTION_SOURCE_MANIFEST.json
+/scripts/import_live_site.py
