@@ -2,20 +2,31 @@
 function cityArt(svg,plan,letters){
  const music=plan.artScore
  if(!music?.attacks.length||!letters.length)return
- const {sin,cos,PI,abs,log2,min,max,floor,round}=Math
+ const {abs,log2,min,max,floor,round}=Math
  const paper='#fafcff',ink='#202229',unit=x=>max(0,min(1,x))
  const tone=(c,p)=>'rgb('+[1,3,5].map(i=>round(parseInt(c.slice(i,i+2),16)*p)).join(',')+')'
- const n=letters.length,count=min(11,max(5,n)),bay=1020/count
+ // Adjacent letters share a site only when space is tight.
+ const n=letters.length,count=min(11,n)
  const zones=Array.from({length:count},(_,i)=>{
-  const id=floor(i*n/count),e=letters[id],q=music.parts[id],u=(i+.5)/count
-  const local=letters.slice(id,max(id+1,floor((i+1)*n/count)))
+  const id=floor(i*n/count),local=letters.slice(id,floor((i+1)*n/count))
   const pairs=local.map(l=>heard(l))
-  const delta=pairs.reduce((v,[a,b])=>v+log2(b/a),0)/pairs.length
-  const phase=pairs.reduce((v,[a,b],j)=>v+(j+1)*(log2(a/243)+.63*log2(b/243)),0)
-  const seed=phase*5+i*2.4+q.direction*2
-  const h=130+138*sin(PI*u)+91*q.register+64*abs(delta)+76*q.leap+57*sin(seed)
-  return {i,id,q,c:jewel(e),delta,x:90+1020*u+bay*.09*q.direction,h:max(125,min(388,h)),seed,local}
+  const mean=fn=>pairs.reduce((v,[a,b])=>v+fn(a,b),0)/pairs.length
+  const delta=mean((a,b)=>log2(b/a)),span=mean((a,b)=>abs(log2(b/a)))
+  const pitch=mean((a,b)=>log2(Math.sqrt(a*b)/243))
+  const q=local.length===1?music.parts[id]:music.band(i,count)
+  const weight=1+.65*min(1.5,span)
+  const rise=2**(.78*pitch+1.55*q.register+.55*q.leap+.3*q.level)
+  return {i,q,c:jewel(local[0]),delta:Math.tanh(delta),span:unit(span),weight,rise,local}
  })
+ const peak=max(...zones.map(z=>z.rise)),total=zones.reduce((v,z)=>v+z.weight,0)
+ const extent=min(1040,320*count)
+ let edge=600-extent/2
+ for(const z of zones){
+  z.bay=extent*z.weight/total
+  z.x=edge+z.bay/2
+  z.h=95+263*z.rise/peak
+  edge+=z.bay
+ }
  let markup='',color,shade
  function group(t,d,alpha=1){
   markup+='<g data-t="'+t+'" data-d="'+d+'" opacity="'+alpha+'">'
@@ -49,7 +60,8 @@ function cityArt(svg,plan,letters){
   for(let j=0;j<m;j++){
    const l=a+j*b+1.4,v=b-2.8
    const c=jewel(z.local[(j+num)%z.local.length])
-   const f=sin(z.seed+j*1.91+num*3.1)
+   const u=(num+j/m)/max(1,z.levels)
+   const f=z.q.sample('register',u)-z.q.sample('density',u)
    rect(l,y+3,v,h-5,f<-.58?tone(c,.32):paper,ink,.75)
    const high=y+3+(h-6)*(.28+.18*z.q.sample('direction',j/m))
    line('M'+l+' '+high+'h'+v,1.1)
@@ -60,69 +72,72 @@ function cityArt(svg,plan,letters){
    }
   }
  }
- function pine(x,y,h){
-  line('M'+x+' '+y+'v'+(-h),1.8,ink)
-  let boughs=''
-  for(let j=1;j<19;j++){
-   const yy=y-h+j*h*.047,w=h*(.018+.008*j)*(.86+.14*sin(x+j*4))
-   boughs+='M'+(x-w)+' '+yy+'l'+w+' '+(-h*.054)+'l'+w+' '+h*.054+'Z'
-  }
-  line(boughs,1,ink,shade)
- }
- // Distant ridges drawn from the melodic contour.
- for(let k=0;k<3;k++){
-  group(k*.042,.18,.22+k*.09)
+ // The distant outline follows the upper voice.
+ for(let k=0;k<2;k++){
+  group(k*.042,.18,.28)
   let d=''
   for(let j=0;j<=84;j++){
-   const y=300+45*k-64*music.all.sample('register',j/84)-66*cos(2*PI*j/84)+15*sin(j*.41+k)
+   const y=360+48*k-88*music.all.sample('register',j/84)-46*music.all.sample('density',j/84)
    d+=(j?'L':'M')+(55+j*1090/84)+' '+y
   }
   line(d,1.1,ink);done()
  }
  for(const z of zones){
   pick(z)
-  group(.025+z.i*.2/count,.14,.52)
-  for(let j=-3;j<=3;j++)pine(z.x+j*bay*.155,435,118+86*sin(z.seed+j*.83))
-  done()
- }
- // A masonry core carries a stack of independently offset terraces.
- for(const z of zones){
-  pick(z)
-  const {x,i,q,h,seed,delta}=z
-  const t=.018+.48*i/count,base=464,levels=max(3,round(h/(48-10*q.density))),step=h/levels
-  const width=bay*(.68+.12*cos(seed)),cx=x+width*.21*(delta<0?-1:1)
-  const top=base-h-26-38*q.level
+  const {x,i,q,h,delta,bay,span}=z
+  const t=.018+.48*i/count,base=464,levels=z.levels=max(3,round(h/(52-20*q.density))),step=h/levels
+  const width=bay*.69,cx=x+width*.26*delta
+  const top=base-h-13-34*q.leap
   group(t,.153)
   pier(cx-width*.13,top,width*.26,base)
   slab(cx,top-3,width*.34,6,12)
   done()
   for(let j=0;j<levels;j++){
    const u=j/levels,y=base-step*(j+1)
-   const w=width*(1-.36*u+.14*q.sample('register',u))
-   const mid=x+width*(.14*q.sample('direction',u)+.1*sin(seed+j*.85))
-   const over=w*(1.23+.24*abs(delta)+.18*q.sample('leap',u))
+   const w=width*(.93-(.18+.32*span)*u+.19*q.sample('register',u))
+   const mid=x+width*(.18*q.sample('direction',u)+.2*delta*u)
+   const over=w*(1.14+.22*span+.16*q.sample('leap',u))
    group(t+.22*u,.085)
    glass(mid,y+4,w,step-2,z,j)
    pier(mid-w*.43,y+3,w*.1,y+step+2)
-   slab(mid+w*.055*cos(j+seed),y,over,7+q.level*4,min(26,w*.23))
+   slab(mid+w*.075*delta,y,over,6+q.sample('level',u)*5,min(22,w*.19))
    done()
+   // A folded glass roof connects the final terrace to the last pitch.
+   if(j===levels-1){
+    group(t+.235,.09)
+    const left=mid-w*.49,right=mid+w*.49
+    const apex=mid+w*.44*q.sample('direction',1)
+    const high=top-10-27*q.sample('leap',1)
+    line('M'+left+' '+y+'L'+apex+' '+high+'L'+right+' '+y+'Z',2,ink,paper)
+    const ribs=4+round(q.density*9)
+    for(let k=1;k<ribs;k++){
+     const X=left+(right-left)*k/ribs
+     line('M'+X+' '+y+'L'+apex+' '+high,1.6,k%2?shade:color)
+    }
+    done()
+   }
   }
-  group(t+.185,.095)
-  pier(cx-width*.076,top+6,width*.15,base)
-  line('M'+cx+' '+(top+11)+'V'+(base-4),2,color)
+ }
+ // Bridges span successive districts at the height of their shared voices.
+ for(let i=1;i<count;i++){
+  const a=zones[i-1],b=zones[i]
+  pick(b)
+  const y=464-min(a.h,b.h)*(.34+.32*a.q.sample('density',1))
+  const l=a.x+a.bay*.18,r=b.x-b.bay*.18
+  group(.36+.22*i/count,.11)
+  glass((l+r)/2,y,r-l,19,b,1)
+  slab((l+r)/2,y+17,r-l+10,5,8)
   done()
  }
- // Low waterfront buildings, stepped embankment and groves.
  for(const z of zones){
   pick(z)
-  const {x,i,q,seed}=z
-  const t=.54+.18*i/count,w=bay*.93,h=46+45*q.density+12*sin(seed)
+  const {x,i,q,bay}=z
+  const t=.54+.18*i/count,w=bay*.93,h=40+55*q.density+22*q.level
   group(t,.13)
   pier(x-w*.49,491-h,w*.98,492)
   glass(x,494-h,w,h*.65,z,0)
   slab(x-w*.04,489-h,w*1.13,9,17)
   slab(x,493-h*.33,w*1.04,6,15)
-  for(let j=0;j<3;j++)pine(x+w*(.28+j*.09),501,48+34*(1+sin(seed+j*2)))
   done()
  }
  const spans=5+round(music.all.density*4),W=1080/spans
@@ -140,8 +155,8 @@ function cityArt(svg,plan,letters){
   pick(z)
   group(.795+.09*z.i/count,.115)
   for(let j=0;j<60;j++){
-   const v=j/60,x=z.x+sin(z.seed+13.7*j)*bay*(.42-.23*v)
-   line('M'+x+' '+(541+v*(64+z.h*.15))+'h'+(4+28*(1-v)*abs(cos(j*5))),j%3?1.4:3,j%4?shade:color,'none',.86-.67*v)
+   const v=j/60,x=z.x+z.q.sample('direction',v)*z.bay*(.42-.23*v)
+   line('M'+x+' '+(541+v*(64+z.h*.15))+'h'+(4+28*(1-v)*z.q.sample('density',v)),j%3?1.4:3,j%4?shade:color,'none',.86-.67*v)
   }
   done()
  }
