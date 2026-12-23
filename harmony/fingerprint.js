@@ -1,4 +1,4 @@
-// Artistic mapping. Use the original score before any composer's register choices.
+// Original letter pairs choose the family before voicing bends its ridges.
 function ridgeProfile(letters){
  const n=letters.length, steps=letters.map(e=>{const p=catalog[e.source];return Math.log2(p.m/p.n)})
  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
@@ -8,8 +8,9 @@ function ridgeProfile(letters){
  const peak=Math.max(...steps.map(Math.abs))
  // Order-sensitive projections distinguish letters sharing the same notes.
  const wave=(j)=>Math.tanh(letters.reduce((s,e,i)=>{
-  const is243=e.source===14&&(e.c==='243'||e.lily243||(n===1&&typeof sharedName==='string'&&phraseKey(sharedName)==='243'))
-  const symbol=(is243?243:e.source+1)+((e.digit!=null||/^\d$/.test(e.c))?26:0)+37*e.v
+  const letter=typeof drawingSymbol==='function'?drawingSymbol(e,n):e.c
+  const is243=e.source===14&&(letter==='243'||e.lily243||(n===1&&typeof sharedName==='string'&&phraseKey(sharedName)==='243'))
+  const symbol=(is243?243:e.source+1)+((e.digit!=null||/^\d$/.test(letter))?26:0)+37*e.v
   return s+Math.sin(j*symbol*2*Math.PI/53+(i+1)*j*2.399963+steps[i]*3+e.t*.17+(e.accent?.4:0))
  },0)/Math.sqrt(n))
  let family
@@ -55,6 +56,14 @@ function ridgeLines(p){
    const tangent=atan2(u,-v*.84*.84)
    a+=.5*w*atan2(sin(2*(tangent-a)),cos(2*(tangent-a)))
    if(w===1)return tangent
+  }
+  if(p.music){
+   // Interpolate across the print so adjacent ridges flow together.
+   const t=Math.max(0,Math.min(1,.5+y/(2*p.height)))*(p.music.parts.length-1)
+   const i=Math.floor(t),one=p.music.parts[i],two=p.music.parts[i+1]||one
+   const bend=one.leap+(two.leap-one.leap)*(t-i)
+   const tilt=one.direction+(two.direction-one.direction)*(t-i)
+   a+=.18*tilt+(.05+.24*bend)*sin(u/84+v/103+3*p.music.all.register)
   }
   return a+.053*sin(y/38+x/57+p.phase)+.048*cos(y/69-x/59+p.turn)+.022*sin(y/16+x/19)
  }
@@ -132,7 +141,20 @@ function fingerprintArt(svg,plan,letters){
  let seed=keys.reduce((a,e)=>(Math.imul(a,31)+e.source)>>>0,0)
  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
 
- const profile=ridgeProfile(letters),lines=ridgeLines(profile)
+ const profile=ridgeProfile(letters),music=plan.artScore
+ if(music){
+  // Preserve the family and handedness. Move the core and let closer
+  // harmony pack more ridges into the same upright silhouette.
+  const a=music.all,mid=a.sample('register',.5)
+  profile.x+=27*a.direction+16*mid
+  profile.y-=35*a.register
+  profile.gap=Math.max(9.8,profile.gap*(1.18-.33*a.density))
+  profile.lean+=.078*a.direction+.052*a.sample('direction',.25)
+  profile.turn+=.28*mid
+  profile.lift+=.28*(a.leap-.35)
+  profile.music=music
+ }
+ const lines=ridgeLines(profile)
  svg.dataset.ridgeFamily=profile.family
  // Keep a short portion of selected ridges for the last musical phrase.
  const groups=Array.from({length:N},()=>[]),joins=[]
@@ -182,6 +204,11 @@ function fingerprintArt(svg,plan,letters){
  const shine=make('linearGradient',{id:'ridgeShine',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},make('defs'))
  for(const [offset,col] of [[0,'#79ffff'],[.28,'#fff'],[.55,'#fff'],[.75,'#ffc1e5'],[1,'#fff']])make('stop',{offset,'stop-color':col},shine)
  const all=groups.flat()
+ if(music)for(const group of groups)group.forEach((r,i)=>{
+  const phrase=music.parts[r.owner]
+  const power=phrase.sample('level',(i+.5)/group.length)
+  r.weight=.78+.50*power
+ })
  for(const r of all){
   const pts=r.pts,n=pts.length,pressure=rand()*.67,phase=rand()*tau
   let noise=0
@@ -191,7 +218,7 @@ function fingerprintArt(svg,plan,letters){
    const fine=.68+.32*smooth(1.1-Math.hypot(x/373,y/513))
    const taper=r.closed?1:.56+.44*smooth(Math.min(n-1-i,i)/12)
    let w=5.02+pressure+.42*Math.sin(i*.066+phase)+.36*Math.sin(x/32+y/44)+noise
-   w*=fine*taper*(1-.17*smooth((Math.abs(x)-235)/108))
+   w*=(r.weight??1)*fine*taper*(1-.17*smooth((Math.abs(x)-235)/108))
    return [x*10,y*10,-5*dy*w/(d||1),5*dx*w/(d||1)]
   })
   r.ink=colors[r.owner]

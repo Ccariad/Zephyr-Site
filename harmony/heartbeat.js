@@ -77,11 +77,12 @@ function sample(p,step,curve=false){
 const arc=(...p)=>sample(p,1.7,true)
 function score(letters){
  return letters.map((e,i)=>{
-  // The underlying directed pair, not a composer's voiced register, is the anatomy.
+  // The original directed pair fixes the outline and the roots of the vessels.
   const p=catalog[e.source];
   let [a,b]=p?[p.n*2/2**(e.v||0),p.m*2/2**(e.v||0)]:heard(e)
   if(!(a>0&&b>0))a=b=486
-  const interval=log2(b/a),code=Array.from(String(e.c??e.source??i)).reduce((n,c)=>n*31+c.codePointAt(0),0)%997
+  const symbol=typeof drawingSymbol==='function'?drawingSymbol(e,letters.length):e.c
+  const interval=log2(b/a),code=Array.from(String(symbol??e.source??i)).reduce((n,c)=>n*31+c.codePointAt(0),0)%997
   const limit=x=>max(-1.34,min(1.34,x))
   return {base:limit(log2(a/486)),end:limit(log2(b/486)),reg:limit(log2(sqrt(a*b)/440)),interval,span:min(1,Math.abs(interval)),ink:parseInt(drawingInk(e).slice(1),16),code,index:i}
  })
@@ -101,7 +102,7 @@ function sparseHatching(){
  omittedHatching=new Set(candidates.slice(0,Math.round(.44*candidates.length)).map(v=>v[0]))
  return omittedHatching
 }
-function anatomy(letters){
+function anatomy(letters,music){
  const {cuts,guides,portion,clock,ring,upper,lower}=unpack(),notes=score(letters)
  const groups=guides.map((_,j)=>notes.filter((q,i)=>i%4===j))
  const keys=groups.map((g,j)=>{
@@ -205,7 +206,12 @@ function anatomy(letters){
   const phase=group.reduce((v,q,k)=>v+(k+1)*(q.phase+.17*q.interval),0)
   const reach=.77+.20*mod(first.code+Math.round(19*last.span)+Math.round(phase*17),19)/18
   const bend=22*sin(phase*2.7+first.code*.31)+22*first.interval
-  const raw=offset(guides[j],u=>sin(PI*u)*(bend+23*sin(PI*u+phase)*(.25+last.span)))
+  // Keep the engraved boundary, root order and letter ownership fixed.
+  // Two smooth bends carry the phrase's rise and interval sizes into the trunk.
+  const voice=music?.parts[first.index]
+  const tilt=voice?32*voice.direction+17*voice.register:0
+  const bow=voice?32*(voice.leap-.3)+14*voice.sample('direction',.5):0
+  const raw=offset(guides[j],u=>sin(PI*u)*(bend+tilt+bow*cos(PI*u)+23*sin(PI*u+phase)*(.25+last.span)))
   const whole=raw.slice(0,max(5,Math.ceil(raw.length*reach)))
   let trunk
   for(let attempt=0;attempt<6&&!trunk;attempt++){
@@ -216,7 +222,7 @@ function anatomy(letters){
    const t=guides[j].slice(0,whole.length),outside=t.findIndex(p=>!inside(p))
    trunk=sample(outside<0?t:t.slice(0,max(2,outside)),2.0)
   }
-  const width=[6.55,7.15,6.55,5.6][j]*(.92+.17*first.span+.075*cos(phase))
+  const width=[6.55,7.15,6.55,5.6][j]*(.92+.17*first.span+.075*cos(phase))*(voice ? .79+.61*voice.level : 1)
   const lo=4.7+8.1*first.index/max(1,notes.length-1)+.40*first.phase
   const hi=lo+5.8+1.9*last.span
   owner=first.index;role='trunk'
@@ -224,17 +230,25 @@ function anatomy(letters){
   for(let fi=0;fi<group.length;fi++){
    const q=group[fi],f=q.span,h=q.base,r=q.reg,c=q.ink
    owner=q.index;role='family'
-   const count=branchBudget+(familyCount<18&&f>.54?1:0)
+   const phrase=music?.parts[q.index]
+   const forks=phrase?Math.round(branchBudget*(.57+.79*phrase.density)):branchBudget
+   const count=max(1,forks)+(familyCount<18&&f>.54?1:0)
    const preferred=q.interval<0?-1:1
    for(let k=0;k<count;k++){
-    const frac=(fi+(k+.55)/count)/group.length
+    const step=(k+.55)/count,frac=(fi+step)/group.length
+    const rise=phrase?.sample('direction',step)??0
+    const slope=phrase?.sample('register',step)??0
+    const leap=phrase?.sample('leap',step)??0
+    const power=phrase?.sample('level',step)??.36
+    const thickness=.80+.56*power
     const u=max(.13,min(.91,.12+.78*frac+.055*sin(q.phase*2*PI+k*1.8)))
     const base=at(trunk,u),v=tangent(trunk,u,.013)
     let side=preferred*(mod(q.code+k+ri,3)===0?-1:1)
-    const angle=.51+.69*f+.23*sin(q.phase*2*PI+k*1.4)
-    const distance=(65+54*f+14*r+11*sin(q.code*.61))*(1-.24*frac)*(.86+.27*cos(q.phase*6.28+k*1.5))
+    if(Math.abs(rise)>.52)side=Math.sign(rise)
+    const angle=.51+.69*f+.23*sin(q.phase*2*PI+k*1.4)+.27*slope+.21*rise
+    const distance=(65+54*f+14*r+11*sin(q.code*.61))*(1-.24*frac)*(.86+.27*cos(q.phase*6.28+k*1.5))*(1+.19*slope)
     function branch(d){
-     const a=side*d*angle,curve=side*d*(.30+.32*sin(q.code*.39+k))
+     const a=side*d*angle,curve=side*d*(.19+.24*sin(q.code*.39+k)+.68*leap+.20*rise)
      const p0=advance(base,rot(v,.57*a),distance*.24),p1=advance(p0,rot(v,a),distance*.34)
      const p2=advance(p1,rot(v,a+curve),distance*.27),p3=advance(p2,rot(v,a-curve*.54),distance*.19)
      return fit(base,[p0,p1,p2,p3])
@@ -245,24 +259,25 @@ function anatomy(letters){
     const entry=5.8+21.6*q.index/max(1,notes.length-1)+.9*k/max(1,count-1)+.28*q.phase
     const when=min(31.6,max(portion(lo,hi,u)+.07,entry))
     const until=min(34.0,when+1.9+1.6*f+.6*(1-frac))
-    const bw=width*(.44-.12*u)*(1+.12*sin(q.code*.42+k))
+    const bw=width*thickness*(.44-.12*u)*(1+.12*sin(q.code*.42+k))
     role='family';tracedVessel(path,when,until,bw,c,0,.08+.15*u,8,.95)
-    const twigCount=familyCount>22?1:1+(f>.11?1:0)+(f>.67&&familyCount<10?1:0)
+    const harmony=phrase?.sample('density',step)??.5
+    const twigCount=familyCount>22?1:1+(harmony+.25*f>.46?1:0)+(harmony+.23*f>.86&&familyCount<10?1:0)
     for(let t=0;t<twigCount;t++){
      const z=.28+.49*(t+.4)/twigCount+.05*sin(q.code+t)
      const p=at(path,z),d=tangent(path,z,.016),sgn=side*(mod(q.code+t+k,2)?-1:1)
-     const aim=rot(d,sgn*(.66+.55*f)),size=max(13,min(distance*.62,lengthOf(path)*.83))*(1-.18*t)
+     const aim=rot(d,sgn*(.52+.55*f+.46*leap)),size=max(13,min(distance*.62,lengthOf(path)*.83))*(1-.18*t)
      const twig=fit(p,[advance(p,rot(d,sgn*.40),size*.31),advance(p,aim,size*.79),advance(p,rot(aim,sgn*.16),size*1.12)])
      if(!twig)continue
      const st=min(34.4,portion(when,until,z)+.04),en=min(35.1,st+.90+.65*f)
-     role='twig';tracedVessel(twig,st,en,1.3+.9*f,c,0,.16,9,.83,0)
+     role='twig';tracedVessel(twig,st,en,(1.3+.9*f)*thickness,c,0,.16,9,.83,0)
      if(familyCount>25&&mod(q.code+t+k,3))continue
      const z2=.48+.13*sin(q.phase*6.28+k),p2=at(twig,z2),d2=tangent(twig,z2,.025),v2=rot(d2,-sgn*(.60+.31*f))
      const h2=max(8,min(size*.57,lengthOf(twig)*.82))
      const leaf=fit(p2,[advance(p2,rot(d2,-sgn*.43),h2*.29),advance(p2,v2,h2*.78),advance(p2,rot(v2,.15*sgn),h2)])
      if(leaf){
       const tt=min(35.12,portion(st,en,z2)+.055)
-      tracedLeaf(leaf,tt,min(35.77,tt+.45+.14*f),.92+.46*f,blend(c,deep,.43))
+      tracedLeaf(leaf,tt,min(35.77,tt+.45+.14*f),(.92+.46*f)*thickness,blend(c,deep,.43))
      }
     }
    }
@@ -381,7 +396,7 @@ function outline(l,u,b,path=new Path2D()){
  path.closePath();return path
 }
 function drawing(svg,plan,letters){
- const {lines,ring,upper,lower,origin,first,clock}=anatomy(letters)
+ const {lines,ring,upper,lower,origin,first,clock}=anatomy(letters,plan.artScore)
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -454,8 +469,11 @@ function drawing(svg,plan,letters){
  }
  let times
  function penTime(t){
-  if(plan.nocturne)return (plan.pianoProgress?.(t)??(t>=plan.end?1:0))*clock(37)
+  if(plan.nocturne&&plan.pianoProgress)return plan.pianoProgress(t)*clock(37)
   if(plan.adagio)return clock(t)
+  if(plan.artScore?.progress)return plan.artScore.progress(t)*clock(37)
+  // Never cache a silent clock during the initial pre-render.
+  if(t<=0)return 0
   // For other arrangements integrate the energy and attacks of their own performance.
   if(!times){
    const n=max(1,Math.ceil(plan.end*60))

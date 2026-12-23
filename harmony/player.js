@@ -94,6 +94,7 @@ function resonanceArt(svg,plan,events){
  const defs=make('defs')
  const sum=events.reduce((n,e,i)=>n+(i+1)*((e.source??e.k)+e.v*7+1),0)
  const m=5+sum%5,phase=(plateSeed%5)*Math.PI/5
+ const music=plan.artScore
  const notes=events.map(e=>heard(e))
  const bands=5+(plateSeed%2), delta=144/bands
  const rim=make('g',{fill:'none',stroke:ink})
@@ -113,7 +114,15 @@ function resonanceArt(svg,plan,events){
  for(let j=0;j<bands;j++){
   const e=events[j%events.length],next=events[(j+1)%events.length]
   const [f,g]=notes[j%notes.length]
-  const amp=.66+.31*Math.min(f,g)/Math.max(f,g)
+  const part=music?.band(j,bands)
+  const u=(j+.5)/bands
+  const volume=part?.sample('level',u)??.38
+  const penWidth=.78+.58*volume
+  const offset=part?.sample('direction',u)??0
+  const twist=part?.register??0
+  const leap=part?.leap??0
+  const density=part?.density??0
+  const amp=Math.min(.987,.66+.31*Math.min(f,g)/Math.max(f,g)-.15*leap)
   const center=32+(j+.5)*delta
   const grad=make('linearGradient',{id:'nodeColor'+j,x1:'0%',y1:'0%',x2:'95%',y2:'78%'},defs)
   for(const [o,col] of [[0,inkFor(e)],[.28,snowEdges[jewel(e)]||jewel(e)],[.52,jewelEdge(e)],[.76,snowEdges[jewel(next)]||jewel(next)],[1,inkFor(next)]]){
@@ -121,8 +130,10 @@ function resonanceArt(svg,plan,events){
   }
   for(const sign of [1,-1]){
    const curve=a=>{
-    const theta=m*a
-    const bend=Math.asin(amp*Math.cos(theta+sign*.19*Math.sin(theta*2+phase)))
+    // Integer angular modes keep the seam closed and the spoke count
+    // name-specific. The performance determines their phase and curvature.
+    const theta=m*a+.92*twist+.68*offset+(part?.direction??0)*.65
+    const bend=Math.asin(amp*Math.cos(theta+sign*(.19+.31*leap)*Math.sin(theta*2+phase)+.24*density*Math.sin(3*theta)))
     const waist=delta*.16*Math.sin(2*theta+phase)*(j%2?1:-1)
     return center+waist+sign*(delta*.55*bend+delta*.15*Math.cos(theta))
    }
@@ -133,10 +144,17 @@ function resonanceArt(svg,plan,events){
    const col='url(#nodeColor'+j+')'
    const band=make('g',{},group)
    const soft=make('path',{d,stroke:col,'stroke-width':4.8,opacity:.105},band)
-   const line=make('path',{d,stroke:sign>0?col:jewelEdge(next),'stroke-width':sign>0?1.55:.95,opacity:sign>0?.94:.81},band)
+   const line=make('path',{d,stroke:sign>0?col:jewelEdge(next),'stroke-width':penWidth*(sign>0?1.55:.95),opacity:sign>0?.94:.81},band)
    const accent=make('path',{d,stroke:sign>0?gold:col,'stroke-width':.65,transform:'translate(210 210) scale(1.026) translate(-210 -210)',opacity:.85},band)
    const grains=make('path',{d,stroke:sign>0?inkFor(e):gold,'stroke-width':1.65,'stroke-dasharray':'.08 4.6',transform:'translate(210 210) scale(.972) translate(-210 -210)',opacity:.78},band)
    const traces=[soft,line,accent]
+   if(density>.48){
+    const overtone=Array.from({length:361},(_,k)=>{
+     const a=tau*k/360
+     return pos(at(curve(a)+sign*delta*.21*density*Math.sin(m*a+phase+twist),a))
+    })
+    traces.push(make('path',{d:'M'+overtone.join('L')+'Z',stroke:jewel(e),'stroke-width':.76*penWidth,opacity:.65},band))
+   }
    for(const p of traces){p.setAttribute('pathLength',1);p.setAttribute('stroke-dasharray','1 1')}
    strings.push({traces,grains,curve,sign,j,line})
   }
@@ -162,7 +180,7 @@ function resonanceArt(svg,plan,events){
   for(const path of strings.slice(2*j,2*j+2))Object.assign(path,{from:distance,len})
   distance+=len
  }
- const attacks=(plan.events||[]).slice().sort((a,b)=>a.time-b.time)
+ const attacks=(music?.notes||plan.events||[]).slice().sort((a,b)=>a.time-b.time)
  const start=attacks[0]?.time??plan.lead??plan.opening??0
  // Shape speed inside each phrase without shifting its endpoints.
  const anchors=[...new Set([start,...plan.performance.map(q=>q.downbeat??q.time),plan.resolution,plan.end])].filter(t=>t>=start).sort((a,b)=>a-b)
@@ -182,7 +200,7 @@ function resonanceArt(svg,plan,events){
   const section=attacks.length&&sections.findLast(s=>s.begin<=t)
   const position=section?section.begin+section.span*section.clock(clamp((t-section.begin)/section.span)):t
   const elapsed=clamp((position-start)/Math.max(.01,finish-start))
-  const progress=elapsed*(.82+.18*elapsed),travel=progress*distance
+  const progress=music?.progress?.(t)??elapsed*(.82+.18*elapsed),travel=progress*distance
   const energy=Number.isFinite(t)&&t>=0?(plan.strength?.(t)||0):0
   const ev=events[now?.id]||events[0]
   const stop=progress>=1
@@ -199,8 +217,9 @@ function resonanceArt(svg,plan,events){
   // The tracer travels the actual SVG contour with the same score clock.
   const strand=strings.find(p=>p.sign===1&&p.last<1)||strings.at(-2)
   const pct=strand.last
-  pen.setAttribute('visibility',t>=start&&!stop?'visible':'hidden')
-  if(t>=start&&!stop){
+  const moving=t>=(music?.start??start)&&!stop
+  pen.setAttribute('visibility',moving?'visible':'hidden')
+  if(moving){
    const pt=strand.line.getPointAtLength(strand.len*pct)
    pen.setAttribute('transform','translate('+pt.x+' '+pt.y+') scale('+(1+.3*energy)+')')
    drop.setAttribute('fill',jewel(ev))
@@ -315,7 +334,7 @@ function continuousArt(svg,plan,waves,events){
  const attacks=(plan.events||[]).slice().sort((a,b)=>a.time-b.time)
  const timedLoops=!waves&&$('pattern').value==='loops'&&attacks.length>0
  const pulses=timedLoops&&$('composerStyle').value==='12'?zimmerPulse(attacks,plan.stretch):null
- const echoes=[{color:'#147676',sx:-.77,sy:.76,phase:0},{color:'#a3325e',sx:.57,sy:-.61,phase:1}]
+ const echoes=[{color:jewelEdge(events[0]),sx:-.77,sy:.76,phase:0},{color:jewel(events[0]),sx:.57,sy:-.61,phase:1}]
  if(waves){
   const colors=[...new Set(events.map(jewelEdge))]
   echoes[0].color=colors[0];echoes[1].color=colors[1]||colors[0]
@@ -324,10 +343,12 @@ function continuousArt(svg,plan,waves,events){
  const markers=echoes.map(({color})=>el('circle',{r:6,stroke:'#fff','stroke-width':2,fill:color,visibility:'hidden'},active))
  if(!waves){
   for(const part of parts){
-   part.echoes=echoes.map(({color,sx,sy})=>{
+   const owner=events[part.p.owner]||events[0]
+   part.echoes=echoes.map(({sx,sy},i)=>{
+    const color=i?jewel(owner):jewelEdge(owner)
     const transform='translate(540 210) scale('+sx+' '+sy+') translate(-540 -210)'
-    const node=el('path',{d:part.p.node.getAttribute('d'),transform,stroke:color,'stroke-width':3.1,fill:'none',pathLength:1,'stroke-dasharray':'1 1','stroke-linecap':'round'},group)
-    return {node,alpha:.74}
+    const node=el('path',{d:part.p.node.getAttribute('d'),transform,stroke:color,'stroke-width':2.02+1.8*(part.p.weight??.38),fill:'none',pathLength:1,'stroke-dasharray':'1 1','stroke-linecap':'round'},group)
+    return {node,alpha:.42+.47*(part.p.density??.5)}
    })
   }
  }
@@ -529,7 +550,9 @@ function continuousArt(svg,plan,waves,events){
     glow.setAttribute('r',12+6*(plan.strength?.(t)||0))
    }
    marker.setAttribute('cx',px);marker.setAttribute('cy',py)
-   points.push([px,py,color])
+   const pigment=waves?color:j?col:jewelEdge(events[slot.notes[0].id]||events[0])
+   marker.setAttribute('fill',pigment)
+   points.push([px,py,pigment])
   })
   if(!waves&&!plan.loopTiming&&i<0&&attacks.length&&t>=attacks[0].time){
    const p=parts[0].p.node.getPointAtLength(0)
@@ -1693,6 +1716,9 @@ function draw(events,perform=false){
    return
  }
  if(box)box.paintArt=null
+ if(perform&&box&&!rose&&typeof compositionShape==='function'){
+  box.artScore=compositionShape(box,events)
+ }
  const svg=$('drawing'), tau=2*Math.PI, cos=Math.cos,sin=Math.sin
  let ink='',layers=[]
  events.forEach((e,i)=>e.id=i)
@@ -2088,19 +2114,28 @@ function draw(events,perform=false){
   for(let i=0;i<n;i++){
    const e=cues[i%cues.length],k=e.k,prev=cues[(i+cues.length-1)%cues.length].k
    const hand=(i%2?-1:1)*(v?-1:1)
-   const turn=(v?-1:1)*(.50+.09*k+.036*(k-prev))
-   const reach=Math.min(186,111+14*k+Math.min(17,4*(e.dur||4)))
+   const part=box.artScore?.parts[e.id]
+   const position=(Math.floor(i/cues.length)+(e.answer ? .73 : .23))/cycles
+   const rise=part?.sample('direction',position)??0
+   const pitch=part?.sample('register',position)??0
+   const leap=part?.sample('leap',position)??0
+   const weight=part?.sample('level',position)??.38
+   const density=part?.sample('density',position)??.5
+   const turn=(v?-1:1)*(.50+.09*k+.036*(k-prev)+.27*rise+.26*pitch+.17*(part?.direction??0))
+   const reach=Math.min(179,111+14*k+Math.min(17,4*(e.dur||4))+27*pitch+12*rise)
    const c=jewel(e),time=cycles===1?e.time:start+(stop-start)*i/n
    const curve=(u,scale)=>{
-    const a=heading+hand*Math.PI*u+turn*u*u*(3-2*u)
+    // The extra bow and its derivative vanish at the center. The next
+    // loop always inherits the exit tangent, even at an octave leap.
+    const a=heading+hand*Math.PI*u+turn*u*u*(3-2*u)+hand*.54*leap*sin(Math.PI*u)**2
     const r=scale*reach*sin(Math.PI*u)*(1+.055*sin(tau*u+k))
     return [540+1.18*r*cos(a),210+r*sin(a)]
    }
-   for(const scale of (n>32?[1]:[.965,1])){
+   for(const scale of (n>32||density<.28?[1]:[.98-.045*density,1])){
     let d='M540 210'
     for(let j=1;j<=160;j++)d+='L'+point(...curve(j/160,scale))
-    trace(d,scale===1?c:(snowEdges[c]||'#b3814d'),scale===1?(n>32?1.3:2):.7,time,(stop-start)/n)
-    if(scale===1)Object.assign(layers.at(-1),{v,k,owner:e.id})
+    trace(d,scale===1?c:jewelEdge(e),(.76+.62*weight)*(scale===1?(n>32?1.3:2):.7),time,(stop-start)/n)
+    if(scale===1)Object.assign(layers.at(-1),{v,k,owner:e.id,density,weight})
    }
    const [x,y]=curve(.5,1)
    if(n<33)layer(dot(x,y,3+k*.65,c)+ring(x,y,7+k*.65,.85,.78,'','#ad753b'),time,.16)
@@ -4606,6 +4641,9 @@ if(!test&&box?.twoPass&&melodyPCM){
  box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
  scoreMotion(box,melodyPCM)
  box.syncPrint?.(melodyPCM)
+ if(box.artScore&&['waves','resonance'].includes($('pattern').value)){
+  bindArtClock(box,melodyPCM,first)
+ }
  if($('pattern').value==='loops')box.loopTiming=loopTiming(box,melodyPCM)
 
 }
