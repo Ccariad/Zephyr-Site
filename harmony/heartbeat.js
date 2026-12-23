@@ -83,6 +83,21 @@ function score(letters){
   return {base:log2(a/486),end:log2(b/486),reg:log2(sqrt(a*b)/440),interval,span:min(1,Math.abs(interval)),ink:parseInt(drawingInk(e).slice(1),16)}
  })
 }
+let omittedHatching
+function sparseHatching(){
+ if(omittedHatching)return omittedHatching
+ const candidates=[]
+ unpack().cuts.forEach((l,i)=>{
+  if(l.layer!==1&&l.layer!==17)return
+  const [x,y]=l.p[0]
+  // Open up patches of paper while preserving the darker folds.
+  const grain=sin(i*12.9898+78.233)*43758.5453
+  candidates.push([i,grain-Math.floor(grain)+.12*sin(x/38+y/61)+.07*cos(y/24)-.12*l.alpha])
+ })
+ candidates.sort((a,b)=>b[1]-a[1])
+ omittedHatching=new Set(candidates.slice(0,Math.round(.30*candidates.length)).map(v=>v[0]))
+ return omittedHatching
+}
 function anatomy(letters){
  const {cuts,guides,portion,clock,ring,upper,lower}=unpack(),notes=score(letters)
  const groups=guides.map((_,j)=>notes.filter((q,i)=>i%4===j))
@@ -98,8 +113,11 @@ function anatomy(letters){
  function warp([x,y]){
   const u=(x-402)/250,z=(y-365)/360,v=unit(.5+.55*z)
   const sx=.994+.028*(centre.span-.45)+.044*left.reg*(1-u)+.031*right.reg*(1+u)
-  return [405+(x-405)*sx+(left.interval-right.interval)*14*v+lowerKey.end*9*(1-v)+8*sin(PI*v)*(centre.base+.26*u)+12*(centre.interval+.35)*v*v*v,
-   y+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
+  // Keep the ink, clipping boundary and vessel junctions in one coordinate system.
+  const flank=bell((x-552)/132)*bell((y-466)/158)
+  const shoulder=bell((x-251)/123)*bell((y-329)/132)
+  return [405+8*flank-4*shoulder+3*sin(y/49)*v+(x-405)*sx+(left.interval-right.interval)*14*v+lowerKey.end*9*(1-v)+8*sin(PI*v)*(centre.base+.26*u)+12*(centre.interval+.35)*v*v*v,
+   y+6*shoulder-4*flank+4*v*sin(x/68)+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
  }
  function color(c,x){
   if(c===0x704539||c===0x4b3337||c>=0xf00000)return ({"4928311":4928307,"7357753":7354681,"15675904":15663104,"16372123":16370587,"16773316":16769732,"16775920":16775408})[c]??c
@@ -110,9 +128,15 @@ function anatomy(letters){
   const s=j===1?(r-49)/190:j===3?(b-53)/187:(g-34)/122
   return blend(deep,keys[j].ink,unit(s))
  }
- // Lighten only the two cross-hatching layers. Keep outlines and vascular ink at full opacity.
- const lines=cuts.map(l=>({...l,color:color(l.color,l.p[0][0]),
-  alpha:(l.layer===1||l.layer===17)?l.alpha*.8:l.alpha}))
+ // Thin the two engraved shading layers once. Keep original stroke order.
+ const lines=[],omitted=sparseHatching()
+ for(const [i,l] of cuts.entries()){
+  const [x,y]=l.p[0],shade=l.layer===1||l.layer===17
+  if(shade&&omitted.has(i))continue
+  const pressure=.91+.055*sin(x/29+y/51)+.035*cos(i*2.32)
+  lines.push({...l,color:color(l.color,x),alpha:shade?l.alpha*.8*pressure:l.alpha})
+ }
+ const baseCount=lines.length,insertAt=3179-Array.from(omitted).filter(i=>i<3179).length
  function add(p,a,b,w,color,alpha,kind,layer,pen=0,wave=0,lag=0){
   if(a>=35.8)return
   lines.push({p:sample(p,w>1?2.35:3.1),a,b:min(35.8,max(a+.017,b)),w,color,alpha,kind,layer,pen,wave,lag})
@@ -131,19 +155,19 @@ function anatomy(letters){
  function tree(j,side,w,lo,hi,answer,finish,amp){
   const key=keys[j],group=groups[j]
   const trunk=offset(guides[j],u=>.84*sin(PI*u)*((10+13*key.span)*sin(2.3*PI*u+.35+2*key.base)*(.29+key.span*.28)+key.interval*8+7*key.reg))
-  const width=w*(1+.16*key.reg+.1*key.span)
+  const width=w*(1+.16*key.reg+.1*key.span+.064*sin(j*2.4+key.interval))
   vessel(trunk,lo,hi,width,key.ink,1,.03+j*.026,7)
   const n=max(group.length,Math.round(6+key.span*3.7))
   for(let i=0;i<n;i++){
    const {span:f,base:h,end:g,reg:r,ink:c}=group[i%group.length],d=side*(i%2?-1:1)
-   const frac=i/(n-1),u=.13+(.69-.07*h)*frac+sin((i+1)*4.77)*.022
-   const base=at(trunk,u),v=tangent(trunk,u,.012),angle=d*(.57+.68*f+.11*sin(1.91*i+g))
+   const frac=i/(n-1),u=.13+(.69-.07*h)*frac+sin((i+1)*4.77+j*1.2)*.024
+   const base=at(trunk,u),v=tangent(trunk,u,.012),angle=d*(.57+.68*f+.19*sin(1.91*i+g+j*1.7))
    const reach=amp*(68+49*f+16*r+13*h)*(1-.34*frac)*(.85+.21*cos(i*4.5))*[1,.79,.86,.92][j]
    const p0=advance(base,rot(v,angle*.59),reach*.22),p1=advance(p0,rot(v,angle),reach*.32)
-   const p2=advance(p1,rot(v,angle+.10*d),reach*.31),p3=advance(p2,rot(v,angle-.13*d),reach*.2)
+   const p2=advance(p1,rot(v,angle+(.12+.17*sin(i*2.4+j))*d),reach*.31),p3=advance(p2,rot(v,angle-(.14+.14*cos(j+i))*d),reach*.2)
    const q=arc(base,p0,p1,p2,p3),when=max(portion(lo,hi,u)+.06,portion(answer,finish,frac*.67))
    const until=portion(when,finish,.44),phase=.08+.2*u
-   vessel(q,when,until,width*(.45-.1*u),c,0,phase,8,.91)
+   vessel(q,when,until,width*(.45-.1*u)*(1+.16*sin(i*2.1+j*1.4)),c,0,phase,8,.91)
    for(let k=0;k<2+(f>.69);k++){
     const t=.30+.266*k+.050*sin(i+k),a=at(q,t),b=tangent(q,t,.015)
     const sign=d*(k%2?1:-1),aim=rot(b,sign*(.75+.29*f)),size=reach*(.66-.14*k)
@@ -151,13 +175,15 @@ function anatomy(letters){
     let st=portion(when,until,t)+.025
     if(k===1)st=max(st,portion(26.5,32.14,.04+.84*frac))
     const en=min(35.77,st+1.14+.46*(1-u))
-    vessel(twig,st,en,1.8+.8*f,c,0,phase+.1,9,.78,0)
-    for(let m=0;m<2;m++){
+    vessel(twig,st,en,(1.8+.8*f)*(1+.14*sin(i+2*k+j)),c,0,phase+.1,9,.78,0)
+    // Thin distal forks without leaving detached tips.
+    const sparse=sin(i*3.7+k*1.9+j*4.1)>.31
+    for(let m=0;m<(sparse?1:2);m++){
      const z=.38+m*.31,start=at(twig,z),a=tangent(twig,z,.02),b=rot(a,(m?-1:1)*(.64+f*.42)),h=size*(.58-.15*m)
      const leaf=arc(start,advance(start,advance(b,a,1),h*.18),advance(start,b,h*.81),advance(start,rot(b,.07),h))
      const tt=max(portion(st,en,z)+.03,portion(27.91,33.75,.71*frac+.24*(k+2*m)/4))
      add(leaf,tt,min(35.77,tt+.56),1.38+.44*f,blend(c,deep,.44),.91,2,11)
-     if(!m){
+     if(!m&&!sparse){
       const p=at(leaf,.64),a=rot(b,-.81)
       add(arc(p,advance(p,a,h*.24),advance(advance(p,b,h*.23),a,h*.33)),tt+.45,tt+.99,.84,blend(c,deep,.5),.89,2,11)
      }
@@ -170,7 +196,7 @@ function anatomy(letters){
  tree(2,1,6.55,14.146,19.36,19.39,26.59,.95)
  tree(3,1,5.6,21.138,26.47,26.493,32.61,1.14)
  // Paint the forks between the outline and its final cross-hatching.
- lines.splice(3179,0,...lines.splice(cuts.length))
+ lines.splice(insertAt,0,...lines.splice(baseCount))
  for(const l of lines){
   l.a=clock(l.a);l.b=clock(l.b);l.p=l.p.map(warp);l.color=css(l.color)
   const n=l.p.length-1
