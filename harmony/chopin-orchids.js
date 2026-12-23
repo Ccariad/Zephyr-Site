@@ -144,9 +144,10 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  const leaf=nearest([94,169,31]),gold=nearest([247,175,35]),sap=palette(leaf)
  const root=[310,1108]
  const positions=[[207,855,.47,-11],[367,702,.77,7],[354,422,.58,-10],
-  [710,252,.55,12],[997,313,.56,-3],[700,541,1.02,-4]]
+  [710,252,.55,12],[997,313,.56,-3],[700,541,1.02,-4],
+  [1066,585,.535,9],[385,168,.424,-8]]
  const flowers=positions.map(([x,y,s,r],i)=>{
-  const letter=[4,1,2,3,5,0][i]%n
+  const letter=[4,1,2,3,5,0,n>6?6:3,n>7?7:4][i]%n
   return {x:x+wave(31+i)*17,y:y+wave(22+i)*15,scale:s*(1+.066*wave(18+i)),
     angle:r+7*wave(88+i),id:letter}
  })
@@ -167,7 +168,11 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  branch(arc(root,[368,990],[396,856],hip),.036,.21,9)
  branch(arc(hip,[288,737],[389,665],mid),.19,.19,8)
  branch(arc(mid,[577,616],[569,535],ends[5]),.36,.24,8)
- branch(arc(ends[5],[756,412],[825,402],ends[4]),.57,.18,7)
+ const upperStem=[ends[5],[756,412],[825,402],ends[4]]
+ branch(bez(upperStem),.57,.18,7)
+ // Smaller sprays at three and eleven o’clock grow from existing joints.
+ branch(arc(curve(upperStem,.43),[895,393],[1015,476],ends[6]),.625,.128,6)
+ branch(arc(branchlet,[459,337],[521,227],ends[7]),.375,.129,6)
  branch(arc(root,[261,1066],[176,947],ends[0]),.043,.16)
  branch(arc(hip,[347,809],[340,741],ends[1]),.235,.14)
  branch(arc(fork,[444,487],[411,436],ends[2]),.25,.16)
@@ -175,16 +180,17 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  branch(arc([964,176],[1008,202],[989,257],ends[4]),.68,.10,5)
  // Arching leaf blades at the base and behind the blooms.
  const sw=wave(45)*34
- blade(leaf,.014,.22,[root,[377,991],[791,746+sw],[958,1003]],
-  [root,[541,969],[844,841+sw],[958,1003]],16)
- blade(leaf,.08,.21,[root,[436,1008],[691,984],[713,1178]],
-  [root,[489,1065],[669,1016],[713,1178]],12)
- blade(leaf,.04,.23,[root,[158,926],[293,596],[86,509]],
-  [root,[144,955],[418,627],[86,509]],15)
- blade(leaf,.122,.175,[root,[119,925],[59,816],[158,760]],
-  [root,[161,939],[89,842],[158,760]],9)
- blade(leaf,.175,.16,[root,[315,948],[460,866],[526,924]],
-  [root,[362,966],[461,887],[526,924]],7)
+ blade(leaf,.014,.22,[root,[386,984],[845,718+sw],[1034,996]],
+  [root,[568,959],[905,821+sw],[1034,996]],16)
+ blade(leaf,.08,.21,[root,[452,998],[741,974],[770,1190]],
+  [root,[509,1055],[718,1007],[770,1190]],12)
+ blade(leaf,.04,.23,[root,[151,904],[309,532],[83,440]],
+  [root,[136,937],[435,565],[83,440]],15)
+ blade(leaf,.122,.175,[root,[114,902],[44,767],[143,709]],
+  [root,[156,916],[74,793],[143,709]],9)
+ const budLeaf=[554,906]
+ blade(leaf,.175,.16,[root,[315,932],[482,842],budLeaf],
+  [root,[370,950],[483,863],budLeaf],7)
  // Small unopened flowers are traced from stalk to tip.
  function bud(p,q,t,s,i){
   const a=-1.05+.38*wave(i+10),x=q[0],y=q[1],dx=s*cos(a),dy=s*sin(a)
@@ -200,15 +206,15 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  bud(top,[812,207],.54,.97,3)
  bud(curve([top,[853,240],[902,177],[964,176]],.74),[920,147],.655,.67,4)
  bud([964,176],[1008,169],.71,.51,5)
- bud([526,924],[539,928],.28,.65,4)
+ bud(budLeaf,[567,910],.28,.65,4)
  // A flower's small sway is local to its attachment. Each pen stays on
  // its own stroke and follows the same moving coordinate system.
- const starts=[.127,.265,.354,.493,.658,.537]
- for(let i=0;i<flowers.length;i++){
+ const starts=[.127,.265,.354,.493,.658,.537,.712,.443]
+ for(const i of [0,1,2,3,4,7,6,5]){
   const {x,y,scale,angle,id}=flowers[i],t=starts[i],hero=i===5
   const span=hero?.441:i===4?.315:.285
   const pal=palette(id),heart=palette(gold)
-  const sign=(i===2||i===4)?-1:1
+  const sign=(i===2||i===4||i===7)?-1:1
   const mount='translate('+xy([x,y])+') rotate('+angle+') scale('+sign*scale+' '+scale+')'
   const group=layer(paper,{'data-orchid':i,'data-pigment':pal.col,transform:mount})
   const lamps=layer(guides,{transform:mount})
@@ -322,7 +328,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   marks('M-6 3 Q-5 20 6 21 M-1 -17 Q6 -35 17 -39',.874,.108,'#fff',3,.92)
   if(!hero){
    // Runs in the coda answer one another across the whole spray.
-   const a=1+.124*[0,2,1,4,3][i]
+   const a=1+.124*[0,2,1,4,3,0,3.5,1.5][i]
    draw(arc([-6,46],[-14,101],[-82,161],[-96,214]),id,a,.27,1.9,'#fff','',true,false,.84)
    draw(arc([15,43],[38,91],[110,191],[173,212]),id,a+.17,.24,1.85,pal.edge,'',true,false,.85)
   }
