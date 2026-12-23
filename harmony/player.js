@@ -2630,7 +2630,7 @@ function showOrbitEnd(){
  if(strokes.rosePen)facts.push(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
- $('stage').classList.add('finale');$('play').textContent='Replay'
+ $('stage').classList.add('finale')
 }
 $('endPlay').onclick=()=>startArtwork()
 $('makeGift').onclick=$('giftStart').onclick=()=>{
@@ -2641,8 +2641,7 @@ $('makeGift').onclick=$('giftStart').onclick=()=>{
 }
 
 function complete(){
- reveal(Infinity);stop();$('play').textContent='Replay';$('caption').textContent=''
- if($('hear'))$('hear').textContent='♪ Replay'
+ reveal(Infinity);stop();$('caption').textContent=''
  $('share').hidden=!latestFile
  if($('reading').hidden)reading(seq)
  if(box?.idea){
@@ -2668,7 +2667,7 @@ function complete(){
  }
 }
 function release(){
- if(player){unplug(player);player.onended=player.onerror=null;player.pause();player.removeAttribute('src');player.load();player=null}
+ if(player){unplug(player);player.onpause=player.onplaying=player.onended=player.onerror=null;player.pause();player.removeAttribute('src');player.load();player=null}
  if(track){URL.revokeObjectURL(track);track=null}
 }
 function stop(keep=false){
@@ -4164,9 +4163,9 @@ function showPlay(active){
  $('endPlay').hidden=lab||!(active||paused)||!!incoming
  choiceButtons()
  $('play').dataset.playing=String(active&&!lab)
- const finished=$('stage').classList.contains('finale')
- $('play').textContent=active&&!lab?'Pause':paused&&!lab?'Resume':finished?'Replay':'Play'
- if($('hear'))$('hear').textContent=active&&!lab?'Ⅱ Pause':paused&&!lab?'♪ Resume':finished?'♪ Replay':'♪ Play'
+ const running=active&&!lab
+ $('play').textContent=running?'Pause':'Play'
+ if($('hear'))$('hear').textContent=running?'Ⅱ Pause':'♪ Play your tune'
  $('listen').textContent=active&&lab?'Ⅱ Pause':'♪ Listen'
 }
 function progress(t){
@@ -4199,10 +4198,10 @@ async function toggle(test=false){
   return start(false,scoreTime()*ratio,false,false,false,box.opening*ratio,pendingInk,player.roundsLeft)
  }
  const ticket=++resumeTicket,old=player
- paused=false;showPlay(true)
+ paused=false
  try{
   await old.play()
-  if(old===player&&ticket===resumeTicket)tick()
+  if(old===player&&ticket===resumeTicket&&!old.paused){showPlay(true);tick()}
  }catch{
   if(old===player&&ticket===resumeTicket){stop();$(test?'info':'error').textContent='Tap Play to try again.'}
  }
@@ -4475,10 +4474,19 @@ player.src=track
 if(box?.adagio){player.preservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
 if(seek>0&&!offset)player.currentTime=Math.min(seek,finish-.08)
+// Keep the controls in step with system interrupts and media controls.
+player.onpause=()=>{
+ if(token!==run||!player?.paused||player.ended||player.rewinding||pendingStart||paused||!playing)return
+ paused=true;resumeTicket++;cancelAnimationFrame(frame);showPlay(false)
+}
+player.onplaying=()=>{
+ if(token!==run||!player||player.paused||pendingStart||!playing||!paused)return
+ paused=false;showPlay(true);tick()
+}
 player.onended=()=>{if(token===run&&player?.ended)endPass()}
 player.onerror=()=>{if(token===run){stop();status.textContent='The audio file could not play. Open this page in Safari and tap Play again.'}}
 $('caption').textContent='Starting sound…'
-showPlay(!wantPause)
+if(wantPause)showPlay(false)
 const pending=wantPause?Promise.resolve():player.play()
 await Promise.race([pending,new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio did not start. Open this page in Safari and tap Play again.')),5000))])
 if(token!==run)return
@@ -4491,8 +4499,8 @@ if(!test){
 }
 playing=true
 
-if(wantPause){
- wantPause=false;pauseNow();paintAt(seek)
+if(wantPause||player.paused){
+ wantPause=false;pauseNow();paintAt(scoreTime())
 }else{showPlay(true);tick()}
 }catch(e){if(token!==run)return;stop();$(test?'info':'error').textContent=e.name==='NotAllowedError'?'Tap Play to start sound.':e.message}
 }
@@ -4608,7 +4616,7 @@ function choiceButtons(){
   const current=mix===composerMix&&!!player&&!lab&&!study
   const active=current&&!paused&&!wantPause
   const preview=study&&!mix
-  const verb=preview?'Stop':active?'Pause':current?'Resume':'Play'
+  const verb=preview?'Stop':active?'Pause':'Play'
   const name=selected.selectedOptions[0]?.textContent||side
   const label=verb+' '+name+(!incoming&&!entryText()?(mix?' · LOVE':' · Movement 243'):'')
   btn.dataset.active=String(active);btn.dataset.study=String(preview)
