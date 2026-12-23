@@ -23,6 +23,45 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
 
  const index=new Map(times.map((t,i)=>[t,i])),finish=times[last]
  const cues=plan.performance.filter(c=>!c.answer).sort((a,b)=>a.downbeat-b.downbeat)
+ // Use one set of gradients per pigment. Keep the light on the moving
+ // pen, so the finished drawing retains all of its fine linework.
+ const defs=node('defs',{},paper),paints=new Map()
+ for(const [i,color] of colors.entries()){
+  if(paints.has(color))continue
+  const ink=inkFor(letters[i]),key='chopin-pen-'+i
+  const radial=(name,attrs,stops)=>{
+   const id=key+name,gradient=node('radialGradient',{id,...attrs},defs)
+   for(const [offset,tone,alpha] of stops)
+    node('stop',{offset,'stop-color':tone,'stop-opacity':alpha},gradient)
+   return 'url(#'+id+')'
+  }
+  const glow=radial('-light',{},[[0,'#ffffff',.94],[.27,'#ffffff',.86],[.42,color,.42],[.69,color,.15],[1,color,0]])
+  const bead=radial('-bead',{cx:'.35',cy:'.3',r:'.74'},
+   [[0,'#ffffff',1],[.24,color,1],[.68,color,1],[1,ink,1]])
+  const fold=radial('-fold',{cx:'.48',cy:'.52',r:'.62'},
+   [[0,ink,.32],[.5,ink,.94],[1,ink,.15]])
+  paints.set(color,{glow,bead,fold})
+ }
+ function luminousTip(guide,color,ink,layer,level){
+  const {glow,bead}=paints.get(color)
+  const r=[5.25,4.9,4.55,3.7][layer]*(.95+.14*clamp(level))
+  const dot=node('g',{'data-pen':'chopin','pointer-events':'none',visibility:'hidden'},guide)
+  node('circle',{r:r*3.4,fill:glow},dot)
+  node('circle',{r:r+1.2,fill:'#fff',opacity:.94},dot)
+  node('circle',{r,fill:bead,stroke:ink,'stroke-width':1.05},dot)
+  node('circle',{cx:-.27*r,cy:-.32*r,r:r*.23,fill:'#fff'},dot)
+  return (p,u)=>{
+   if(!p){
+    dot.setAttribute('visibility','hidden')
+    dot.removeAttribute('transform')
+    return
+   }
+   const ease=clamp(Math.min(u/.07,(1-u)/.13))
+   const scale=.56+.44*ease*(2-ease)
+   dot.setAttribute('transform','translate('+xy([p.x,p.y])+') scale('+scale.toFixed(3)+')')
+   dot.setAttribute('visibility','visible')
+  }
+ }
  const layers=Array.from({length:4},()=>node('g',{},paper))
  const jobs=[],svg=paper.ownerSVGElement
  const clamp=x=>Math.max(0,Math.min(1,x))
@@ -32,7 +71,7 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
  const tilt=Math.tanh(intervals.reduce((x,v)=>x+v,0))
  const origin=[400+15*sin(axis),400+18*tilt]
  const body=notes.filter(q=>q.time<plan.coda),cadence=notes.slice(body.length)
- function petal(id,attack,reply,layer,angle,reach,bend,hook,width,end,show){
+ function petal(id,attack,reply,layer,angle,reach,bend,hook,width,end){
   const color=colors[id],ink=inkFor(letters[id]),g=node('g',{'data-letter':id,'data-layer':layer,'data-hand':attack.left?'left':'right'},layers[layer])
   const edges=[[],[]],rib=[],steps=86
   let x=origin[0]+6*cos(angle),y=origin[1]+6*sin(angle),extent=1
@@ -40,7 +79,9 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
    const u=k/steps,z=clamp((u-.68)/.32)
    const a=angle+bend*(u+.21*sin(2*PI*u))+hook*z*z*(2-z)
    if(k){x+=reach*cos(a)/steps;y+=reach*sin(a)/steps}
-   const w=width*(layer===0?1.52:1.21)*(.11+.89*sin(PI*u)**.67)*(.78+.22*cos(8*u+bend))*(1-.65*z)
+   // Open the shoulders without thickening the curled ends or the veins.
+   const breadth=1+[.19,.17,.15,.11][layer]*sin(PI*u)**.75
+   const w=width*breadth*(layer===0?1.52:1.21)*(.11+.89*sin(PI*u)**.67)*(.78+.22*cos(8*u+bend))*(1-.65*z)
    const point=v=>[x-w*v*sin(a),y+w*v*cos(a)]
    edges[0].push(point(-1));edges[1].push(point(1));rib.push(point(.21*sin(5*u+hook)))
    extent=Math.max(extent,(Math.hypot(x-400,y-400)+w)/323)
@@ -48,7 +89,7 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
   if(extent>1)for(const row of [...edges,rib])for(const p of row)for(let j=0;j<2;j++)p[j]=400+(p[j]-400)/extent
   const fill=node('path',{d:line(edges[0].concat(edges[1].slice().reverse()))+'Z',fill:color,opacity:0},g)
   const start=attack.time,second=reply.time
-  const h=hands[+attack.left],guide=show?node('g',{},guides):null
+  const h=hands[+attack.left],guide=node('g',{},guides)
   // Mix continuous movement with the impulse of the pianist's hand.
   const progress=a=>{
    const lo=h.d[index.get(a)],span=h.d[index.get(end)]-lo
@@ -63,25 +104,29 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
   // Alternate curls catch different currents. Return to the exact drawn
   // outline on the last attack. Pen and ink share the same transform.
   if(layer<3){
-   const speed=1.48+.23*cos(hook)+.21*layer,phase=angle+hook*.53
-   const hand=attack.left?-1:1,amplitude=2.35+.82*sin(bend+angle)
+   const speed=1.57+.31*cos(hook)+.21*layer,phase=angle+hook*.53
+   const hand=attack.left?-1:1,amplitude=3.08+.94*sin(bend+angle)
    let rested=true
    jobs.push(t=>{
     if(t<=start||t>=finish){
-     if(!rested){g.removeAttribute('transform');guide?.removeAttribute('transform');rested=true}
+     if(!rested){g.removeAttribute('transform');guide.removeAttribute('transform');rested=true}
      return
     }
     const tail=clamp((finish-t)/1.31),age=t-start
     const gust=.7*sin(age*speed+phase)+.3*sin(2.74*age+angle*2)
-    const turn=hand*amplitude*(gust+.7*(1-fillProgress(t)))*tail*tail*(3-2*tail)
-    const tr='rotate('+turn.toFixed(4)+' '+xy(origin)+')'
-    g.setAttribute('transform',tr);guide?.setAttribute('transform',tr);rested=false
+    const settle=tail*tail*(3-2*tail)
+    const turn=hand*amplitude*(gust+.59*(1-fillProgress(t)))*settle
+    // A small delayed change in lean follows the sway of each separate petal.
+    // Both transforms pivot at the flower's heart and also carry its pen.
+    const lean=(.84+.28*layer)*sin(age*1.97+phase*1.68)*settle
+    const tr='translate('+xy(origin)+') rotate('+turn.toFixed(4)+') skewX('+lean.toFixed(4)+') translate('+xy(origin.map(v=>-v))+')'
+    g.setAttribute('transform',tr);guide.setAttribute('transform',tr);rested=false
    })
   }
   function trace(points,a,stroke,w,role,tip){
    const fraction=progress(a)
    const path=node('path',{d:line(points),stroke,'stroke-width':w,'data-start':a,'data-end':end,'data-role':role,'data-letter':id},g)
-   const len=path.getTotalLength(),pen=tip?ringTip(guide,ink,.48):null
+   const len=path.getTotalLength(),pen=tip?luminousTip(guide,color,ink,layer,attack.level):null
    path.setAttribute('stroke-dasharray',len+' '+(len+3))
    let prev=-1
    jobs.push(t=>{
@@ -91,10 +136,10 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
     const f=u+u*u*(1-u)*.88
     path.setAttribute('stroke-dashoffset',(1-f)*len)
     path.setAttribute('visibility',u?'visible':'hidden')
-    if(pen)pen(u>0&&u<1?path.getPointAtLength(f*len):null,1)
+    if(pen)pen(u>0&&u<1?path.getPointAtLength(f*len):null,u)
    })
   }
-  trace(edges[0],start,ink,1.85,'sweep',show)
+  trace(edges[0],start,ink,1.85,'sweep',true)
   trace(edges[1],second,shadeNote(color,.76),1.24,'fold',false)
   trace(rib,second,color,1.32,'rib',false)
   if(layer<3){
@@ -103,7 +148,7 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
    const roll=hook>0?1:0
    const ridge=rib.map((_,k)=>between(k,roll,.72+.15*cos(k*.11+bend)))
    trace(ridge,second,shadeNote(color,.59),.98,'rolled-edge',false)
-   const shade=node('path',{d:line(ridge.concat(edges[roll].slice().reverse()))+'Z',fill:ink,opacity:0},g)
+   const shade=node('path',{d:line(ridge.concat(edges[roll].slice().reverse()))+'Z',fill:paints.get(color).fold,opacity:0},g)
    let shadow=-1
    jobs.push(t=>{
     const u=fillProgress(t)
@@ -144,7 +189,7 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
    const target=q.time+[1.95,1.43,1.06][layer]*(1-.2*height+.14*sin(2*angle))
    let stop=i+2
    while(stop<last&&times[stop]<target&&times[stop]<plan.coda+.36)stop++
-   petal(id,q,reply,layer,angle,reach,bend,hook,7+3*Math.abs(d)+3*q.level,times[stop],layer===0||j%4===0)
+   petal(id,q,reply,layer,angle,reach,bend,hook,7+3*Math.abs(d)+3*q.level,times[stop])
   }
  }
  // The last short quills appear in the center during the coda. Complete
@@ -155,7 +200,7 @@ function drawChopinMum(paper,guides,notes,plan,letters,paths,node){
   const k=curls===1?0:Math.round(j*(close.length-1)/(curls-1)),q=close[k]
   const id=letters.length-1-j%letters.length,d=intervals[id]
   const end=times[Math.min(last,index.get(q.time)+4)]
-  petal(id,q,q,3,axis+j*spiral,97-53*j/curls,.9+d,(q.left?-1:1)*(2.8+d),5.5,end,j%5===0)
+  petal(id,q,q,3,axis+j*spiral,97-53*j/curls,.9+d,(q.left?-1:1)*(2.8+d),5.5,end)
  }
  let orbit
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
