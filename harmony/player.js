@@ -4136,7 +4136,7 @@ try{
 if(!test){
  $('play').textContent='Loading…'
  const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:useMidnight()?[]:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
- const loading=banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
+ const loading=recordedAdagio()?adagioMaster():banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
   await loading
@@ -4167,6 +4167,7 @@ if(!oldArrangement&&choiceId()==='17'&&$("composerStyle").value==='10'){await vi
 if(!oldArrangement&&!oldBeethoven&&$('composerStyle').value==='0'){await beethoven243.prepare(seq);if(token!==run)return}
 if(!harmony()&&Number($('tone').value)===6)box=planBox()
 if(harmony()||Number($('tone').value)>=7)box=nameEcho()
+if(recordedAdagio()&&box?.events)timeAdagio(box)
 seq.forEach((e,i)=>e.id=i);if(harmony())(box.performance||box.cues).forEach(e=>e.id=seq.findIndex(x=>x.v===e.v&&x.t===e.t));draw(seq,true)
 if(box&&!harmony())box.cues.forEach((cue,i)=>{const e=seq[i%seq.length];cue.id=e.id;cue.x=e.x;cue.y=e.y})
 $('plate').textContent=incoming?'A tune for you':entryText()
@@ -4192,8 +4193,8 @@ if(oldOpening!=null&&box?.twoPass){
  seek=seek<oldOpening?seek*box.opening/oldOpening:box.opening+seek-oldOpening
  requestedSeek=seek
 }
-const offset=fromName&&box?.twoPass?box.opening:0
-player.roundsLeft=(box?.lily||box?.midnight||box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
+const offset=fromName&&!box?.adagio&&box?.twoPass?box.opening:0
+player.roundsLeft=(box?.adagio||box?.lily||box?.midnight||box?.nocturne||box?.useMaster)?1:(remaining??(!test&&!readOnly&&seek===0&&!offset&&!box?.beethoven16?2:1))
 player.scoreOffset=offset;player.renderSpeed=speed;player.renderVoice=$('voice').value;player.renderTone=$('tone').value
 if(offset){requestedSeek=offset;progress(offset)}
 const signature=!test&&!box?.nocturne&&box?.twoPass?JSON.stringify([box.useMaster,$('pattern').value==='waves',oldArrangement,oldBeethoven,choiceId(),$('composerStyle').value,$('tone').value,$('voice').value,speed,gain,finish,box.keys.map(k=>k.f),box.performance.map(q=>[q.time,q.level,q.v,q.id]),seq.map(e=>[e.source,e.t,e.k])]):null
@@ -4201,7 +4202,7 @@ const signature=!test&&!box?.nocturne&&box?.twoPass?JSON.stringify([box.useMaste
 const originalLily=!test&&box?.lily?.reference&&Math.abs(box.lily.rate-1)<.00001&&$('pattern').value!=='waves'&&!offset
 if(originalLily)player.roundsLeft=1
 const originalWaltz=!test&&box?.midnight?.ref&&Math.abs(box.midnight.factor-1)<.00001&&$('pattern').value!=='waves'&&!offset
-const recording=originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
+const recording=box?.adagio?await adagioMaster():originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
  (box.nocturne?nocturne243:box.beethoven16?beethoven243:vivaldi243):null
 if(token!==run)return
 player.nativeRecording=!!recording
@@ -4235,6 +4236,7 @@ if(readOnly){
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
 if(!test)$('entry').classList.add('editing')
 player.src=track
+if(box?.adagio){player.preservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
 if(seek>0&&!offset)player.currentTime=Math.min(seek,finish-.08)
 player.onended=()=>{if(token===run&&player?.ended)endPass()}
@@ -5977,6 +5979,54 @@ function reading(events){
 let speed=.85*.90,manualTempo=false
 // The tulip uses the playhead in the original recording, including after seeks.
 let vivaldiPercent=121
+// Albinoni uses one unmodified master. Only the drawing cues vary by entry.
+let adagioLoad,adagioPercent=100
+function recordedAdagio(){
+ return !legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='14'
+}
+function adagioMaster(){
+ if(!adagioLoad)adagioLoad=(async()=>{
+  const response=await fetch('/harmony/albinoni-f3b8e17c.mp3',{signal:AbortSignal.timeout(20000)})
+  if(!response.ok)throw Error('Albinoni could not load. Tap Play to retry.')
+  const bytes=await response.arrayBuffer()
+  if(bytes.byteLength!==1186262)throw Error('Incomplete Albinoni audio. Tap Play to retry.')
+  const file=new File([bytes],'Albinoni.mp3',{type:'audio/mpeg'})
+  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext
+  const decoded=await new Offline(2,1,24000).decodeAudioData(bytes)
+  if(Math.abs(decoded.duration-37)>.12||decoded.numberOfChannels!==2)throw Error('Albinoni audio unavailable.')
+  const right=decoded.getChannelData(1)
+  const mono=decoded.getChannelData(0).map((x,i)=>(x+right[i])*.5)
+  return {file:()=>file,pcm:()=>mono}
+ })().catch(e=>{adagioLoad=null;throw e})
+ return adagioLoad
+}
+function timeAdagio(plan){
+ // Map the existing flower to the retreat, swell and release of the recording.
+ const old=plan.resolution,n=new Set(plan.cues.map(q=>q.t)).size
+ const resolve=n===1?18.75:n===2?23.63:n===3?25.93:n===4?27.89:30.16
+ const map=t=>{
+  const u=t/old
+  if(u>=1)return resolve+(37-resolve)*(t-old)/(plan.end-old)
+  const dip=23.63/resolve
+  if(dip>=1)return u*resolve
+  const a=dip*.9,b=a+.048
+  return u<a?u*21.45/a:u<b?21.45+(u-a)*2.18/(b-a):23.63+(u-b)*(resolve-23.63)/(1-b)
+ }
+ for(const e of new Set([...seq,...plan.cues,...plan.keys,...plan.events])){
+  if(e.downbeat!=null)e.downbeat=map(e.downbeat)
+  if(e.len!=null)e.len=map(e.time+e.len)-map(e.time)
+  e.time=map(e.time)
+ }
+ // Measured accent times drive the pen, independently of the letter count.
+ const accents=[.04,1.47,2.28,3.65,4.92,5.93,7.2,7.93,8.88,9.7,11.02,12.39,13.08,13.89,15.07,16.32,17.01,18.09,18.75,19.48,20.79,21.45,22.12,22.9,23.63,24.63,25.93,27.07,27.89,28.85,29.52,30.16,30.81,31.47,32.21,34.66]
+ plan.adagioAccents=accents.map(time=>({time,level:time>=30&&time<33?.48:time>21.45&&time<25.93?.08:.28}))
+ plan.beat*=resolve/old
+ plan.opening=plan.lead=map(plan.opening)
+ plan.coda=plan.resolution=resolve
+ plan.stretch=1
+ plan.end=37
+ plan.adagio=true
+}
 function recordedVivaldi(){
  return !oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='10'
 }
@@ -5986,7 +6036,7 @@ function applyVivaldiSpeed(audio){
  audio.defaultPlaybackRate=audio.playbackRate=vivaldiPercent/100
 }
 function refreshTempoControl(){
- const pct=recordedVivaldi()?vivaldiPercent:Math.round(speed/.85*100)
+ const pct=recordedAdagio()?adagioPercent:recordedVivaldi()?vivaldiPercent:Math.round(speed/.85*100)
  $('tempo').value=pct;showSpeed(pct)
 }
 let chosenVolume=80
@@ -6005,6 +6055,11 @@ function setTempo(n){
  return old/n
 }
 function changeSpeed(pct){
+ if(recordedAdagio()&&!sample?.setSpeed){
+  adagioPercent=pct
+  if(player&&box?.adagio)player.defaultPlaybackRate=player.playbackRate=pct/100
+  return
+ }
  if(recordedVivaldi()&&!sample?.setSpeed){
   vivaldiPercent=pct
   if(player&&!lab&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)

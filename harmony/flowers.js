@@ -186,7 +186,7 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
  function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true){
   end=Math.max(start+.03,Math.min(last,end))
   const path=node('path',{d,stroke:c,'stroke-width':width,opacity,'stroke-linejoin':'round','data-start':start,'data-end':end,'data-letter':letter,'data-role':role},parent)
-  const len=path.getTotalLength(),clock=penTempo(start,end,notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),.9):null,tails=[]
+  const len=path.getTotalLength(),clock=penTempo(start,end,plan.adagioAccents||notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),.9):null,tails=[]
   path.setAttribute('stroke-dasharray',len+' '+(len+2))
   const point=(u,r=0)=>{
    const p=path.getPointAtLength(u*len)
