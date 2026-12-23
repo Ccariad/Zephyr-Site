@@ -4410,6 +4410,11 @@ function adjust(ratio=1){
  const active=(playing||pendingStart)&&!lab
  const time=active?(pendingStart?requestedSeek:scoreTime()):0
  const seek=time*ratio
+ // The Chopin flower has no separate opening. Keep the scaled media
+ // position when changing tempo, including a paused or pending start.
+ if(useNocturne()&&$('pattern').value==='music'){
+  return start(false,Math.max(0,seek),!!active&&(paused||wantPause),false,pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
+ }
  start(false,Math.max(0,seek),!!active&&(paused||wantPause),pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
 }
 // Explainers are independent of the playback buttons and the selected pattern.
