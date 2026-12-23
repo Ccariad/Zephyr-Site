@@ -300,10 +300,12 @@ function pulse(plan,t){
   const duration=min(.34,b.period*.30)
   const gain=b.strength
   const mass=gain*hold
-  vent+=kick(dt-.059,.081,duration*.87)*mass
-  atria+=kick(q-.046,.076,duration*.83)*mass
-  lub+=kick(dt,.041,.148)*mass
-  dub+=kick(q,.043,.161)*mass
+  const lower=b.lubPeak==null?dt-.059:t-b.lubPeak
+  const upper=b.dubPeak==null?q-.046:t-b.dubPeak
+  vent+=kick(lower,.081,duration*.87)*mass
+  atria+=kick(upper,.076,duration*.83)*mass
+  lub+=kick(b.lubPeak==null?dt:lower,.041,.148)*mass
+  dub+=kick(b.dubPeak==null?q:upper,.043,.161)*mass
   if(dt>=0){age=dt;weight=gain*hold;delay=second-at}
  }
  return {time,vent,atria,lub,dub,surge,age,delay,weight}
@@ -452,6 +454,7 @@ function drawing(svg,plan,letters){
  }
  let times
  function penTime(t){
+  if(plan.nocturne)return (plan.pianoProgress?.(t)??(t>=plan.end?1:0))*clock(37)
   if(plan.adagio)return clock(t)
   // For other arrangements integrate the energy and attacks of their own performance.
   if(!times){

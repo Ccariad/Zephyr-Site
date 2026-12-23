@@ -4080,6 +4080,45 @@ function movementURL([x,targets,m],voice,study={pairs:[]}){
  for(const v of mix)peak=Math.max(peak,Math.abs(v))
  return pcmURL(mix,rate,.78/peak,false)
 }
+// Read the unaltered piano before the pulse is added. Stroke speed follows
+// piano energy and note attacks, independently of the slower double pulse.
+function chopinHeartClock(plan,dry,wet,rate){
+ const first=dry.findIndex(x=>Math.abs(x)>=.001),last=dry.findLastIndex(x=>Math.abs(x)>=.001)
+ if(first<0||last<=first)return
+ const step=Math.round(rate/120),n=Math.ceil((last-first+1)/step)
+ const distance=new Float64Array(n+1)
+ for(let j=0;j<n;j++){
+  const i=first+j*step
+  let power=0
+  for(let k=i;k<Math.min(i+step,last+1);k++)power+=dry[k]*dry[k]
+  distance[j+1]=.21+Math.sqrt(power/step)*4
+ }
+ for(const e of plan.events){
+  const i=Math.max(0,Math.round((e.time*rate-first)/step))
+  for(let k=0;k<28&&i+k<n;k++)distance[i+k+1]+=Math.min(1.5,e.level*2)*Math.exp(-k/9)
+ }
+ for(let j=1;j<=n;j++)distance[j]+=distance[j-1]
+ plan.pianoProgress=t=>{
+  const x=Math.min(n,Math.max(0,(t*rate-first)/step)),i=Math.floor(x)
+  return (distance[i]+(distance[Math.min(n,i+1)]-distance[i])*(x-i))/distance[n]
+ }
+ // Center each contraction on the strongest 16 ms of its own sound.
+ function peak(a,b){
+  const width=Math.round(rate*.016),start=Math.round(a*rate)
+  let sum=0,best=0,time=a
+  for(let j=start;j<Math.min(wet.length,Math.round(b*rate));j++){
+   sum+=(wet[j]-dry[j])**2
+   if(j-start>=width)sum-=(wet[j-width]-dry[j-width])**2
+   if(sum>best){best=sum;time=(j-width/2)/rate}
+  }
+  return time
+ }
+ for(const beat of plan.heartCycles){
+  const middle=beat.at+beat.span*.24
+  beat.lubPeak=peak(beat.at,middle)
+  beat.dubPeak=peak(middle,beat.at+beat.span*.49)
+ }
+}
 function renderTrack(scale,offset=0){
  let stereo=null
  const rate=24000,n=Math.ceil(rate*finish),mix=new Float32Array(n),mode=lab?0:Number($('tone').value)
@@ -4206,7 +4245,9 @@ function renderTrack(scale,offset=0){
  }
  if(!lab&&box&&$('pattern').value==='waves'){
   const o=catalog[14]
+  const piano=box.nocturne?mix.slice():null
   box.heartCycles=cardiac243.render(box,mix,stereo,rate,[o.n,o.m])
+  if(piano)chopinHeartClock(box,piano,mix,rate)
  }
  let max=.75
  for(const x of mix)max=Math.max(max,Math.abs(x))
@@ -4448,7 +4489,7 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&$('composerStyle').value!=='15'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
+if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&!useNocturne()&&$('composerStyle').value!=='10'&&$('composerStyle').value!=='15'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
