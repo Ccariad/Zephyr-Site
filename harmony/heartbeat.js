@@ -287,23 +287,7 @@ function drawing(svg,plan,letters){
  // Let the browser center an ordinary HTML canvas in the drawing's grid cell.
  // No composited layer in an SVG foreignObject, no viewport-dependent offsets.
  const surface=document.createElementNS(svg.namespaceURI,'g')
- const fit=.76
- {
-  const tones=[...new Set(letters.map(jewel))]
-  surface.setAttribute('transform','translate(400 400) scale(1.9)')
-  surface.innerHTML=orbitPlate(false,tones)
- }
- const orbit=surface.querySelector('.dialOrbit')
- orbit.style.animation='none'
- const still=matchMedia('(prefers-reduced-motion: reduce)')
- surface[finished]=()=>{
-  const copy=engraving(svg,lines,ring,upper,lower)
-  {
-   copy.firstElementChild.setAttribute('transform','translate(400 400) scale('+fit+') translate(-405 -386)')
-   copy.prepend(surface.cloneNode(true))
-  }
-  return copy
- }
+ surface[finished]=()=>engraving(svg,lines,ring,upper,lower)
  const c=paper(),screen=canvas()
  let project
  try{project=projector(screen)}catch{}
@@ -313,7 +297,7 @@ function drawing(svg,plan,letters){
  layer.setAttribute('aria-hidden','true')
  layer.style.cssText='grid-area:1 / 1;place-self:center;pointer-events:none;min-width:0;min-height:0;overflow:hidden;z-index:1;display:grid;place-items:center;width:'+side+';height:'+side
  function place(canvas){
-  canvas.style.cssText='display:block;min-width:0;min-height:0;width:'+fit*100+'%;height:'+fit*100+'%;object-fit:contain'
+  canvas.style.cssText='display:block;min-width:0;min-height:0;width:100%;height:100%;object-fit:contain'
   layer.replaceChildren(canvas)
  }
  place(project?screen:c.canvas)
@@ -382,7 +366,6 @@ function drawing(svg,plan,letters){
   const t=max(0,min(plan.end||37,value))
   if(t===prior)return
   const rewind=t<prior;prior=t
-  orbit.setAttribute('transform','rotate('+(still.matches?0:t*5)+')')
   const b=pulse(plan,t),z=penTime(t),deform=project?null:b
   const pos=project?q=>q:q=>flex(q,b)
   const pens=[],light=[]
