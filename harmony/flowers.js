@@ -85,7 +85,7 @@ function drawSignature(svg,plan,letters,paths){
  function bead(line,id,at){
   const pt=line.getPointAtLength(line.getTotalLength()*.43)
   const g=node('g',{transform:'translate('+pt.x+' '+pt.y+')'},jewels)
-  node('circle',{r:5.1,fill:jewel(letters[id]),stroke:'#fff9ee','stroke-width':.85},g)
+  node('circle',{r:5.1,fill:jewel(letters[id]),stroke:'#fff7ee','stroke-width':.85},g)
   node('circle',{r:1.6,cx:-1.35,cy:-1.5,fill:'white'},g)
   jobs.push(t=>g.setAttribute('opacity',clamp((t-at)/.12)))
  }
@@ -95,7 +95,7 @@ function drawSignature(svg,plan,letters,paths){
   const strands=lines.map(d=>node('path',{d,pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':1},group))
   if(!closing&&plan.performance.some(q=>q.answer&&q.id===id&&q.time===begin))bead(strands[0],id,begin+span*.28)
   const pen=node('g',{visibility:'hidden'},guides)
-  node('circle',{r:5.4,fill:color,stroke:'#fffaf1','stroke-width':1.2},pen)
+  node('circle',{r:5.4,fill:color,stroke:'#fff8f1','stroke-width':1.2},pen)
   node('circle',{cx:-1.3,cy:-1.6,r:1.65,fill:'#fff'},pen)
   const clock=strokeClock(begin,end,notes,.068*plan.stretch)
   let last=-1
@@ -438,7 +438,7 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
  const traces=[]
  const cues=plan.performance.filter(q=>!q.answer),n=cues.length
  const answers=new Map(plan.performance.filter(q=>q.answer).map(q=>[q.id,q.time]))
- const hue=balancePetals(letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e)))
+ const hue=letters.map(jewel)
  const sequence=letters.map(e=>e.c.codePointAt(0)),jobs=[],pi=Math.PI,tau=2*pi
  const phase=(sequence.reduce((h,k)=>(h*31+k)%991,7)/991-.5)*.5
  const layer=()=>node('g',{},paper)
@@ -453,7 +453,7 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
  const late=u=>nearest(resolve+(last-resolve)*u)
  const dark=c=>shadeNote(c,.69)
  function bead(pt,color,at,size){
-  const e=node('circle',{cx:pt[0],cy:pt[1],r:size,fill:color,stroke:'#fffcf6','stroke-width':.85},pollen)
+  const e=node('circle',{cx:pt[0],cy:pt[1],r:size,fill:color,stroke:'#fffbf6','stroke-width':.85},pollen)
   jobs.push(t=>e.setAttribute('opacity',clamp((t-at)/(.17*plan.stretch))))
  }
  function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true){

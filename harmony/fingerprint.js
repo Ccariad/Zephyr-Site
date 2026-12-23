@@ -128,7 +128,7 @@ function fingerprintArt(svg,plan,letters){
  svg.setAttribute('aria-label','Fingerprint. Each pair of notes draws ridges in the color of its letter or number.')
  const layer=make('g',{transform:'translate(540 214) scale(.0375)'})
  const shine=make('linearGradient',{id:'ridgeShine',x1:'0%',y1:'0%',x2:'100%',y2:'100%'},make('defs'))
- for(const [offset,col] of [[0,'#79f5ff'],[.28,'#fff'],[.55,'#fff'],[.75,'#ffc1e5'],[1,'#fff']])make('stop',{offset,'stop-color':col},shine)
+ for(const [offset,col] of [[0,'#79ffff'],[.28,'#fff'],[.55,'#fff'],[.75,'#ffc1e5'],[1,'#fff']])make('stop',{offset,'stop-color':col},shine)
  const all=groups.flat()
  for(const r of all){
   const pts=r.pts,n=pts.length,pressure=rand()*.67,phase=rand()*tau
@@ -196,9 +196,9 @@ function fingerprintArt(svg,plan,letters){
   })
  }
  const pen=make('g',{id:'penFingerprint','pointer-events':'none'},layer)
- make('circle',{r:100,fill:'#fffcf6'},pen)
+ make('circle',{r:100,fill:'#fffbf6'},pen)
  const penInk=make('circle',{r:89},pen)
- make('circle',{r:38,fill:'#fff8d5'},pen)
+ make('circle',{r:38,fill:'#ffead5'},pen)
  plan.paintArt=t=>{
   for(const key of keys){
    const sounded=t>=key.start

@@ -7,7 +7,7 @@ const {sin,cos,exp,PI,min,max,sqrt,hypot,log2}=Math
 const mix=(a,b,t)=>a+(b-a)*t, unit=t=>min(1,max(0,t)), smooth=t=>(t=unit(t),t*t*(3-2*t)), bell=x=>exp(-x*x)
 const blend=(a,b,t)=>[16,8,0].reduce((v,n)=>v*256+Math.floor(mix(a>>n&255,b>>n&255,t)),0)
 const css=n=>'#'+n.toString(16).padStart(6,'0')
-const deep=0x312235,parchment=0xfffaf0
+const deep=0x292929,parchment=0xfffaf0
 // Coordinates in sixteenths of a unit, signed deltas. Keep only one decoded copy per page.
 let etching
 function unpack(){
@@ -102,7 +102,7 @@ function anatomy(letters){
    y+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
  }
  function color(c,x){
-  if(c===0x704539||c===0x4b3337||c>=0xf00000)return c
+  if(c===0x704539||c===0x4b3337||c>=0xf00000)return ({"4928311":4928307,"7357753":7354681,"15675904":15663104,"16372123":16370587,"16773316":16769732,"16775920":16775408})[c]??c
   const r=c>>16,g=c>>8&255,b=c&255
   const j=r>g?1:b>g+20?3:x<425?0:2
   const ref=[0x009c92,0xef3200,0x009c92,0x007ff0][j]
@@ -337,7 +337,7 @@ function drawing(svg,plan,letters){
  function halo([x,y],r,color,a){
   if(a<.006||r<.05)return
   const g=c.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,'#fffbcef2');g.addColorStop(.17,'#ffd879bd');g.addColorStop(.43,color+'8a');g.addColorStop(.78,color+'1d');g.addColorStop(1,color+'00')
+  g.addColorStop(0,'#ffe7cef2');g.addColorStop(.17,'#ffbd79bd');g.addColorStop(.43,color+'8a');g.addColorStop(.78,color+'1d');g.addColorStop(1,color+'00')
   c.globalAlpha=unit(a);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
  }
  function stroke(ctx,l,u,beat){
@@ -383,7 +383,7 @@ function drawing(svg,plan,letters){
      c.beginPath()
      for(let i=0;i<=j;i++)c.lineTo(...pos(i===j?at(upper,u):upper[i]))
      for(let i=j;i>=0;i--)c.lineTo(...pos(i===j?at(lower,u):lower[i]))
-     c.closePath();c.fillStyle='#fdfaf1';c.globalAlpha=1;c.fill()
+     c.closePath();c.fillStyle='#fdf7f1';c.globalAlpha=1;c.fill()
     }
    }
    if(k>=6&&!clipped&&!front){
@@ -412,8 +412,8 @@ function drawing(svg,plan,letters){
   if(clipped)c.restore()
   if(b.time<2){
    const a=smooth(b.time/.035)*(1-smooth((b.time-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(b.time/.98))
-   halo(p,r*4,'#d49536',a*.64);dot(p,r,first==='#009c92'?'#006355':css(blend(parseInt(first.slice(1),16),deep,.39)),a)
-   dot(p,r*.59,first==='#009c92'?'#10ba9e':first,a);dot(p,r*.27,'#fff3c0',a)
+   halo(p,r*4,'#d48636',a*.64);dot(p,r,first==='#009c9c'?'#00634d':css(blend(parseInt(first.slice(1),16),deep,.39)),a)
+   dot(p,r*.59,first==='#009c9c'?'#10ba93':first,a);dot(p,r*.27,'#ffe0c0',a)
   }
   for(const [l,u] of light){
    const n=l.p.length-1,stop=Math.ceil(u*n)
@@ -424,19 +424,19 @@ function drawing(svg,plan,letters){
     if(a<=.03)continue
     const p=pos(l.p[i]),q=pos(i===stop-1?at(l.p,u):l.p[i+1]),w=l.width[i]
     if(w>1.25)halo(p,w*3.8+3,l.color,a*(.078+.118*b.surge))
-    c.strokeStyle='#ffd27d';c.globalAlpha=.84*a;c.lineWidth=w*.87+.64
+    c.strokeStyle='#ffbf7d';c.globalAlpha=.84*a;c.lineWidth=w*.87+.64
     c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()
    }
   }
   if(b.time>.45){
-   halo(pos(origin),38+10*b.surge,'#e2a44d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
-   halo(pos([534,690]),27+19*b.vent,'#f88b44',.39*b.vent*smooth((b.time-2.19)/.93))
-   halo(pos([293,279]),25+17*b.atria,'#f1a334',.48*b.atria*smooth((b.time-5.74)/1.1))
+   halo(pos(origin),38+10*b.surge,'#e2994d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
+   halo(pos([534,690]),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
+   halo(pos([293,279]),25+17*b.atria,'#f19434',.48*b.atria*smooth((b.time-5.74)/1.1))
   }
   for(const [p,a,color,k] of pens.slice(-2)){
    const r=(4.62+.94*b.lub+.5*b.surge)*(k<5?.83:1)
-   halo(p,r*3.8,color,a*.53);dot(p,r*1.18,'#fff8de',a);dot(p,r,color,a)
-   dot([p[0]-.9,p[1]-1],r*.47,'#fff9d8',a*.95)
+   halo(p,r*3.8,color,a*.53);dot(p,r*1.18,'#ffefde',a);dot(p,r,color,a)
+   dot([p[0]-.9,p[1]-1],r*.47,'#ffecd8',a*.95)
   }
   if(project)project(c.canvas,b)
  }
@@ -460,7 +460,7 @@ function engraving(svg,lines,ring,upper,lower){
  for(const l of lines){
   if(l.layer>=16&&!covered){
    covered=true;g=root
-   add(g,'path',{d:shape(upper.concat(lower.slice().reverse())),fill:'#fdfaf1'})
+   add(g,'path',{d:shape(upper.concat(lower.slice().reverse())),fill:'#fdf7f1'})
   }else if(l.layer>=6&&g===root&&!covered)g=add(root,'g',{'clip-path':'url(#cardiac-edge)'})
   if(!l.alpha)continue
   const d=[]

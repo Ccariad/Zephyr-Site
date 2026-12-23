@@ -9,7 +9,7 @@ let oldBeethoven=false
 
 
 let sharedName='',melodyPCM=null,incoming=null,latestFile=null,replay="",previewURL="",score=[],player,track,frame,playing=false,paused=false,epoch,run=0,seq=[],step,finish,lab=false
-const navy='#132e43',red='#9d2330',teal='#14716e'
+const navy='#132a43',red='#9d2323',teal='#147171'
 let recipient='',strokes=[],plateSeed,sharedSeed=null
 const clamp=x=>Math.max(0,Math.min(1,x))
 let illuminate=null
@@ -87,7 +87,7 @@ function resonanceArt(svg,plan,events){
   const [cx,cy]=at(r,a)
   return make('circle',{cx,cy,r:radius,fill:color},parent)
  }
- const gold='#ae7931',ink='#13395b'
+ const gold='#ae7031',ink='#13365b'
  svg.replaceChildren()
  svg.setAttribute('viewBox','0 0 420 420')
  svg.setAttribute('aria-label','Resonance, a pattern of standing waves traced by the music')
@@ -151,7 +151,7 @@ function resonanceArt(svg,plan,events){
  }
  const heart=mark(0,0,6,jewel(events[0]))
  const pen=make('g',{id:'resonancePen'})
- make('circle',{r:8.4,fill:'#fffff5',stroke:gold,'stroke-width':1,opacity:.9},pen)
+ make('circle',{r:8.4,fill:'#fbfff5',stroke:gold,'stroke-width':1,opacity:.9},pen)
  const drop=make('circle',{r:5.8,fill:ink},pen)
  make('circle',{cx:-1.6,cy:-1.9,r:1.85,fill:'white'},pen)
  // The outside curves are longer and the last chords cluster together.
@@ -241,7 +241,7 @@ function continuousArt(svg,plan,waves,events){
  const attacks=(plan.events||[]).slice().sort((a,b)=>a.time-b.time)
  const timedLoops=!waves&&$('pattern').value==='loops'&&attacks.length>0
  const pulses=timedLoops&&$('composerStyle').value==='12'?zimmerPulse(attacks,plan.stretch):null
- const echoes=[{color:'#147675',sx:-.77,sy:.76,phase:0},{color:'#a33255',sx:.57,sy:-.61,phase:1}]
+ const echoes=[{color:'#147676',sx:-.77,sy:.76,phase:0},{color:'#a3325e',sx:.57,sy:-.61,phase:1}]
  if(waves){
   const colors=[...new Set(events.map(jewelEdge))]
   echoes[0].color=colors[0];echoes[1].color=colors[1]||colors[0]
@@ -382,12 +382,12 @@ function continuousArt(svg,plan,waves,events){
      const k=w/lines
      const ribbon=[...strand(k),...strand(k+1/lines).reverse()]
      el('path',{d:'M'+ribbon.join('L')+'Z',fill:jewel(e),opacity:.07+.11*(1-Math.abs(k))},wavePaths)
-     if(w)el('path',{d:'M'+strand(k).join('L'),fill:'none',stroke:w===-lines?'#a17843':jewelEdge(e),'stroke-width':w===-lines?1.4:.9,opacity:w===-lines?.8:.48},wavePaths)
+     if(w)el('path',{d:'M'+strand(k).join('L'),fill:'none',stroke:w===-lines?'#a17343':jewelEdge(e),'stroke-width':w===-lines?1.4:.9,opacity:w===-lines?.8:.48},wavePaths)
     }
     el('path',{d:'M'+strand(1).join('L'),fill:'none',stroke:hue,'stroke-width':1.3,opacity:.76},wavePaths)
     el('path',{d:'M'+strand(0).join('L'),fill:'none',stroke:hue,'stroke-width':3.4,'stroke-linecap':'round'},wavePaths)
     if(!q.section&&!q.answer&&slot.w>=20){
-     el('circle',{cx:slot.x+slot.w,cy:point(1),r:4.6,stroke:'#956a38','stroke-width':1.2,fill:'#fffaf1'},wavePaths)
+     el('circle',{cx:slot.x+slot.w,cy:point(1),r:4.6,stroke:'#956738','stroke-width':1.2,fill:'#fff8f1'},wavePaths)
      const label=el('text',{x:slot.x+slot.w,y:mid+(voices.length>1?94:185),'text-anchor':'middle','font-size':voices.length>1?21:27,fill:letterInk(e)},wavePaths)
      label.textContent=incoming?String(e.id+1):e.c
     }
@@ -401,7 +401,7 @@ function continuousArt(svg,plan,waves,events){
   const linear=slot?clamp((t-slot.time)/(slot.until-slot.time)):0
   const f=slot?.clock?slot.clock(linear):linear
   const finished=i===slots.length-1&&f===1
-  const col=slot?jewel(events[slot.notes[0].id]||events[0]):'#132e43'
+  const col=slot?jewel(events[slot.notes[0].id]||events[0]):'#132a43'
   let x=540,y=210
   let breath=1
   if(waves){
@@ -434,7 +434,7 @@ function continuousArt(svg,plan,waves,events){
     const path=slot.parts[0].p.node
     const pos=path.getPointAtLength((i%2?1-f:f)*path.getTotalLength())
     x=pos.x;y=pos.y
-    tracer.setAttribute('d',path.getAttribute('d'));tracer.setAttribute('stroke',slot.parts[0].at<i?'#daa846':col)
+    tracer.setAttribute('d',path.getAttribute('d'));tracer.setAttribute('stroke',slot.parts[0].at<i?'#da9146':col)
     tracer.style.strokeDashoffset=(i%2?-1:1)*(1-f)
    }
   }
@@ -524,7 +524,7 @@ function lineLight(parent,tone,radius=3.5){
   c.setAttribute('r',radius*size)
   c.setAttribute('fill',tone)
   c.setAttribute('fill-opacity',alpha)
-  if(size===1){c.setAttribute('stroke','#fffcf6');c.setAttribute('stroke-width','.65')}
+  if(size===1){c.setAttribute('stroke','#fffbf6');c.setAttribute('stroke-width','.65')}
   g.append(c)
  }
  parent.append(g)
@@ -588,8 +588,8 @@ function frostFlower(svg,plan,paths,tones){
   motion(start,end,u=>orbit.setAttribute('opacity',clamp(u*42)))
  })
  // The pearl folds answer the harp in a different order from the outer blooms.
- const silver=glass('silverEdge',[[0,'#381b81',1],[.26,'#8062e9',1],[.46,'#592ab5',1],[.73,'#a997ff',1],[1,'#41198f',1]])
- const pearl=glass('pearlIce',[[0,'#8151da',.96],[.24,'#b4faff',.96],[.53,snow,1],[.75,'#ffc9ec',.97],[1,'#8653de',.98]])
+ const silver=glass('silverEdge',[[0,'#1b1e81',1],[.26,'#6267e9',1],[.46,'#2a2fb5',1],[.73,'#979bff',1],[1,'#191d8f',1]])
+ const pearl=glass('pearlIce',[[0,'#5156da',.96],[.24,'#b4ffff',.96],[.53,snow,1],[.75,'#ffc9e8',.97],[1,'#bc53de',.98]])
  const replies=plucks.length>=6?plucks:notes
  const sweep=[1,-1,-1,1,-1,1]
  for(const [i,k] of [0,3,1,4,2,5].entries()){
@@ -634,13 +634,13 @@ function frostFlower(svg,plan,paths,tones){
   const bud=make(inner,'g',{})
   const outline='M0 -34 C-14 -53 -34 -77 7 -107 C-4 -81 36 -69 0 -34Z'
   path(bud,outline,pearl,silver,1.22)
-  path(bud,'M0 -35 Q-27 -75 7 -107 Q-12 -76 0 -35',snow,'#98a9b7',.68,.92)
-  path(bud,'M0 -36 Q24 -68 3 -87 Q16 -67 0 -36',snow,'#b2c0ca',.61,.94)
+  path(bud,'M0 -35 Q-27 -75 7 -107 Q-12 -76 0 -35',snow,'#98a7b7',.68,.92)
+  path(bud,'M0 -36 Q24 -68 3 -87 Q16 -67 0 -36',snow,'#b2beca',.61,.94)
   const idx=Math.floor([0,.16,.36,.53,.72,.91][i]*(replies.length-1))
   const start=replies[idx].time
   const end=Math.min(plan.end,start+[1.02,1.53,.93,1.45,1.13,1.78][i]*plan.stretch)
-  const rimLight=path(bud,outline,'none','#718495',1.36)
-  drawLine(rimLight,start,end,bud,'#8c9fad')
+  const rimLight=path(bud,outline,'none','#718395',1.36)
+  drawLine(rimLight,start,end,bud,'#8c9cad')
   motion(start,end,u=>{
    const rise=1-(1-u)**2
    const angle=sector*60+30+hand*(3+32*(1-rise))
@@ -666,7 +666,7 @@ function callaLilies(svg,plan,paths,tones){
  }
  const layer=make('g',$('melody'),{id:'callaLilies',transform:'translate(540 210)','stroke-linecap':'round','stroke-linejoin':'round'})
  const defs=make('defs',layer)
- const paper='#fffcf6',color=i=>tones[i%tones.length]
+ const paper='#fffbf6',color=i=>tones[i%tones.length]
  const tint=(a,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(paper.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
  const path=(parent,fill,stroke='none',width=.65,opacity=1)=>make('path',parent,{fill,stroke,'stroke-width':width,opacity})
  const gradient=(id,attrs,stops,radial=false)=>{
@@ -701,10 +701,10 @@ function callaLilies(svg,plan,paths,tones){
  // Pearl is an artwork neutral. Keep it out of the letter palette and key.
  // When pearl already belongs to the name, use a deeper violet reverse.
  const reverse=tones.includes(palette[0][0])
- const stemInk=reverse?'#462487':'#5e37b8'
+ const stemInk=reverse?'#242787':'#373bb8'
  const leafPaint=gradient('leafSilk',{x1:0,y1:0,x2:1,y2:.15},reverse?
-  [[0,'#42207a'],[.33,'#8874f2'],[.51,'#7030bb'],[.8,'#402081'],[1,'#b19af8']]:
-  [[0,'#8c63ec'],[.25,'#92f4ff'],[.48,'#ffffff'],[.69,'#ffc3e9'],[1,'#8053d7']])
+  [[0,'#64207a'],[.33,'#7478f2'],[.51,'#9930bb'],[.8,'#202381'],[1,'#9a9df8']]:
+  [[0,'#6368ec'],[.25,'#92ffff'],[.48,'#ffffff'],[.69,'#ffc3e5'],[1,'#5357d7']])
  const ringTone=shadeNote(color(0),.57)
  const tracks=[
   [166,158,-31,1,0,.72,ringTone,1.04,.71],
@@ -734,7 +734,7 @@ function callaLilies(svg,plan,paths,tones){
   const a=(360/13)*(k+(inner?.23:.5))-4+3*sin(k*2.1)
   const g=make('g',tendrils,{transform:'rotate('+a+')'})
   const leaf=path(g,leafPaint,stemInk,inner?.45:.64,inner?.75:.92)
-  const thread=path(g,'none',reverse?'#e1ccff':'#7950c6',.5,.86)
+  const thread=path(g,'none',reverse?'#f2ccff':'#5054c6',.5,.86)
   const bend=(sin(1.82*i+.4)>0?1:-1)*(inner?-1:1),swirl=(inner?24:21)+11*cos(i*1.34)
   const base=50+3*cos(k),len=inner?36+20*sin(i*.95):87+17*sin(i*2.29+.21)
   const width=inner?2.1:3.7+1.2*cos(i*2.9)
@@ -1317,7 +1317,7 @@ function shadeNote(col,factor){
  return '#'+col.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*factor).toString(16).padStart(2,'0')).join('')
 }
 function orbitPlate(wide,tones=null){
- const ink=tones?shadeNote(tones[0],.52):'#092d64',wine=tones?tones[2%tones.length]:'#d00039',paper='#fffcf6',TAU=Math.PI*2
+ const ink=tones?shadeNote(tones[0],.52):'#093564',wine=tones?tones[2%tones.length]:'#d00050',paper='#fffbf6',TAU=Math.PI*2
  const rounded=v=>Number(v.toFixed(2))
  const circle=(x,y,r,c=ink,fill='none',width=.46,opacity=.72,dash='')=>
   `<circle cx="${rounded(x)}" cy="${rounded(y)}" r="${rounded(r)}" fill="${fill}" stroke="${c}" stroke-width="${width}" opacity="${opacity}" stroke-dasharray="${dash||'none'}"/>`
@@ -1335,7 +1335,7 @@ function orbitPlate(wide,tones=null){
    const col=tones[i%tones.length]
    art+='<radialGradient id="'+id+'" cx=".32" cy=".27" r=".78"><stop stop-color="'+col+'"/><stop offset=".62" stop-color="'+gemShadow(col,.8)+'"/><stop offset="1" stop-color="'+gemShadow(col,.48)+'"/></radialGradient>'
   }
- }else for(const [name,a,b,c] of [['Red','#ff506c','#d90039','#890024'],['Blue','#378aff','#073eae','#051943']]){
+ }else for(const [name,a,b,c] of [['Red','#ff5050','#d90054','#890035'],['Blue','#3799ff','#0758ae','#052343']]){
   art+='<radialGradient id="'+(wide?'field':'dial')+name+'" cx=".32" cy=".27" r=".78"><stop stop-color="'+a+'"/><stop offset=".62" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'
  }
  art+='</defs>'
@@ -1417,7 +1417,7 @@ function followNotes(events,tones,cues){
 }
 function mountSky(){
  const host=document.querySelector('#stage .plateField')
- host.innerHTML='<svg class="outerPlate" viewBox="-440 -210 880 420" aria-hidden="true">'+orbitPlate(true)+'</svg><svg class="innerPlate" viewBox="-210 -210 420 420" aria-hidden="true">'+orbitPlate(false)+'<circle r="98" stroke="#112d48" stroke-width=".6" fill="#fffcf6"/><circle r="94" stroke="#112d48" stroke-width=".35" stroke-dasharray="1 2" fill="none"/><circle cy="-98" r="3" fill="#9f1727"/><circle cy="98" r="3" fill="#9f1727"/></svg>'
+ host.innerHTML='<svg class="outerPlate" viewBox="-440 -210 880 420" aria-hidden="true">'+orbitPlate(true)+'</svg><svg class="innerPlate" viewBox="-210 -210 420 420" aria-hidden="true">'+orbitPlate(false)+'<circle r="98" stroke="#112c48" stroke-width=".6" fill="#fffbf6"/><circle r="94" stroke="#112c48" stroke-width=".35" stroke-dasharray="1 2" fill="none"/><circle cy="-98" r="3" fill="#9f1717"/><circle cy="98" r="3" fill="#9f1717"/></svg>'
 }
 function phraseTitle(){
  if(incoming)return sharedName||recipient
@@ -1447,13 +1447,13 @@ function centreWords(label){
  return rows
 }
 function labelPlate(svg,events){
- const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
+ const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e2032',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
  const words=phraseTitle()||'My Orbit',rows=centreWords(words)
  const radius=82,maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
  g.setAttribute('transform','translate(540 210)');g.setAttribute('class','dialName')
- g.innerHTML='<circle r="'+radius+'" fill="#fffcf6" stroke="'+ink+'" stroke-width=".84"/><circle r="'+(radius-4)+'" fill="none" stroke="'+ink+'" stroke-width=".39" stroke-dasharray=".95 2.2"/><circle cy="-'+radius+'" r="2.7" fill="'+accent+'"/><circle cy="'+radius+'" r="2.7" fill="'+accent+'"/>'
+ g.innerHTML='<circle r="'+radius+'" fill="#fffbf6" stroke="'+ink+'" stroke-width=".84"/><circle r="'+(radius-4)+'" fill="none" stroke="'+ink+'" stroke-width=".39" stroke-dasharray=".95 2.2"/><circle cy="-'+radius+'" r="2.7" fill="'+accent+'"/><circle cy="'+radius+'" r="2.7" fill="'+accent+'"/>'
  svg.append(g)
  const context=document.createElement('canvas').getContext('2d')
  context.font='100px '+getComputedStyle(svg).fontFamily
@@ -1497,7 +1497,7 @@ function spiralView(){
 function draw(events,perform=false){
  orbitTitle()
  illuminate=null;$('drawing').style.filter=''
- pigments=$('pattern').value==='music'?pitchColors():['#11776e','#af3451','#4859a1','#bb7019','#853e83'];$('drawing').classList.remove('finished')
+ pigments=$('pattern').value==='music'?pitchColors():['#117777','#af3464','#484ba1','#bb6b19','#743e85'];$('drawing').classList.remove('finished')
  $('stage').dataset.artwork=$('pattern').value
  const printKey=$('printKey')
  printKey.hidden=$('pattern').value!=='fingerprint'
@@ -1538,7 +1538,7 @@ function draw(events,perform=false){
  if(waves){
   // Both views sample the two pitches attached to each letter. The plotted
   // interval is deliberately short, independent of tempo and note sustain.
-  const brass='#9b7541',inkBlue='#172f50'
+  const brass='#9b6f41',inkBlue='#173350'
   const times=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
   const voices=[...new Set(events.map(e=>e.v))]
   const text=(x,y,label,size,color=inkBlue)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-family="Georgia,serif">'+label+'</text>'
@@ -1583,7 +1583,7 @@ function draw(events,perform=false){
      trace(d,band===0?c:Math.abs(band)===1?edge:jewel(e),band===0?3.05:Math.abs(band)===1?1.05:.65,at,len)
      layers.at(-1).alpha=band===0?.99:Math.abs(band)===1?.46:.18
     }
-    layer(dot(x,y,3,edge)+dot(x,y,1.35,'#fffaf2'),at,.64/1.5)
+    layer(dot(x,y,3,edge)+dot(x,y,1.35,'#fff9f2'),at,.64/1.5)
     if(w>=62)layer(text(x+w/2,y+height+24,incoming?String(e.id+1):e.c.replace(/[^A-Z0-9✧]/g,''),20,letterInk(e)),at,.72/1.5)
    }
   }
@@ -1591,12 +1591,12 @@ function draw(events,perform=false){
   svg.innerHTML=base+'<g id="melody">'+ink+'</g>'
  }else{
  let base='<defs>'
- if(!rose)pigments.forEach((c,i)=>base+='<radialGradient id="gem'+i+'" cx=".33" cy=".27" r=".79"><stop stop-color="#fffadf"/><stop offset=".15" stop-color="'+c+'" stop-opacity=".72"/><stop offset=".56" stop-color="'+c+'"/><stop offset="1" stop-color="#392028"/></radialGradient>')
+ if(!rose)pigments.forEach((c,i)=>base+='<radialGradient id="gem'+i+'" cx=".33" cy=".27" r=".79"><stop stop-color="#ffefdf"/><stop offset=".15" stop-color="'+c+'" stop-opacity=".72"/><stop offset=".56" stop-color="'+c+'"/><stop offset="1" stop-color="#39202a"/></radialGradient>')
  base+='</defs>'
- if(!rose)base+=line('M66 210H1014',.7,.42,'2 5','#ae8040')+dot(66,210,3,'#b18242')+dot(1014,210,3,'#b18242')
+ if(!rose)base+=line('M66 210H1014',.7,.42,'2 5','#ae7840')+dot(66,210,3,'#b17a42')+dot(1014,210,3,'#b17a42')
  let pens=''
  $('limma').hidden=!!incoming;if(!perform){
- base+=ring(540,210,38,1,.68,'','#b98739')+ring(540,210,44,.8,.66,'1 4','#b98739')+dot(540,210,9,'url(#gem0)')+dot(578,210,4,'#b98739')
+ base+=ring(540,210,38,1,.68,'','#b97a39')+ring(540,210,44,.8,.66,'1 4','#b97a39')+dot(540,210,9,'url(#gem0)')+dot(578,210,4,'#b97a39')
  svg.classList.add('idle')
  }else{
  svg.classList.remove('idle')
@@ -1609,12 +1609,12 @@ function draw(events,perform=false){
  for(let v of [0,1]){
  const cues=timeline.filter(e=>e.v===v)
  if(!cues.length)continue
- pens+='<g id="pen'+v+'" visibility="hidden">'+ring(0,0,14,1.2,.9,'',rose?jewel(cues[0]):'#ac762b')+dot(0,0,10,rose?jewel(cues[0]):'#b98739')+dot(-3,-4,2,rose?jewel(cues[0]):'white')+'</g>'
+ pens+='<g id="pen'+v+'" visibility="hidden">'+ring(0,0,14,1.2,.9,'',rose?jewel(cues[0]):'#ac6c2b')+dot(0,0,10,rose?jewel(cues[0]):'#b97a39')+dot(-3,-4,2,rose?jewel(cues[0]):'white')+'</g>'
  if(harmony()&&$('pattern').value==='music'){
  svg.setAttribute('viewBox','330 0 420 420')
  const polar=(r,a)=>point(540+r*sin(a),210-r*cos(a))
  const chain=events.filter(e=>e.v===v)
- const petalSlots=box?.events&&!classicRose&&['6','11'].includes($('composerStyle').value)?balancePetals(chain,jewel):chain
+ const petalSlots=box?.events&&!classicRose&&['6','11'].includes($('composerStyle').value)?balancePetals(chain,legacyJewel):chain
  const voices=[...new Set(events.map(x=>x.v))]
  const band=voices.indexOf(v),span=76/voices.length
  const outer=166-band*span
@@ -1629,7 +1629,7 @@ function draw(events,perform=false){
   const count=spiral?Math.floor((pos+1)*per/events.length)-offset:petals[e.k],tone=jewel(e),c=pigmentEdge(tone)
   const a=tau*(i+.5)/chain.length+band*Math.PI,orbit=band?137:164
   const x=540+orbit*sin(a),y=210-orbit*cos(a)
-  base+='<defs><radialGradient id="opal'+e.id+'" cx=".26" cy=".28" r=".87">'+(tone===palette[0][0]?'<stop stop-color="#fff"/><stop offset=".19" stop-color="#fff"/><stop offset=".31" stop-color="#76efff"/><stop offset=".47" stop-color="#ffbfe9"/>':'')+'<stop offset="'+(tone===palette[0][0]?'.54':'0')+'" stop-color="'+tone+'"/><stop offset=".64" stop-color="'+c+'"/><stop offset="1" stop-color="'+gemShadow(tone,.4)+'" /></radialGradient></defs>'
+  base+='<defs><radialGradient id="opal'+e.id+'" cx=".26" cy=".28" r=".87">'+(tone===palette[0][0]?'<stop stop-color="#fff"/><stop offset=".19" stop-color="#fff"/><stop offset=".31" stop-color="#76ffff"/><stop offset=".47" stop-color="#ffbfe4"/>':'')+'<stop offset="'+(tone===palette[0][0]?'.54':'0')+'" stop-color="'+tone+'"/><stop offset=".64" stop-color="'+c+'"/><stop offset="1" stop-color="'+gemShadow(tone,.4)+'" /></radialGradient></defs>'
   base+='<defs>'+petalGlass(e)+'</defs>'
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
@@ -1879,11 +1879,11 @@ function draw(events,perform=false){
   for(const scale of n>48?[1]:[.949,.975,1]){
    const xy=pts.map(([x,y])=>[540+(v?-1:1)*scale*(x-mx)/rx*(family===0||family===2?285:409),210+scale*(y-my)/ry*184])
    let d=xy.map(([x,y],j)=>(j?'L':'M')+point(x,y)).join('')
-   trace(d,scale===.949?'#b17f36':c,scale===1?3.6:1.12,start,duration)
+   trace(d,scale===.949?'#b17436':c,scale===1?3.6:1.12,start,duration)
    if(scale===1){
     Object.assign(layers.at(-1),{v,k:e.k})
     const [x,y]=xy[0]
-    if(n<35)layer(dot(x,y,4.5,c)+ring(x,y,8,.95,.82,'','#b58746'),start,.14)
+    if(n<35)layer(dot(x,y,4.5,c)+ring(x,y,8,.95,.82,'','#b57e46'),start,.14)
    }else layers.at(-1).alpha=.68
   }
  })
@@ -1904,11 +1904,11 @@ function draw(events,perform=false){
  for(const scale of (n>32?[1]:[.965,1])){
  let d='M540 210'
  for(let j=1;j<=96;j++)d+='L'+point(...curve(j/96,scale))
- trace(d,scale===1?c:'#b3894d',scale===1?(n>32?1.3:2):.7,start,duration)
+ trace(d,scale===1?c:'#b3814d',scale===1?(n>32?1.3:2):.7,start,duration)
  if(scale===1)Object.assign(layers.at(-1),{v,k})
  }
  const [x,y]=curve(.5)
- if(n<33)layer(dot(x,y,3+k*.65,c)+ring(x,y,7+k*.65,.85,.78,'','#ad783b'),start+duration*.5,.16)
+ if(n<33)layer(dot(x,y,3+k*.65,c)+ring(x,y,7+k*.65,.85,.78,'','#ad753b'),start+duration*.5,.16)
  a+=angle+sign*(Math.PI+.036*(e.dur||4));prev=k
  })
  }
@@ -1920,14 +1920,14 @@ function draw(events,perform=false){
   strokes=[];if(box.midnight)midnight243.draw(svg,box,events,strokes);else if(box.nocturne)nocturne243.draw(svg,box,events,strokes);else drawSignature(svg,box,events,strokes)
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
-  if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fffcf6"/>')
+  if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fffbf6"/>')
   labelPlate(svg,events)
   const center={2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
   if(box.nocturne){
    const circles=svg.querySelectorAll('.dialName circle')
-   circles[0].setAttribute('fill','#ffffff');circles[0].setAttribute('stroke','#9599a6')
-   circles[1].setAttribute('stroke','#d3d5da');circles[1].removeAttribute('stroke-dasharray')
+   circles[0].setAttribute('fill','#ffffff');circles[0].setAttribute('stroke','#9596a6')
+   circles[1].setAttribute('stroke','#d3d6da');circles[1].removeAttribute('stroke-dasharray')
   }
  }else if(rose&&box?.events&&spiralView()&&box.performance?.length){
   const tones=[...new Set(events.map(jewel))]
@@ -1941,7 +1941,7 @@ function draw(events,perform=false){
   const tones=balancePetals([...new Set(events.map(jewel))])
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(540 210)">'+orbitPlate(false,tones)+'</g>')
   if(box?.events&&!classicRose&&+$('composerStyle').value===3){
-   $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fffbea" stop-opacity="0"/><stop offset=".65" stop-color="#ffdc93" stop-opacity=".38"/><stop offset=".74" stop-color="#fffdf2" stop-opacity=".88"/><stop offset=".83" stop-color="#fff4cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff9e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
+   $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fff5ea" stop-opacity="0"/><stop offset=".65" stop-color="#ffca93" stop-opacity=".38"/><stop offset=".74" stop-color="#fff9f2" stop-opacity=".88"/><stop offset=".83" stop-color="#ffe6cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff0e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
   }
   const celestial=box?.events&&(callaView()||frostView())
   if(celestial)(frostView()?frostFlower:callaLilies)(svg,box,strokes,tones)
@@ -1964,7 +1964,7 @@ function draw(events,perform=false){
   const pearl=hue===palette[0][0],width=+path.getAttribute('stroke-width')
   if(width<1.35||events.length>24)continue
   item.rays=[]
-  for(const [extra,shade,opacity] of (pearl?[[5,'#632cbd',.36],[2,'#ffffff',.95]]:[[6,hue,.1],[3,hue,.18]])){
+  for(const [extra,shade,opacity] of (pearl?[[5,'#992cbd',.36],[2,'#ffffff',.95]]:[[6,hue,.1],[3,hue,.18]])){
    const ray=path.cloneNode(false)
    ray.setAttribute('stroke',shade);ray.setAttribute('stroke-width',width+extra);ray.setAttribute('opacity',opacity)
    path.before(ray);item.rays.push(ray)
@@ -1985,10 +1985,10 @@ function draw(events,perform=false){
  }else if(perform&&box&&waves){
   strokes=[];anatomicalHeartbeat(svg,box,events)
  }else if(perform&&box?.twoPass){
-  if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae8443" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae8443"/></g>')
+  if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae7943" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae7943"/></g>')
   // Sound before and after the name drives the same jewel used by the pen.
   const x=waves?58:540,y=rose?46:210
-  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'',callaView()?jewel(events[0]):'#ac762b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
+  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'',callaView()?jewel(events[0]):'#ac6c2b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
   if($('pattern').value==='resonance'){
    strokes=[];resonanceArt(svg,box,events)
   }else if(!rose)continuousArt(svg,box,waves,events)
@@ -2087,7 +2087,7 @@ function weave(svg,events,plan){
   const g=elem(letters,'g',{opacity:0})
   const r=small?5:e.c.length>1?14:10
   const halo=elem(g,'circle',{r:r+3,fill:'none',stroke:jewelEdge(e),'stroke-width':1.15,style:'transition:opacity .28s ease'})
-  elem(g,'circle',{r,fill:small?jewel(e):'#fffcf6',stroke:jewel(e),'stroke-width':1.7})
+  elem(g,'circle',{r,fill:small?jewel(e):'#fffbf6',stroke:jewel(e),'stroke-width':1.7})
   if(!small){
    const mark=elem(g,'text',{'text-anchor':'middle',y:4.5,fill:letterInk(e),'font-family':'Georgia,serif','font-size':e.c.length>1?12:14})
    mark.textContent=incoming?String(e.id+1):e.c
@@ -2109,7 +2109,7 @@ function weave(svg,events,plan){
    d+=(n?'L':'M')+(540+rad*Math.cos(ang)).toFixed(2)+' '+(210+rad*Math.sin(ang)).toFixed(2)
   }
   const g=elem(threads,'g',{opacity:0,fill:'none','stroke-linecap':'round','stroke-dasharray':'1 1'})
-  elem(g,'path',{d,pathLength:1,stroke:'#fffcf6','stroke-width':small?2.3:3.5})
+  elem(g,'path',{d,pathLength:1,stroke:'#fffbf6','stroke-width':small?2.3:3.5})
   const line=elem(g,'path',{d,pathLength:1,stroke:'url(#'+id+')','stroke-width':1.65})
   return {from,to,line,g,duo,t:to.t}
  })
@@ -3825,10 +3825,10 @@ function studyFlower(times,pitches){
  let stride=5
  while(gcd(stride,times.length)!==1)stride++
  const widthScale=Math.min(1,Math.sqrt(17/times.length))
- const colors={96:'#976da0',192:'#ad731e',216:'#148578',243:'#b82e66',256:'#057cc9',288:'#009c90'}
+ const colors={96:'#936da0',192:'#ad671e',216:'#14856b',243:'#b82e63',256:'#0565c9',288:'#009c9c'}
  let html='<defs>'
- for(const [f,c] of Object.entries(colors))html+='<radialGradient gradientUnits="userSpaceOnUse" id="study'+f+'" cx="0" cy="81" r="170"><stop offset=".45" stop-color="'+c+'"/><stop offset=".61" stop-color="#fff9dc"/><stop offset=".89" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeNote(c,.52)+'"/></radialGradient>'
- html+='</defs><text y="10" text-anchor="middle" fill="#113753" font-family="Baskerville,Georgia,serif" font-size="32">243</text>'
+ for(const [f,c] of Object.entries(colors))html+='<radialGradient gradientUnits="userSpaceOnUse" id="study'+f+'" cx="0" cy="81" r="170"><stop offset=".45" stop-color="'+c+'"/><stop offset=".61" stop-color="#ffeedc"/><stop offset=".89" stop-color="'+c+'"/><stop offset="1" stop-color="'+shadeNote(c,.52)+'"/></radialGradient>'
+ html+='</defs><text y="10" text-anchor="middle" fill="#113153" font-family="Baskerville,Georgia,serif" font-size="32">243</text>'
  for(let i=0;i<times.length;i++){
   for(const band of [0,1]){
    const angle=360*(i*stride+band*.5)/times.length
@@ -4532,7 +4532,7 @@ $('saveArt').onclick=()=>{
   group.append(...art.childNodes);art.append(group)
  }
  art.setAttribute('viewBox','0 -90 1080 580')
- art.insertAdjacentHTML('afterbegin','<rect x="0" y="-90" width="1080" height="580" fill="#fffcf6"/>')
+ art.insertAdjacentHTML('afterbegin','<rect x="0" y="-90" width="1080" height="580" fill="#fffbf6"/>')
 
  for(const [y,size,label] of [[-50,Math.min(32,940/$('forName').textContent.length),$('forName').textContent],[-16,Math.min(21,974/Math.max(1,$('notePreview').textContent.length)),$('notePreview').textContent],[457,17,'The Architecture of Harmony   ·   Zephyre Weatherford']]){
   const el=document.createElementNS(art.namespaceURI,'text')
@@ -4593,46 +4593,33 @@ async function sendMusic(asLink){
 }
 $('linkTune').onclick=()=>sendMusic(true)
 $('fileTune').onclick=()=>sendMusic(false)
-const palette=[
- ['#9272f9','Pearl','Pearl','Reflection'],
- ['#ff3505','Vermilion','Mars','Courage'],
- ['#00bcae','Lagoon teal','Sun','Calm'],
- ['#ffab00','Marigold','Sun','Creativity'],
- ['#00bd64','Emerald','Aurora','Renewal'],
- ['#009cff','Azure','Earth','Freedom'],
- ['#184eff','Cobalt','Neptune','Trust'],
- ['#da08cf','Orchid','Dusk','Intuition'],
- ['#ff0053','Wild rose','Dawn','Affection'],
- ['#7921ff','Royal violet','Twilight','Inner awareness']
-]
-const digitOf=e=>e.digit??(/^\d$/.test(e.c)?+e.c:((e.source??e.k)+1)%10)
+// The Colors of 243: precomputed pigment keys; private source values are not exposed.
+const legacyPalette=["#9272f9","#ff3505","#00bcae","#ffab00","#00bd64","#009cff","#184eff","#da08cf","#ff0053","#7921ff"]
+const legacyJewel=e=>legacyPalette[e.digit??(/^\d$/.test(e.c)?+e.c:((e.source??e.k??0)+1)%10)]||legacyPalette[0]
+const palette=[["#f2f2f2","Pearl","Mathematical color","A hue from the mathematical color wheel"],["#dd0e0e","Scarlet","Mathematical color","A hue from the mathematical color wheel"],["#dd770e","Amber","Mathematical color","A hue from the mathematical color wheel"],["#91dd0e","Lime","Mathematical color","A hue from the mathematical color wheel"],["#41dd0e","Spring green","Mathematical color","A hue from the mathematical color wheel"],["#0edd65","Emerald","Mathematical color","A hue from the mathematical color wheel"],["#0eddae","Turquoise","Mathematical color","A hue from the mathematical color wheel"],["#0edddd","Cyan","Mathematical color","A hue from the mathematical color wheel"],["#0e73dd","Azure","Mathematical color","A hue from the mathematical color wheel"],["#0e15dd","Indigo","Mathematical color","A hue from the mathematical color wheel"],["#aa0edd","Violet","Mathematical color","A hue from the mathematical color wheel"],["#dd0e85","Magenta","Mathematical color","A hue from the mathematical color wheel"],["#dd0e5e","Rose","Mathematical color","A hue from the mathematical color wheel"]]
+const colorKeys=[1,4,7,10,2,4,8,11,4,5,8,9,10,12,6,3,4,1,4,7,10,2,4,8,11,4]
+const digitOf=e=>{
+ if(Number.isInteger(e.source)&&e.source>=0&&e.source<colorKeys.length)return colorKeys[e.source]
+ const c=String(e.c??'').toUpperCase()
+ if(c==='243')return colorKeys[14]
+ if(/^[A-Z]$/.test(c))return colorKeys[c.charCodeAt(0)-65]
+ if(/^\d$/.test(c))return colorKeys[+c]
+ if(Number.isInteger(e.digit)&&e.digit>=0&&e.digit<=9)return e.digit===0?0:colorKeys[e.digit]
+ return 0
+}
 const jewel=e=>palette[digitOf(e)][0]
-// Darken text independently of the glass, outline and animation colours.
+const drawingInk=jewel
+const inkFor=e=>digitOf(e)===0?'#515151':shadeNote(jewel(e),.55)
 const letterInk=e=>shadeNote(inkFor(e),.82)
-// Bright pigment for fine strokes, separate higher-contrast ink for text.
-const petalLetter=e=>inkFor(e)
-const drawingInk=e=>['#6540bf','#ef3200','#009c92','#f99300','#00a457','#007ff0','#1944ee','#cc00bc','#ea004f','#7115ee'][digitOf(e)]
-function gemShadow(tone,factor){
- if(tone===palette[0][0])return factor<.6?'#412184':'#ba99ff'
- if(tone===palette[3][0])return factor<=.5?'#dc5900':'#fa8700'
- return shadeNote(tone,factor)
-}
-function pigmentEdge(tone){
- if(tone===palette[3][0])return '#ec7100'
- if(tone===palette[0][0])return '#4c2399'
- return shadeNote(tone,.84)
-}
+const petalLetter=inkFor
+function gemShadow(tone,factor){return shadeNote(tone,factor)}
+function pigmentEdge(tone){return tone===palette[0][0]?'#777777':shadeNote(tone,.78)}
 const jewelEdge=e=>pigmentEdge(jewel(e))
 function petalGlass(e){
  const c=jewel(e),pearl=digitOf(e)===0
- // Gold falls into amber rather than a brown made by dimming all three channels.
- const colors=pearl?['#5931b2','#bcb0ff','#ffffff','#64e6ee','#ffb9de','#6330bb']:
-  digitOf(e)===3?['#ef7100','#ff9900','#fff19a','#ffcb0d','#ffa000','#f76a00']:
-  [shadeNote(c,.61),c,'#fff9e4',c,c,shadeNote(c,.65)]
- return '<radialGradient id="glass'+e.id+'" gradientUnits="userSpaceOnUse" cx="540" cy="210" r="172">'+
-  colors.map((color,i)=>'<stop offset="'+[0,.51,.635,.698,.89,1][i]+'" stop-color="'+color+'" stop-opacity="'+(pearl?1:[1,1,.75,.99,1,1][i])+'"/>').join('')+'</radialGradient>'
+ const colors=pearl?['#8c8c8c','#dedede','#ffffff','#f5f5f5','#eeeeee','#8c8c8c']:[shadeNote(c,.61),c,'#ffffff',c,c,shadeNote(c,.65)]
+ return '<radialGradient id="glass'+e.id+'" gradientUnits="userSpaceOnUse" cx="540" cy="210" r="172">'+colors.map((color,i)=>'<stop offset="'+[0,.51,.635,.698,.89,1][i]+'" stop-color="'+color+'" stop-opacity="'+(pearl?1:[1,1,.75,.99,1,1][i])+'"/>').join('')+'</radialGradient>'
 }
-const inkFor=e=>['#4c2198','#c82702','#00746e','#ac4800','#007738','#005fc1','#123ad0','#a600a8','#cf0045','#5d00d6'][digitOf(e)]
 function signatureFile(name,title,events,rows){
  const ns='http://www.w3.org/2000/svg'
  const el=(tag,props,parent,txt)=>{
@@ -4645,9 +4632,9 @@ function signatureFile(name,title,events,rows){
  const names=name.match(/.{1,24}(?:\s+|$)|.{1,24}/gu)||[name],top=200+54*names.length
  const H=top+1160+rows.length*54
  const paper=el('svg',{xmlns:ns,width:1200,height:H,viewBox:'0 0 1200 '+H})
- const gold='#946c31',wine='#801a42'
- const text=(y,size,t,color='#182d51',italic=false)=>el('text',{x:600,y,'font-family':'Georgia, serif','text-anchor':'middle','font-size':size,'font-style':italic?'italic':'normal',fill:color},paper,t)
- el('rect',{width:1200,height:H,fill:'#fffcf6'},paper)
+ const gold='#946331',wine='#801a41'
+ const text=(y,size,t,color='#183451',italic=false)=>el('text',{x:600,y,'font-family':'Georgia, serif','text-anchor':'middle','font-size':size,'font-style':italic?'italic':'normal',fill:color},paper,t)
+ el('rect',{width:1200,height:H,fill:'#fffbf6'},paper)
  for(const x of [32,43])el('rect',{x,y:x,width:1200-2*x,height:H-2*x,stroke:gold,fill:'none','stroke-width':x===32?2:1},paper)
  text(104,23,'THE ARCHITECTURE OF HARMONY',gold).setAttribute('letter-spacing','5')
  for(const x of [64,1136])for(const y of [64,H-64]){
@@ -4665,7 +4652,7 @@ function signatureFile(name,title,events,rows){
  paper.append(svg)
  const colors=events,spacing=Math.min(29,1040/colors.length)
  colors.forEach((e,i)=>el('circle',{cx:600+(i-(colors.length-1)/2)*spacing,cy:top+916,r:Math.min(9,spacing*.36),fill:jewel(e),stroke:gold},paper))
- rows.forEach((row,i)=>text(top+987+i*54,Math.min(34,Math.floor(1580/row.length)),row,i===0?wine:'#182d51'))
+ rows.forEach((row,i)=>text(top+987+i*54,Math.min(34,Math.floor(1580/row.length)),row,i===0?wine:'#183451'))
  el('path',{d:'M420 '+(H-160)+'h360',stroke:gold},paper)
  text(H-118,22,'Inspired by the mathematics of 243',gold,true)
  text(H-76,23,'Zephyre Weatherford',wine,true)
@@ -4675,7 +4662,7 @@ function signatureFile(name,title,events,rows){
 }
 
 function pitchColors(){
- if(harmony())return ['#103885','#60208a','#00604f','#900d3a','#94631c']
+ if(harmony())return ['#104985','#70208a','#00604a','#900d40','#94591c']
  const tone=Number($('tone').value)
  const l=[36,47,41,32,38,44,35,39,40][tone]
  return [171,348,208,35,284].map((h,k)=>'hsl('+h+','+[72,74,69,86,58][k]+'%,'+(l+[ -6,3,0,0,2][k])+'%)')
@@ -5593,12 +5580,12 @@ function reading(events){
   sketch.setAttribute('aria-label','Two notes over the same time span, '+a+' and '+b+' hertz')
   const cycles=6/Math.max(a,b)
   sketch.innerHTML=[a,b].map((freq,row)=>{
-   const y=22+row*42,color=row?'#007778':'#98264e'
+   const y=22+row*42,color=row?'#007878':'#982652'
    const wave=Array.from({length:321},(_,i)=>{
     const u=i/320
     return (i?'L':'M')+(3+306*u).toFixed(2)+' '+(y-15*Math.sin(Math.PI*u)**.45*Math.sin(2*Math.PI*freq*cycles*u)).toFixed(2)
    }).join('')
-   return '<path stroke="#b7a37b" opacity=".55" stroke-dasharray="1 3" d="M3 '+y+'H317"/><path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+wave+'"/><circle cx="309" cy="'+y+'" r="3" fill="'+color+'"/><text x="415" y="'+(y+5)+'" text-anchor="end" font-size="17" font-family="Georgia,serif" fill="'+color+'">'+freq+' Hz</text>'
+   return '<path stroke="#b7997b" opacity=".55" stroke-dasharray="1 3" d="M3 '+y+'H317"/><path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+wave+'"/><circle cx="309" cy="'+y+'" r="3" fill="'+color+'"/><text x="415" y="'+(y+5)+'" text-anchor="end" font-size="17" font-family="Georgia,serif" fill="'+color+'">'+freq+' Hz</text>'
   }).join('')
   $('stringsTitle').textContent='A little Pythagorean history'
   const ancient=[0,3,4].includes(match.k)?'a harmony':'a musical step'
@@ -5668,7 +5655,7 @@ function reading(events){
  const line=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;proof.append(el);return el}
  line('strong',headline+' · '+interval)
  line('p','Hertz (Hz) counts vibrations per second. The numbers and their pitches share a musical proportion.')
- line('p','Each digit has a color. For a letter, I use the last digit of its position in the alphabet.')
+ line('p','The Colors of 243 maps the numbers behind the musical relationships to hues on a mathematical color wheel. Lightness and saturation make those hues visible; this is a designed mapping, not a physical conversion of sound into light.')
  const proportion=(x,y)=>{
   const lo=Math.round(Math.min(x,y)*65536),hi=Math.round(Math.max(x,y)*65536),div=gcd(lo,hi)
   return lo/div+' to '+hi/div
@@ -6408,7 +6395,7 @@ for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
 }
 
 mountSky()
-let pigments=['#11776e','#af3451','#4859a1','#bb7019','#853e83']
+let pigments=['#117777','#af3464','#484ba1','#bb6b19','#743e85']
 resetPlayer()
 if(/^#t[123467]-/.test(location.hash)){
  try{
@@ -6847,7 +6834,7 @@ function pt(P,u){let x=clamp(u)*(P.length-1),j=Math.min(P.length-2,Math.floor(x)
  }
  const sheen=c.createLinearGradient(205,88,564,714)
  for(let i=0;i<6;i++){
-  for(const [pos,col] of [[0,'#693ccc'],[.23,'#61e7fc'],[.39,'#ffffff'],[.56,'#ffffff'],[.78,'#ffaddd'],[1,'#693ccc']]){
+  for(const [pos,col] of [[0,'#3c41cc'],[.23,'#61fcfc'],[.39,'#ffffff'],[.56,'#ffffff'],[.78,'#ffaddc'],[1,'#3c41cc']]){
    sheen.addColorStop((i+pos)/6,col)
   }
  }
@@ -6925,7 +6912,7 @@ function geometry(P,f=1){
    const [x,y]=contract(px,py),radius=r*(.8+.28*lift)
    const glow=c.createRadialGradient(x,y,0,x,y,radius)
    glow.addColorStop(0,'#fffef8')
-   glow.addColorStop(.14,'#e6e2ff')
+   glow.addColorStop(.14,'#e2e3ff')
    glow.addColorStop(.34,l.color+'99')
    glow.addColorStop(.64,l.color+'3a')
    glow.addColorStop(1,l.color+'00')
@@ -6982,15 +6969,15 @@ function render(t){
   const g=c.createRadialGradient(x-.38*r,y-.42*r,0,x,y,r)
   if(pearl||color===pearlInk){
    g.addColorStop(0,'#fff');g.addColorStop(.24,'#fff')
-   g.addColorStop(.34,'#88f5ff');g.addColorStop(.52,'#a788ff')
-   g.addColorStop(.65,'#ffc4e9');g.addColorStop(.72,'#fffbff')
-   g.addColorStop(.84,'#5830a3');g.addColorStop(1,color)
+   g.addColorStop(.34,'#88ffff');g.addColorStop(.52,'#888cff')
+   g.addColorStop(.65,'#ffc4e6');g.addColorStop(.72,'#fffbff')
+   g.addColorStop(.84,'#3034a3');g.addColorStop(1,color)
   }else{
    g.addColorStop(0,'#fffefa');g.addColorStop(.22,color+'ae');g.addColorStop(.69,color);g.addColorStop(1,color)
   }
   c.globalAlpha=1
   c.beginPath();c.arc(x,y,r,0,2*pi);c.fillStyle=g;c.fill()
-  c.lineWidth=1.65;c.strokeStyle='#fffcf5';c.stroke()
+  c.lineWidth=1.65;c.strokeStyle='#fffaf5';c.stroke()
   if(pearl||color===pearlInk){
    c.fillStyle='#fff';c.beginPath();c.arc(x-.37*r,y-.4*r,.21*r,0,2*pi);c.fill()
    c.beginPath();c.arc(x,y,.64*r,.37*pi,.71*pi);c.strokeStyle='#fff';c.lineWidth=.13*r;c.stroke()

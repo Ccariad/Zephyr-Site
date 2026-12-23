@@ -53,7 +53,7 @@ function penTempo(a,b,notes,stretch){
 const node=(tag,attrs,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e;};
 const host=node('g',{id:'melody','data-flower':'Tulip',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}),paper=node('g',{},host),guides=node('g',{id:'roseGuide','pointer-events':'none'});
 const layer=()=>node('g',{},paper),back=layer(),body=layer(),detail=layer();
-const dark=c=>shadeNote(c,.55), ink='#28343b';
+const dark=c=>shadeNote(c,.55), ink='#28313b';
 const scratch=node('path',{visibility:'hidden',fill:'none'}),xy=p=>p.map(n=>n.toFixed(3)).join(' ');
 const near=(t,lo=0,hi=END)=>{if(!Number.isFinite(t))t=lo;if(hi<lo)return Math.max(0,Math.min(END,hi));const q=NOTES.filter(n=>n.time>=lo&&n.time<=hi);return q.length?q.reduce((a,b)=>Math.abs(a.time-t)<=Math.abs(b.time-t)?a:b).time:Math.max(lo,Math.min(hi,t));};
 const finish=Math.min(END-.18,Math.max(NOTES.at(-1).time+.48,END-.65));
@@ -98,7 +98,7 @@ const templates=[
 ];
 
 const n=Math.max(7,letters.length),owner=i=>reference?i:Math.min(letters.length-1,Math.floor(i*letters.length/n));
-const eventHue=letters.map(e=>digitOf(e)===0?'#a0a6a9':jewel(e));
+const eventHue=letters.map(e=>digitOf(e)===0?'#a0a4a9':jewel(e));
 const hue=Array.from({length:n},(_,i)=>eventHue[owner(i)]);
 const forms=Array.from({length:n},(_,i)=>{
  if(reference)return templates[i];

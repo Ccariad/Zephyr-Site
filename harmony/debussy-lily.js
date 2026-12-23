@@ -100,10 +100,10 @@ function waterLily(svg,plan,paths){
  const node=(tag,attrs,parent)=>{const x=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);parent.append(x);return x}
  const paper=node('g',{transform:'translate(340 10) scale(.5)',fill:'none','stroke-linecap':'round',id:'waterLily'},$('melody'))
  const guides=node('g',{transform:'translate(340 10) scale(.5)'},$('melody'))
- const jobs=[],tracks=[],ink=!a.reference?balancePetals(seq.map(e=>drawingInk(e)),x=>x,(_,i)=>(i%2?Math.ceil(Math.max(6,seq.length)/2):0)+Math.floor(i/2)):['#756992','#007bb4','#da3817','#b719ad','#ef4c24','#7120c9','#008c58']
+ const jobs=[],tracks=[],ink=seq.map(drawingInk)
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
- const pen=node('circle',{r:4.5,stroke:'#362650','stroke-width':2,fill:'none'},guides)
+ const pen=node('circle',{r:4.5,stroke:'#462650','stroke-width':2,fill:'none'},guides)
  const music=a.events
  function draw(layer,d,col,w,o,t,b,lead=false){
   let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])
@@ -141,7 +141,7 @@ function waterLily(svg,plan,paths){
    left='M'+xy(-.1,0)+' C'+xy(-.5,.1)+' '+xy(-1.13,.38)+' '+xy(-.91,.67)+' C'+xy(-.73,.93)+' '+xy(-.24,.91)+' '+xy(lean,1)
    right='M'+xy(lean,1)+' C'+xy(.24,.92)+' '+xy(.86,.94)+' '+xy(.97,.61)+' C'+xy(1.1,.27)+' '+xy(.34,.13)+' '+xy(.1,0)
   }
-  const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fffcf6',opacity:0},layers[layer])
+  const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fffbf6',opacity:0},layers[layer])
   const tint=node('path',{d:wash.getAttribute('d'),fill:color,opacity:0},layers[layer])
   jobs.push(t=>{const u=curve(clamp((t-tip)/(end-tip)));wash.setAttribute('opacity',u*(layer===1?.64:.90));tint.setAttribute('opacity',u*(layer===1?.052:.085))})
   draw(layer,left,color,lead?2.45:1.8,.96,first,tip,lead)

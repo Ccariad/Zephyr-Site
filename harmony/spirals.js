@@ -78,7 +78,7 @@ function shadedSpirals(svg,plan,letters,paths){
  // Give each letter a prominent turn before repeating large coils.
  const owners=Array.from({length:Math.max(20,n)},(_,i)=>Math.ceil((i+1)*n/Math.max(n,20))-1)
  const major=new Set(owners.map((_,i)=>i).filter(i=>n<=20?i%2===0:Math.floor((i+1)*10/n)>Math.floor(i*10/n)))
- const toneAt=i=>jewel(pair[owners[i]])
+ const toneAt=i=>legacyJewel(pair[owners[i]])
  if(n<=10)for(const id of [...major]){
   const same=[...major].filter(i=>toneAt(i)===toneAt(id))
   if(same.length<=5||same.at(-1)!==id)continue
@@ -111,7 +111,7 @@ function shadedSpirals(svg,plan,letters,paths){
     })
    }
    const grad=node(defs,'radialGradient',{id:'coil'+id,gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:root+length*.946})
-   const tones=digitOf(e)===0?['#5931b2','#bcb0ff','#ffffff','#64e6ee','#ffb9de','#6330bb']:[shadeNote(col,.61),col,'#fff9e4',col,col,shadeNote(col,.65)]
+   const tones=digitOf(e)===0?['#3135b2','#b0b3ff','#ffffff','#64eeee','#ffb9e1','#9930bb']:[shadeNote(col,.61),col,'#fff2e4',col,col,shadeNote(col,.65)]
    tones.forEach((color,m)=>node(grad,'stop',{offset:[0,.51,.635,.698,.89,1][m],'stop-color':color}))
    const beat=e.downbeat??e.time,unit=(b?.time-beat||1.32)/3
    const t=beat+j*unit*Math.min(2,6/count)
@@ -120,7 +120,7 @@ function shadedSpirals(svg,plan,letters,paths){
    if(id===total-1)end=last
    const begin=id===total-1?Math.max(t,last-3.19):t
    const mid=Math.min(begin+unit*(big?3:2),begin+(end-begin)*.56)
-   all.push({id,big,slot,col,edge,out:coil(1),back:coil(-1),t:begin,mid,end})
+   all.push({id,big,slot,col,edge,layoutColor:legacyJewel(e),out:coil(1),back:coil(-1),t:begin,mid,end})
   }
  }
  function rotate(s,a,scale=1){
@@ -131,7 +131,7 @@ function shadedSpirals(svg,plan,letters,paths){
  }
  for(const size of [true,false]){
   const group=all.filter(s=>s.big===size)
-  const arranged=balancePetals(group,s=>s.col,s=>s.slot)
+  const arranged=balancePetals(group,s=>s.layoutColor,s=>s.slot)
   arranged.forEach((s,i)=>rotate(s,(group[i].slot-s.slot)*tau/10))
  }
  // Fit small replies in the gaps after redistributing the main spirals.
@@ -180,7 +180,7 @@ function shadedSpirals(svg,plan,letters,paths){
   const group=node(g,'g',{'data-coil':s.id,'data-tone':s.col,'data-major':s.big,stroke:s.edge,'stroke-width':1.9,'stroke-linejoin':'round',fill:'none'})
   s.front=node(group,'path',{});s.strip=node(group,'path',{fill:'url(#coil'+s.id+')','fill-opacity':.94})
  }
- const marker=node(g,'circle',{r:6,fill:'#fffdf6','stroke-width':2.2})
+ const marker=node(g,'circle',{r:6,fill:'#fffbf6','stroke-width':2.2})
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
   let pen
   for(const s of all){
