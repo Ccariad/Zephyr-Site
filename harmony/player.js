@@ -2279,6 +2279,7 @@ $('pairs').addEventListener('click',event=>{
  if(!e)return
  const row=$('listenKeys')?.querySelectorAll('.voiceKeys')[e.v]||$('listenKeys')
  if(!row){
+  showCalculation(e)
   if(!e||!+$('level').value)return
   if(playing&&!paused)pauseNow()
   sample?.stop()
@@ -2591,7 +2592,14 @@ function waitForPlay(){
  $('letterMath').replaceChildren();$('drawing').replaceChildren();$('pairs').replaceChildren();$('breakdown').replaceChildren();$('score').replaceChildren();$('tally').textContent=''
  $('plate').textContent='';$('caption').textContent='';illuminate=null;strokes=[]
 }
+function compactNameEntry(){
+ // Preserve editable phrases, dates and duet separators when the letters alone omit information.
+ const simple=!incoming&&harmony()&&!$('pairs').hidden&&!$('second').value.trim()&&!$('dateInput').value&&
+  $('first').value.trim().toUpperCase()===seq.map(e=>e.c).join('')
+ $('entry').classList.toggle('editing',!simple)
+}
 function showOrbitEnd(){
+ compactNameEntry()
  const n=seq.length,count=seq.reduce((sum,e)=>sum+petals[e.k],0)
  const letters=seq.every(e=>/^[a-z]$/i.test(e.c))
  const title=$('greeting').textContent
@@ -4616,7 +4624,7 @@ if(readOnly){
  return
 }
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
-if(!test)$('entry').classList.add('editing')
+if(!test)compactNameEntry()
 player.src=track
 if(box?.adagio){player.preservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
