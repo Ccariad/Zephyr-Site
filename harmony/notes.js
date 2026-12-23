@@ -67,7 +67,12 @@ $('hearStudy').onclick=async()=>{
  }
  const clip=new Audio()
  clip.setAttribute('playsinline','')
-  const handle={update(){mediaLevel(clip)},setSpeed(pct){clip.preservesPitch=true;clip.defaultPlaybackRate=clip.playbackRate=pct/100},stop(){
+ // The flower follows clip.currentTime. Apply this tempo only to Movement 243.
+ const tempoFactor=piece[0]===243?1.10:1
+ const handle={update(){mediaLevel(clip)},setSpeed(pct){
+   clip.preservesPitch=true
+   clip.defaultPlaybackRate=clip.playbackRate=(pct/100)*tempoFactor
+ },stop(){
    flower?.remove();unplug(clip)
    cancelAnimationFrame(anim);if(url)URL.revokeObjectURL(url);$('position').textContent=label;$('caption').textContent=caption;clip.pause();clip.onended=null;clip.onerror=null;reveal(player?scoreTime():Infinity,true)
    if(sample===handle){sample=null;btn.textContent='Listen';fitInstrument();if(player&&paused&&!lab)paintAt(scoreTime())}
