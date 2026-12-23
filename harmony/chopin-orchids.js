@@ -1,0 +1,341 @@
+// Chopin • Dancing Lady Orchids. Drawing coordinates follow the supplied botanical study.
+function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
+ const {sin,cos}=Math,colors=letters.map(jewel),pairs=letters.map(heard)
+ const times=[...new Set(notes.map(e=>e.time))], last=times.length-1;
+ const decay=.085*plan.nocturne.factor;
+ const move=(v,dt)=>.14*dt+v*decay*(1-Math.exp(-dt/decay));
+ // Integrate each hand once. Replaying and seeking use exactly the same curves.
+ const hands=[false,true].map(left=>{
+  const v=new Float64Array(last+1),d=new Float64Array(last+1);
+  let i=0;
+  for(const e of notes){
+   if(times[i]<e.time)i++;
+   v[i]+=(left===e.left?1:.27)*(e.velocity/70)**1.55;
+  }
+  for(i=1;i<=last;i++){
+   const dt=times[i]-times[i-1];
+   d[i]=d[i-1]+move(v[i-1],dt);
+   v[i]=Math.min(4,v[i]+v[i-1]*Math.exp(-dt/decay));
+  }
+  return {d,v,now:0};
+ });
+
+ const index=new Map(times.map((t,i)=>[t,i])),finish=times[last]
+ // Use one set of gradients per pigment. Keep the light on the moving
+ // pen, so the finished drawing retains all of its fine linework.
+ const defs=node('defs',{},paper),paints=new Map()
+ for(const [i,color] of colors.entries()){
+  if(paints.has(color))continue
+  const ink=inkFor(letters[i]),key='chopin-pen-'+i
+  const radial=(name,attrs,stops)=>{
+   const id=key+name,gradient=node('radialGradient',{id,...attrs},defs)
+   for(const [offset,tone,alpha] of stops)
+    node('stop',{offset,'stop-color':tone,'stop-opacity':alpha},gradient)
+   return 'url(#'+id+')'
+  }
+  const glow=radial('-light',{},[[0,'#ffffff',.94],[.27,'#ffffff',.86],[.42,color,.42],[.69,color,.15],[1,color,0]])
+  const bead=radial('-bead',{cx:'.35',cy:'.3',r:'.74'},
+   [[0,'#ffffff',1],[.24,color,1],[.68,color,1],[1,ink,1]])
+  paints.set(color,{glow,bead})
+ }
+ function luminousTip(guide,color,ink,layer,level,size){
+  const {glow,bead}=paints.get(color)
+  const r=[5.25,4.9,4.55,3.7][layer]/size*(.95+.14*clamp(level))
+  const dot=node('g',{'data-pen':'chopin','pointer-events':'none',visibility:'hidden'},guide)
+  node('circle',{r:r*3.4,fill:glow},dot)
+  node('circle',{r:r+1.2,fill:'#fff',opacity:.94},dot)
+  node('circle',{r,fill:bead,stroke:ink,'stroke-width':1.05/size},dot)
+  node('circle',{cx:-.27*r,cy:-.32*r,r:r*.23,fill:'#fff'},dot)
+  return (p,u)=>{
+   if(!p){
+    dot.setAttribute('visibility','hidden')
+    dot.removeAttribute('transform')
+    return
+   }
+   const ease=clamp(Math.min(u/.07,(1-u)/.13))
+   const scale=.56+.44*ease*(2-ease)
+   dot.setAttribute('transform','translate('+xy([p.x,p.y])+') scale('+scale.toFixed(3)+')')
+   dot.setAttribute('visibility','visible')
+  }
+ }
+ const jobs=[],svg=paper.ownerSVGElement,n=letters.length
+ const clamp=x=>Math.max(0,Math.min(1,x)),xy=p=>p.map(x=>x.toFixed(2)).join(' ')
+ const pitch=pairs.map(([a,b])=>Math.tanh(Math.log2(b/a)))
+ const key=letters.reduce((v,e,i)=>v+(i+1)*(e.c?.codePointAt(0)||0)*.12+pitch[i],0)
+ const wave=i=>sin(key+i*2.399963+pitch[Math.floor(i)%n]*1.83)
+ // Match the botanical plate to the inner edge of the player's orbit.
+ const fit=.527,frame='translate(400 400) scale('+fit+') translate(-627 -627)'
+ for(const g of [paper,guides])g.setAttribute('transform',frame)
+ const layer=(parent,attrs={})=>node('g',attrs,parent)
+ const pigments=new Map()
+ function palette(id){
+  const col=colors[id%n]
+  if(pigments.has(col))return pigments.get(col)
+  const ink=inkFor(letters[id%n]),edge=jewelEdge(letters[id%n]),uid='orchid-'+pigments.size
+  const wash=(name,stops,axis={x1:0,y1:0,x2:0,y2:1})=>{
+   const ident=uid+name,g=node('linearGradient',{id:ident,...axis},defs)
+   for(const [offset,c,a] of stops)node('stop',{offset,'stop-color':c,'stop-opacity':a},g)
+   return 'url(#'+ident+')'
+  }
+  const set={col,ink,edge,
+   lip:wash('lip',[[0,ink,.96],[.22,col,.9],[.56,col,.54],[.86,col,.25],[1,col,.67]]),
+   turn:wash('turn',[[0,col,.65],[.3,col,.31],[.6,col,.81],[1,ink,.82]],{x1:0,x2:.9,y1:.3,y2:.75}),
+   silk:wash('silk',[[0,ink,.58],[.24,col,.79],[.49,col,.2],[.71,col,.55],[1,ink,.85]],{x1:.1,x2:.95,y1:.5,y2:.38}),
+   reverse:wash('back',[[0,ink,.93],[.42,ink,.64],[.79,col,.56],[1,col,.32]])}
+  pigments.set(col,set)
+  return set
+ }
+ // Structural strokes follow bass attacks, petal and vein strokes follow the melody.
+ const pulses=[false,true].map(left=>[...new Set(notes.filter(q=>q.left===left).map(q=>index.get(q.time)))])
+ const coda=times.findIndex(t=>t>=plan.coda)
+ const beat=x=>Math.min(last-1,Math.max(0,Math.round(x<=1?x*coda:coda+(x-1)*(last-coda))))
+ const onset=(x,bass)=>pulses[+bass].find(i=>i>=beat(x)&&i<last)??beat(x)
+ let inkLayer=layer(paper),guideLayer=layer(guides),size=fit
+ function draw(d,id,start,span,w,stroke,paint='',pen=false,bass=false,alpha=1){
+  const a=start===0?0:onset(start,bass),b=span<0?last:Math.min(last,Math.max(a+2,beat(start+span)))
+  const h=hands[+bass],col=palette(id),width=w*Math.pow(fit/size,.37)
+  const path=node('path',{d,stroke,'stroke-width':width,'stroke-linejoin':'round',opacity:alpha,
+   'data-start':times[a],'data-end':times[b],'data-letter':id%n,'data-hand':bass?'left':'right',
+   fill:paint||'none','fill-opacity':0},inkLayer)
+  const length=path.getTotalLength()
+  path.setAttribute('stroke-dasharray',length+' '+(length+3))
+  const tip=pen?luminousTip(guideLayer,col.col,col.ink,w>3?0:w>2?1:2,notes.find(q=>q.time===times[a]).level,size):null
+  if(tip)path.setAttribute('data-led','true')
+  let previous=-1
+  jobs.push(t=>{
+   const u=t<=times[a]?0:t>=times[b]?1:.4*(t-times[a])/(times[b]-times[a])+.6*(h.now-h.d[a])/(h.d[b]-h.d[a])
+   if(u===previous)return
+   previous=u
+   const f=u+u*u*(1-u)*.78
+   path.setAttribute('visibility',u?'visible':'hidden')
+   path.setAttribute('stroke-dashoffset',length*(1-f))
+   if(paint)path.setAttribute('fill-opacity',clamp((f-.58)/.42)**1.5)
+   if(tip)tip(u>0&&u<1?path.getPointAtLength(f*length):null,u)
+  })
+  return path
+ }
+ function fine(d,id,t,dur,w=1.23,color=palette(id).edge,alpha=.88,bass=false){
+  const p=draw(d,id,t,dur,w,color,'',false,bass,alpha);p.setAttribute('data-vein','true')
+ }
+ // Paired cubic curves define a blade or sepal. Fan veins share the curved surface.
+ function curve(c,t){
+  const u=1-t
+  return [0,1].map(k=>c[0][k]*u**3+3*c[1][k]*u*u*t+3*c[2][k]*u*t*t+c[3][k]*t**3)
+ }
+ const bez=pts=>'M'+xy(pts[0])+' C'+pts.slice(1).map(xy).join(' ')
+ const mix=(a,b,u)=>a.map((x,k)=>x+(b[k]-x)*u)
+ function blade(id,t,span,a,b,count,petal=false){
+  const pal=palette(id)
+  draw(bez(a)+' C'+b.slice(0,3).reverse().map(xy).join(' ')+'Z',id,t,span,petal?2.9:2.2,pal.ink,pal.silk,true,!petal)
+  for(let j=1;j<count;j++){
+   const p=a.map((q,k)=>mix(q,b[k],j/count))
+   fine(bez(p),id,t+span*(.09+.42*j/count),span*.76,j%4?1.1:1.85,j%3===0?'#fff':pal.ink,j%3===0?.76:.59,!petal)
+  }
+  return (u,v)=>mix(curve(a,u),curve(b,u),v)
+ }
+ // Choose stems and the small flower centers from the name's own pigments.
+ function nearest(rgb){
+  const dist=colors.map(c=>rgb.reduce((v,a,j)=>v+(parseInt(c.slice(1+2*j,3+2*j),16)-a)**2,0))
+  return dist.indexOf(Math.min(...dist))
+ }
+ const leaf=nearest([94,169,31]),gold=nearest([247,175,35]),sap=palette(leaf)
+ const root=[310,1108]
+ const positions=[[207,855,.47,-11],[367,702,.77,7],[354,422,.58,-10],
+  [710,252,.55,12],[997,313,.56,-3],[700,541,1.02,-4]]
+ const flowers=positions.map(([x,y,s,r],i)=>{
+  const letter=[4,1,2,3,5,0][i]%n
+  return {x:x+wave(31+i)*17,y:y+wave(22+i)*15,scale:s*(1+.066*wave(18+i)),
+    angle:r+7*wave(88+i),id:letter}
+ })
+ const ends=flowers.map(f=>[f.x,f.y])
+ const arc=(p,a,b,q)=>bez([p,a,b,q])
+ function branch(d,t,span,w=8){
+  draw(d,leaf,t,span,w+2,sap.ink,'',false,true)
+  draw(d,leaf,t,span,w,sap.col,'',true,true)
+  fine(d,leaf,t,span,w*.27,'#fff',.81,true)
+ }
+ // Multiple stems share joints so buds, leaves and flowers stay connected.
+ const fork=[396+14*wave(2),602],branchlet=[522+15*wave(4),396],top=[810+12*wave(9),274]
+ const hip=[313,803],mid=[474+wave(77)*22,631]
+ branch(arc(root,[212,945],[228,810],fork),0,.25,10)
+ branch(arc(fork,[435,502],[455,444],branchlet),.20,.19)
+ branch(arc(branchlet,[618,358],[715,365],top),.35,.20,7)
+ branch(arc(top,[853,240],[902,177],[964,176]),.53,.19,6)
+ branch(arc(root,[368,990],[396,856],hip),.036,.21,9)
+ branch(arc(hip,[288,737],[389,665],mid),.19,.19,8)
+ branch(arc(mid,[577,616],[569,535],ends[5]),.36,.24,8)
+ branch(arc(ends[5],[756,412],[825,402],ends[4]),.57,.18,7)
+ branch(arc(root,[261,1066],[176,947],ends[0]),.043,.16)
+ branch(arc(hip,[347,809],[340,741],ends[1]),.235,.14)
+ branch(arc(fork,[444,487],[411,436],ends[2]),.25,.16)
+ branch(arc(branchlet,[652,374],[627,253],ends[3]),.388,.16,6)
+ branch(arc([964,176],[1008,202],[989,257],ends[4]),.68,.10,5)
+ // Arching leaf blades at the base and behind the blooms.
+ const sw=wave(45)*34
+ blade(leaf,.014,.22,[root,[377,991],[791,746+sw],[958,1003]],
+  [root,[541,969],[844,841+sw],[958,1003]],16)
+ blade(leaf,.08,.21,[root,[436,1008],[691,984],[713,1178]],
+  [root,[489,1065],[669,1016],[713,1178]],12)
+ blade(leaf,.04,.23,[root,[158,926],[293,596],[86,509]],
+  [root,[144,955],[418,627],[86,509]],15)
+ blade(leaf,.122,.175,[root,[119,925],[59,816],[158,760]],
+  [root,[161,939],[89,842],[158,760]],9)
+ blade(leaf,.175,.16,[root,[315,948],[460,866],[526,924]],
+  [root,[362,966],[461,887],[526,924]],7)
+ // Small unopened flowers are traced from stalk to tip.
+ function bud(p,q,t,s,i){
+  const a=-1.05+.38*wave(i+10),x=q[0],y=q[1],dx=s*cos(a),dy=s*sin(a)
+  const P=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx]
+  branch(arc(p,[p[0]+.36*(x-p[0]),p[1]+.47*(y-p[1])+9],P(-19,5),q),t,.09,4.6)
+  blade(leaf,t+.06,.079,[q,P(27,-36),P(54,-4),P(84,0)],[q,P(18,31),P(54,12),P(84,0)],7)
+  const id=i%n
+  draw(arc(P(19,-11),P(54,-13),P(76,3),P(86,-5))+' Q'+xy(P(61,16))+' '+xy(P(19,-11)),id,t+.1,.05,1.8,palette(id).ink,palette(id).lip)
+ }
+ bud(fork,[321,623],.29,.65,0)
+ bud(branchlet,[531,306],.4,.79,1)
+ bud(branchlet,[565,364],.43,.68,2)
+ bud(top,[812,207],.54,.97,3)
+ bud(curve([top,[853,240],[902,177],[964,176]],.74),[920,147],.655,.67,4)
+ bud([964,176],[1008,169],.71,.51,5)
+ bud([526,924],[539,928],.28,.65,4)
+ // A flower's small sway is local to its attachment. Each pen stays on
+ // its own stroke and follows the same moving coordinate system.
+ const starts=[.127,.265,.354,.493,.658,.537]
+ for(let i=0;i<flowers.length;i++){
+  const {x,y,scale,angle,id}=flowers[i],t=starts[i],hero=i===5
+  const span=hero?.441:i===4?.315:.285
+  const pal=palette(id),heart=palette(gold)
+  const sign=(i===2||i===4)?-1:1
+  const mount='translate('+xy([x,y])+') rotate('+angle+') scale('+sign*scale+' '+scale+')'
+  const group=layer(paper,{'data-orchid':i,'data-pigment':pal.col,transform:mount})
+  const lamps=layer(guides,{transform:mount})
+  inkLayer=group;guideLayer=lamps;size=scale*fit
+  const rootTime=times[beat(t)],phase=1.56*i+wave(i+1)
+  jobs.push(time=>{
+   const age=Math.max(0,time-rootTime),gain=clamp(age/.96)*clamp((finish-time)/1.7)
+   const lean=(hero?1.8:3.35)*gain*(.68*sin(1.34*age+phase)+.32*sin(age*2.21+phase*.4))
+   const tr=mount+' rotate('+lean.toFixed(3)+')'
+   group.setAttribute('transform',tr);lamps.setAttribute('transform',tr)
+  })
+  const at=u=>t+span*u
+  function form(d,from,len,tone=pal,fill=tone.lip,weight=2.62,led=true){
+   return draw(d,id,at(from),span*len,weight,tone.ink,fill,led)
+  }
+  function marks(d,from,len,tone=pal.ink,w=1.35,a=.7){
+   return fine(d,id,at(from),span*len,w,tone,a)
+  }
+  // The two long ribbon petals curl in opposite directions. Interpolate
+  // their curved edges by arc length to trace the fine parallel veins.
+  function ribbon(side,delay){
+   const prior=inkLayer,old=guideLayer
+   const turn=side===1?8+10*wave(12+i):-5+7*wave(55+i)
+   const tr='rotate('+turn+') scale('+side*(1+.07*wave(36+i+side))+' '+(1+.09*wave(24+i+side))+')'
+   inkLayer=layer(group,{transform:tr});guideLayer=layer(lamps,{transform:tr})
+   const a='M0 1 C44 -12 51 -65 103 -52 C139 -49 152 -19 187 -20 C235 -22 254 18 212 48 C191 63 177 54 171 43'
+   const b='M0 1 C37 12 79 40 121 18 C156 -3 169 -7 190 3 C214 17 203 45 171 43'
+   const closed=a+' C203 45 214 17 190 3 C169 -7 156 -3 121 18 C79 40 37 12 0 1Z'
+   form(closed,delay,.265,pal,pal.turn,2.8)
+   const top=node('path',{d:a},defs),bottom=node('path',{d:b},defs)
+   const sample=(p,L,u)=>{const point=p.getPointAtLength(L*u);return [point.x,point.y]}
+   const lenA=top.getTotalLength(),lenB=bottom.getTotalLength()
+   const rails=Array.from({length:42},(_,k)=>{
+    const u=k/41;return [sample(top,lenA,u),sample(bottom,lenB,u)]
+   })
+   top.remove();bottom.remove()
+   for(let j=1;j<=11;j++){
+    const d=rails.map(([r,s],k)=>(k?'L':'M')+xy(mix(r,s,j/12+.019*sin(k*.52+phase+j)))).join('')
+    marks(d,delay+.04+.012*j,.235,j%4===0?'#fff':pal.ink,j%3===0?1.45:1.1,j%4===0?.71:.44)
+   }
+   form('M186 -19 C237 -17 229 43 184 49 C207 28 224 1 186 -19Z',delay+.185,.121,pal,pal.reverse,1.35,false)
+   inkLayer=prior;guideLayer=old
+  }
+  ribbon(-1,.01);ribbon(1,.11)
+  // Upright sepals, their tiny markings and central column.
+  function sepal(a,b,delay){
+   const spot=blade(gold,at(delay),span*.217,a,b,6,true)
+   let flecks=''
+   for(let k=0;k<23;k++){
+    const u=.22+.6*k/23,v=.5+.31*sin(k*2.39996+phase)
+    const p=spot(u,v),q=spot(u+.036+.018*cos(k*4.6),v),r=spot(u+.014,v+.071)
+    flecks+='M'+xy(p)+'Q'+xy(r)+' '+xy(q)+'Q'+xy(spot(u+.012,v-.08))+' '+xy(p)+'Z'
+   }
+   draw(flecks,id,at(delay+.12),span*.208,1.1,pal.ink,pal.ink,false,false,.87)
+  }
+  sepal([[0,0],[-21,-69],[-29,-92],[-101,-109]],[[0,0],[-72,-48],[-46,-89],[-101,-109]],.045)
+  sepal([[0,0],[-8,-57],[-60,-66],[7,-147]],[[0,0],[65,-97],[12,-83],[7,-147]],.139)
+  // Hand-shaped lobes. The hem of each one is also the target of a fan
+  // of curved lines that follow the folds from throat to scalloped edge.
+  function fan(origin,outline,hem,closing,delay,duration,count,side){
+   const contour=outline+' '+hem.slice(hem.indexOf('C'))+' '+closing
+   form(contour,delay,duration,pal,pal.lip,2.92)
+   const rim=node('path',{d:hem},defs),length=rim.getTotalLength()
+   const lines=['','','','','','']
+   for(let k=1;k<count;k++){
+    const u=(k+.12*sin(phase+4*k))/count,p=rim.getPointAtLength(u*length)
+    const end=[p.x,p.y],start=[origin[0]+(u-.5)*31,origin[1]+5*cos(k*2.4)]
+    const curl=9*sin(5.3*u+phase)+4*sin(k*.63)
+    const c1=[start[0]+p.x*.21+side*12,start[1]+(p.y-start[1])*.49+curl]
+    const c2=[p.x*.81+side*4+curl,p.y-(p.y-start[1])*.05-19*sin(3.14159*u)]
+    lines[k%6]+=arc(start,c1,c2,end)
+   }
+   rim.remove()
+   lines.forEach((d,k)=>marks(d,delay+duration*(.27+.065*k),duration*.65,
+    k===1||k===4?'#fff':k===0?pal.col:pal.ink,k%2?1.15:1.52,k===1||k===4?.77:.47))
+  }
+  // Lower skirt and the rolled-under shadows remain visible between folds.
+  form('M-5 5 C-32 118 -142 123 -102 222 C-84 279 -59 257 -47 281 C-32 311 -26 275 -9 294 C20 322 17 284 53 284 C91 280 72 246 114 253 C168 271 158 163 115 139 Q41 96 -5 5Z',.221,.225,pal,pal.reverse)
+  fan([0,42],'M-11 19 C27 59 40 68 83 56 C139 39 179 107 203 104 C229 102 234 132 222 153',
+   'M222 153 C214 168 245 175 220 199 C209 211 205 195 194 217 C176 254 158 219 140 242 C122 271 118 213 85 229 C46 250 29 212 13 224',
+   'C-2 181 22 96 -11 19Z',.263,.271,54,1)
+  fan([-16,43],'M-13 10 C-48 96 -97 10 -151 81 C-181 120 -203 77 -208 116 C-212 130 -199 134 -208 150',
+   'M-208 150 C-224 178 -194 173 -188 193 C-175 230 -154 169 -139 193 C-130 231 -110 201 -88 220 C-61 246 -43 184 -30 211',
+   'C-5 178 -4 77 -13 10Z',.303,.287,53,-1)
+  form('M-118 215 C-69 173 -42 233 -69 257 C-67 226 -97 243 -118 215Z',.513,.124,pal,pal.reverse,1.8,false)
+  form('M108 227 C87 258 66 248 74 207 Q98 191 108 227Z',.534,.134,pal,pal.reverse,1.9,false)
+  fan([-8,36],'M-19 17 C-33 105 -88 117 -117 174 C-123 186 -145 204 -125 222',
+   'M-125 222 C-98 247 -70 181 -56 242 C-49 273 -17 239 -23 277 C-24 304 10 284 17 290 C43 306 26 257 60 263 C100 270 71 227 109 235 C145 244 150 212 118 196',
+   'C60 159 68 93 14 23Z',.409,.292,66,0)
+  // Patterning inside the throat. These are small ink marks; only the
+  // active drawing tips are luminous.
+  form('M-32 30 Q-79 39 -47 64 L-25 66 L-32 89 L-13 83 L-5 113 L8 85 Q26 109 23 77 L44 84 L36 58 Q73 37 31 31Z',.628,.17,heart,heart.silk,2,false)
+  let dots=''
+  for(let j=0;j<38;j++){
+   const u=j/38,theta=2.4*j+phase,xx=sin(theta)*(66-26*u),yy=52+68*u+cos(theta)*10
+   const r=3.6-1.8*u
+   dots+='M'+xy([xx,yy])+'q'+xy([r*2,-r])+' '+xy([r,2.6*r])+'q'+xy([-r*2,1])+' '+xy([-r,-2.6*r])+'Z'
+  }
+  draw(dots,id,at(.70),span*.20,1,pal.ink,pal.ink,false,false,.87)
+  form('M-7 8 C-29 -39 21 -76 32 -45 C48 -20 5 -12 17 14 Q52 42 24 49 L11 35 Q6 78 -21 45 Q-72 40 -30 24Z',.662,.235,heart,heart.turn)
+  marks('M-23 41 Q-1 25 -8 9 C-14 -10 9 -44 29 -42 M27 46 Q6 33 8 13 M-1 48 Q13 34 0 18',.761,.167,heart.ink,2.6)
+  form('M-13 -2 Q9 -25 19 2 Q19 28 4 35 Q-21 16 -13 -2Z',.811,.16,heart,heart.silk,2.4,false)
+  marks('M-6 3 Q-5 20 6 21 M-1 -17 Q6 -35 17 -39',.874,.108,'#fff',3,.92)
+  if(!hero){
+   // Runs in the coda answer one another across the whole spray.
+   const a=1+.124*[0,2,1,4,3][i]
+   draw(arc([-6,46],[-14,101],[-82,161],[-96,214]),id,a,.27,1.9,'#fff','',true,false,.84)
+   draw(arc([15,43],[38,91],[110,191],[173,212]),id,a+.17,.24,1.85,pal.edge,'',true,false,.85)
+  }
+  if(hero){
+   // Leave the last luminous stitches in the central bloom for the cadence.
+   for(let k=0;k<12;k++){
+    const side=k%2?1:-1,r=Math.floor(k/2),a=1+.077*k
+    const p=[side*(7+2*r),13+2*r],q=[side*(19+10*r),63+13*r]
+    draw(arc(p,[side*20,33],[q[0]*.6,q[1]-7],q),id,a,k===11?-1:.18,
+     k%3?1.7:2.4,k%3?pal.ink:'#fff','',true,false,.8)
+   }
+   draw('M-13 1 C-13 -11 14 -21 17 -2 Q20 17 5 29 Q-8 22 -13 1Z',gold,1.79,-1,3,heart.ink,heart.silk,true)
+  }
+ }
+ let orbit
+ paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
+  t=Math.min(t,finish)
+  let lo=0,hi=last
+  while(lo<hi){const m=(lo+hi+1)>>1;if(times[m]<=t)lo=m;else hi=m-1}
+  for(const h of hands)h.now=h.d[lo]+move(h.v[lo],Math.max(0,t-times[lo]))
+  if(!orbit){orbit=svg.querySelector('.dialOrbit');if(orbit)orbit.style.animation='none'}
+  if(orbit)orbit.setAttribute('transform','rotate('+(45+Math.max(0,t)*5)+')')
+  for(const job of jobs)job(t)
+ }}
+ illuminate=followNotes(letters,[...new Set(colors)],plan.performance)
+ paths.rosePen.paint(-1)
+}
