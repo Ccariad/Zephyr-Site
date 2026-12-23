@@ -853,7 +853,7 @@ button.addEventListener('click',async()=>{
  const rose=document.getElementById('numberMotion'),audio=document.getElementById('sunflower-harp');
  if(!rose||!audio)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const duration=6, entries=[.5,2.5,1.75,1,4.25,3.5];
+ const duration=18, entries=[.5,2.5,1.75,1,4.25,3.5];
  // Accents selected from onset-energy peaks in the original harp recording.
  const accents=[.5,.75,1,1.25,1.75,2,2.5,2.75,3,3.5,3.75,4,4.25,4.75,5,5.75];
  const lines=Array.from(rose.querySelectorAll('.seedTrace')).map((group,i)=>{
@@ -867,7 +867,7 @@ button.addEventListener('click',async()=>{
      let v=.65;
      for(let j=0;j<accents.length;j++){
        const d=t-accents[j];
-       if(d>=0&&d<.6)v+=(.6+.45*((i+j)%3))*Math.exp(-d/.115);
+       if(d>=0&&d<.9)v+=(.18+.10*((i+j)%3))*Math.exp(-d/.24);
      }
      return v;
    };
@@ -890,7 +890,7 @@ button.addEventListener('click',async()=>{
  }
 
  function runSunflower(rose,audio,reduced,draw,doc,win){
-  const link=rose.closest('a'),duration=6;
+  const link=rose.closest('a'),duration=18;
   const originalLabel=link?.getAttribute('aria-label'),originalTitle=link?.getAttribute('title');
   let started=false,done=false,visible=false,limmaActive=false,heard=false,mode='idle',frame=0,deadline=0,launchTimer=0,startTime=0,attempt=0;
   function restoreAttr(name,value){if(!link)return;if(value===null)link.removeAttribute(name);else link.setAttribute(name,value)}
@@ -953,7 +953,14 @@ button.addEventListener('click',async()=>{
     const observer=new win.IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)begin();else if(started&&!done)finish();},{threshold:.15});
     observer.observe(rose);
   }else{visible=true;begin();}
-  audio.addEventListener('ended',()=>{if(mode==='audio'&&!done)finish();});
+  audio.addEventListener('ended',()=>{
+    if(mode!=='audio'||done)return;
+    if(reduced.matches){finish();return;}
+    // Continue the same drawing clock after the original six-second recording ends.
+    const elapsed=Math.min(duration,Math.max(0,audio.currentTime));
+    mode='silent';startTime=win.performance.now()-elapsed*1000;
+    win.clearTimeout(deadline);deadline=win.setTimeout(finish,(duration-elapsed)*1000);
+  });
 }
  runSunflower(rose,audio,reduced,draw,document,window);
 })();
