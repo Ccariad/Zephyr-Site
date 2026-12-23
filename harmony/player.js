@@ -4516,6 +4516,7 @@ async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=
  if(!test&&!incoming&&!readOnly&&nameReview(()=>start(test,seek,keepPaused,readOnly,fromName,oldOpening,includeInk,remaining)))return
  tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
+const enteredNames=!test&&!incoming&&!readOnly&&!$('entry').hidden?[$('first'),$('second')].filter(f=>f.id==='first'||!$('secondBox').hidden).map(f=>[f,f.value]):null
 stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
 try{
 if(!test){
@@ -4641,6 +4642,9 @@ player.onended=()=>{if(token===run&&player?.ended)endPass()}
 player.onerror=()=>{if(token===run){stop();status.textContent='The audio file could not play. Open this page in Safari and tap Play again.'}}
 $('caption').textContent='Starting sound…'
 showPlay(!wantPause)
+if(enteredNames)player.addEventListener('playing',()=>{
+ if(token===run&&!incoming)$('entry').dispatchEvent(new CustomEvent('harmony-played',{detail:enteredNames}))
+},{once:true})
 const pending=wantPause?Promise.resolve():player.play()
 await Promise.race([pending,new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio did not start. Open this page in Safari and tap Play again.')),5000))])
 if(token!==run)return
