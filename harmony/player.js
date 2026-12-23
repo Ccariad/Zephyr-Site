@@ -2235,7 +2235,9 @@ function draw(events,perform=false){
    svg.setAttribute('viewBox',[540-half,210-height,half*2,height*2].join(' '))
   }
  }
- if(perform&&box&&$('pattern').value==='fingerprint'){
+ if(perform&&box?.artScore&&$('pattern').value==='city'){
+  strokes=[];cityArt(svg,box,events)
+ }else if(perform&&box&&$('pattern').value==='fingerprint'){
   strokes=[];fingerprintArt(svg,box,events)
  }else if(perform&&box&&waves){
   strokes=[];anatomicalHeartbeat(svg,box,events)
@@ -4617,7 +4619,7 @@ if(!test&&box?.twoPass&&melodyPCM){
  box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
  scoreMotion(box,melodyPCM)
  box.syncPrint?.(melodyPCM)
- if(box.artScore&&['waves','resonance'].includes($('pattern').value)){
+ if(box.artScore&&['waves','resonance','city'].includes($('pattern').value)){
   bindArtClock(box,melodyPCM,first)
  }
  if($('pattern').value==='loops')box.loopTiming=loopTiming(box,melodyPCM)
@@ -4813,7 +4815,7 @@ function forgetTune(){
 }
 function encodeTune(){
  // Flag 1 is Fingerprint. Decode former flag 9 as Your Flower (8) and re-share as 8.
- const flags=Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
+ const flags=3*Number($('pattern').value==='city')+Number($('pattern').value==='fingerprint')+2*Number($('pattern').value==='resonance')+16*Math.max(0,[0,2,3,5,11,14,15,20,23,24,25,13,27,28].indexOf(+$('voice').value))+8*Number($('pattern').value==='music')+4*Number($('pattern').value==='waves')
  const indexed=harmony()&&seq.every(e=>Number.isInteger(e.source))
  const data=seq.flatMap(e=>[e.t>>8,e.t&255,e.k+8*e.v+16*Number(e.accent)+32*Number(e.c==='✧')+64*(e.dur-1),...(indexed?[e.source+32*(((box?.lily||box?.midnight||box?.nocturne)&&(e.lily243||(!incoming&&e.c==='243')))||e.digit!=null||/^[0-9]$/.test(e.c)?1:0)]:[])])
  return (indexed?(oldArrangement?'#t4-':$('composerStyle').value==='0'&&!oldBeethoven?'#t7-':'#t6-'):harmony()?'#t2-':'#t1-')+btoa(String.fromCharCode(indexed&&!oldArrangement?+choiceId():Number($('tone').value),indexed&&!oldArrangement?flags%16+16*(+$('composerStyle').value):flags,...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -4838,7 +4840,7 @@ function readTune(hash){
   if(stride===4&&catalog[source]?.k!==k)throw Error()
   events.push({t,k,v,source,digit,lily243,accent:!!(bits&16),dur:1+(bits>>6),c:bits&32?'✧':'♪'})
  }
- legacy=hash.startsWith('#t1-');$('pattern').value=flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
+ legacy=hash.startsWith('#t1-');$('pattern').value=flags===3&&/^#t[67]-/.test(hash)?'city':flags===1&&/^#t[467]-/.test(hash)?'fingerprint':flags===2&&/^#t[467]-/.test(hash)?'resonance':flags===12||flags&8?'music':flags&4?'waves':'loops';$('tone').value='17'
  oldArrangement=!/^#t[67]-/.test(hash)
  oldBeethoven=hash.startsWith('#t6-')&&(packedFlags>>4)===0&&instrument!==17
  classicRose=false
@@ -5537,6 +5539,9 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   const counts=petalSection.querySelector('.layerCounts')
   counts.classList.add('moreMusic')
   if(!signatureFlower()&&!spiralView()&&!callaView()&&!frostView())portrait.append(counts)
+ }else if($('pattern').value==='city'){
+  petalSection.querySelector('h3').textContent='Your City'
+  petalSection.querySelector('p').textContent='The space between paired notes shapes the terraces. As the melody rises and falls, so does the skyline. Look for the colors of your letters in the glass and on the water.'
  }else if($('pattern').value==='fingerprint'){
   petalSection.querySelector('h3').textContent='Your Harmonic Fingerprint'
   petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
