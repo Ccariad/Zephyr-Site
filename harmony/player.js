@@ -2308,6 +2308,31 @@ function deliverOrbit(channel,body,subject){
 for(const channel of ['text','wa','email']){
  $(channel+'Reading').onclick=()=>deliverOrbit(channel,$('written').value,'Your personal Orbit')
 }
+// The site accepts newsletter requests by email. Never include gift data or send automatically.
+function newsletterInvite(){
+ const form=document.createElement('form')
+ form.className='joinHarmony'
+ form.innerHTML=`<h3>Stay connected</h3>
+ <p>Discover new musical creations, mathematical discoveries and the stories behind them.</p>
+ <input name="address" type="email" aria-label="Your email address" placeholder="Your email address" autocomplete="email" maxlength="254" required>
+ <label><input name="agree" type="checkbox" required><span>Yes, I’d like to receive Zephyre’s newsletter.</span></label>
+ <button type="submit">Join by email</button>
+ <p class="joinHelp" role="status">Optional. Tap Send in your email app to finish.</p>`
+ const help=form.querySelector('.joinHelp')
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const {address,agree}=form.elements
+  if(!agree.checked||!form.reportValidity())return
+  const body='Please add '+address.value.trim()+' to Zephyre’s free newsletter. I agree to receive newsletter emails at this address.'
+  help.textContent='Send the draft to finish. If it didn’t open, email ccariad222@gmail.com with the subject “Newsletter signup”.'
+  location.href='mailto:ccariad222@gmail.com?subject=Newsletter%20signup&body='+encodeURIComponent(body)
+ }
+ return form
+}
+for(const dialog of [$('readingShare'),$('send')]){
+ dialog.append(newsletterInvite())
+ dialog.addEventListener('close',()=>dialog.querySelector('.joinHarmony').replaceWith(newsletterInvite()))
+}
 async function shareWrittenReading(){
  if(!incoming&&!entryText().trim()){$('first').focus();$('error').textContent='Enter a name, date or number first.';return}
  if($('reading').hidden){
@@ -2319,7 +2344,7 @@ async function shareWrittenReading(){
  $('nativeSend').hidden=!navigator.share
  $('sendThis').hidden=!latestFile
  $('written').setSelectionRange(0,0)
- $('readingShare').showModal()
+ $('readingShare').showModal();$('readingShare').scrollTop=0
  $('written').scrollTop=0
 }
 $('sendThis').onclick=()=>{ $('readingShare').close();openTuneShare(true) }
@@ -5275,7 +5300,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  words.className='portraitWords'
  words.append(title)
  for(const phrase of [story.moment,story.reflection].filter(Boolean)){
-  const line=document.createElement('p');line.textContent=phrase;words.append(line)
+  const line=document.createElement('p');line.textContent=phrase;line.className='musicalDetail';words.append(line)
  }
  portrait.append(words)
  if(rose){
@@ -5296,9 +5321,10 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
  }
- const details=foldSection(range.querySelector('.mantraWords')?'Your notes, symbols & mantra':'Your notes & their meanings','signatureNotes')
+ const details=foldSection('Your notes and the story behind them','signatureNotes')
  range.querySelector(':scope > h3').remove()
  details.append(range)
+ for(const line of words.querySelectorAll('.musicalDetail'))range.querySelector('.exploreSound').append(line)
  left.prepend(details,portrait)
  if(rose)petalSection.hidden=true
  else {
@@ -5322,6 +5348,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const pair=document.createElement('div')
  pair.id='musicPair'
  pair.append(portrait,$('star'))
+ if(incoming)explore.prepend(newsletterInvite())
  $('reading').append(pair,explore)
  const sections=(id,title,children)=>{
   const fold=foldSection(title,id)
@@ -5338,8 +5365,8 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const button=$('showFullLetter')
  const field=$('written')
  const salutation=sharedPhrase()?orbitNote(''):duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
- const basic=()=>[salutation,readingLead.previousElementSibling.textContent,readingLead.textContent,readingLead.parentElement.querySelector('.reflection')?.textContent,story.moment,replayLine].filter(Boolean).join('\n\n')
- const templates=()=>[basic(),fullMessage().replace('\n\n','\n\n'+story.moment+'\n\n')]
+ const basic=()=>[salutation,readingLead.parentElement.querySelector('h3').textContent,readingLead.previousElementSibling.textContent,readingLead.textContent,readingLead.parentElement.querySelector('.reflection')?.textContent,replayLine].filter(Boolean).join('\n\n')
+ const templates=()=>[basic(),fullMessage()]
  let defaults=templates(),options=defaults.slice(),mode=0
  field.value=options[0]
  readingLead.parentElement.onclick=event=>{
@@ -5350,12 +5377,12 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   defaults=next
   field.value=options[mode]
  }
- button.textContent='Include all the numbers and symbols'
+ button.textContent='Include musical details'
  button.setAttribute('aria-pressed','false')
  button.onclick=()=>{
   options[mode]=field.value;mode=1-mode
   field.value=options[mode];field.scrollTop=0
-  button.textContent=mode?'Use the short message':'Include all the numbers and symbols'
+  button.textContent=mode?'Use the short message':'Include musical details'
   button.setAttribute('aria-pressed',String(!!mode))
  }
 
@@ -5379,7 +5406,7 @@ window.addEventListener('afterprint',()=>{
 function readingPrompts(identity,frequencies,anchorFor){
  const themes={
   243:[
-   ['Whose voice makes you feel at home?','Who can you sit with in silence?','Who brings out your easy laugh?','When do your shoulders drop?','Who knows you by your hello?','Where can you let your guard down?','Who comes to mind when the room gets quiet?','Who do you miss on ordinary days?'],
+   ['Who can you sit with in silence?','Who knows you by your hello?','Whose quiet company do you enjoy?','When do your shoulders drop?','Who can you pick up with after years apart?','Who makes ordinary errands a pleasure?','Who knows exactly what makes you laugh?','Who do you call just because?'],
    ['Sometimes the greatest comfort is being with someone who expects nothing from you. Even silence feels different in their company.',
     'A friend can tell from the way you say hello that it’s been a long day. There’s a little relief in getting to skip the explanation.',
     'You can spend an hour on the phone doing separate things. Every so often, the sound of a page turning reminds you someone is there.',
@@ -5463,13 +5490,12 @@ function readingPrompts(identity,frequencies,anchorFor){
  const used=new Set(),out=new Map()
  for(const f of frequencies){
   const base=anchorFor(f)||0,lists=themes[base]
-  const pair=lists.map((list,i)=>{
-   const reserved=base===243?1:0
-   let k=key==='LOVE'&&base===243&&f===486?0:reserved+pick(key+'|'+f+'|'+i,list.length-reserved)
-   for(let j=0;j<list.length&&used.has(list[k]);j++)k=(k+1)%list.length
-   used.add(list[k])
-   return list[k]
-  })
+  // Pick one complete scene within the verified theme. Never mix separate examples.
+  const size=Math.min(...lists.map(list=>list.length))
+  let k=key==='LOVE'&&base===243&&f===486?0:pick(key+'|'+f,size)
+  for(let j=0;j<size&&used.has(lists[1][k]);j++)k=(k+1)%size
+  const pair=lists.map(list=>list[k])
+  used.add(pair[1])
   if(f===frequencies[0]&&key!=='LOVE'){
    const name=orbitName()
    const prefix=/^[0-9]{1,12}$/.test(key)?'As '+key+' plays':name&&name.length<=18&&validName(identity)&&name.length>1?name:''
@@ -5558,7 +5584,7 @@ function reading(events){
   const [a,b]=freqs(match)
   const names=['an octave','a whole tone','a small step called the limma','a perfect fourth','a perfect fifth']
   const same=events.filter(e=>e.k===match.k&&e.v===match.v)
-  const marks=distinct(same.map(e=>e.c))
+  const marks=distinct(same.filter(e=>freqs(e).includes(f)).map(e=>e.c))
   const named=spelling&&heading.length<=25
   const subject=named&&marks.length<=5?(marks.length===1?'The '+marks[0]+' in '+heading+' sings ':join(marks)+' in '+heading+' each sing '):duet?'One voice in your duet sings ':match===first?'Your melody opens with ':'Your melody includes '
   const data=$('strings').dataset
@@ -5613,14 +5639,14 @@ function reading(events){
  dest=colorStory
  add('h3','Your colors')
  const ribbon=add('div','');ribbon.className='colorRibbon';dest=ribbon
- ribbon.setAttribute('tabindex','0');ribbon.setAttribute('role','group');ribbon.setAttribute('aria-label','Colors and their meanings')
+ ribbon.setAttribute('tabindex','0');ribbon.setAttribute('role','group');ribbon.setAttribute('aria-label','Colors and their letters or numbers')
  for(const d of all){
   const group=events.filter(e=>digitOf(e)===d),[hex,hue,gem,meaning]=palette[d]
   const row=add('p','');row.className='colorLine';row.style.setProperty('--gem',hex)
   const title=document.createElement('strong')
   title.style.color=inkFor(group[0]);title.textContent=hue
   const meaningText=document.createElement('span')
-  meaningText.textContent=meaning
+  meaningText.textContent=distinct(group.map(e=>e.c)).join(' · ')
   row.append(title,' ',meaningText)
   row.setAttribute('data-pigment',String(d))
   const sources=distinct(group.map(e=>e.c)).join(', ')
@@ -5758,15 +5784,20 @@ function reading(events){
  // Symbolic readings are independent of note names, intervals and rose colors.
  const themesByHz={
   216:['Third eye','Light','Indigo','Intuition and clarity','I see.'],
-  243:['Crown',null,'Violet','Connection and inner peace','I am connected.'],
-  256:['Root','Earth','Deep red','Grounding, stability and belonging','I am here. I belong.'],
+  243:['Crown',null,'Purple','Connection and inner peace','I am connected.'],
+  256:['Root','Earth','Red','Grounding and stability','I am here. I belong.'],
   288:['Sacral','Water','Orange','Creativity and playfulness','I create.'],
-  324:['Solar plexus','Fire','Yellow','Confidence and determination','I choose my direction.'],
+  324:['Solar plexus','Fire','Yellow','The power to choose','I choose my direction.'],
   342:['Heart','Air','Green','Compassion and acceptance','I give and receive love.'],
   384:['Throat','Space','Blue','Communication and self-expression','I speak.']
  }
+ const symbolicSources=[
+  ['Earth Tuned · Instrument chart','https://www.earthtuned.com/products/sound-sword'],
+  ['Cleveland Clinic · Chakra symbolism','https://health.clevelandclinic.org/chakras']
+ ]
  const anchors=Object.keys(themesByHz).map(Number)
- const anchorFor=f=>anchors.find(p=>Number.isInteger(Math.log2(f/p)))
+ // Require an exact chart entry. No rounding, nearby notes or inferred octave links.
+ const anchorFor=f=>anchors.includes(f)?f:f===432?216:f===486?243:f===512?256:null
  const identity=incoming&&!sharedName?events.map(e=>[e.v,e.source,e.t,...heard(e)].join('/')).join('|'):label
  const readings=readingPrompts(identity,[sig,...hz.filter(f=>f!==sig)],anchorFor)
  const personal=document.createElement('section')
@@ -5779,12 +5810,34 @@ function reading(events){
  readingLead.id='readingMoment'
  let selected=sig
  let clearComparison=()=>{}
+ const bridge=document.createElement('p')
+ bridge.className='noteBridge'
+ readingLead.before(bridge)
+ const trace=f=>{
+  const matching=events.filter(e=>freqs(e).includes(f))
+  const marks=distinct(matching.map(e=>e.c))
+  const known=(!incoming||sharedName)&&marks.every(c=>/^[A-Z0-9]+$/.test(c))&&marks.length<=7
+  if(!known)return 'This note appears '+times(count(f))+' in the melody.'
+  const parts=marks.map(c=>{
+   const all=events.filter(e=>e.c===c),hits=matching.filter(e=>e.c===c)
+   if(all.length===1)return c
+   if(hits.length===all.length)return (hits.length===2?'both':'all '+hits.length)+' '+c+'’s'
+   if(hits.length===1){
+    const order=all.indexOf(hits[0])
+    if(order<5)return 'the '+['first','second','third','fourth','fifth'][order]+' '+c
+   }
+   return hits.length+' of the '+all.length+' '+c+'’s'
+  })
+  const who=join(parts)
+  return count(f)>1?who[0].toUpperCase()+who.slice(1)+' share a note.':'This note comes from '+who+'.'
+ }
  const showMeaning=(host,f,full=true)=>{
   const saved=dest;dest=host
   const base=anchorFor(f),[center,element,hue,theme,mantra]=themesByHz[base]||[]
   const [question,reflection]=readings.get(f)
   if(full){
    themeTitle.textContent=theme||'A moment to listen'
+   bridge.textContent=trace(f)+(base?' It inspired this reflection.':'')
    readingLead.textContent=question
    reflectionText.textContent=reflection
    clearComparison()
@@ -5795,11 +5848,16 @@ function reading(events){
    add('p',question).className='noteQuestion'
    add('p',reflection).className='reflection'
   }
-  if(!base){dest=saved;return}
-  if(!full&&anchorFor(selected)===base){dest=saved;return}
   dest=host
+  if(!full)add('p',trace(f)).className='noteOrigin'
+  if(!base){dest=saved;return}
   const body=add('div','');body.className='readingBody';dest=body
-  add('h4','Symbolic reading').className='meaningTitle'
+  add('h4','Why this reflection?').className='meaningTitle'
+  add('p','Earth Tuned’s chart pairs '+f+' Hz with the '+center.toLowerCase()+' chakra. Its symbolism inspired this reflection on '+theme.toLowerCase()+'.')
+  add('p','This is a symbolic interpretation. A note can’t tell us who you are or how you feel.')
+  for(const [text,url] of symbolicSources){
+   const link=add('a',text);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.display='block'
+  }
   for(const [name,description,kind] of [['Chakra',center,'chakraLine'],['Element',element,'elementLine'],['Color',hue,'elementLine']]){
    if(!description)continue
    const row=add('p','');row.className=kind
@@ -5808,7 +5866,7 @@ function reading(events){
    row.append(label,' ',meaning)
   }
   dest=host
-  add('p','Mantra').className='mantraLabel'
+  add('p','A phrase to try').className='mantraLabel'
   add('p','“'+mantra+'”').className='mantraWords'
   dest=saved
  }
@@ -5897,29 +5955,22 @@ function reading(events){
    const references=[]
    const cite=(title,url)=>references.push([title,url])
    dest=extra
-   add('h4','What your frequency tells you')
-   add('p','I count how often each pitch appears in the first pass through your melody. The one you hear most becomes your signature note. A tie gives you more than one to explore.')
+   add('h4','How your reading begins')
+   add('p','I count the notes assigned to your letters or numbers. If several notes tie for first place, you can explore each one. The composer’s arrangement may sound different from these pairs.')
    cite('Pitch and octaves','https://www.phys.unsw.edu.au/jw/musFAQ.html')
    cite('How beats work','https://www.physicsclassroom.com/reviews/sound/Sound-Waves-and-Music-Review-Answers')
-   add('h4','Symbols in your reading')
-   add('p','I use Pythagorean intervals for the music. For the reading, I look up the frequency in a separate chakra chart. A pitch can have a different name in each tuning.')
-   add('p','I use the same symbolism across octaves. The chakra colors are separate from the colors of your flower. I offer the meanings and mantras as prompts for reflection.')
-   for(const f of top){
-    const base=anchorFor(f)
-    if(!base)continue
-    const [center]=themesByHz[base]
-    const oct=Math.abs(Math.log2(f/base))
-    const shift=oct?' is '+(oct===1?'one octave':oct+' octaves')+(f<base?' below ':' above ')+base+' Hz':' matches the chart directly'
-    add('p',f+' Hz'+shift+'. The chart pairs '+base+' Hz with the '+center.toLowerCase()+' chakra.')
+   if(hz.some(anchorFor)){
+    add('h4','Where the symbols come from')
+    add('p','I use exact matches from Earth Tuned’s instrument chart and the chakra symbolism described by Cleveland Clinic. The questions and examples are my own interpretations. Other notes get a listening exercise.')
+    for(const f of top){
+     const base=anchorFor(f)
+     if(base)add('p',trace(f)+' The chart links '+f+' Hz to the '+themesByHz[base][0].toLowerCase()+' chakra.')
+    }
    }
-   add('h4','Pitch and mood')
-   add('p','In two listening experiments, people generally heard rising pairs of notes as happier than falling pairs.')
-   cite('Listening study','https://doi.org/10.1525/mp.2025.2507514')
    cite('Philolaus and Pythagorean tuning','https://plato.stanford.edu/entries/philolaus/')
    add('h4','Sources')
    const sourceList=add('div','');sourceList.className='readingLinks';dest=sourceList
-   cite('Earth Tuned · Frequencies and chakras','https://www.earthtuned.com/products/sound-sword')
-   cite('Cleveland Clinic · Chakra symbols, colors and elements','https://health.clevelandclinic.org/chakras')
+   if(hz.some(anchorFor))references.push(...symbolicSources)
    for(const [text,url] of references){const link=add('a',text);link.href=url;link.target='_blank';link.rel='noopener noreferrer'}
   }
   dest=listening
@@ -5973,7 +6024,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+tuneLink(firstName):''
- const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',themeTitle.textContent,readingLead.textContent,reflectionText.textContent,lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
+ const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',themeTitle.textContent,readingLead.textContent,reflectionText.textContent,trace(selected),anchorFor(selected)?'Earth Tuned’s chart links '+selected+' Hz to the '+themesByHz[anchorFor(selected)][0].toLowerCase()+' chakra. The reflection draws on the symbolism described by Cleveland Clinic.':'',noteLabel(selected),replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
