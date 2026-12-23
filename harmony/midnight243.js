@@ -247,7 +247,8 @@ function flower(svg,plan,letters,paths){
  })
  illuminate=followNotes(letters,[...new Set(letters.map(jewel))],plan.performance)
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
-  const at=map(Math.min(t/factor,39.95),true)
+  // Clamp in performance time before mapping back to the Magnolia reference.
+  const at=map(Math.min(t,plan.end)/factor,true)
   pen.setAttribute('opacity',0)
   for(const j of jobs)j(at)
  }}

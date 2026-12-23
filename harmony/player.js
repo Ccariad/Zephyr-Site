@@ -4534,7 +4534,8 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&!useNocturne()&&$('composerStyle').value!=='10'&&$('composerStyle').value!=='15'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
+// Heartbeat sets its own pulse in cardiac.js. Keep the selected music tempo.
+if(!manualTempo||recordedVivaldi())setTempo(.85*.90)
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4692,12 +4693,8 @@ function adjust(ratio=1){
  const active=(playing||pendingStart)&&!lab
  const time=active?(pendingStart?requestedSeek:scoreTime()):0
  const seek=time*ratio
- // The Chopin flower has no separate opening. Keep the scaled media
- // position when changing tempo, including a paused or pending start.
- if(useNocturne()&&$('pattern').value==='music'){
-  return start(false,Math.max(0,seek),!!active&&(paused||wantPause),false,pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
- }
- start(false,Math.max(0,seek),!!active&&(paused||wantPause),pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
+ // Preserve the scaled position, pause state, ink and remaining passes in every view.
+ return start(false,Math.max(0,seek),!!active&&(paused||wantPause),false,pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
 }
 // Explainers are independent of the playback buttons and the selected pattern.
 const patternArrows=document.querySelectorAll('#views .patternArrow')
