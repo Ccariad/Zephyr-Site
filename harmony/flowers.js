@@ -1,7 +1,7 @@
 // Composer flowers use the same score, input order and playback clock as the music.
 function signatureFlower(){
  if(classicRose||oldArrangement||$('pattern').value!=='music')return ''
- if(useNocturne())return "Wisteria"
+ if(useNocturne())return "Spider Chrysanthemum"
  if($('composerStyle').value==='15')return 'King Protea'
  if(!oldBeethoven&&$('composerStyle').value==='0')return 'King Protea'
  return ({6:'Flame Lily',11:'Cosmos',10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
@@ -23,7 +23,7 @@ function drawSignature(svg,plan,letters,paths){
  const cues=plan.performance.filter(q=>!q.answer)
  if(plan.dierama)return drawDierama(paper,guides,plan,letters,paths,node)
  if(title==='King Protea' ||title==='Tulip')return fineFlower(title,paper,guides,notes,plan,letters,paths,node)
- if(title==='Wisteria')return drawChopinWisteria(paper,guides,notes,plan,letters,paths,node)
+ if(title==='Spider Chrysanthemum')return drawChopinMum(paper,guides,notes,plan,letters,paths,node)
  if(title==='Flame Lily')return drawLisztFlame(paper,guides,notes,plan,letters,paths,node)
  if(title==='Cosmos')return drawJoplinCosmos(paper,guides,notes,plan,letters,paths,node)
  if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)

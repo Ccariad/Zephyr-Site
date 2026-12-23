@@ -2171,15 +2171,15 @@ function draw(events,perform=false){
  }
  strokes=layers.map((s,i)=>({...s,node:s.path?$('melody').children[i].firstElementChild:$('melody').children[i]}))
  if(rose&&box?.events&&signatureFlower()){
-  strokes=[];if(box.midnight)midnight243.draw(svg,box,events,strokes);else if(box.nocturne&&signatureFlower()!=='Wisteria')nocturne243.draw(svg,box,events,strokes);else drawSignature(svg,box,events,strokes)
+  strokes=[];if(box.midnight)midnight243.draw(svg,box,events,strokes);else if(box.nocturne&&signatureFlower()!=='Spider Chrysanthemum')nocturne243.draw(svg,box,events,strokes);else drawSignature(svg,box,events,strokes)
   const tones=[...new Set(events.map(jewel))]
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
   if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fafcff"/>')
   labelPlate(svg,events)
   const center={6:'400 400',15:'400 400',2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
-  if(box.dierama||signatureFlower()==='Flame Lily'||signatureFlower()==='Cosmos'||signatureFlower()==='Wisteria')svg.querySelector('.dialName').remove()
-  if(box.nocturne&&signatureFlower()!=='Wisteria'){
+  if(box.dierama||signatureFlower()==='Flame Lily'||signatureFlower()==='Cosmos'||signatureFlower()==='Spider Chrysanthemum')svg.querySelector('.dialName').remove()
+  if(box.nocturne&&signatureFlower()!=='Spider Chrysanthemum'){
    const circles=svg.querySelectorAll('.dialName circle')
    circles[0].setAttribute('fill','#fafcff');circles[0].setAttribute('stroke','#9596a6')
    circles[1].setAttribute('stroke','#d3d6da');circles[1].removeAttribute('stroke-dasharray')
