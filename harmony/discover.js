@@ -35,17 +35,15 @@ const harmonyDiscovery=(()=>{
    const hues=unique(ids.map(i=>palette[digitOf(events[i])][1].toLowerCase()))
    const paints=list(hues.slice(0,3))
    const [i,j]=ids
-   const place=subject==='your sequence'?'Your sequence':subject+', your name'
    let prose=detail
    if(title==='A journey in reverse'){
     const interval=step(a[i])
-    prose=place+' has a little trick up its sleeve. '+cap(label(i))+' '+(up(a[i])?'climbs':'falls')+' '+interval+', and '+label(j)+' travels exactly the same distance home.'
-    if([2,1.5,4/3].includes(ratio(a[i])))prose+=' The relationship between those notes is one the ancient Pythagoreans studied.'
+    prose=cap(label(i))+' '+(up(a[i])?'climbs':'falls')+' '+interval+', and '+label(j)+' travels exactly the same distance home.'
    }
    const ink=title==='A journey in reverse'&&hues.length===2&&a[i].c!==a[j].c&&/^[A-Z]+$/.test(raw)?
     'In Harmony 243, a mathematical color system Zephyre Weatherford developed gives those two letters their own colors, painting this little exchange in '+paints+'.':
     'Watch for '+paints+' in the drawing. '+(hues.length===1?'That shade comes':'Those shades come')+' from the mathematical color system Zephyre Weatherford developed for Harmony 243.'
-   return {title,text:prose+'\n\n'+ink,detail,ids,pairs:ids.map(i=>[a[i].x,a[i].y])}
+   return {title,text:prose,ink,detail,ids,pairs:ids.map(i=>[a[i].x,a[i].y])}
   }
   const all=span(0,n)
   const left=all.filter(i=>!a[i].v),right=all.filter(i=>a[i].v)
@@ -69,7 +67,7 @@ const harmonyDiscovery=(()=>{
    if(ratio(first)===2)return out('One note, two heights','A little octave hides inside '+label(0)+'. One note vibrates exactly twice as fast as the other. Listen for the resemblance.',[0])
    return out('A miniature melody','Two notes are enough for a little journey. '+cap(label(0))+' '+motion(first)+' '+step(first)+'.',[0])
   }
-  if(raw==='LOVE'&&a[1].x===243&&a[1].y===256)return out('The heart of LOVE','Look where the two notes that started it all have turned up. Inside the O of LOVE, E rises to F by just thirteen vibrations a second. So little distance between them.',[1])
+  if(raw==='LOVE'&&a[1].x===243&&a[1].y===256)return out('The heart of LOVE','The O in LOVE holds the two notes that started it all. E rises to F, from 243 to 256 vibrations per second.',[1])
   if(a.every(e=>same(e,first)))return out('A perfect refrain','Every key sings the same two notes in the same order. A perfect refrain.',[0,z])
   if(n>=3&&a.every((e,i)=>same(e,a[z-i])))return out('A musical mirror','There’s a lovely trick hidden in '+subject+'. Play the pairs from left to right, then from right to left. Keep the two notes within each pair in order and you get exactly the same tune. A musical mirror.',n<=8?all:[0,1,z-1,z])
   // Find the longest non-overlapping passage, favoring a change of spelling.
@@ -242,8 +240,8 @@ const harmonyDiscovery=(()=>{
   const [f,g]=heard(example)
   const hue=palette[digitOf(example)][1].toLowerCase()
   const first=recurring?'Follow the '+hue+' through the drawing. It marks '+(recurring.length===2?'both appearances':'all '+recurring.length+' appearances')+' of '+example.c+'.':example.c+' brings '+hue+' into your drawing.'
-  colorStory.querySelector('h3').after(node('p',first,'colorHint'))
-  const math=foldSection('Behind the Music','keyEvidence')
+  colorStory.querySelector('h3').after(node('p',first,'colorHint'),node('p',discovery.ink))
+  const math=foldSection('The notes behind your discovery','keyEvidence')
   math.append(node('p','These are the note pairs on your keys. The arrangement can change their pitch and timing.'))
   for(const i of discovery.ids){
    const e=events[i], [x,y]=heard(e)
@@ -270,34 +268,20 @@ const harmonyDiscovery=(()=>{
   return text
  }
  function guide(){
-  const nav=node('nav','','harmonyIndex')
-  nav.setAttribute('aria-label','Harmony guide')
-  $('reading').after(nav)
-  const groups=[
-   ['Discover',[['Hidden harmony','discovery'],['Your colors','readingRight'],['Your place in the universe','star'],['The Inner Sky · A Symbolic Reflection','philosophy']]],
-   ['Explore',[['Compose your numbers','quickComposer'],['The mathematics behind your music','learn'],['The hidden geometry','melodyIntro'],['The Colors of 243','colors243'],['Musical experiments','experiments']]],
-   ['About',[['How it began','originStory'],['The significance of 243','lab'],['Pythagorean history','historyNotes'],['Sources','inside']]]
-  ]
+  const guide=$('story')
+  guide.classList.add('harmonyGuide')
+  function group(id,title,...parts){
+   const section=node('section')
+   section.id=id
+   section.append(node('h2',title),...parts)
+   guide.append(section)
+  }
+  $('keysLink').textContent='Compose with letters and numbers'
+  group('exploreHarmony','Explore the music',$('quickComposer'),$('learn'),$('melodyIntro'),$('experiments'))
+  group('aboutHarmony','About Harmony 243',$('originStory'),$('lab'),$('colors243'))
   function visit(id){
    const el=$(id)
-   if(!el)return
-   for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
-   if(id==='quickComposer'&&!quickOpen())$('keysLink').click()
-   const point=id==='quickComposer'?$('composer'):el
-   point.tabIndex=-1;point.focus({preventScroll:true});point.scrollIntoView({block:'start'})
-  }
-  for(const [title,items] of groups){
-   const section=node('div')
-   if(title==='Discover')section.className='afterTune'
-   section.append(node('h3',title))
-   for(const [text,id] of items){
-    const a=node('a',text)
-    a.href='#'+id
-    if(['historyNotes','inside'].includes(id))a.className='afterTune'
-    a.onclick=e=>{e.preventDefault();visit(id)}
-    section.append(a)
-   }
-   nav.append(section)
+   el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'})
   }
   const link=node('button','Read your hidden harmony ↓','readJump')
   link.type='button';link.onclick=()=>visit('reading')

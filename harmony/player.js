@@ -1,8 +1,7 @@
 let legacyBowl=false
 let composerMix=false, beforeGrieg=null
 // Keep Try LOVE's approved violin magnolia isolated from normal composer playback.
-let loveExampleActive=false
-function choiceId(){return loveExampleActive?'3':legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
+function choiceId(){return legacyBowl?'13':composerMix?'17':$('instrumentStyle').value}
 let classicRose=false
 let oldArrangement=false
 let oldBeethoven=false
@@ -2245,6 +2244,7 @@ function draw(events,perform=false){
 $('breakdown').innerHTML=$('score').innerHTML=''
  ;$(harmony()?'breakdown':'score').innerHTML=[0,1].map(v=>'<div>'+events.filter(e=>e.v===v).map(e=>'<span id="key'+e.id+'">'+explain(e)+'</span>').join('')+'</div>').join('')
 showCalculation(events[0])
+$('pairs').classList.toggle('longSequence',events.length>7)
 $('pairs').innerHTML=[0,1].map(v=>{
  const part=events.filter(e=>e.v===v)
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
@@ -2476,20 +2476,13 @@ $('keysLink').onclick=()=>{
  $('keysLink').setAttribute('aria-expanded',String(open))
  $('composer').hidden=!open
 }
-const introHome=document.createComment('Geometry')
-$('melodyIntro').before(introHome)
 function parkSections(){
- if($('musicMath')){
-  introHome.after($('melodyIntro'))
-  $('story').append($('quickComposer'),$('learn'),$('originStory'))
-  $('readingLinks').append($('lab'))
-  $('readingEnd').after($('experiments'))
- }
-
- $('learn').before($('quickComposer'))
  $('skyHome').append($('star'),$('strings'))
+ $('historyNotes')?.remove()
+ $('inside')?.remove()
 }
 function resetExplanation(){
+ $('downloadArt')?.remove()
  parkSections()
  $('readingEnd').replaceChildren()
  $('strings').hidden=true
@@ -2584,6 +2577,7 @@ $('copyWritten').onclick=async()=>{
  catch{field.focus();field.select();$('copyStatus').textContent='Select Copy to copy the highlighted text.'}
 }
 function waitForPlay(){
+ $('stage').classList.remove('finale')
 
  $('entry').classList.add('editing')
  shownEvents=[];shownPlan=null
@@ -2610,15 +2604,9 @@ function showOrbitEnd(){
  if(strokes.rosePen)facts.push(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'Ten spiral petals':amount(count,'petal'))
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
- $('endOptions').setAttribute('aria-expanded','false')
- $('stage').classList.remove('expanded55')
  $('stage').classList.add('finale');$('play').textContent='Replay'
 }
-$('endPlay').onclick=()=>toggle()
-$('endOptions').onclick=()=>{
- const open=$('stage').classList.toggle('expanded55')
- $('endOptions').setAttribute('aria-expanded',String(open))
-}
+$('endPlay').onclick=()=>startArtwork()
 $('makeGift').onclick=$('giftStart').onclick=()=>{
  if(incoming||!document.body.classList.contains('waiting'))resetPlayer()
  $('first').placeholder='Enter their name'
@@ -2659,8 +2647,10 @@ function release(){
 }
 function stop(keep=false){
  if(playing&&!lab&&!$('reading').hidden&&!$('drawing').classList.contains('finished')&&!box?.restarting)reveal(Infinity)
- $('stage').classList.remove('finale');$('position').classList.remove('revealed')
- $('reading').classList.remove('unveiled')
+ if(!$('stage').classList.contains('finale')){
+  $('position').classList.remove('revealed')
+  $('reading').classList.remove('unveiled')
+ }
  sample?.stop?.()
 
 run++;cancelAnimationFrame(frame);for(let id of ['info','error'])if($(id).textContent==='Starting sound…')$(id).textContent=''
@@ -4318,10 +4308,12 @@ let lastRender=null
 function scoreTime(){return player.currentTime+(player.scoreOffset||0)}
 let pendingStart=false,wantPause=false,resumeTicket=0,requestedSeek=0
 function showPlay(active){
+ $('endPlay').hidden=lab||!(active||paused)||!!incoming
  choiceButtons()
  $('play').dataset.playing=String(active&&!lab)
- $('play').textContent=active&&!lab?'Pause':paused&&!lab?'Resume':'Play'
- if($('hear'))$('hear').textContent=active&&!lab?'Ⅱ Pause':'♪ Play'
+ const finished=$('stage').classList.contains('finale')
+ $('play').textContent=active&&!lab?'Pause':paused&&!lab?'Resume':finished?'Replay':'Play'
+ if($('hear'))$('hear').textContent=active&&!lab?'Ⅱ Pause':paused&&!lab?'♪ Resume':finished?'♪ Replay':'♪ Play'
  $('listen').textContent=active&&lab?'Ⅱ Pause':'♪ Listen'
 }
 function progress(t){
@@ -4505,6 +4497,7 @@ SAMANTHA SAMUEL SANDRA SARA SARAH SCARLETT SCOTT SEBASTIAN SHARON SHIRLEY SIMON 
 })()
 async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=false,oldOpening=null,includeInk=true,remaining=null){
  if(!test&&!incoming&&!readOnly&&nameReview(()=>start(test,seek,keepPaused,readOnly,fromName,oldOpening,includeInk,remaining)))return
+ if(!test)$('stage').classList.remove('finale')
  tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
 stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
@@ -4664,7 +4657,7 @@ function live(){
  try{if(entryText())score=compose();showSpeed(+$('tempo').value)}catch{$('solo').hidden=true}
 }
 $('entry').oninput=(ev)=>{
- loveExampleActive=false;stop();forgetTune();waitForPlay()
+ stop();forgetTune();waitForPlay()
  const showDuet=/[+&]/.test($('first').value)&&!$('second').value.trim()
  $('duetOption').hidden=!showDuet
  if(!showDuet)$('asDuet').checked=false
@@ -4701,18 +4694,39 @@ for(const button of patternArrows){
 function syncViews(){
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===$('pattern').value))
 }
+function showDrawing(){
+ const drawing=$('drawing')
+ const rect=drawing.getBoundingClientRect()
+ if(rect.top<0||rect.bottom>innerHeight)drawing.scrollIntoView({block:'center',behavior:'instant'})
+}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
- $('pattern').value=b.dataset.view;syncViews()
+ const before=$('pattern').value,next=b.dataset.view
+ $('pattern').value=next;syncViews()
  if(!incoming&&!entryText()){$('first').focus();return}
+ if(!lab&&(playing||pendingStart)){
+  if(before===next){showDrawing();return}
+  // Heartbeat has a separate audio mix. Carry the playhead and pause state across the change.
+  if(pendingStart||before==='waves'||next==='waves'||!box){
+   const job=adjust(),ticket=run
+   job?.then(()=>{if(ticket===run&&playing)showDrawing()})
+   return
+  }
+  // Other views share the same track. Leave the audio element running.
+  // draw() paints the initial frame immediately and needs the timing before it builds paths.
+  box.loopTiming=next==='loops'&&box.twoPass&&melodyPCM?loopTiming(box,melodyPCM):null
+  draw(seq,true)
+  if(next==='resonance'&&box.twoPass&&box.artScore&&melodyPCM)bindArtClock(box,melodyPCM,melodyPCM.findIndex(x=>Math.abs(x)>=.001))
+  replay=encodeTune()+'~s'+plateSeed
+  reading(seq)
+  paintAt(scoreTime())
+  showDrawing()
+  return
+ }
  startArtwork()
 }
 function startArtwork(){
- // All view buttons start from the first sound, including the introduction.
- const keepReading=!$('reading').hidden
- const job=start(false,0,false,false,false),ticket=run
- job.then(()=>{
-  if(ticket===run&&playing&&!lab&&keepReading&&shownEvents.length&&$('reading').hidden)requestAnimationFrame(()=>{if(ticket===run&&playing&&$('reading').hidden)reading(shownEvents)})
- })
+ const job=start(),ticket=run
+ return job.then(()=>{if(ticket===run&&playing&&!lab)showDrawing()})
 }
 function setInstrument(){
  legacyBowl=false
@@ -4760,7 +4774,6 @@ function playChoice(mix){
 $('instrumentPlay').onclick=()=>playChoice(false)
 $('composerPlay').onclick=()=>playChoice(true)
 $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
- loveExampleActive=false;
  const instrument=ev.target===$('instrumentStyle')
  const study=$('hearStudy').textContent!=='Listen'
  const restart=(playing||pendingStart)&&!paused&&!lab&&!study
@@ -4783,14 +4796,14 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
 new MutationObserver(choiceButtons).observe($('hearStudy'),{childList:true})
 $('first').addEventListener('input',choiceButtons)
 $('voice').onchange=$('tone').onchange=switchTone;$('solo').onchange=()=>{if(document.body.classList.contains('waiting'))return;start()}
-function resetPlayer(){
- loveExampleActive=false;
+function resetPlayer(keepChoice=false){
+ const composer=keepChoice&&!incoming?$('composerStyle').value:null
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=true;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').selectedIndex=0;$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
-$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('duetOption').hidden=true;$('composerStyle').selectedIndex=0;showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
+$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('duetOption').hidden=true;$('composerStyle').selectedIndex=0;if(composer&&composer!=='original')$('composerStyle').value=composer;showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
@@ -4945,7 +4958,8 @@ function openTuneShare(fromReading){
  $('linkTune').hidden=!publicPage
  $('fileTune').hidden=!navigator.canShare?.({files:[latestFile]})
  if(!publicPage)$('feedback').textContent=$('fileTune').hidden?'Save the audio to attach it to a message. Your note is on the artwork.':'Share the audio file. Some apps omit the note, so check before sending.'
- $('send').showModal()
+ $('giftDetails').open=false
+ $('send').showModal();$('send').scrollTop=0
 }
 $('send').onclose=()=>{$('gift').value='';$('forName').textContent='';$('mini').replaceChildren();$('sample').pause();$('sample').removeAttribute('src');$('sample').load();$('saveTune').removeAttribute('href');URL.revokeObjectURL(previewURL)}
 $('closeTune').onclick=()=>$('send').close()
@@ -5204,7 +5218,8 @@ function compareStar(events,hz,label){
  const trail=harmonyDiscovery.sky(events)
  const picks=duet?shared.length?shared:[voices[0][0],voices[1][0]]:trail.map(r=>r.body)
  const node=(tag,parent,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;parent.append(n);return n}
- $('starTitle').textContent='Your Place in the Universe'
+ $('starTitle').textContent='Your Notes and the Stars'
+ node('p',panel,'A star’s pulse can be too slow to hear. Each time we double its frequency, the pitch rises by one octave. Listen to the result alongside your notes.','skyMethod')
  const result=''
  node('p',panel,result,'matchLine')
  const profile=node('div',panel,'','starPortrait')
@@ -5552,20 +5567,20 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  strings.append($('strings'))
  const explore=document.createElement('div')
  explore.id='readingExplore'
- explore.append($('skyDrawer'),strings)
  const discovery=harmonyDiscovery.makeReading(events,duet,header,left,right,shareReading,readingLead.parentElement,range,colorStory)
  const pair=document.createElement('div')
  pair.id='musicPair'
- pair.append(portrait,$('star'))
-
+ pair.append(portrait)
+ const star=$('star'),philosophy=$('philosophy')
+ const colors=foldSection('The colors in your drawing','colorDetails')
+ colors.append(right)
+ const sky=foldSection('Your Notes and the Stars','starStudy')
+ sky.append(star)
+ explore.append($('keyEvidence'),details,colors)
+ if($('viewStory'))explore.append($('viewStory'))
+ explore.append(sky,philosophy)
+ $('aboutHarmony').append(strings,$('inside'))
  $('reading').append(pair,explore)
- const sections=(id,title,children)=>{
-  const fold=foldSection(title,id)
-  fold.append(...children)
-  explore.append(fold)
- }
- sections('musicMath','The mathematics behind your music',[$('quickComposer'),$('learn'),$('melodyIntro'),$('lab'),$('experiments')])
- sections('harmonyStory','The story behind Harmony 243',[$('originStory'),strings,$('inside')])
 
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
   const viewInfo=$('viewStory')
@@ -5592,7 +5607,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
 let printState49
 window.addEventListener('beforeprint',()=>{
  if($('reading').hidden||printState49)return
- const panels=[$('harmonyStory'),$('signatureNotes'),$('skyDrawer'),$('historyNotes'),$('inside')].filter(Boolean)
+ const panels=[$('keyEvidence'),$('signatureNotes'),$('colorDetails'),$('starStudy'),$('skyDrawer'),$('historyNotes'),$('inside')].filter(Boolean)
  printState49={open:panels.filter(p=>!p.open),end:$('readingEnd').hidden}
  $('readingEnd').hidden=false
  printState49.open.forEach(p=>p.open=true)
@@ -5720,7 +5735,7 @@ function reading(events){
  dest=panel
  const extra=add('details','');extra.id='inside'
  dest=extra
- add('summary','Behind Your Reading · Sources')
+ add('summary','Sources for your reading')
  dest=panel
  const digits=events.map(digitOf),all=distinct(digits)
 
@@ -6068,7 +6083,7 @@ function reading(events){
  panel.append(left,right)
 
  personalizePage({events,duet,top,rose,total,range, readingLead,fullMessage,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine})
- const print=document.createElement('button');print.textContent='Print reading';print.id='print';$('endActions').replaceChildren(save,print);$('endActions').hidden=false;print.onclick=()=>{stop();reveal(Infinity);window.print()}
+ const print=document.createElement('button');print.textContent='Print reading';print.id='print';$('newTune').before(save);$('endActions').replaceChildren(print);$('endActions').hidden=false;print.onclick=()=>{stop();reveal(Infinity);window.print()}
 }
 let speed=.85*.90,manualTempo=false
 // The tulip uses the playhead in the original recording, including after seeks.
@@ -6436,14 +6451,13 @@ function soundPair(a,b,done,beats=false,stringDemo=false,portrait=null){
 
 
 $('newTune').onclick=()=>{
- resetPlayer();composerMix=true;setInstrument();$('first').focus()
+ resetPlayer(true);$('first').focus()
 }
 for(const ex of document.querySelectorAll('[data-example]'))ex.onclick=()=>{
- const pattern=$('pattern').value,tone=$('tone').value,voice=$('voice').value
- resetPlayer();$('voice').value=voice
- $('pattern').value=pattern;$('tone').value=tone;fitInstrument();syncViews()
+ const pattern=$('pattern').value
+ resetPlayer(true)
+ $('pattern').value=pattern;syncViews()
  const [a,b]=ex.dataset.example.split('|')
- loveExampleActive=a==='LOVE'&&!b&&pattern==='music'
  $('first').value=a
  if(b){showSecond(true);$('second').value=b}
  centerEntry()
@@ -6488,18 +6502,12 @@ if(/^#t[123467]-/.test(location.hash)){
 }
 
 $('inactive').hidden=true
-for(const [anchor,group,child] of [['learn','musicMath','learn'],['story','harmonyStory','originStory']]){
- document.querySelector('a[href="#'+anchor+'"]').onclick=e=>{
-  $(child).open=true
-  if($(group)){
-   e.preventDefault()
-   $(group).open=true
-   $(child).scrollIntoView({block:'start'})
-  }
- }
-}
-if(location.hash==='#learn')$('learn').open=true
 harmonyDiscovery.guide()
+for(const [anchor,child] of [['learn','learn'],['story','originStory']]){
+ const open=()=>{const el=$(child);el.open=true;el.querySelector('summary').focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+ document.querySelector('a[href="#'+anchor+'"]').onclick=e=>{e.preventDefault();open()}
+ if(location.hash==='#'+anchor)open()
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',()=>resetPlayer())
 ;(()=>{
@@ -6614,25 +6622,9 @@ if(!/^#t[123467]-/.test(location.hash)){
  }).observe(listen,{childList:true})
 })()
 
-$('learn').before($('quickComposer'))
-
 ;(()=>{
- const nav=$('endPlay').parentNode
- nav.id='nav63'
- const controls=document.querySelector('.invitation')
- controls.append($('echoBar'))
- const fresh=document.createElement('button')
- fresh.type='button';fresh.id='newNameAction';fresh.textContent='New name'
- fresh.onclick=()=>{$('first').focus();$('first').select()}
- nav.append(fresh)
- $('instrumentPanel').append($('endPlay'),$('originalPiece'),$('views'),nav)
- $('endOptions').hidden=true
- $('endPlay').textContent='Restart'
- $('endPlay').type='button';$('play').after($('endPlay'))
- $('endPlay').onclick=()=>startArtwork()
- const syncFresh=()=>{fresh.hidden=!$('stage').classList.contains('finale')||!!incoming}
- syncFresh()
- new MutationObserver(syncFresh).observe($('stage'),{attributes:true,attributeFilter:['class']})
+ $('mixSettings').append($('echoBar'))
+ $('instrumentPanel').append($('views'))
  $('first').addEventListener('focus',()=>{if(!document.body.classList.contains('waiting'))$('first').select()})
  $('entry').classList.add('editing')
 })()
