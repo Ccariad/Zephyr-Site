@@ -2178,7 +2178,7 @@ function draw(events,perform=false){
   labelPlate(svg,events)
   const center={6:'400 400',15:'400 400',2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
-  if(box.dierama||signatureFlower()==='Flame Lily'||signatureFlower()==='Spider Chrysanthemum'||signatureFlower()==='Wisteria')svg.querySelector('.dialName').remove()
+  if(box.dierama||signatureFlower()==='Flame Lily'||signatureFlower()==='Cosmos'||signatureFlower()==='Wisteria')svg.querySelector('.dialName').remove()
   if(box.nocturne&&signatureFlower()!=='Wisteria'){
    const circles=svg.querySelectorAll('.dialName circle')
    circles[0].setAttribute('fill','#fafcff');circles[0].setAttribute('stroke','#9596a6')
