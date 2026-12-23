@@ -844,7 +844,102 @@ function callaLilies(svg,plan,paths,tones){
   }
  }}
 }
+// The stride bass carries the long rays. The treble opens the shorter rank.
+function planGerbera(paths){
+ const list=paths.filter(s=>s.gerbera)
+ const notes=box.events.slice().sort((a,b)=>a.time-b.time)
+ const calls=box.performance.filter(q=>!q.answer)
+ const end=box.coda,beat=box.beat/4
+ const svg=$('drawing'),ink=$('melody')
+ ink.setAttribute('data-flower','Gerbera daisy')
+ svg.querySelector('.dialName').setAttribute('transform','translate(540 210) scale(.56)')
+ function add(parent,tag,props){
+  const el=document.createElementNS(svg.namespaceURI,tag)
+  for(const [k,v] of Object.entries(props))el.setAttribute(k,v)
+  parent.append(el)
+  return el
+ }
+ const guide=add(svg,'g',{id:'roseGuide','pointer-events':'none'})
+ const jobs=[]
+ const pick=(arr,i,n)=>arr[Math.floor(i*arr.length/n)]
+ for(const q of calls){
+  const at=q.downbeat??q.time
+  const next=calls.find(c=>(c.downbeat??c.time)>at+.001)
+  const until=next?.downbeat??next?.time??end
+  const part=notes.filter(e=>e.time>=at-.0001&&e.time<until-.0001)
+  for(const short of [false,true]){
+   const row=list.filter(p=>p.opal===q.id&&p.gerbera.short===short)
+   const attacks=[...new Set(part.filter(e=>short?e.pan>.1:e.pan===-.32).map(e=>e.time))]
+   const times=attacks.length?attacks:[at]
+   row.forEach((p,i)=>{
+    const start=pick(times,i,row.length)
+    const life=Math.min(until-start,beat*(short?.91:1.46))
+    const path=p.node,color=path.getAttribute('stroke'),g=p.gerbera
+    p.order=jobs.length
+    path.dataset.start=start
+    const mid=add(ink,'path',{d:g.mid,stroke:color,'stroke-width':.76,fill:'none',pathLength:1,'stroke-dasharray':'1 1'})
+    const later=times.filter(x=>x>=start+life*.5)
+    const detail=later.length?later:[part.find(e=>e.time>=start+life*.55)?.time??start]
+    const ribs=g.veins.map((d,k)=>{
+     const line=add(ink,'path',{d,stroke:color,'stroke-width':.39,fill:'none',pathLength:1,'stroke-dasharray':'1 1'})
+     const at=pick(detail,k,g.veins.length)
+     const pen=row.length<=2?add(guide,'circle',{r:3.65,fill:'url(#opal'+p.opal+')',stroke:'#fff','stroke-width':.85}):null
+     const len=pen?line.getTotalLength():0
+     let previous
+     return t=>{
+      const v=Math.min(1,Math.max(0,(t-at)/(.86*beat)))
+      if(previous===v&&t!==at)return
+      previous=t===at?null:v
+      line.style.strokeDashoffset=1-v
+      if(!pen)return
+      const active=t>=at&&v<1
+      pen.style.visibility=active?'visible':'hidden'
+      if(active){
+       const pt=line.getPointAtLength(len*v)
+       pen.setAttribute('cx',pt.x);pen.setAttribute('cy',pt.y)
+      }
+     }
+    })
+    jobs.push(...ribs)
+    const ball=add(guide,'circle',{r:3.65,fill:'url(#opal'+p.opal+')',stroke:'#fff','stroke-width':.85})
+    const length=path.getTotalLength(),fill=+path.getAttribute('fill-opacity')
+    let last
+    jobs.push(t=>{
+     const u=Math.min(1,Math.max(0,(t-start)/life))
+     if(last===u&&t!==start)return
+     last=t===start?null:u
+     path.style.opacity=t<start?0:1
+     path.style.strokeDashoffset=1-u
+     path.style.fillOpacity=fill*Math.max(0,2*u-1)
+     mid.style.strokeDashoffset=1-Math.max(0,2*u-1)
+     const active=t>=start&&u<1
+     ball.style.visibility=active?'visible':'hidden'
+     if(active){
+      const pt=path.getPointAtLength(u*length)
+      ball.setAttribute('cx',pt.x);ball.setAttribute('cy',pt.y)
+     }
+    })
+   })
+  }
+ }
+ // A double fringe of tiny disc florets closes on the rolled final chord.
+ const ending=[...new Set(notes.filter(e=>e.time>=end-.0001).map(e=>e.time))]
+ for(let i=0;i<96;i++){
+  const a=i*Math.PI/48,r=i%2?49:53,p=list[Math.floor(i*list.length/96)]
+  const bud=add(ink,'path',{d:'M0 -2.8 Q3.5 0 0 2.8 Q-3.5 0 0 -2.8Z',transform:'translate('+(540+r*Math.sin(a))+' '+(210-r*Math.cos(a))+') rotate('+(i*3.75)+')',fill:p.tone,stroke:p.node.getAttribute('stroke'),'stroke-width':.54,pathLength:1})
+  const start=pick(ending,i%24,24)??end
+  let last
+  jobs.push(t=>{
+   const u=Math.min(1,Math.max(0,(t-start)/(.46*beat)))
+   if(last!==u)bud.style.opacity=u
+   last=u
+  })
+ }
+ paths.rosePen={list,fineFlower:true,paint(t){for(const job of jobs)job(t)}}
+}
+
 function planBloom(paths){
+ if(paths.some(p=>p.gerbera)&&box.twoPass)return planGerbera(paths)
  const list=paths.filter(s=>s.opal!=null)
  if(!box?.twoPass||!list.length)return
  const layers=new Map(),slots=[]
@@ -1741,11 +1836,13 @@ function draw(events,perform=false){
 
 
     }else{
-     // Ragtime. Stagger the two rounded ranks like the offbeats in the tune.
-     const seats=Math.floor((rays+(pair<0?1:0))/2)
-     angle=startAngle+tau*(spoke+(pair>0?.5:0))/seats
-     tip=root+depth*(pair>0?.61:1)
-     sweep=pair*.043
+     // Gerbera ligules, with a lightly twisted blade and a split crown.
+     root=voices.length===1?46:band?46:112
+     const length=(band?111:174)-root
+     angle=startAngle+ordinal*sector
+     tip=root+length*((pair>0?.715:.954)+.041*cos(ordinal*2.4+e.k))
+     sweep=(pair>0?-.021:.048)*Math.min(1,36/rays)
+     bow=.028*sin(e.k+ordinal*1.9)*Math.min(1,40/rays)
     }
    }else if(style>=0&&style!==3&&style!==1&&style!==2){
     const depth=.5+.5*cos(2.32*j+1.7*i)
@@ -1753,7 +1850,7 @@ function draw(events,perform=false){
     spread*=1.13-.22*depth
    }
    const spacing=tau*tip/(rays||1)
-   const width=style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,null,.46,.86,.52,.59,.46][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
+   const width=style===11?Math.min((tip-root)*.27,spacing*(ordinal%2?.72:.64)):style>=8?Math.max(1.7,Math.min(.54*(tip-root),spacing*[.55,null,.46,.86,.52,.59,.46][style-8])):Math.min(48,(tip-root)*.64,tip*2.96/count)*(.58+.42/Math.sqrt(same.length))*spread
    const pt=(h,w)=>{
     const drift=style===7?Math.max(0,(h-.34)/.66)**2:style===3?h*(.8+.2*h):h
     const a=angle+(sweep*drift+bow*sin(Math.PI*h))*(voices.length===2?.58:1)
@@ -1779,8 +1876,8 @@ function draw(events,perform=false){
     outward=C(.26,-.1,.43,-.04,.58,-.21)+C(.7,-.36,.76,-.81,.97,-.9)+C(.89,-.52,.88,-.24,1,0)
     back=C(.88,.24,.89,.52,.97,.9)+C(.76,.81,.7,.36,.58,.21)+C(.43,.04,.26,.1,0,0)
    }else if(style===11){
-    outward=C(.3,-.04,.48,-.09,.61,-.49)+C(.81,-1.1,1,-.66,1,0)
-    back=C(1,.66,.81,1.1,.61,.49)+C(.48,.09,.3,.04,0,0)
+    outward=C(.22,-.26,.58,-.95,.87,-.61)+C(.96,-.52,1.01,-.35,.974,-.17)+C(1,-.12,1,-.04,.984,0)
+    back=C(1,.11,.98,.16,.965,.22)+C(1,.42,.91,.66,.77,.69)+C(.48,.76,.16,.27,0,0)
    }else if(style===13){
     outward=C(.27,-.13,.54,-.76,.81,-.54)+C(.98,-.4,1,-.12,1,0)
     back=C(1,.12,.98,.4,.81,.54)+C(.54,.76,.27,.13,0,0)
@@ -1841,6 +1938,15 @@ function draw(events,perform=false){
    const weight=Math.min(1,7/events.length)*(style===2&&hand<0?.83:1)
    layer('<path pathLength="1" stroke-dasharray="1 1" stroke-linejoin="round" stroke-width="'+(.42+.36*weight)+'" d="'+d+'" stroke="'+jewelEdge(e)+'" fill="url(#glass'+e.id+')" fill-opacity="'+((digitOf(e)===0?.96:.935)*(.25+.75*weight))+'"/>',t+delay,dur,true)
    Object.assign(layers.at(-1),{petalIndex:j,alpha:.54+.46*weight,v,k:e.k,opal:e.id,tone,width,outline:d,crown:start+outward,x:540+root*sin(angle),y:210-root*cos(angle),dx:(tip-root)*sin(angle),dy:-(tip-root)*cos(angle)})
+   if(style===11){
+    const mid=start+C(.32,.07,.63,-.08,.945,0)
+    const veins=[]
+    for(const side of [-1,1])for(let k=0;k<3;k++){
+     const w=side*(.15+k*.14)
+     veins.push('M'+pt(.07+k*.095,0)+C(.36,w*.77,.65,w*1.31,.94-k*.043,w*.83))
+    }
+    layers.at(-1).gerbera={short:!!(ordinal%2),mid,veins}
+   }
   }
  })
  continue
