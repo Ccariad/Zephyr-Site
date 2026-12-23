@@ -141,7 +141,7 @@ function waterLily(svg,plan,paths){
    left='M'+xy(-.1,0)+' C'+xy(-.5,.1)+' '+xy(-1.13,.38)+' '+xy(-.91,.67)+' C'+xy(-.73,.93)+' '+xy(-.24,.91)+' '+xy(lean,1)
    right='M'+xy(lean,1)+' C'+xy(.24,.92)+' '+xy(.86,.94)+' '+xy(.97,.61)+' C'+xy(1.1,.27)+' '+xy(.34,.13)+' '+xy(.1,0)
   }
-  const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fffbf6',opacity:0},layers[layer])
+  const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fafcff',opacity:0},layers[layer])
   const tint=node('path',{d:wash.getAttribute('d'),fill:color,opacity:0},layers[layer])
   jobs.push(t=>{const u=curve(clamp((t-tip)/(end-tip)));wash.setAttribute('opacity',u*(layer===1?.64:.90));tint.setAttribute('opacity',u*(layer===1?.052:.085))})
   draw(layer,left,color,lead?2.45:1.8,.96,first,tip,lead)

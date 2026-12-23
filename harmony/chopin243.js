@@ -343,7 +343,7 @@ function draw(svg,plan,letters,paths){
   lanes[side].push([from,to,curve.length*width*(ref||w>=4?1:w===1?.47:.78)]);
   const marker=ring?node('g',{visibility:'hidden'},tips):null;
   if(marker){
-   node('circle',{r:3.2,stroke:c,'stroke-width':.88,fill:'#fffbf6'},marker);
+   node('circle',{r:3.2,stroke:c,'stroke-width':.88,fill:'#fafcff'},marker);
    node('circle',{r:1.25,fill:c},marker);
   }
   let last=-1,startTime,endTime;
@@ -370,7 +370,7 @@ function draw(svg,plan,letters,paths){
   const grad=node('radialGradient',{id:'jewel243-'+i,cx:'.32',cy:'.24',r:'.8'},defs);
   for(const [o,fill] of [[0,'#fff'],[.33,c],[1,shadeNote(c,.54)]])node('stop',{offset:o,'stop-color':fill},grad);
   const pin=node('g',{visibility:'hidden'},balls);
-  node('circle',{r:r*1.48,stroke:'#b88148','stroke-width':.83,fill:'#fffbf6'},pin);
+  node('circle',{r:r*1.48,stroke:'#b88148','stroke-width':.83,fill:'#fafcff'},pin);
   node('circle',{r,fill:'url(#jewel243-'+i+')'},pin);
   node('circle',{cx:-r*.31,cy:-r*.37,r:r*.204,fill:'#fff'},pin);
   const halo=node('circle',{fill:'none',stroke:c,'stroke-width':.83},pin);

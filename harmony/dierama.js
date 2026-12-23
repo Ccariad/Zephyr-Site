@@ -227,7 +227,7 @@ function drawDierama(paper,guides,plan,letters,paths,node){
  const group=(p,attrs={})=>node('g',attrs,p)
  const path=(p,d,col,w,fill='none',opacity=1)=>node('path',{d,stroke:col,'stroke-width':w,fill,opacity,'stroke-linejoin':'round'},p)
  // Knock out the lines behind overlapping petals using the page's own paper.
- const ground='var(--paper, #f8fcff)'
+ const ground='var(--paper, #fafcff)'
  const pens=Array.from({length:3},()=>{
   const g=group(guides)
   for(const r of [19,14,10,8])node('circle',{r,fill:'currentColor',opacity:.09},g)

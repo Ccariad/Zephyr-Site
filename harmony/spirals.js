@@ -111,7 +111,7 @@ function shadedSpirals(svg,plan,letters,paths){
     })
    }
    const grad=node(defs,'radialGradient',{id:'coil'+id,gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:root+length*.946})
-   const tones=digitOf(e)===0?['#3135b2','#b0b3ff','#ffffff','#64eeee','#ffb9e1','#9930bb']:[shadeNote(col,.61),col,'#fff2e4',col,col,shadeNote(col,.65)]
+   const tones=digitOf(e)===0?['#3135b2','#b0b3ff','#ffffff','#64eeee','#ffb9e1','#9930bb']:[shadeNote(col,.61),col,'#fafcff',col,col,shadeNote(col,.65)]
    tones.forEach((color,m)=>node(grad,'stop',{offset:[0,.51,.635,.698,.89,1][m],'stop-color':color}))
    const beat=e.downbeat??e.time,unit=(b?.time-beat||1.32)/3
    const t=beat+j*unit*Math.min(2,6/count)
@@ -180,7 +180,7 @@ function shadedSpirals(svg,plan,letters,paths){
   const group=node(g,'g',{'data-coil':s.id,'data-tone':s.col,'data-major':s.big,stroke:s.edge,'stroke-width':1.9,'stroke-linejoin':'round',fill:'none'})
   s.front=node(group,'path',{});s.strip=node(group,'path',{fill:'url(#coil'+s.id+')','fill-opacity':.94})
  }
- const marker=node(g,'circle',{r:6,fill:'#fffbf6','stroke-width':2.2})
+ const marker=node(g,'circle',{r:6,fill:'#fafcff','stroke-width':2.2})
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
   let pen
   for(const s of all){

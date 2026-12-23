@@ -209,6 +209,12 @@ function fingerprintArt(svg,plan,letters){
   })
   r.ink=colors[r.owner]
   r.line=make('path',{fill:r.ink,'data-owner':r.owner},layer)
+  if(snowEdges[r.ink]){
+   r.line.setAttribute('stroke',snowEdges[r.ink])
+   r.line.setAttribute('stroke-width','12')
+   r.line.setAttribute('stroke-linejoin','round')
+   r.line.setAttribute('paint-order','stroke fill')
+  }
   if(digitOf(letters[r.owner])===0){
    r.glint=make('path',{fill:'none',stroke:'url(#ridgeShine)','stroke-width':13,'stroke-linecap':'round','pointer-events':'none'},layer)
    r.center=r.edge.map(([x,y])=>Math.round(x)+' '+Math.round(y))

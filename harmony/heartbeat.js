@@ -7,7 +7,7 @@ const {sin,cos,exp,PI,min,max,sqrt,hypot,log2}=Math
 const mix=(a,b,t)=>a+(b-a)*t, unit=t=>min(1,max(0,t)), smooth=t=>(t=unit(t),t*t*(3-2*t)), bell=x=>exp(-x*x)
 const blend=(a,b,t)=>[16,8,0].reduce((v,n)=>v*256+Math.floor(mix(a>>n&255,b>>n&255,t)),0)
 const css=n=>'#'+n.toString(16).padStart(6,'0')
-const deep=0x292929,parchment=0xfffaf0
+const deep=0x292929,parchment=0xfafcff
 // Coordinates in sixteenths of a unit, signed deltas. Keep only one decoded copy per page.
 let etching
 function unpack(){
@@ -142,9 +142,9 @@ function anatomy(letters){
   lines.push({p:sample(p,w>1?2.35:3.1),a,b:min(35.8,max(a+.017,b)),w,color,alpha,kind,layer,pen,wave,lag})
  }
  function vessel(p,a,b,w,c,tip,lag,layer,gain=1,shine=1){
-  const dark=blend(c,deep,.46)
+  const edge=snowEdges[css(c)],dark=edge?parseInt(edge.slice(1),16):blend(c,deep,.46)
   add(p,a,b,w*1.26+2.2,parchment,.92,2,layer-2)
-  add(p,a,b,w*1.18+.4,dark,.98*gain,2,layer-1)
+  add(p,a,b,w*1.18+(edge?1.1:.4),dark,.98*gain,2,layer-1)
   add(p,a,b,w,c,.99*gain,2,layer,tip,shine,lag)
   if(w>3){
    add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.21,0xfff0c4,.86*gain,2,layer+1)
@@ -415,7 +415,7 @@ function drawing(svg,plan,letters){
      c.beginPath()
      for(let i=0;i<=j;i++)c.lineTo(...pos(i===j?at(upper,u):upper[i]))
      for(let i=j;i>=0;i--)c.lineTo(...pos(i===j?at(lower,u):lower[i]))
-     c.closePath();c.fillStyle='#fdf7f1';c.globalAlpha=1;c.fill()
+     c.closePath();c.fillStyle='#fafcff';c.globalAlpha=1;c.fill()
     }
    }
    if(k>=6&&!clipped&&!front){
@@ -499,7 +499,7 @@ function engraving(svg,lines,ring,upper,lower){
  for(const l of lines){
   if(l.layer>=16&&!covered){
    covered=true;g=root
-   add(g,'path',{d:shape(upper.concat(lower.slice().reverse())),fill:'#fdf7f1'})
+   add(g,'path',{d:shape(upper.concat(lower.slice().reverse())),fill:'#fafcff'})
   }else if(l.layer>=6&&g===root&&!covered)g=add(root,'g',{'clip-path':'url(#cardiac-edge)'})
   if(!l.alpha)continue
   const d=[]
