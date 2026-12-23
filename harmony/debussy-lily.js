@@ -103,7 +103,7 @@ function waterLily(svg,plan,paths){
  const jobs=[],tracks=[],ink=seq.map(drawingInk)
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
- const pen=node('circle',{r:4.5,stroke:'#462650','stroke-width':2,fill:'none'},guides)
+ const pen=node('circle',{r:4.5,stroke:ink[0],'stroke-width':2,fill:'none'},guides)
  const music=a.events
  function draw(layer,d,col,w,o,t,b,lead=false){
   let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])

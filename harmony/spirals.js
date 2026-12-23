@@ -111,7 +111,7 @@ function shadedSpirals(svg,plan,letters,paths){
     })
    }
    const grad=node(defs,'radialGradient',{id:'coil'+id,gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:root+length*.946})
-   const tones=digitOf(e)===0?['#3135b2','#b0b3ff','#ffffff','#64eeee','#ffb9e1','#9930bb']:[shadeNote(col,.61),col,'#fafcff',col,col,shadeNote(col,.65)]
+   const tones=digitOf(e)===0?['#888888','#dddddd','#ffffff','#eeeeee','#dddddd','#777777']:[shadeNote(col,.61),col,'#fafcff',col,col,shadeNote(col,.65)]
    tones.forEach((color,m)=>node(grad,'stop',{offset:[0,.51,.635,.698,.89,1][m],'stop-color':color}))
    const beat=e.downbeat??e.time,unit=(b?.time-beat||1.32)/3
    const t=beat+j*unit*Math.min(2,6/count)

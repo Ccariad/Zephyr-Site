@@ -538,6 +538,12 @@ function lineLight(parent,tone,radius=3.5){
 // Debussy: thirteen rolled ribbons, interleaved with two currents of narrow leaves.
 // Position follows the audio clock so a pause or a seek never changes the drawing.
 // Grieg. Six curved petals, with finer branches following the plucked attacks.
+// Keep repeat letters. If the flower has fewer slots than the input,
+// cover every distinct input pigment before filling spare slots.
+function flowerPigments(tones,slots){
+ const source=tones.length>slots?[...new Set(tones)]:tones
+ return Array.from({length:slots},(_,i)=>source[i%source.length])
+}
 function frostFlower(svg,plan,paths,tones){
  const make=(parent,tag,attrs)=>{
   const n=document.createElementNS(svg.namespaceURI,tag)
@@ -547,7 +553,7 @@ function frostFlower(svg,plan,paths,tones){
  const g=make($('melody'),'g',{id:'nordicFrost',transform:'translate(540 210)','stroke-linejoin':'round','stroke-linecap':'round'})
  const defs=make(g,'defs',{}),behind=make(g,'g',{id:'frostOrbits'}),outer=make(g,'g',{}),inner=make(g,'g',{})
  const across=make(g,'g',{id:'frostSweep'})
- const snow='#fafcff',color=i=>tones[i%tones.length]
+ const snow='#fafcff',paints=flowerPigments(tones,12),color=i=>paints[i%12]
  function glass(id,stops,radial=false){
   const grad=make(defs,radial?'radialGradient':'linearGradient',radial?{id}:{id,x1:'0%',y1:'37%',x2:'94%',y2:'65%'})
   for(const [offset,c,a] of stops)make(grad,'stop',{offset,'stop-color':c,'stop-opacity':a})
@@ -588,12 +594,10 @@ function frostFlower(svg,plan,paths,tones){
   motion(start,end,u=>orbit.setAttribute('opacity',clamp(u*42)))
  })
  // The pearl folds answer the harp in a different order from the outer blooms.
- const silver=glass('silverEdge',[[0,'#1b1e81',1],[.26,'#6267e9',1],[.46,'#2a2fb5',1],[.73,'#979bff',1],[1,'#191d8f',1]])
- const pearl=glass('pearlIce',[[0,'#5156da',.96],[.24,'#b4ffff',.96],[.53,snow,1],[.75,'#ffc9e8',.97],[1,'#bc53de',.98]])
  const replies=plucks.length>=6?plucks:notes
  const sweep=[1,-1,-1,1,-1,1]
  for(const [i,k] of [0,3,1,4,2,5].entries()){
-  const hue=color(k),edge=pigmentEdge(hue),other=color(k+1)
+  const hue=color(k),edge=pigmentEdge(hue),other=shadeNote(hue,.75)
   const fill=glass('frostGlass'+k,[[0,edge,.91],[.18,hue,.96],[.44,other,.94],[.72,hue,.63],[.89,snow,.77],[1,edge,.76]])
   const lean=[-4,2,-2,3,-3,1][k]
   const width=[.77,.73,.79,.74,.78,.75][k],length=[1,.92,.98,.94,1,.91][k]
@@ -633,14 +637,17 @@ function frostFlower(svg,plan,paths,tones){
   const sector=[2,5,1,3,0,4][i],hand=[-1,1,-1,1,1,-1][sector]
   const bud=make(inner,'g',{})
   const outline='M0 -34 C-14 -53 -34 -77 7 -107 C-4 -81 36 -69 0 -34Z'
+  const tint=color(sector+6),budEdge=pigmentEdge(tint)
+  const silver=glass('silverEdge'+sector,[[0,shadeNote(tint,.49),1],[.26,tint,.78],[.46,budEdge,1],[.73,snow,1],[1,budEdge,1]])
+  const pearl=glass('pearlIce'+sector,[[0,tint,.64],[.24,snow,.94],[.53,snow,1],[.75,snow,.94],[1,tint,.74]])
   path(bud,outline,pearl,silver,1.22)
-  path(bud,'M0 -35 Q-27 -75 7 -107 Q-12 -76 0 -35',snow,'#98a7b7',.68,.92)
-  path(bud,'M0 -36 Q24 -68 3 -87 Q16 -67 0 -36',snow,'#b2beca',.61,.94)
+  path(bud,'M0 -35 Q-27 -75 7 -107 Q-12 -76 0 -35',snow,budEdge,.68,.92)
+  path(bud,'M0 -36 Q24 -68 3 -87 Q16 -67 0 -36',snow,tint,.61,.94)
   const idx=Math.floor([0,.16,.36,.53,.72,.91][i]*(replies.length-1))
   const start=replies[idx].time
   const end=Math.min(plan.end,start+[1.02,1.53,.93,1.45,1.13,1.78][i]*plan.stretch)
-  const rimLight=path(bud,outline,'none','#718395',1.36)
-  drawLine(rimLight,start,end,bud,'#8c9cad')
+  const rimLight=path(bud,outline,'none',budEdge,1.36)
+  drawLine(rimLight,start,end,bud,budEdge)
   motion(start,end,u=>{
    const rise=1-(1-u)**2
    const angle=sector*60+30+hand*(3+32*(1-rise))
@@ -699,12 +706,11 @@ function callaLilies(svg,plan,paths,tones){
  // A long phrase draws each orbit. The glints stay on the lines as the score advances.
  const sweepLines=make('g',layer)
  // Pearl is an artwork neutral. Keep it out of the letter palette and key.
- // When pearl already belongs to the name, use a deeper violet reverse.
- const reverse=tones.includes(palette[0][0])
- const stemInk=reverse?'#242787':'#373bb8'
- const leafPaint=gradient('leafSilk',{x1:0,y1:0,x2:1,y2:.15},reverse?
-  [[0,'#64207a'],[.33,'#7478f2'],[.51,'#9930bb'],[.8,'#202381'],[1,'#9a9df8']]:
-  [[0,'#6368ec'],[.25,'#92ffff'],[.48,'#ffffff'],[.69,'#ffc3e5'],[1,'#5357d7']])
+ const foliage=Array.from({length:13},(_,k)=>{
+  const hue=color(k),edge=pigmentEdge(hue)
+  const fill=gradient('leafSilk'+k,{x1:0,y1:0,x2:1,y2:.15},[[0,edge],[.25,tint(hue,.56)],[.48,paper],[.69,tint(hue,.62)],[1,edge]])
+  return {fill,edge}
+ })
  const ringTone=shadeNote(color(0),.57)
  const tracks=[
   [166,158,-31,1,0,.72,ringTone,1.04,.71],
@@ -733,8 +739,8 @@ function callaLilies(svg,plan,paths,tones){
   const k=i%13,inner=i>=13
   const a=(360/13)*(k+(inner?.23:.5))-4+3*sin(k*2.1)
   const g=make('g',tendrils,{transform:'rotate('+a+')'})
-  const leaf=path(g,leafPaint,stemInk,inner?.45:.64,inner?.75:.92)
-  const thread=path(g,'none',reverse?'#f2ccff':'#5054c6',.5,.86)
+  const leaf=path(g,foliage[k].fill,foliage[k].edge,inner?.45:.64,inner?.75:.92)
+  const thread=path(g,'none',foliage[k].edge,.5,.86)
   const bend=(sin(1.82*i+.4)>0?1:-1)*(inner?-1:1),swirl=(inner?24:21)+11*cos(i*1.34)
   const base=50+3*cos(k),len=inner?36+20*sin(i*.95):87+17*sin(i*2.29+.21)
   const width=inner?2.1:3.7+1.2*cos(i*2.9)
@@ -782,7 +788,7 @@ function callaLilies(svg,plan,paths,tones){
   const tone=color(k),ink=pigmentEdge(tone),id='calla'+k
   const bowl=gradient(id+'Cup',{cx:'.48',cy:'.61',r:'.53'},[[0,ink],[.28,tone],[.70,tint(tone,.25)],[.91,tint(tone,.73)],[1,tone]],true)
   const face=gradient(id+'Fold',{x1:dir>0?0:1,y1:.28,x2:dir>0?1:0,y2:.6},[[0,ink],[.26,tone],[.55,tint(tone,.31)],[.75,tint(tone,.78)],[.93,tone],[1,ink]])
-  const stem=path(g,leafPaint,stemInk,.52)
+  const stem=path(g,foliage[k].fill,foliage[k].edge,.52)
   const back=path(g,bowl,ink,.84)
   const curl=path(g,tone,ink,.48,.30)
   const recess=path(g,ink,ink,.4,.24)
@@ -1628,7 +1634,7 @@ function draw(events,perform=false){
   const count=spiral?Math.floor((pos+1)*per/events.length)-offset:petals[e.k],tone=jewel(e),c=pigmentEdge(tone)
   const a=tau*(i+.5)/chain.length+band*Math.PI,orbit=band?137:164
   const x=540+orbit*sin(a),y=210-orbit*cos(a)
-  base+='<defs><radialGradient id="opal'+e.id+'" cx=".26" cy=".28" r=".87">'+(tone===palette[0][0]?'<stop stop-color="#fff"/><stop offset=".19" stop-color="#fff"/><stop offset=".31" stop-color="#76ffff"/><stop offset=".47" stop-color="#ffbfe4"/>':'')+'<stop offset="'+(tone===palette[0][0]?'.54':'0')+'" stop-color="'+tone+'"/><stop offset=".64" stop-color="'+c+'"/><stop offset="1" stop-color="'+gemShadow(tone,.4)+'" /></radialGradient></defs>'
+  base+='<defs><radialGradient id="opal'+e.id+'" cx=".26" cy=".28" r=".87">'+(tone===palette[0][0]?'<stop stop-color="#fff"/><stop offset=".19" stop-color="#fff"/><stop offset=".31" stop-color="#e4e4e4"/><stop offset=".47" stop-color="#fafafa"/>':'')+'<stop offset="'+(tone===palette[0][0]?'.54':'0')+'" stop-color="'+tone+'"/><stop offset=".64" stop-color="'+c+'"/><stop offset="1" stop-color="'+gemShadow(tone,.4)+'" /></radialGradient></defs>'
   base+='<defs>'+petalGlass(e)+'</defs>'
   const r=chain.length>18?2.3:4.2+count*.24
   layer(ring(x,y,r+2.7,.55,.84,'',tone)+dot(x,y,r,'url(#opal'+e.id+')'),t,.25)
@@ -1944,7 +1950,7 @@ function draw(events,perform=false){
    $('melody').insertAdjacentHTML('afterend','<defs><radialGradient id="roseLight"><stop offset=".49" stop-color="#fafcff" stop-opacity="0"/><stop offset=".65" stop-color="#ffca93" stop-opacity=".38"/><stop offset=".74" stop-color="#fafcff" stop-opacity=".88"/><stop offset=".83" stop-color="#ffe6cd" stop-opacity=".48"/><stop offset="1" stop-color="#fff0e0" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="210" r="111" fill="url(#roseLight)" pointer-events="none"/>')
   }
   const celestial=box?.events&&(callaView()||frostView())
-  if(celestial)(frostView()?frostFlower:callaLilies)(svg,box,strokes,tones)
+  if(celestial)(frostView()?frostFlower:callaLilies)(svg,box,strokes,events.map(jewel))
   labelPlate(svg,events)
   if(celestial)svg.querySelector('.dialName').setAttribute('transform','translate(540 210) scale('+(frostView()?.51:.65)+')')
   dressRose(events,tones)
@@ -1988,7 +1994,7 @@ function draw(events,perform=false){
   if(waves)svg.insertAdjacentHTML('beforeend','<g id="waveGuide" visibility="hidden"><path d="M0 54V366" stroke="#ae7943" stroke-width="1.4" opacity=".65"/><path d="M0 47l4 7-4 7-4-7Z M0 359l4 7-4 7-4-7Z" fill="#ae7943"/></g>')
   // Sound before and after the name drives the same jewel used by the pen.
   const x=waves?58:540,y=rose?46:210
-  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'',callaView()?jewel(events[0]):'#ac6c2b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
+  svg.insertAdjacentHTML('beforeend','<g id="phrasePearl" data-home="translate('+x+' '+y+')" visibility="hidden" pointer-events="none" transform="translate('+x+' '+y+')">'+ring(0,0,14,1.2,.9,'',rose?jewel(events[0]):'#ac6c2b')+dot(0,0,10,jewel(events[0]))+dot(-3,-4,2,'white')+'</g>')
   if($('pattern').value==='resonance'){
    strokes=[];resonanceArt(svg,box,events)
   }else if(!rose)continuousArt(svg,box,waves,events)
@@ -2102,6 +2108,7 @@ function weave(svg,events,plan){
   const id='lace'+i
   const paint=elem(defs,'linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:from.x,y1:from.y,x2:to.x,y2:to.y})
   elem(paint,'stop',{offset:0,'stop-color':jewel(p)})
+  if(jewel(p)!==jewel(q))elem(paint,'stop',{offset:.5,'stop-color':'#ffffff'})
   elem(paint,'stop',{offset:1,'stop-color':jewel(q)})
   let d=''
   for(let n=0;n<=48;n++){
@@ -4703,7 +4710,7 @@ const digitOf=e=>{
  if(c==='243')return colorKeys[14]
  if(/^[A-Z]$/.test(c))return colorKeys[c.charCodeAt(0)-65]
  if(/^\d$/.test(c))return colorKeys[+c]
- if(Number.isInteger(e.digit)&&e.digit>=0&&e.digit<=9)return e.digit===0?0:colorKeys[e.digit]
+ if(Number.isInteger(e.digit)&&e.digit>=0&&e.digit<=9)return colorKeys[e.digit]
  return 0
 }
 const jewel=e=>palette[digitOf(e)][0]

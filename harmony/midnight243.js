@@ -123,16 +123,16 @@ function flower(svg,plan,letters,paths){
   return a[k]+(at-a[j])*(b[k]-a[k])/(b[j]-a[j])
  }
  svg.setAttribute('viewBox','0 0 800 800')
- svg.setAttribute('aria-label','Crimson Magnolia · Tchaikovsky')
+ svg.setAttribute('aria-label','Magnolia · Tchaikovsky')
  svg.replaceChildren()
  const node=(tag,attrs,parent=svg)=>{const el=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el}
- const paper=node('g',{id:'melody','data-flower':'Crimson Magnolia',fill:'none','stroke-linecap':'round'})
+ const paper=node('g',{id:'melody','data-flower':'Magnolia',fill:'none','stroke-linecap':'round'})
  const guides=node('g',{id:'roseGuide','pointer-events':'none'})
  const a={events:ref?bench.events:plan.events.map(e=>[map(e.time/factor,true),e.f,e.level])}
  const jobs=[],tracks=[],ink=letters.map(drawingInk),N=letters.length
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
- const pen=node('circle',{r:4.15,stroke:'#462650','stroke-width':2,fill:'none'},guides)
+ const pen=node('circle',{r:4.15,stroke:ink[0],'stroke-width':2,fill:'none'},guides)
  const music=a.events
  function draw(layer,d,col,w,o,t,b,lead=false){
   let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])
@@ -166,9 +166,9 @@ function flower(svg,plan,letters,paths){
  }
  const defs=node('defs',{},svg)
  const angles=[-9,-59,54,-107,104,178,-141,139,-32,25,-78,76,180]
- const bloomInk=balancePetals(angles.map((_,i)=>ink[i%N]),x=>x,(_,i)=>angles[i])
+ const bloomInk=balancePetals(flowerPigments(ink,angles.length),x=>x,(_,i)=>angles[i])
  function bloom(id,layer,A,R,W,H,start,apex,end,lead,flip=1){
-  let color=bloomInk[id],rose=layer>1?'#96053d':'#ab104c'
+  let color=bloomInk[id],rose=shadeNote(color,layer>1?.58:.72)
   if(!ref){
    const a=tags[id%N],b=tags[(id+1)%N]
    A+=(seed%31-15)+(a%9-4)*1.2
@@ -184,7 +184,7 @@ function flower(svg,plan,letters,paths){
   const path=p=>'M'+p[0]+'C'+p.slice(1).join(' ')
   const edge=path(blend(0))+' C'+blend(1).reverse().slice(1).join(' ')
   const grad=node('linearGradient',{id:'g'+id,gradientUnits:'userSpaceOnUse',x1:400,y1:400,x2:400+sa*R,y2:400-ca*R},defs)
-  for(let [off,co,op] of [[0,'#820032',.62],[.45,'#b5064a',.33],[.76,'#ef7373',.12],[.97,'#a70745',.31],[1,color,.32]])node('stop',{offset:off,'stop-color':co,'stop-opacity':op},grad)
+  for(let [off,co,op] of [[0,shadeNote(color,.55),.62],[.45,color,.33],[.76,color,.12],[.97,rose,.31],[1,color,.32]])node('stop',{offset:off,'stop-color':co,'stop-opacity':op},grad)
   const shape=node('path',{d:edge,fill:'url(#g'+id+')',opacity:0},layers[layer])
   const turn=apex+(end-apex)*.4
   jobs.push(t=>shape.setAttribute('opacity',curve(clamp((t-apex)/(end-apex)))))
@@ -218,7 +218,7 @@ function flower(svg,plan,letters,paths){
  function filament(i,t,b,lead){
   let th=i*2*pi/49, r=109+17*Math.sin(th*5)+7*Math.cos(th*9)
   let pt=(a,l)=>[400+Math.sin(a)*l,400-Math.cos(a)*l].join(' ')
-  draw(4,'M'+pt(th-.27,76)+' Q'+pt(th-.22,r*.87)+' '+pt(th,r)+' Q'+pt(th+.08,r+6)+' '+pt(th+.06,r-8),i%3===0?ink[i%N]:'#9b0e44',1.42,.88,t,b,lead)
+  draw(4,'M'+pt(th-.27,76)+' Q'+pt(th-.22,r*.87)+' '+pt(th,r)+' Q'+pt(th+.08,r+6)+' '+pt(th+.06,r-8),i%3===0?ink[i%N]:shadeNote(ink[i%N],.66),1.42,.88,t,b,lead)
  }
  for(let i=0;i<49;i++){
   let u=i/49,t=i<9?11.1+i*.39:i<32?23.50+4.45*(i-9)/23:27.95+4.96*(i-32)/17
@@ -227,7 +227,7 @@ function flower(svg,plan,letters,paths){
  for(let i=0;i<7;i++){
   let th=i*2*pi/7
   const v=(q,l)=>[400+Math.sin(q)*l,400-Math.cos(q)*l].join(' ')
-  draw(4,'M'+v(th,77)+' C'+v(th-.51,142)+' '+v(th-.19,174)+' '+v(th+.08,133)+' S'+v(th+.27,105)+' '+v(th+.51,78),i%2?ink[i%N]:'#9c0d44',1.64,.88,27.95+i*.41,29.67+i*.5,i===4)
+  draw(4,'M'+v(th,77)+' C'+v(th-.51,142)+' '+v(th-.19,174)+' '+v(th+.08,133)+' S'+v(th+.27,105)+' '+v(th+.51,78),i%2?ink[i%N]:shadeNote(ink[i%N],.66),1.64,.88,27.95+i*.41,29.67+i*.5,i===4)
   draw(4,'M'+v(th-.24,78)+' Q'+v(th+.47,148)+' '+v(th+.75,79),ink[i%N],1.23,.85,32.91+i*.48,34.97+i*.51,i===4)
  }
 
