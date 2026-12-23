@@ -76,11 +76,14 @@ function sample(p,step,curve=false){
 }
 const arc=(...p)=>sample(p,1.7,true)
 function score(letters){
- return letters.map(e=>{
-  let [a,b]=heard(e)
+ return letters.map((e,i)=>{
+  // The underlying directed pair, not a composer's voiced register, is the anatomy.
+  const p=catalog[e.source];
+  let [a,b]=p?[p.n*2/2**(e.v||0),p.m*2/2**(e.v||0)]:heard(e)
   if(!(a>0&&b>0))a=b=486
-  const interval=log2(b/a)
-  return {base:log2(a/486),end:log2(b/486),reg:log2(sqrt(a*b)/440),interval,span:min(1,Math.abs(interval)),ink:parseInt(drawingInk(e).slice(1),16)}
+  const interval=log2(b/a),code=Array.from(String(e.c??e.source??i)).reduce((n,c)=>n*31+c.codePointAt(0),0)%997
+  const limit=x=>max(-1.34,min(1.34,x))
+  return {base:limit(log2(a/486)),end:limit(log2(b/486)),reg:limit(log2(sqrt(a*b)/440)),interval,span:min(1,Math.abs(interval)),ink:parseInt(drawingInk(e).slice(1),16),code,index:i}
  })
 }
 let omittedHatching
@@ -151,50 +154,120 @@ function anatomy(letters){
    add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.62,dark,.62,0,layer+1)
   }
  }
- // Four anatomical trunks. Additional notes take successive forks on their own trunk.
- function tree(j,side,w,lo,hi,answer,finish,amp){
-  const key=keys[j],group=groups[j]
-  const trunk=offset(guides[j],u=>.84*sin(PI*u)*((10+13*key.span)*sin(2.3*PI*u+.35+2*key.base)*(.29+key.span*.28)+key.interval*8+7*key.reg))
-  const width=w*(1+.16*key.reg+.1*key.span+.064*sin(j*2.4+key.interval))
-  vessel(trunk,lo,hi,width,key.ink,1,.03+j*.026,7)
-  const n=max(group.length,Math.round(6+key.span*3.7))
-  for(let i=0;i<n;i++){
-   const {span:f,base:h,end:g,reg:r,ink:c}=group[i%group.length],d=side*(i%2?-1:1)
-   const frac=i/(n-1),u=.13+(.69-.07*h)*frac+sin((i+1)*4.77+j*1.2)*.024
-   const base=at(trunk,u),v=tangent(trunk,u,.012),angle=d*(.57+.68*f+.19*sin(1.91*i+g+j*1.7))
-   const reach=amp*(68+49*f+16*r+13*h)*(1-.34*frac)*(.85+.21*cos(i*4.5))*[1,.79,.86,.92][j]
-   const p0=advance(base,rot(v,angle*.59),reach*.22),p1=advance(p0,rot(v,angle),reach*.32)
-   const p2=advance(p1,rot(v,angle+(.12+.17*sin(i*2.4+j))*d),reach*.31),p3=advance(p2,rot(v,angle-(.14+.14*cos(j+i))*d),reach*.2)
-   const q=arc(base,p0,p1,p2,p3),when=max(portion(lo,hi,u)+.06,portion(answer,finish,frac*.67))
-   const until=portion(when,finish,.44),phase=.08+.2*u
-   vessel(q,when,until,width*(.48-.17*u)*(1+.16*sin(i*2.1+j*1.4)),c,0,phase,8,.91)
-   for(let k=0;k<2+(f>.69);k++){
-    const t=.30+.266*k+.050*sin(i+k),a=at(q,t),b=tangent(q,t,.015)
-    const sign=d*(k%2?1:-1),aim=rot(b,sign*(.75+.29*f)),size=reach*(.66-.14*k)
-    const twig=arc(a,advance(a,rot(b,sign*.47),size*.30),advance(a,aim,size*.79),advance(a,rot(aim,sign*.068),size*1.12))
-    let st=portion(when,until,t)+.025
-    if(k===1)st=max(st,portion(26.5,32.14,.04+.84*frac))
-    const en=min(35.77,st+1.14+.46*(1-u))
-    vessel(twig,st,en,(1.8+.8*f)*(1+.14*sin(i+2*k+j)),c,0,phase+.1,9,.78,0)
-    // Thin distal forks without leaving detached tips.
-    const sparse=sin(i*3.7+k*1.9+j*4.1)>.075
-    for(let m=0;m<(sparse?1:2);m++){
-     const z=.38+m*.31,start=at(twig,z),a=tangent(twig,z,.02),b=rot(a,(m?-1:1)*(.64+f*.42)),h=size*(.58-.15*m)
-     const leaf=arc(start,advance(start,advance(b,a,1),h*.18),advance(start,b,h*.81),advance(start,rot(b,.07),h))
-     const tt=max(portion(st,en,z)+.03,portion(27.91,33.75,.71*frac+.24*(k+2*m)/4))
-     add(leaf,tt,min(35.77,tt+.56),1.38+.44*f,blend(c,deep,.44),.91,2,11)
-     if(!m&&!sparse){
-      const p=at(leaf,.64),a=rot(b,-.81)
-      add(arc(p,advance(p,a,h*.24),advance(advance(p,b,h*.23),a,h*.33)),tt+.45,tt+.99,.84,blend(c,deep,.5),.89,2,11)
+ // Name-owned vascular topology. The four engraved guides are anatomical
+ // corridors, not compulsory vessels. Ordered symbols and their directed
+ // pairs choose the active trunks, their reach, and each independent family.
+ const mod=(x,n)=>((x%n)+n)%n
+ let signature=0
+ for(const q of notes)signature=mod(signature*37+q.code+Math.round(96*q.interval)+Math.round(31*q.base),65521)
+ const rootCount=notes.length===1?2:min(notes.length,2+mod(signature,3))
+ const corridors=[0,2,3,1],rotation=mod(signature,4),stride=mod(Math.floor(signature/4),2)?3:1
+ const routes=Array.from({length:rootCount},(_,i)=>corridors[mod(rotation+i*stride,4)])
+ const families=routes.map(()=>[])
+ let flow=signature
+ for(const q of notes){
+  flow=mod(flow*19+q.code+Math.round(q.interval*144),65521)
+  const route=q.index<rootCount?q.index:mod(flow+q.code,rootCount)
+  families[route].push({...q,phase:flow/65521})
+ }
+ if(notes.length===1)families[1].push({...notes[0],phase:mod(signature*13,65521)/65521})
+ function inside([x,y]){
+  let hit=false
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [a,b]=ring[i],[c,d]=ring[j]
+   if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+  }
+  return hit
+ }
+ function fit(start,points){
+  for(let attempt=0;attempt<6;attempt++){
+   const scale=.8**attempt
+   const q=arc(start,...points.map(p=>[mix(start[0],p[0],scale),mix(start[1],p[1],scale)]))
+   if(q.every(inside)&&hypot(q.at(-1)[0]-start[0],q.at(-1)[1]-start[1])>7)return q
+  }
+  return null
+ }
+ function lengthOf(p){let z=0;for(let i=1;i<p.length;i++)z+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return z}
+ const familyCount=max(notes.length,rootCount),branchBudget=min(7,max(1,Math.floor(26/familyCount)))
+ let owner=-1,role=''
+ function tracedVessel(path,a,b,w,c,tip,lag,layer,gain=1,shine=1){
+  const at=lines.length
+  vessel(path,a,b,w,c,tip,lag,layer,gain,shine)
+  for(let i=at;i<lines.length;i++){lines[i].owner=owner;lines[i].role=role}
+ }
+ function tracedLeaf(path,a,b,w,c){
+  const at=lines.length
+  add(path,a,b,w,c,.89,2,11)
+  if(lines.length>at){lines[at].owner=owner;lines[at].role='distal'}
+ }
+ for(let ri=0;ri<routes.length;ri++){
+  const j=routes[ri],group=families[ri],first=group[0],last=group.at(-1)
+  const phase=group.reduce((v,q,k)=>v+(k+1)*(q.phase+.17*q.interval),0)
+  const reach=.77+.20*mod(first.code+Math.round(19*last.span)+Math.round(phase*17),19)/18
+  const bend=22*sin(phase*2.7+first.code*.31)+22*first.interval
+  const raw=offset(guides[j],u=>sin(PI*u)*(bend+23*sin(PI*u+phase)*(.25+last.span)))
+  const whole=raw.slice(0,max(5,Math.ceil(raw.length*reach)))
+  let trunk
+  for(let attempt=0;attempt<6&&!trunk;attempt++){
+   const t=whole.map((p,i)=>[mix(guides[j][i][0],p[0],.7**attempt),mix(guides[j][i][1],p[1],.7**attempt)])
+   if(t.every(inside))trunk=sample(t,2.0)
+  }
+  if(!trunk){
+   const t=guides[j].slice(0,whole.length),outside=t.findIndex(p=>!inside(p))
+   trunk=sample(outside<0?t:t.slice(0,max(2,outside)),2.0)
+  }
+  const width=[6.55,7.15,6.55,5.6][j]*(.92+.17*first.span+.075*cos(phase))
+  const lo=4.7+8.1*first.index/max(1,notes.length-1)+.40*first.phase
+  const hi=lo+5.8+1.9*last.span
+  owner=first.index;role='trunk'
+  tracedVessel(trunk,lo,hi,width,first.ink,1,.03+j*.026,7)
+  for(let fi=0;fi<group.length;fi++){
+   const q=group[fi],f=q.span,h=q.base,r=q.reg,c=q.ink
+   owner=q.index;role='family'
+   const count=branchBudget+(familyCount<18&&f>.54?1:0)
+   const preferred=q.interval<0?-1:1
+   for(let k=0;k<count;k++){
+    const frac=(fi+(k+.55)/count)/group.length
+    const u=max(.13,min(.91,.12+.78*frac+.055*sin(q.phase*2*PI+k*1.8)))
+    const base=at(trunk,u),v=tangent(trunk,u,.013)
+    let side=preferred*(mod(q.code+k+ri,3)===0?-1:1)
+    const angle=.51+.69*f+.23*sin(q.phase*2*PI+k*1.4)
+    const distance=(65+54*f+14*r+11*sin(q.code*.61))*(1-.24*frac)*(.86+.27*cos(q.phase*6.28+k*1.5))
+    function branch(d){
+     const a=side*d*angle,curve=side*d*(.30+.32*sin(q.code*.39+k))
+     const p0=advance(base,rot(v,.57*a),distance*.24),p1=advance(p0,rot(v,a),distance*.34)
+     const p2=advance(p1,rot(v,a+curve),distance*.27),p3=advance(p2,rot(v,a-curve*.54),distance*.19)
+     return fit(base,[p0,p1,p2,p3])
+    }
+    let path=branch(1)
+    if(!path||lengthOf(path)<19){side=-side;path=branch(1)}
+    if(!path)continue
+    const entry=5.8+21.6*q.index/max(1,notes.length-1)+.9*k/max(1,count-1)+.28*q.phase
+    const when=min(31.6,max(portion(lo,hi,u)+.07,entry))
+    const until=min(34.0,when+1.9+1.6*f+.6*(1-frac))
+    const bw=width*(.44-.12*u)*(1+.12*sin(q.code*.42+k))
+    role='family';tracedVessel(path,when,until,bw,c,0,.08+.15*u,8,.95)
+    const twigCount=familyCount>22?1:1+(f>.11?1:0)+(f>.67&&familyCount<10?1:0)
+    for(let t=0;t<twigCount;t++){
+     const z=.28+.49*(t+.4)/twigCount+.05*sin(q.code+t)
+     const p=at(path,z),d=tangent(path,z,.016),sgn=side*(mod(q.code+t+k,2)?-1:1)
+     const aim=rot(d,sgn*(.66+.55*f)),size=max(13,min(distance*.62,lengthOf(path)*.83))*(1-.18*t)
+     const twig=fit(p,[advance(p,rot(d,sgn*.40),size*.31),advance(p,aim,size*.79),advance(p,rot(aim,sgn*.16),size*1.12)])
+     if(!twig)continue
+     const st=min(34.4,portion(when,until,z)+.04),en=min(35.1,st+.90+.65*f)
+     role='twig';tracedVessel(twig,st,en,1.3+.9*f,c,0,.16,9,.83,0)
+     if(familyCount>25&&mod(q.code+t+k,3))continue
+     const z2=.48+.13*sin(q.phase*6.28+k),p2=at(twig,z2),d2=tangent(twig,z2,.025),v2=rot(d2,-sgn*(.60+.31*f))
+     const h2=max(8,min(size*.57,lengthOf(twig)*.82))
+     const leaf=fit(p2,[advance(p2,rot(d2,-sgn*.43),h2*.29),advance(p2,v2,h2*.78),advance(p2,rot(v2,.15*sgn),h2)])
+     if(leaf){
+      const tt=min(35.12,portion(st,en,z2)+.055)
+      tracedLeaf(leaf,tt,min(35.77,tt+.45+.14*f),.92+.46*f,blend(c,deep,.43))
      }
     }
    }
   }
  }
- tree(0,-1,6.55,5.406,9.13,7.3,15.07,1.01)
- tree(1,1,7.15,7.154,12.39,12.398,20.87,.95)
- tree(2,1,6.55,14.146,19.36,19.39,26.59,.95)
- tree(3,1,5.6,21.138,26.47,26.493,32.61,1.14)
  // Paint the forks between the outline and its final cross-hatching.
  lines.splice(insertAt,0,...lines.splice(baseCount))
  for(const l of lines){
