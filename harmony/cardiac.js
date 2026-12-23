@@ -123,7 +123,7 @@ const cardiac243=(()=>{
    }
   }
   // Normalize against the unfaded beats so the ending stays faint.
-  const gain=Math.min(.105*Math.sqrt(base/Math.max(1e-12,energy)),.14/Math.max(peak,1e-9))
+  const gain=.85*Math.min(.105*Math.sqrt(base/Math.max(1e-12,energy)),.14/Math.max(peak,1e-9))
   plan.heartGain=gain
   for(let j=0;j<dry.length;j++){
    const y=pulse[j]*gain
@@ -134,3 +134,4 @@ const cardiac243=(()=>{
  }
  return {sound,timeline,render}
 })()
+
