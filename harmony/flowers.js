@@ -439,7 +439,53 @@ function adagioClock(traces){
  }
 }
 
+// Typed 243 has one pitch pair. Give its nine existing strokes successive
+// phrases instead of stretching the first pair across most of the recording.
+function adagio243Stroke(path,len,role,plan){
+ const ranges={
+  call:[0,5.93],suspension:[0,7.20],answer:[5.93,11.02],
+  rib:[9.70,13.89],crossing:[13.08,18.75],counterline:[18.09,22.12],
+  descent:[21.45,27.89],returnStroke:[27.89,35.8],resolution:[19.48,20.79]
+ }
+ const [cue,end]=ranges[role]
+ // The opaque center dial masks both ends of some paths. Spend the
+ // available phrase on the visible part, keeping all the original geometry.
+ function outside(f){
+  const p=path.getPointAtLength(f*len)
+  return Math.hypot(p.x-400,p.y-383)>82*1.04
+ }
+ function rim(edge,visible){
+  if(outside(edge))return edge
+  for(let i=0;i<14;i++){
+   const f=(edge+visible)/2
+   if(outside(f))visible=f
+   else edge=f
+  }
+  return visible
+ }
+ const from=rim(0,.5),to=rim(1,role==='resolution'?0:.5)
+ const travel=t=>{
+  const k=clamp(t/35.8)*(adagioTravel.length-1),i=Math.floor(k)
+  return adagioTravel[i]+(k-i)*((adagioTravel[i+1]??adagioTravel[i])-adagioTravel[i])
+ }
+ let start,clock,base,span
+ return t=>{
+  if(t>=end)return 1
+  // The decoded onset becomes available after SVG construction.
+  const onset=cue||plan.soundStart
+  if(!Number.isFinite(onset)||t<=onset)return 0
+  if(onset!==start){
+   start=onset
+   clock=strokeClock(start,end,plan.adagioAccents,.12)
+   base=travel(start);span=travel(end)-base
+  }
+  const u=(t-start)/(end-start)
+  const distance=span>0?(travel(t)-base)/span:u
+  return from+(to-from)*clamp(.62*clock(u)+.38*distance)
+ }
+}
 function drawAdagio(paper,guides,notes,plan,letters,paths,node){
+ const solo243=plan.adagio&&letters.length===1&&letters[0].c==='243'
  const traces=[]
  const cues=plan.performance.filter(q=>!q.answer),n=cues.length
  const answers=new Map(plan.performance.filter(q=>q.answer).map(q=>[q.id,q.time]))
@@ -461,7 +507,7 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
   const e=node('circle',{cx:pt[0],cy:pt[1],r:size,fill:color,stroke:'#fafcff','stroke-width':.85},pollen)
   jobs.push(t=>e.setAttribute('opacity',clamp((t-at)/(.17*plan.stretch))))
  }
- function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true){
+ function trace(parent,d,c,start,end,width,letter=-1,role='accent',band=0,opacity=1,showTip=true,phraseName=role){
   end=Math.max(start+.03,Math.min(last,end))
   const path=node('path',{d,stroke:c,'stroke-width':width,opacity,'stroke-linejoin':'round','data-start':start,'data-end':end,'data-letter':letter,'data-role':role},parent)
   const len=path.getTotalLength(),clock=penTempo(start,end,plan.adagioAccents||notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),.9):null,tails=[]
@@ -515,17 +561,11 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
    const f=clamp((t-start)/(end-start))
    return .72*clock(f)+.28*(1-(1-f)**2)
   }}
-  if(plan.adagio)traces.push(trace)
-  const pickup=plan.adagio&&letters.length===1&&letters[0].c==='243'&&role==='suspension'
+  if(plan.adagio&&!solo243)traces.push(trace)
+  const phrase=solo243?adagio243Stroke(path,len,phraseName,plan):null
   let prev=-1
   jobs.push((t,frame,travel)=>{
-   let u=trace.progress?trace.progress(frame,travel):trace.original(t)
-   // This lone, long strand otherwise moves less than a pixel on the attack.
-   // Ease forward from the recorded onset, returning to the score by 12%.
-   if(pickup&&u<.12&&Number.isFinite(plan.soundStart)){
-    const elapsed=Math.max(0,frame/60-plan.soundStart)
-    u=u*clamp(elapsed/.05)+.045*(1-Math.exp(-elapsed/.22))*(1-u/.12)**2
-   }
+   const u=phrase?phrase(t):trace.progress?trace.progress(frame,travel):trace.original(t)
    if(prev===u)return
    prev=u
    path.setAttribute('visibility',u?'visible':'hidden')
@@ -573,7 +613,7 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
    veins(rib,color,-1,7,19)
    const twist=curve('M-123,-184 C-114,-79 13,-199 91,-110 Q118,-71 73,-33')
    const bridge=trace(detail,twist,color,nearest(start+.74*span),next+.67*span,1.7,id,'crossing',-10)
-   bead(bridge.point(1),dark(color),next+.67*span,3.15)
+   bead(bridge.point(1),dark(color),solo243?18.75:next+.67*span,3.15)
    const orbit=local(...centre,a+pi/n,h,Math.min(1,5/n))
    const entry=nearest((cues[i].downbeat??start))
    trace(back,map(orbit,'M-161,-277 C-95,-322 64,-304 105,-187 C139,-91 45,-35 0,0'),dark(color),entry,next+.85*span,1.45,id,'suspension',-5,.83)
@@ -582,14 +622,14 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
    const small=local(...centre,a+.17,1,hand)
    const t=late(.42*i/n)
    const close=trace(pollen,map(small,'M0,-117 C38,-74 -36,-41 0,0 Q23,25 1,47'),dark(color),t,last,1.9,id,'resolution',-8)
-   bead(close.point(1),color,last-.18,3.1)
+   bead(close.point(1),color,solo243?20.79:last-.18,3.1)
   }
   const accent=hue.at(-1)
   const desc=trace(back,'M400 383 C302 478 553 549 440 674 Q407 710 402 749',accent,late(0),last,2.45,-1,'descent',16)
-  trace(back,'M402 749 C385 651 307 616 365 507 Q410 435 400 383',dark(hue[0]),late(.21),last,1.84,-1,'descent',9)
+  trace(back,'M402 749 C385 651 307 616 365 507 Q410 435 400 383',dark(hue[0]),late(.21),last,1.84,-1,'descent',9,1,true,'returnStroke')
   veins(desc,accent,1,7,19)
  }
- const sync=plan.adagio?adagioClock(traces):null
+ const sync=plan.adagio&&!solo243?adagioClock(traces):null
  paths.rosePen={list:[{alpha:1}],paint(t){if(sync)return sync(t,jobs);for(const f of jobs)f(t)}}
  illuminate=followNotes(letters,[...new Set(hue)],plan.performance)
 }
