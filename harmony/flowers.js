@@ -4,7 +4,7 @@ function signatureFlower(){
  if(useNocturne())return 'Unfolding Peony'
  if($('composerStyle').value==='15')return 'King Protea'
  if(!oldBeethoven&&$('composerStyle').value==='0')return 'King Protea'
- return ({10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
+ return ({6:'Flame Lily',10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
@@ -23,6 +23,7 @@ function drawSignature(svg,plan,letters,paths){
  const cues=plan.performance.filter(q=>!q.answer)
  if(plan.dierama)return drawDierama(paper,guides,plan,letters,paths,node)
  if(title==='King Protea' ||title==='Tulip')return fineFlower(title,paper,guides,notes,plan,letters,paths,node)
+ if(title==='Flame Lily')return drawLisztFlame(paper,guides,notes,plan,letters,paths,node)
  if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)
  const love=title==='Magnolia'&&letters.map(e=>e.c).join('').toUpperCase()==='LOVE'
  if(love)svg.dataset.loveMagnolia='true'
