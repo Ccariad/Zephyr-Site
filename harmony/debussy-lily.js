@@ -96,158 +96,379 @@ function lilyScore(keys,cues,idea,stretch){
 }
 
 function waterLily(svg,plan,paths){
- const a=plan.lily,scale=a.rate
- const node=(tag,attrs,parent)=>{const x=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);parent.append(x);return x}
- const paper=node('g',{transform:'translate(340 10) scale(.5)',fill:'none','stroke-linecap':'round',id:'waterLily'},$('melody'))
- const guides=node('g',{transform:'translate(340 10) scale(.5)'},$('melody'))
- const jobs=[],ink=seq.map(drawingInk)
- const curve=u=>u*u*(3-2*u)
- const layers=Array.from({length:5},()=>node('g',{},paper))
- const notes=plan.events, defs=node('defs',{},paper)
- const {sin,cos,PI}=Math
- const seed=a.tags.reduce((s,v,i)=>(s*31+v*(i+1))%65521,7)
- let state=seed
- const random=()=>((state=state*16807%2147483647)/2147483647)
- const t0=notes[0].time,end=plan.end
- const add=(start,span,paint)=>{
+ const {starts,rate}=plan.lily,notes=plan.events,n=seq.length
+ const {sin,cos,PI,abs,log2,hypot}=Math, end=plan.end
+ const ns=svg.namespaceURI
+ const node=(tag,props,parent)=>{
+  const el=document.createElementNS(ns,tag)
+  for(const [k,v] of Object.entries(props))el.setAttribute(k,v)
+  parent.append(el)
+  return el
+ }
+ const group=(parent,props={})=>node('g',props,parent)
+ const paper=group($('melody'),{id:'waterLily',transform:'translate(540 210) scale(.5)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'})
+ const defs=node('defs',{},paper), garden=group(paper)
+ const water=group(garden),back=group(garden),stalks=group(garden),leaves=group(garden),flowers=group(garden),guides=group(garden)
+ const ink=seq.map(drawingInk),dark=seq.map(e=>shadeNote(inkFor(e),.67))
+ const white='#fafcff',list=[],tips=[],motions=new WeakMap()
+ const ease=u=>u*u*(3-2*u)
+ const plus=([x,y],[a,b])=>[x+a,y+b]
+ const mix=(a,b,u)=>a+(b-a)*u
+ const pts=(f,a=0,b=1,count=38)=>Array.from({length:count+1},(_,j)=>f(mix(a,b,j/count)))
+ let radius=0,top=0
+ const path=arr=>{
+  for(const [x,y] of arr){
+   radius=Math.max(radius,hypot(x,y))
+   if(abs(x)<90)top=Math.max(top,-y)
+  }
+  return 'M'+arr.map(p=>p.map(x=>+x.toFixed(2)).join(' ')).join('L')
+ }
+ const boundary=(u,v)=>path(u.concat(v.slice().reverse()))+'Z'
+ const ribbon=(g,u,v,fill,opacity)=>node('path',{d:boundary(u,v),fill,opacity},g)
+ const shape=(g,d,color,w,alpha)=>node('path',{d,stroke:color,'stroke-width':w,opacity:alpha},g)
+ let serial=0
+ function gradient(a,b,stops){
+  const id='irisTint'+serial++
+  const grad=node('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:a[0],y1:a[1],x2:b[0],y2:b[1]},defs)
+  for(const [offset,c,opacity] of stops)node('stop',{offset,'stop-color':c,'stop-opacity':opacity},grad)
+  return 'url(#'+id+')'
+ }
+ // All clocks are functions of player time, including reverse seeks and replay.
+ function animate(start,span,paint){
   let last
-  jobs.push(t=>{
+  span=Math.max(.001,Math.min(span,end-start))
+  list.push(t=>{
    const u=clamp((t-start)/span)
-   if(last!==u)paint(u)
-   last=u
+   if(last!==u){paint(u);last=u}
   })
  }
- const tipJobs=[]
- function line(g,d,color,w,alpha,start,span,pen){
-  const path=node('path',{d,stroke:color,'stroke-width':w,opacity:alpha,pathLength:1,'stroke-dasharray':'1 1','data-start':start},g)
-  const len=pen?path.getTotalLength():0
-  let progress=0
-  add(start,span,u=>{
-   progress=u*(1.32-.32*u)
-   path.style.visibility=u?'visible':'hidden'
-   path.style.strokeDashoffset=1-progress
+ function tint(g,at,span,alpha=1){
+  g.setAttribute('opacity',0)
+  animate(at,span,u=>g.setAttribute('opacity',alpha*ease(u)))
+ }
+ function stroke(g,d,c,w,alpha,at,span,pen=false){
+  const line=shape(g,d,c,w,alpha)
+  line.setAttribute('pathLength',1)
+  line.setAttribute('stroke-dasharray','1 1')
+  line.setAttribute('data-start',at)
+  line.style.visibility='hidden'
+  let f=0
+  animate(at,span,u=>{
+   f=u*(1.22-.22*u)
+   line.style.visibility=u?'visible':'hidden'
+   line.style.strokeDashoffset=1-f
   })
-  if(pen)tipJobs.push({start,stop:start+span,color,point:()=>{const pt=path.getPointAtLength(progress*len);return g.motion?pt.matrixTransform(g.motion.matrix):pt}})
- }
- // Three upright standards and three broad, ruffled falls share one throat.
- paper.dataset.blooms=1
- const root=400+15*sin(seed),base=394+9*cos(seed),phase=seed*.17
- const dark=i=>shadeNote(inkFor(seq[i]),.66)
- const beats=notes.filter((q,i)=>!i||q.time>notes[i-1].time+.035*scale)
- const entries=[t0]
- for(const u of [.16,.32,.49,.68]){
-  const target=t0+u*(plan.coda-t0)
-  const row=beats.filter(q=>q.time>entries.at(-1)&&q.time<plan.coda)
-  entries.push(row.length?row.reduce((a,b)=>Math.abs(a.time-target)<Math.abs(b.time-target)?a:b).time:target)
- }
- entries.push(plan.coda,end)
- const stem='M'+root+' '+base+' q-20 95 11 231'
- line(layers[0],stem,dark(0),6,.84,t0,1.8*scale,false)
- line(layers[0],stem,ink[0],3,.94,t0,1.8*scale,false)
- // Reflections break into short brush strokes on the bass.
- for(const [i,q] of notes.filter(q=>q.f<230||q.role==='ripple').entries()){
-  const x=root+150*(random()-.5),y=615+random()*50,w=28+random()*64
-  const d='M'+(x-w/2)+' '+y+' q'+w*.27+' -4 '+w*.56+' 0 t'+w*.44+' 0'
-  const r=node('path',{d,stroke:ink[q.owner],'stroke-width':1+random()*4},layers[0])
-  add(q.time,Math.min(end-q.time,q.d,2.6*scale),u=>{
-   r.setAttribute('opacity',.5*sin(PI*u)**2+(i%4===0?.19*u:0))
-   r.setAttribute('transform','translate('+((i%2?1:-1)*21*curve(u))+' '+(7*u)+')')
-  })
- }
- const form=[[-155,-202,54,-48],[161,-184,55,48],[-12,-185,57,22],
-  [-250,63,87,71],[241,86,89,-68],[25,201,111,31]]
- for(const [i,[dx,dy,width,bow]] of form.entries()){
-  const at=entries[i],until=entries[i+1],span=until-at
-  const strikes=notes.filter(q=>q.time>=at&&q.time<until)
-  const q=strikes.find(q=>q.role==='call'||q.role==='answer')||strikes.at(-1)||notes.at(-1)
-  const owner=q.owner,color=ink[owner],edge=dark(owner),fall=i>=3
-  const g=node('g',{'data-letter':owner,'data-iris':i},layers[fall?2:1])
-  const angle=phase+a.tags[owner]+i*1.31
-  const x=dx+12*sin(angle),y=dy+10*Math.tanh(Math.log2(410/q.f))
-  const length=Math.hypot(x,y),nx=-y/length,ny=x/length
-  const wide=width*(.9+.15*clamp(q.level)),bend=bow+11*cos(angle)
-  // A shared curved surface keeps every engraved vein inside its own blade.
-  function pt(t,v){
-   const fan=Math.sin(PI*t**(fall?1.65:1.2)*(fall?.89:.96))**(fall?.52:.74)
-   const ripple=t**3*(6*sin(10*v+angle+4*t)+3*cos(18*v+angle))
-   const reach=t+(ripple-(fall?32:18)*v*v*t**3)/length
-   const cross=bend*sin(PI*t)+wide*fan*v*(1+.055*sin(15*t+v+angle))
-   return [root+x*reach+nx*cross,base+y*reach+ny*cross].map(z=>z.toFixed(2)).join(' ')
+  if(pen){
+   let len
+   tips.push({at,stop:at+span,c,get(){
+    len??=line.getTotalLength()
+    const p=line.getPointAtLength(f*len)
+    const frame=motions.get(g)
+    return frame?frame(p):[p.x,p.y]
+   }})
   }
-  function trace(v,finish=1,from=0){
-   const points=[]
-   for(let k=0;k<=72;k++){
-    const t=from+(finish-from)*k/72
-    points.push(pt(t,v*(.52+.48*curve(t))))
+  return line
+ }
+ // Phrase dates, register, return intervals and changing dynamics supply the layout.
+ const voices=seq.map((e,i)=>{
+  const events=notes.filter(q=>q.owner===i&&q.role!=='ripple')
+  const a=events.find(q=>q.role==='call'),b=events.find(q=>q.role==='answer')
+  return {i,a,b,events,arc:log2(b.f/a.f),dur:(starts[i+1]-starts[i])/rate}
+ })
+ const pitchRise=voices.reduce((v,q)=>v+Math.max(0,q.arc),0)
+ const descent=voices.reduce((v,q)=>v+Math.max(0,-q.arc),0)
+ const span=voices.reduce((s,q)=>s+q.dur,0)
+ const change=voices.reduce((s,q,i)=>s+(i?abs(log2(q.a.f/voices[i-1].b.f)):0),0)
+ const first=voices[0],last=voices[n-1],crest=voices.reduce((a,b)=>a.b.level>b.b.level?a:b)
+ const spread=clamp((pitchRise*1.8+change*.33)/Math.max(1,n)*2.25)
+ const down=descent/(pitchRise+descent||1)
+ const reach=clamp((Math.max(...voices.map(q=>Math.max(q.a.f,q.b.f)))-400)/600)
+ const echo=voices.find((q,i)=>i>=3&&i<n-1&&abs(q.arc)>.34&&voices.slice(0,i-2).some(p=>p.a.f===q.a.f&&p.b.f===q.b.f&&p.arc!==0))
+ const unison=voices.find((q,i)=>i>0&&i<n-1&&abs(q.arc)>.32&&q.a.f===voices[i-1].a.f&&q.b.f===voices[i-1].b.f)
+ const pair=n>3&&echo&&pitchRise>0
+ const bud=!pair&&n>=3&&unison
+ const small=n===1
+ const sign=first.arc<0?1:-1
+ const turn=clamp(.5+.5*log2(last.b.f/first.a.f))
+ const slant=sin(3.1*first.arc+1.7*last.arc+log2(crest.a.f/first.a.f)+change*.61)
+ const side=bud?-sign:sign
+ const origin=[-(pair?66:bud?48:small?38:26)*side+16*slant,small?-30:-(pair?85:bud?76:52)-20*reach+12*turn]
+ const base=[origin[0]*.23+20*slant,218+10*turn]
+ const factor=small?.83:pair?.83:bud?.91:.92+reach*.12
+ const branch=pair?[side*132,58+15*turn]:bud?[side*160,73-28*spread]:null
+ paper.dataset.blooms=pair?'2':'1'
+ paper.dataset.buds=bud?'1':'0'
+ // A phrase can own a complete feature or leave a finer mark inside a later fold.
+ const sound=notes.filter(q=>q.role!=='ripple')
+ 
+ function atBeat(target,beats=notes){
+  return beats.reduce((a,b)=>abs(a.time-target)<abs(b.time-target)?a:b).time
+ }
+ function during(q,u){
+  return atBeat(starts[q.i]+u*q.dur*rate,q.events)
+ }
+ const choose=u=>voices[Math.min(n-1,Math.floor(u*n))]
+ const after=(at,d)=>Math.min(end-at,d*rate)
+ // Stems and blades taper toward their tips. Both edges share the midrib.
+ function blade(g,from,to,bow,width,q,time,duration,stem=false){
+  const [x,y]=from,dx=to[0]-x,dy=to[1]-y,len=hypot(dx,dy)
+  const c=ink[q.i],edge=dark[q.i]
+  const offset=(t,v)=>{
+   const fan=stem?1-.48*t:(.24+.76*sin(PI*t**.89))*(1-t**4)
+   const h=bow*sin(PI*t)*(.66+.7*t)+v*width*fan+(!stem?.38*width*sin(2*PI*t):0)
+   return [x+t*dx-h*dy/len,y+t*dy+h*dx/len]
+  }
+  const left=pts(t=>offset(t,-1)),right=pts(t=>offset(t,1))
+  const layer=group(g,{'data-letter':q.i,'data-part':stem?'stem':'blade'})
+  const body=group(layer)
+  const paint=gradient(from,to,[[0,edge,.42],[.29,c,.25],[.7,c,.49],[1,white,.42]])
+  ribbon(body,left,right,white,.94);ribbon(body,left,right,paint,1)
+  ribbon(body,pts(t=>offset(t,-.94)),pts(t=>offset(t,-.08)),c,stem?.65:.32)
+  shape(body,path(pts(t=>offset(t,.13))),white,stem?1.5:2,.92)
+  tint(body,time+duration*.41,duration*.64)
+  stroke(layer,path(left),edge,stem?2.1:2.45,.97,time,duration,true)
+  stroke(layer,path(right),edge,1.48,.88,time,duration*1.12)
+  if(!stem){
+   for(const [j,v] of [0,-.57,.58].entries()){
+    const d=path(pts(t=>offset(t,v),.03,.97-.07*j))
+    stroke(layer,d,edge,j?.9:1.65,j?.6:.9,atBeat(time+duration*(.12+.16*j)),duration*(1-.14*j),!j)
    }
-   return points
   }
-  const left=trace(-1),right=trace(1)
-  for(let k=1;k<=40;k++){left.push(pt(1,-1+k/40));right.push(pt(1,1-k/40))}
-  const outline='M'+left.join(' L')+' L'+right.slice().reverse().join(' L')+'Z'
-  const id='irisWash'+i,grad=node('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:root,y1:base,x2:root+x,y2:base+y},defs)
-  for(const [offset,c,opacity] of [[0,edge,.78],[.24,color,.59],[.58,color,.23],[.83,'white',.48],[1,color,.63]])
-   node('stop',{offset,'stop-color':c,'stop-opacity':opacity},grad)
-  const wash=node('g',{},g)
-  node('path',{d:outline,fill:'#fafcff',opacity:.91},wash)
-  node('path',{d:outline,fill:'url(#'+id+')'},wash)
-  const duration=Math.min(span*.77,2.35*scale)
-  add(at+duration*.32,duration*.68,u=>wash.setAttribute('opacity',curve(u)))
-  const joint=svg.createSVGTransform()
-  g.transform.baseVal.appendItem(joint);g.motion=joint
-  const motion=notes.filter(r=>r.time>=at&&(r.owner===owner||r.f<220))
-  jobs.push(t=>{
-   let tilt=(i%2?1:-1)*(fall?12:8)*(1-curve(clamp((t-at)/duration)))
-   for(let j=motion.findLastIndex(r=>r.time<=t);j>=0;j--){
-    const r=motion[j],u=(t-r.time)/(1.34*scale)
+ }
+ const stemTime=notes[0].time
+ blade(stalks,base,origin,21*slant+8*sign,5.2,first,stemTime,after(stemTime,Math.min(2,span*.3)),true)
+ const bladeCount=small?1:n===2?2:pair||bud?3:down>.9?4:3
+ const bends=[-side,side,pair||bud||down>.9?-side:slant>0?1:-1,side]
+ for(let i=0;i<bladeCount;i++){
+  const s=bends[i],q=choose([.14,.41,.9,.72][i]),inside=i>1,short=(pair||bud)&&s===side
+  const length=clamp(.44+(q.dur-span/n)*.28-q.arc*.23+q.b.level*.19)
+  const x=s*(inside?86+76*length:short?237:small?171:244+17*length)
+  const y=inside?135-81*length:short?(pair?131:72)-72*length:small?-120:105-(down>.92?285:217)*length-26*s*slant
+  const from=plus(base,[s*(5+2*i),i])
+  const t=during(q,i===0?.23:.1)
+  blade(inside?leaves:back,from,[x,y],s*(inside?-12-22*length:short?30:29+length*27),inside?8.4:12+5*length,q,t,after(t,Math.min(q.dur*.96,3.6)))
+ }
+ if(branch){
+  const q=pair?echo:unison
+  const start=starts[q.i]
+  blade(stalks,plus(base,[side*6,0]),branch,-side*22,3.9,q,start,after(start,1.55),true)
+ }
+ // A petal is one curved sheet. Inset veins, hatching and glints are clipped
+ // against its own ruffled contour, even on the tightest turns.
+ function petal(parent,o,q,dx,dy,bend,width,kind,at,stop,unit,phase){
+  const fall=kind==='fall',closed=kind==='bud',mini=unit<.7
+  const c=ink[q.i],edge=dark[q.i],length=hypot(dx,dy)
+  const [x,y]=o
+  const strength=fall?1:closed?.13:.5
+  const g=group(parent,{'data-iris':serial,'data-letter':q.i,'data-part':kind})
+  const surface=(t,v)=>{
+   const w=sin(PI*t**(fall?1.65:closed?1:1.22))
+   const fan=Math.max(0,w)**(fall?.46:closed?.88:.71)
+   const crimp=sin(phase+12*t+2*v)+.48*cos(23*t+phase+3*v)
+   const flounce=sin(phase+22*t+v*3)+.52*sin(40*t-5*v+phase)
+   const ruffle=sin(phase+v*fan*8+3*t)+.47*cos(v*fan*17-3*t+phase)
+   const h=sin(PI*t)*bend+width*fan*(v*(1+.066*strength*crimp)+.077*strength*flounce*t*t*v*v+.085*sin(phase+5*t))
+   const along=length*t+strength*unit*(8.2*ruffle*t**5+4.5*flounce*v*v*w*t*t+5*crimp*sin(PI*t)*v)
+   return [x+(dx*along-dy*h)/length,y+(dy*along+dx*h)/length]
+  }
+  const trace=(v,a=0,b=1,m=48)=>pts(t=>surface(t,typeof v==='function'?v(t):v),a,b,m)
+  const edgeLine=v=>pts(t=>surface(1-(1-t)**1.8,v),0,1,98)
+  const l=edgeLine(-1),r=edgeLine(1),outline=boundary(l,r)
+  const clip='irisClip'+serial++
+  node('path',{d:outline},node('clipPath',{id:clip},defs))
+  const wash=group(g),details=group(g,{'clip-path':'url(#'+clip+')'})
+  const paint=gradient(o,plus(o,[dx,dy]),[[0,edge,.89],[.19,c,.68],[.42,c,.37],[.72,c,.13],[.89,white,.38],[1,c,.57]])
+  node('path',{d:outline,fill:white,opacity:.98},wash)
+  node('path',{d:outline,fill:paint},wash)
+  const total=stop-at, dur=Math.min(total*.83,(mini?1.64:2.82)*rate)
+  // The petal gradually opens toward its final angle. Each new call or answer
+  // gives the nearest voice a small lift. Pens follow the rotated paths.
+  const sideOfStem=dx<0?-1:1
+  const pulse=notes.filter(e=>e.time>=at&&(e.role!=='echo'||e.owner===q.i))
+  let angle=0
+  const follow=p=>{
+   const u=p.x-x,v=p.y-y
+   return [x+u*cos(angle)-v*sin(angle),y+u*sin(angle)+v*cos(angle)]
+  }
+  motions.set(g,follow);motions.set(details,follow)
+  list.push(t=>{
+   if(t<at)return
+   let tilt=(fall?6:4)*(1-ease(clamp((t-at)/dur)))
+   for(let j=pulse.findLastIndex(e=>e.time<=t);j>=0;j--){
+    const e=pulse[j],u=(t-e.time)/(1.5*rate)
     if(u>=1)break
-    tilt+=2.7*sin(PI*u)**2*r.level*sin(angle+r.f)*clamp((end-t)/scale)
+    const weight=e.owner===q.i?1.7:.56
+    tilt+=weight*e.level*sin(PI*u)**2*sin(phase+log2(e.f)*3.2)
    }
-   joint.setRotate(tilt,root,base)
+   const next=-sideOfStem*tilt*PI/180
+   if(abs(next-angle)<.00002&&next!==0)return
+   if(next===angle)return
+   angle=next
+   g.setAttribute('transform','rotate('+(angle*180/PI)+' '+x+' '+y+')')
   })
-  line(g,'M'+left.join(' L'),edge,3.2,.98,at,duration,true)
-  line(g,'M'+right.join(' L'),edge,2.65,.95,at,duration*1.12,true)
-  const veins=fall?[0,-.43,.43,-.76,.76,-.21,.21,-.6,.6]:[0,-.37,.37,-.7,.7]
-  const attacks=strikes.filter(r=>r.time>at+.04*scale)
-  let prev=at
-  for(const [j,v] of veins.entries()){
-   const target=at+span*(.09+.69*j/veins.length)
-   const hit=attacks.find(r=>r.time>=Math.max(prev+.045*scale,target-.08*scale)&&r.time<=Math.min(target+.12*scale,at+.82*span))
-   const start=hit?.time??Math.max(target,prev+.01*scale)
-   prev=start
-   const stop=j===veins.length-1?until:Math.min(until,start+Math.min(1.65*scale,.46*span))
-   const d='M'+trace(v,.97-.13*Math.abs(v)+.02*sin(j+angle),.035).join(' L')
-   line(g,d,j===0?edge:dark(hit?.owner??owner),j===0?3.4:j<5?2.25:1.55,j<5?.94:.8,start,stop-start,true)
-  }
+  tint(wash,at+.31*dur,.71*dur)
+  const folds=group(details)
+  tint(folds,at+.44*dur,dur*.65)
+  const side=bend>0?1:-1
+  // White glints and narrow shadows turn at the same crease as the ink.
+  ribbon(folds,trace(side),trace(t=>side*(.67+.29*sin(3*t+phase))),edge,.13)
+  ribbon(folds,trace(-side),trace(t=>-side*(.81+.16*cos(9*t+phase))),c,.36)
+  ribbon(folds,trace(t=>side*(.56+.13*sin(5*t+phase))),trace(t=>side*(.42+.16*sin(5*t+phase))),white,.55)
+  ribbon(folds,trace(t=>-.26*side*sin(PI*t),.04,.91),trace(t=>-.05*side*sin(PI*t),.04,.91),c,.19)
   if(fall){
-   const flash='M'+trace(-.19,.55,.05).join(' L')+' L'+trace(.19,.55,.05).reverse().join(' L')+'Z'
-   const signal=node('path',{d:flash,fill:'white'},wash)
-   signal.setAttribute('opacity',.75)
+   const length=.44+.11*clamp(q.b.level)
+   const flare=s=>pts(t=>surface(t,s*.23*sin(PI*(t/length)**1.5)**.66),0,length-.0001)
+   ribbon(folds,flare(-1),flare(1),white,.95)
+   ribbon(folds,trace(-.054,.02,length-.05),trace(.054,.02,length-.05),c,.82)
+  }
+  const weight=unit**.52
+  stroke(g,path(l),edge,2.83*weight,.99,at,dur,true)
+  stroke(g,path(r),edge,2.04*weight,.98,at,dur*1.08,true)
+  const count=closed?2:mini?2:fall?3+Math.round(2*clamp(q.b.level)):2+Math.round(clamp(q.a.level))
+  const beatList=notes.filter(e=>e.time>=at&&e.time<stop)
+  const lineTime=f=>beatList.length?atBeat(at+f*total,beatList):at
+  for(let j=0;j<=2*count;j++){
+   const v=Math.ceil(j/2)/(count+.7)*(j%2?1:-1)
+   const atLine=lineTime(.08+.62*j/(count*2))
+   const from=.023+.016*abs(v)
+   const to=.93-.06*abs(v)+.035*cos(phase+j)
+   const vein=t=>v*(.39+.59*ease(t))+.035*sin(phase+5*t+j)*sin(PI*t)
+   const len=Math.min(stop-atLine,Math.max(dur*.62,total*.37))
+   const deep=j===0||j===3||j===4
+   stroke(details,path(trace(vein,from,to)),edge,weight*(j===0?2.35:deep?1.76:1.26),deep?.92:.8,atLine,len,!j)
+   if(!mini&&!closed&&j){
+    const a=.44+.1*sin(j*3+phase)
+    const twig=trace(t=>vein(t)+Math.sign(v)*.12*ease((t-a)/(.94-a)),a,.92-.02*(j%3),22)
+    stroke(details,path(twig),edge,.92,.59,atLine+len*.43,len*.56)
+   }
+  }
+  if(!closed){
+   // Engraved folds at the throat and the rolled outer lip.
+   for(let j=0;j<(mini?7:15);j++){
+    const v=2*(j+.5)/(mini?7:15)-1
+    shape(folds,path(trace(t=>v*(.53+.46*t),.035,.24+.14*(.5+.5*cos(phase+j*7)),14)),edge,weight*.94,.61)
+   }
+   for(const s of [-1,1]){
+    const margin=trace(t=>s*(.88+.09*cos(13*t+phase)),.56,.995,34)
+    const mark=lineTime(.62)
+    stroke(details,path(margin),edge,1.25*weight,.79,mark,Math.min(stop-mark,dur*.62))
+   }
   }
  }
- const pens=Array.from({length:4},()=>node('circle',{r:5.1,stroke:'white','stroke-width':1.6},guides))
+ function blossom(o,unit,secondary){
+  const [x,y]=o
+  const s=secondary?-side:side
+  const start=secondary?during(echo,.12):starts[0]
+  const finish=secondary?plan.coda:end
+  const layer=group(flowers,{'data-flower':secondary?'answer':'lead'})
+  const phraseWidth=secondary?.72:small?.32:.43+.44*spread+.08*reach
+  const dip=secondary?.52:down
+  const tilt=(secondary?-.39*s:small?-.14*s:.33*slant+.1*first.arc)*unit
+  const rotation=(a,b)=>[unit*a-tilt*b,unit*b+tilt*a]
+  const crescent=secondary?.6:clamp(.5+.45*crest.arc)
+  const phase=change+first.arc*4+turn*PI+(secondary?1.1:0)
+  const make=(q,u,a,b,width,bow,type,part)=>{
+   const [dx,dy]=rotation(a,b)
+   const pos=secondary?atBeat(mix(start,finish,part*.82),sound.filter(k=>k.time>=start&&k.time<finish)):during(q,u)
+   const at=secondary?Math.max(start,pos):pos
+   const span=secondary?Math.min((finish-start)*.42,6*rate):Math.min(7*rate,Math.max(1.5*rate,q.dur*rate*1.24,plan.coda*.17))
+   const stop=Math.min(end,at+span)
+   petal(layer,o,q,dx,dy,bow*unit,width*unit,type,at,stop,unit,phase+part*9+q.arc*2.3)
+  }
+  // Irises carry three raised standards behind the broad, drooping falls.
+  // A single pair opens only the near side of the flower.
+  const l=secondary?echo:first,r=secondary?last:choose(.2),m=secondary?echo:choose(.34)
+  const tall=small?183:119+22*reach+16*turn
+  const outer=small?62:84+32*spread
+  make(l,0,-s*outer,-tall*(.67+.22*abs(l.arc)),small?23:28+9*crescent,-s*19,'standard',0)
+  if(!small)make(r,.08,s*outer*.94,-tall*(.61+.18*r.b.level),32+6*dip,s*22,'standard',.12)
+  make(m,.27,small?-5:19*slant,-tall,small?31:30+9*abs(m.arc),-s*(small?16:28),'standard',.25)
+  const left=secondary?echo:choose(.5),right=secondary?last:choose(.68)
+  const fan=129+63*phraseWidth
+  if(!small)make(left,.09,-s*fan,11+81*dip+29*left.arc,56+16*abs(left.arc),s*(57+16*crescent),'fall',.40)
+  make(right,small?.49:.1,s*(small?123:fan*.96),small?34:35+82*dip-31*right.arc,small?37:58+14*crescent,-s*(small?26:48+22*crescent),'fall',.56)
+  const front=secondary?last:choose(.86)
+  make(front,small?.68:.13,(small?-34:54*slant-26*s),small?133:110+51*dip+14*reach,small?39:60+22*phraseWidth,-s*(22+12*dip),'fall',.79)
+  // A folded crest above each fall breaks the radial join.
+  const heart=group(layer)
+  const accent=secondary?echo:crest
+  const at=secondary?during(last,.23):accent.b.time
+  for(const dir of [-1,1]){
+   const color=ink[accent.i],edge=dark[accent.i]
+   const p=pts(t=>[x+dir*unit*54*t,y-unit*(26*sin(PI*t*.84)+5*t)])
+   const v=pts(t=>[x+dir*unit*54*t,y-unit*(11*sin(PI*t*.84)+12*t)])
+   ribbon(heart,p,v,white,.99);ribbon(heart,p,v,color,.29)
+   shape(heart,path(p),edge,1.8*unit,.98)
+   shape(heart,path(v),edge,1.2*unit,.9)
+   for(const k of [.34,.7])shape(heart,path(p.map(([X,Y],i)=>[X,mix(Y,v[i][1],k)])),color,1.35*unit,.9)
+  }
+  tint(heart,at,after(at,1.36))
+ }
+ blossom(origin,factor,false)
+ if(pair)blossom(branch,.36+.09*abs(echo.arc),true)
+ if(bud){
+  const q=unison,next=voices[q.i+1]
+  const onset=during(q,.12),finish=starts[q.i+2]
+  const groupBud=group(flowers,{'data-flower':'bud'})
+  const length=84+27*abs(q.arc)
+  petal(groupBud,branch,q,side*36,-length,side*10,20,'bud',onset,finish,.77,change)
+  petal(groupBud,branch,next,side*31,-length*.87,-side*6,14,'bud',during(q,.46),finish,.72,span)
+  blade(groupBud,branch,plus(branch,[side*52,-length*.71]),side*5,9,q,during(q,.62),after(onset,2.2))
+  blade(groupBud,branch,plus(branch,[-side*6,-length*.66]),-side*8,8,next,starts[next.i],after(starts[next.i],1.8))
+ }
+ // Short broken reflections answer bass attacks. The final one dissolves
+ // over the full release, using the same clock as the last note.
+ const ripples=notes.filter((q,i)=>q.f<215||q.role==='ripple'||i===0)
+ let previous=-Infinity
+ for(const [i,q] of ripples.entries()){
+  if(q.time-previous<.22*rate&&q.role!=='ripple')continue
+  previous=q.time
+  const a=sin(log2(q.f)*6+i),w=32+52*q.level+17*abs(a)
+  const x=base[0]-w*.5+61*a,y=base[1]+5+26*(.5+.5*cos(i*2+q.f))
+  const line=shape(water,path(pts(t=>[x+t*w,y+2*sin(6*t+i)+1.3*sin(12*t)],0,1,24)),ink[q.owner],1.6+2.6*q.level,0)
+  const hold=q.role==='ripple'?end-q.time:Math.min(q.d,rate*2.95)
+  animate(q.time,hold,u=>{
+   line.setAttribute('transform','translate('+(13*ease(u)*a)+' '+(3*u)+')')
+   line.setAttribute('opacity',.58*sin(PI*u)**2+(q.role==='ripple'&&i%2===0?.32*u:0))
+  })
+ }
+ const ring=shape(water,'M'+(base[0]-79)+' '+base[1]+'q24 -6 56 -4 m47 0q99 5 16 9 m-42 0q-66 -1 -54 -3',dark[first.i],1.55,.52)
+ tint(ring,stemTime,1.58*rate,.51)
+ // A returning letter traces a smaller ridge inside the main flower at the cadence.
+ const [cx,cy]=origin
+ for(const [i,q] of notes.slice(plan.closingIndex).entries()){
+  const k=i%2?1:-1
+  const twig=pts(t=>[cx+k*(12+i*2.9)*factor*sin(t*1.37),cy-factor*(18+i*3.1)*t+6*sin(PI*t)])
+  stroke(flowers,path(twig),dark[q.owner],1.36,.88,q.time,(end-q.time)*(.66+.34*i/Math.max(1,notes.length-plan.closingIndex-1)),true)
+ }
+ // Fit the actual control points, reserving the name disk and the orbit letters.
+ const fit=Math.min(1,(plan.idea?.duet?231:289)/radius,212/Math.max(1,top))
+ garden.setAttribute('transform','scale('+fit+')')
+ const pens=Array.from({length:3},(_,i)=>node('circle',{r:i?3.7:5,stroke:white,'stroke-width':i?1.45:2.2,visibility:'hidden'},guides))
  paths.rosePen={list:[{alpha:1}],paint(t){
-  const label=svg.querySelector('.dialName')
-  if(label&&!label.hasAttribute('data-garden')){
-   label.setAttribute('data-garden','')
-   label.setAttribute('transform','translate(540 68) scale(.30)')
+  const name=svg.querySelector('.dialName')
+  if(name&&!name.hasAttribute('data-garden')){
+   name.setAttribute('data-garden','')
+   name.setAttribute('transform','translate(540 68) scale(.30)')
   }
-  for(const job of jobs)job(t)
-  const centers=[]
-  let count=0
-  for(const job of tipJobs){
-   if(t<job.start||t>=job.stop)continue
-   const pt=job.point()
-   if(centers.some(q=>Math.hypot(pt.x-q.x,pt.y-q.y)<17))continue
-   centers.push(pt)
-   const pen=pens[count++]
-   pen.setAttribute('cx',pt.x);pen.setAttribute('cy',pt.y)
-   pen.setAttribute('fill',job.color);pen.setAttribute('visibility','visible')
-   if(count===pens.length)break
+  for(const update of list)update(t)
+  const visible=[]
+  for(const job of tips){
+   if(t<job.at||t>=job.stop)continue
+   const [x,y]=job.get()
+   if(visible.some(p=>hypot(x-p[0],y-p[1])<20))continue
+   const pen=pens[visible.length]
+   pen.setAttribute('cx',x);pen.setAttribute('cy',y)
+   if(visible.length)pen.setAttribute('fill',job.c)
+   else {pen.setAttribute('stroke',job.c);pen.setAttribute('fill',white)}
+   pen.setAttribute('visibility','visible')
+   visible.push([x,y])
+   if(visible.length===pens.length)break
   }
-  for(;count<pens.length;count++)pens[count].setAttribute('visibility','hidden')
+  for(let j=visible.length;j<pens.length;j++)pens[j].setAttribute('visibility','hidden')
  }}
 }
+
 // Only the approved seven-letter performance uses the original video soundtrack.
 // All other entries use the piano score calculated above.
 let cached
