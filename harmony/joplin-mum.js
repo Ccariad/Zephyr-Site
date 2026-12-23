@@ -25,9 +25,9 @@ function drawJoplinMum(paper,guides,notes,plan,letters,paths,node){
    const u=k/steps,z=clamp((u-.68)/.32)
    const a=angle+bend*(u+.21*sin(2*PI*u))+hook*z*z*(2-z)
    if(k){x+=reach*cos(a)/steps;y+=reach*sin(a)/steps}
-   const w=width*(.11+.89*sin(PI*u)**.67)*(.78+.22*cos(8*u+bend))*(1-.65*z)
+   const w=width*(layer===0?1.52:1.21)*(.11+.89*sin(PI*u)**.67)*(.78+.22*cos(8*u+bend))*(1-.65*z)
    const point=v=>[x-w*v*sin(a),y+w*v*cos(a)]
-   edges[0].push(point(-1));edges[1].push(point(1));rib.push(point(.46*sin(5*u+hook)))
+   edges[0].push(point(-1));edges[1].push(point(1));rib.push(point(.21*sin(5*u+hook)))
    extent=Math.max(extent,(Math.hypot(x-400,y-400)+w)/323)
   }
   if(extent>1)for(const row of [...edges,rib])for(const p of row)for(let j=0;j<2;j++)p[j]=400+(p[j]-400)/extent
@@ -36,7 +36,7 @@ function drawJoplinMum(paper,guides,notes,plan,letters,paths,node){
   let last=-1
   jobs.push(t=>{
    const f=clamp((t-second)/(end-second))
-   if(f!==last){last=f;fill.setAttribute('opacity',(.32+.12*layer)*f*f)}
+   if(f!==last){last=f;fill.setAttribute('opacity',(.16+.065*layer)*f*f)}
   })
   function trace(points,a,stroke,w,role,tip){
    const path=node('path',{d:line(points),stroke,'stroke-width':w,'data-start':a,'data-end':end,'data-role':role,'data-letter':id},g)
@@ -55,7 +55,30 @@ function drawJoplinMum(paper,guides,notes,plan,letters,paths,node){
   }
   trace(edges[0],start,ink,1.85,'sweep',show)
   trace(edges[1],second,shadeNote(color,.76),1.24,'fold',false)
-  trace(rib,second,color,1.12,'rib',false)
+  trace(rib,second,color,1.32,'rib',false)
+  if(layer<3){
+   // Follow the actual folded surface. Each side branch grows from the midrib.
+   const between=(k,side,u)=>rib[k].map((v,j)=>v+(edges[side][k][j]-v)*u)
+   const roll=hook>0?1:0
+   const ridge=rib.map((_,k)=>between(k,roll,.72+.15*cos(k*.11+bend)))
+   trace(ridge,second,shadeNote(color,.59),.98,'rolled-edge',false)
+   const shade=node('path',{d:line(ridge.concat(edges[roll].slice().reverse()))+'Z',fill:ink,opacity:0},g)
+   let shadow=-1
+   jobs.push(t=>{
+    const u=clamp((t-second)/(end-second))
+    if(u!==shadow){shadow=u;shade.setAttribute('opacity',.45*u*u*u)}
+   })
+   if(layer<2){
+    const accents=notes.filter(q=>q.time>=second&&q.time<second+.56*(end-second))
+    const count=layer===0?10:6
+    for(let j=0;j<count;j++){
+     const k=12+Math.floor(46*j/count),side=j%2
+     const onset=accents[Math.floor(j*accents.length/count)]?.time??second
+     const vein=Array.from({length:15},(_,i)=>between(k+i,side,(side===roll?.69:.94)*(i/14)**1.6))
+     trace(vein,onset,ink,.83,'vein',false)
+    }
+   }
+  }
  }
  for(let h=0;h<groups.length;h++){
   const {start,ids}=groups[h],stop=groups[h+1]?.start??plan.coda
