@@ -4404,6 +4404,20 @@ function adjust(ratio=1){
  const seek=time*ratio
  start(false,Math.max(0,seek),!!active&&(paused||wantPause),pendingStart&&!player&&pendingName,null,!active||pendingInk,active?player?.roundsLeft:null)
 }
+// Explainers are independent of the playback buttons and the selected pattern.
+const patternArrows=document.querySelectorAll('#views .patternArrow')
+function showPatternGuide(open){
+ for(const button of patternArrows){
+  button.setAttribute('aria-expanded',String(button===open))
+  $(button.getAttribute('aria-controls')).hidden=button!==open
+ }
+}
+for(const button of patternArrows){
+ button.addEventListener('click',()=>showPatternGuide(button.getAttribute('aria-expanded')==='true'?null:button))
+ button.addEventListener('keydown',event=>{
+  if(event.key==='Escape')showPatternGuide(null)
+ })
+}
 function syncViews(){
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===$('pattern').value))
 }

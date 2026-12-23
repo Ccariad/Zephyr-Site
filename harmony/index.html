@@ -2175,6 +2175,32 @@ body .hero .invitation #received #hear {
   color:#fff;
   -webkit-text-fill-color:currentColor;
 }
+/* Harmony paper and narrow-screen pattern selector */
+html:root,html body,html body :is(main,header,footer,.hero,.sky,#stage,#drawing,#reading,.invitation,#instrumentPanel,#views){
+ --paper:#fff!important;background:#fff!important
+}
+@media(max-width:760px){
+ body main .hero .invitation #entry .row{display:flex!important;flex-wrap:wrap!important;justify-content:center;gap:6px 14px!important}
+ body main .hero .invitation #entry .row #first{flex:0 0 100%!important;width:100%!important;max-width:none;text-align:center;box-sizing:border-box}
+}
+body main .hero .invitation #instrumentPanel #views{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:510px;padding:9px 0;justify-items:stretch;align-items:stretch;border:0}
+#views .patternChoice{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) 44px;border-radius:12px;border:1px solid var(--viewInk);box-sizing:border-box}
+#views .patternChoice:nth-child(5){grid-column:2/4}
+body main .hero .invitation #instrumentPanel #views .patternChoice button{
+ grid-area:auto;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;padding:0 1px;
+ font:600 clamp(14px,4.35cqi,17px)/1.15 var(--book);color:var(--viewInk)!important;
+ background:transparent!important;text-decoration:none!important;-webkit-text-fill-color:currentColor}
+body main .hero .invitation #instrumentPanel #views .patternChoice button[data-view]{border-radius:10px 0 0 10px!important}
+body main .hero .invitation #instrumentPanel #views .patternChoice button.patternArrow{border-left:1px solid currentColor!important;border-radius:0 10px 10px 0!important}
+body main .hero .invitation #instrumentPanel #views:is(#views) .patternChoice button[aria-pressed=true],
+body main .hero .invitation #instrumentPanel #views .patternChoice button[aria-expanded=true]{background:var(--viewInk)!important;color:white!important}
+body main #instrumentPanel #views .patternArrow svg{width:15px!important;height:12px!important;display:block;flex:none}
+#views .patternArrow[aria-expanded=true] svg{transform:rotate(180deg)}
+#views .patternChoice button:focus-visible{outline:2px solid #061422;outline-offset:2px}
+body main .hero #instrumentPanel #views p.patternCopy{grid-column:1/-1;width:auto;margin:3px 0 0;padding:4px;text-align:left;font:17px/1.4 var(--book);color:#061422;letter-spacing:normal;text-transform:none}
+#views .patternCopy[hidden]{display:none!important}
+@media(max-width:355px){body main .hero .invitation #instrumentPanel #views .patternChoice button[data-view]{font-size:13px}}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics that transforms your name or numbers into music creates the geometry you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" autocorrect="off" id="first" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -2192,7 +2218,18 @@ body .hero .invitation #received #hear {
 <p id="originalCaption" hidden>Enter your name above to hear it woven into the melody. Leave the field blank to hear the original.</p>
 </div>
 </div>
-<div id="views" role="group" aria-label="Visual patterns"><button data-view="music">Your Flower</button><button data-view="waves">Heartbeat</button><button data-view="fingerprint" type="button">Fingerprint</button><button data-view="resonance">Resonance</button><button data-view="loops">Loops</button></div>
+<div id="views" role="group" aria-label="Visual patterns">
+<div class="patternChoice" style="--viewInk:#85084f"><button type="button" data-view="music">Your Flower</button><button type="button" class="patternArrow" aria-expanded="false" aria-label="How Your Flower works" aria-controls="guide-music"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M2 3L8 9L14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="patternChoice" style="--viewInk:#850808"><button type="button" data-view="waves">Heartbeat</button><button type="button" class="patternArrow" aria-expanded="false" aria-label="How Heartbeat works" aria-controls="guide-waves"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M2 3L8 9L14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="patternChoice" style="--viewInk:#08664f"><button type="button" data-view="fingerprint">Fingerprint</button><button type="button" class="patternArrow" aria-expanded="false" aria-label="How Fingerprint works" aria-controls="guide-fingerprint"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M2 3L8 9L14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="patternChoice" style="--viewInk:#084585"><button type="button" data-view="resonance">Resonance</button><button type="button" class="patternArrow" aria-expanded="false" aria-label="How Resonance works" aria-controls="guide-resonance"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M2 3L8 9L14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div class="patternChoice" style="--viewInk:#660885"><button type="button" data-view="loops">Loops</button><button type="button" class="patternArrow" aria-expanded="false" aria-label="How Loops works" aria-controls="guide-loops"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M2 3L8 9L14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<p hidden id="guide-music" class="patternCopy"><strong>Your Flower</strong> · Your composer gives the flower its form. Your notes guide the drawing. With Beethoven, watch the bell-shaped flowers of Angel’s Fishing Rod open as the piano plays.</p>
+<p hidden id="guide-waves" class="patternCopy"><strong>Heartbeat</strong> · Your notes shape the heart and its vessels. A wider gap between two notes can change how far a vessel bends.</p>
+<p hidden id="guide-fingerprint" class="patternCopy"><strong>Fingerprint</strong> · The rise and fall of your notes and the order of your letters shape the ridges. Joaquin forms a whorl. Zephyre forms a tented arch.</p>
+<p hidden id="guide-resonance" class="patternCopy"><strong>Resonance</strong> · Resonance is a vibration that grows stronger, like a swing pushed in rhythm. Here, the closer two notes are in pitch, the more the waves bend.</p>
+<p hidden id="guide-loops" class="patternCopy"><strong>Loops</strong> · Your name, numbers or phrase become a sequence of notes. Their order shapes the loops, and the rhythm sets the drawing speed. Each loop returns to the center.</p>
+</div>
 
 <div id="dateBox" hidden><input type="date" id="dateInput" aria-label="Choose a date" aria-describedby="dateHint"><span id="dateHint">Choose a day you remember. It changes the rhythm.</span></div>
 <div id="options"><div class="controls"><select hidden id="pattern" aria-label="Drawing style"><option value="music">Your Flower</option><option value="waves">Heartbeat</option><option value="fingerprint">Fingerprint</option><option value="resonance">Resonance</option><option value="loops">Musical loops</option></select><select id="solo" aria-label="Voices" hidden><option>Both voices</option><option>First only</option><option>Second only</option></select></div></div>
@@ -2280,7 +2317,7 @@ body .hero .invitation #received #hear {
 </section>
 </details><aside id="gift55"><button type="button" id="makeGift">Give someone their name in music</button><p>Create a flower they can watch unfold and a melody they can hear.</p><button type="button" id="giftStart">Enter their name</button></aside><div id="finishActions"><button id="share" hidden>Dedicate &amp; share</button><div id="endActions" hidden></div></div></main><footer>© 2026 Zephyre Weatherford <em>Discipline, by Design.</em></footer>
 <script src="/harmony/notes.js?v=titles-1"></script>
-<script src="/harmony/fingerprint.js?v=harmonic-07a8d45f"></script>
+<script src="/harmony/fingerprint.js?v=three-tips-1"></script>
 <script src="/harmony/cardiac.js?v=118"></script>
 <script src="/harmony/spirals.js?v=colors243-1"></script>
 <script src="/harmony/dierama.js?v=shaded-2"></script>
@@ -2297,5 +2334,5 @@ body .hero .invitation #received #hear {
 <button type="button" id="reviewKeep"></button>
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
-<script src="/harmony/player.js?v=dierama-1"></script>
+<script src="/harmony/player.js?v=pattern-guide-2"></script>
 <script src="/harmony/heartbeat.js?v=colors243-1"></script></body></html>

@@ -260,10 +260,13 @@ function fingerprintArt(svg,plan,letters){
    }
   })
  }
- const pen=make('g',{id:'penFingerprint','pointer-events':'none'},layer)
- make('circle',{r:100,fill:'#fffbf6'},pen)
- const penInk=make('circle',{r:89},pen)
- make('circle',{r:38,fill:'#ffead5'},pen)
+ const pens=Array.from({length:3},(_,i)=>{
+  const pen=make('g',{id:i?'penFingerprint'+i:'penFingerprint','pointer-events':'none',visibility:'hidden'},layer)
+  make('circle',{r:100,fill:'#fff'},pen)
+  const ink=make('circle',{r:89},pen)
+  make('circle',{r:38,fill:'#ffead5'},pen)
+  return {pen,ink}
+ })
  plan.paintArt=t=>{
   for(const key of keys){
    const sounded=t>=key.start
@@ -276,22 +279,32 @@ function fingerprintArt(svg,plan,letters){
     }
    }
   }
-  let lead=false
+  const moving=[]
   for(const r of all){
    const done=t>=r.end
    if(t<r.begin){if(r.state!==0){r.line.removeAttribute('d');r.glint?.removeAttribute('d');r.state=0}continue}
    if(done&&r.state===2)continue
    const tip=draw(r,done?1:r.pace(t))
    r.state=done?2:1
-   if(!done&&!lead&&r.region!==7&&r.span>285&&r.end-t>.008){
+   if(!done&&r.end-t>.008&&t>r.begin){
+    moving.push({r,tip})
+   }
+  }
+  moving.sort((a,b)=>b.r.span-a.r.span)
+  const chosen=[]
+  for(const {pen,ink} of pens){
+    const available=({tip})=>chosen.every(q=>Math.hypot(tip[0]-q[0],tip[1]-q[1])>235)
+    const pick=moving.find(q=>q.r===pen.ridge&&available(q))||moving.find(available)
+    pen.setAttribute('visibility',pick?'visible':'hidden')
+    pen.ridge=pick?.r
+    if(!pick)continue
+    const {r,tip}=pick
+    chosen.push(tip)
     const energy=plan.strength?.(t)||0
     const size=clamp((r.end-t)/(.12*rate))*clamp((t-r.begin)/(.045*rate))*(.76+.24*energy)
     pen.setAttribute('transform','translate('+tip[0]+' '+tip[1]+') scale('+size+')')
-    penInk.setAttribute('fill',r.ink)
-    lead=true
-   }
+    ink.setAttribute('fill',r.ink)
   }
-  pen.setAttribute('visibility',lead?'visible':'hidden')
   svg.classList.toggle('finished',t>=plan.end)
  }
 }
