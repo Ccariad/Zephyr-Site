@@ -92,62 +92,45 @@ const cardiac243=(()=>{
   }
   return pulses
  }
- function render(plan,dry,stereo,fs,pair){
-  const beats=timeline(plan,dry,fs)
-  if(!beats.length)return []
-  let baseEnergy=0,beatEnergy=0
-  const channels=stereo||[dry],source=new Float32Array(dry.length)
-  for(let j=0;j<dry.length;j++)baseEnergy+=dry[j]*dry[j]
-  const bed=Math.sqrt(baseEnergy/dry.length)
-  let headroom=.995
-  if(!stereo){
-   for(const x of dry)headroom=Math.max(headroom,1.12*Math.abs(x))
+ // Integrate a gradually falling beat rate. Fit the last quiet pair to
+ // the recording instead of truncating a beat at the end of playback.
+ function decrescendo(end){
+  const length=Math.max(.01,end-.55),n=Math.max(1,Math.round(length*.94))
+  const beats=[]
+  for(let i=0;i<=n;i++){
+   const u=i/n,x=limit(2*u/(1.46+Math.sqrt(1.46**2-1.84*u)),0,1)
+   const at=length*x,period=length/n/(1.46-.92*x)
+   const span=limit(.79+.19*period,.86,1.09)
+   beats.push({at,second:at+.354*span,span,period,strength:Math.pow(1-x*x,1.18)*.95+.05})
   }
-  for(const [i,p] of beats.entries()){
-   const start=Math.round(p.at*fs),length=Math.min(dry.length-start,Math.ceil(.49*p.span*fs))
-   let energy=0
-   for(let j=0;j<length;j++)energy+=dry[start+j]**2
-   const accent=limit((Math.sqrt(energy/length)/(bed+1e-9))**.46,.5,1.3)
-   const level=accent*(.72+.28*p.salience)
-   for(let j=0;j<length;j++){
-    const t=j/fs,theta=tau*t/p.span
-    const k=theta<1.5?0:1
-    const x=sound(theta,k)
-    const edge=Math.min(1,t/.006,(length-1-j)/(.009*fs))
-    // Modulate the two pitched O tones with the modeled vibration. This
-    // translates part of the same sound above the bass rolloff of tablet speakers.
-    const color=1.16*Math.cos(tau*pair[k]*t)+.52*Math.cos(tau*pair[k]*1.5*t)
-    const y=level*edge*edge*x*(1+color)
-    source[start+j]=y;beatEnergy+=y*y
+  return beats
+ }
+ function render(plan,dry,stereo,fs,pair){
+  const end=dry.length/fs,beats=decrescendo(end)
+  let base=0,energy=0,peak=0
+  const pulse=new Float32Array(dry.length)
+  for(const x of dry)base+=x*x
+  for(const p of beats){
+   const start=Math.round(p.at*fs),len=Math.min(dry.length-start,Math.ceil(.49*p.span*fs))
+   for(let j=0;j<len;j++){
+    const t=j/fs,theta=tau*t/p.span,k=theta<1.5?0:1
+    const edge=Math.min(1,t/.006,(len-1-j)/(.009*fs))
+    const tone=1+1.16*Math.cos(tau*pair[k]*t)+.52*Math.cos(tau*pair[k]*1.5*t)
+    const x=edge*edge*sound(theta,k)*tone
+    energy+=x*x
+    pulse[start+j]=x*p.strength
+    peak=Math.max(peak,Math.abs(x))
    }
   }
-  // Nine pairs per ten score intervals. Move both sounds together so
-  // their internal spacing and tone survive the change of pace.
-  const pulses=new Float32Array(dry.length),scheduled=[]
-  for(let n=0;n===0||10*n<9*(beats.length-1);n++){
-   const pos=n*10/9,i=Math.floor(pos),a=beats[i],b=beats[i+1]||a
-   const chosen=beats[Math.round(pos)]
-   const start=Math.round((a.at+(b.at-a.at)*(pos-i))*fs)
-   const from=Math.round(chosen.at*fs)
-   const length=Math.min(Math.ceil(.49*chosen.span*fs),dry.length-start,dry.length-from)
-   pulses.set(source.subarray(from,from+length),start)
-   const at=start/fs,prev=scheduled.at(-1)
-   if(prev)prev.period=at-prev.at
-   scheduled.push({...chosen,at,second:at+(chosen.second-chosen.at),period:prev?.period||chosen.period})
-  }
-  let gain=.0945*1.15*1.05*Math.sqrt(baseEnergy/Math.max(beatEnergy,1e-12))
-  for(let j=0;j<dry.length;j++){
-   if(!pulses[j])continue
-   for(const ch of channels)gain=Math.min(gain,(headroom-Math.abs(ch[j]))/Math.abs(pulses[j]))
-  }
-  gain=Math.max(0,gain)
+  // Normalize against the unfaded beats so the ending stays faint.
+  const gain=Math.min(.105*Math.sqrt(base/Math.max(1e-12,energy)),.14/Math.max(peak,1e-9))
   plan.heartGain=gain
   for(let j=0;j<dry.length;j++){
-   const y=pulses[j]*gain
+   const y=pulse[j]*gain
    dry[j]+=y
    if(stereo)for(const ch of stereo)ch[j]+=y
   }
-  return scheduled
+  return beats
  }
  return {sound,timeline,render}
 })()

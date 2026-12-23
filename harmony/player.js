@@ -4316,7 +4316,14 @@ const recording=box?.adagio?await adagioMaster():originalWaltz?await midnight243
  (box.nocturne?nocturne243:box.dierama?pianoDierama:box.beethoven16?beethoven243:vivaldi243):null
 if(token!==run)return
 player.nativeRecording=!!recording
-if(recording){
+if(recording&&box.adagio&&$('pattern').value==='waves'){
+ const stereo=recording.channels(),o=catalog[14]
+ melodyPCM=recording.pcm().slice()
+ box.heartCycles=cardiac243.render(box,melodyPCM,stereo,24000,[o.n,o.m])
+ let peak=1
+ for(const channel of stereo)for(const x of channel)peak=Math.max(peak,Math.abs(x))
+ track=pcmURL(melodyPCM,24000,gain*32700/(23500*peak),true,stereo)
+}else if(recording){
  latestFile=recording.file(box);melodyPCM=recording.pcm(box)
  if(!latestFile)throw Error('The recording is not ready. Tap Play to retry.')
  replay=encodeTune()+'~s'+plateSeed
@@ -6131,7 +6138,7 @@ function adagioMaster(){
   if(Math.abs(decoded.duration-37)>.12||decoded.numberOfChannels!==2)throw Error('Albinoni audio unavailable.')
   const right=decoded.getChannelData(1)
   const mono=decoded.getChannelData(0).map((x,i)=>(x+right[i])*.5)
-  return {file:()=>file,pcm:()=>mono}
+  return {file:()=>file,pcm:()=>mono,channels:()=>[decoded.getChannelData(0).slice(),right.slice()]}
  })().catch(e=>{adagioLoad=null;throw e})
  return adagioLoad
 }

@@ -95,7 +95,7 @@ function sparseHatching(){
   candidates.push([i,grain-Math.floor(grain)+.12*sin(x/38+y/61)+.07*cos(y/24)-.12*l.alpha])
  })
  candidates.sort((a,b)=>b[1]-a[1])
- omittedHatching=new Set(candidates.slice(0,Math.round(.30*candidates.length)).map(v=>v[0]))
+ omittedHatching=new Set(candidates.slice(0,Math.round(.44*candidates.length)).map(v=>v[0]))
  return omittedHatching
 }
 function anatomy(letters){
@@ -116,8 +116,8 @@ function anatomy(letters){
   // Keep the ink, clipping boundary and vessel junctions in one coordinate system.
   const flank=bell((x-552)/132)*bell((y-466)/158)
   const shoulder=bell((x-251)/123)*bell((y-329)/132)
-  return [405+8*flank-4*shoulder+3*sin(y/49)*v+(x-405)*sx+(left.interval-right.interval)*14*v+lowerKey.end*9*(1-v)+8*sin(PI*v)*(centre.base+.26*u)+12*(centre.interval+.35)*v*v*v,
-   y+6*shoulder-4*flank+4*v*sin(x/68)+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
+  return [405+11*flank-6*shoulder+3*sin(y/49)*v+(x-405)*sx+(left.interval-right.interval)*14*v+lowerKey.end*9*(1-v)+8*sin(PI*v)*(centre.base+.26*u)+12*(centre.interval+.35)*v*v*v,
+   y+8*shoulder-6*flank+4*v*sin(x/68)+sin(u*2+1)*4*(right.base-left.base)+16*(lowerKey.interval-.23)*min(z,0)**2+9*left.span*u*v]
  }
  function color(c,x){
   if(c===0x704539||c===0x4b3337||c>=0xf00000)return ({"4928311":4928307,"7357753":7354681,"15675904":15663104,"16372123":16370587,"16773316":16769732,"16775920":16775408})[c]??c
@@ -167,7 +167,7 @@ function anatomy(letters){
    const p2=advance(p1,rot(v,angle+(.12+.17*sin(i*2.4+j))*d),reach*.31),p3=advance(p2,rot(v,angle-(.14+.14*cos(j+i))*d),reach*.2)
    const q=arc(base,p0,p1,p2,p3),when=max(portion(lo,hi,u)+.06,portion(answer,finish,frac*.67))
    const until=portion(when,finish,.44),phase=.08+.2*u
-   vessel(q,when,until,width*(.45-.1*u)*(1+.16*sin(i*2.1+j*1.4)),c,0,phase,8,.91)
+   vessel(q,when,until,width*(.48-.17*u)*(1+.16*sin(i*2.1+j*1.4)),c,0,phase,8,.91)
    for(let k=0;k<2+(f>.69);k++){
     const t=.30+.266*k+.050*sin(i+k),a=at(q,t),b=tangent(q,t,.015)
     const sign=d*(k%2?1:-1),aim=rot(b,sign*(.75+.29*f)),size=reach*(.66-.14*k)
@@ -177,7 +177,7 @@ function anatomy(letters){
     const en=min(35.77,st+1.14+.46*(1-u))
     vessel(twig,st,en,(1.8+.8*f)*(1+.14*sin(i+2*k+j)),c,0,phase+.1,9,.78,0)
     // Thin distal forks without leaving detached tips.
-    const sparse=sin(i*3.7+k*1.9+j*4.1)>.31
+    const sparse=sin(i*3.7+k*1.9+j*4.1)>.075
     for(let m=0;m<(sparse?1:2);m++){
      const z=.38+m*.31,start=at(twig,z),a=tangent(twig,z,.02),b=rot(a,(m?-1:1)*(.64+f*.42)),h=size*(.58-.15*m)
      const leaf=arc(start,advance(start,advance(b,a,1),h*.18),advance(start,b,h*.81),advance(start,rot(b,.07),h))
@@ -209,23 +209,22 @@ function anatomy(letters){
 }
 function pulse(plan,t){
  // Audio may finish preparing after the page creates the drawing. Read its clock at paint time.
- const master=plan.adagio,end=plan.end||37
- const time=master?t:t*37/end,beats=master?source.beats:plan.heartCycles
- const surge=smooth((time-27.5)/2.66)*(1-smooth((time-32.26)/2)),hold=1-smooth((time-35.35)/.45)
+ const end=plan.end||37,time=t*37/end,beats=plan.heartCycles
+ const surge=0,hold=1-smooth((t-end+.22)/.22)
  let vent=0,atria=0,lub=0,dub=0,weight=0,age=0,delay=.29
  const kick=(x,a,b)=>bell(x/(x<0?a:b))
  for(const b of beats||[]){
-  const at=master?b[0]:b.at,dt=t-at
+  const at=b.at,dt=t-at
   if(dt<-.21||dt>1.4)continue
-  const second=master?b[1]:b.second,q=t-second
-  const duration=min(.34,(master?b[2]:b.period)*.30)
-  const gain=master?b[3]:.5+.57*min(1,b.salience??.75)
-  const mass=gain*(.76+.24*smooth((time-1)/9))*hold
+  const second=b.second,q=t-second
+  const duration=min(.34,b.period*.30)
+  const gain=b.strength
+  const mass=gain*hold
   vent+=kick(dt-.059,.081,duration*.87)*mass
   atria+=kick(q-.046,.076,duration*.83)*mass
   lub+=kick(dt,.041,.148)*mass
   dub+=kick(q,.043,.161)*mass
-  if(dt>=0){age=dt;weight=gain*hold;if(!master)delay=second-at}
+  if(dt>=0){age=dt;weight=gain*hold;delay=second-at}
  }
  return {time,vent,atria,lub,dub,surge,age,delay,weight}
 }
@@ -396,7 +395,7 @@ function drawing(svg,plan,letters){
   const rewind=t<prior;prior=t
   const b=pulse(plan,t),z=penTime(t),deform=project?null:b
   const pos=project?q=>q:q=>flex(q,b)
-  const pens=[],light=[]
+  const pens=[],light=[],branches=[]
   c.clearRect(-10,-20,825,840)
   let clipped=false,front=false
   for(const [k,s] of layers){
@@ -432,6 +431,10 @@ function drawing(svg,plan,letters){
      const a=smooth(u/.027)*smooth((1-u)/.053)
      if(a>.08)pens.push([pos(at(l.p,u)),a,l.color,k])
     }
+    if(!l.pen&&k===8&&l.kind===2&&l.alpha>.89&&u<1){
+     const a=smooth(u/.085)*smooth((1-u)/.11)
+     if(a>.08)branches.push([pos(at(l.p,u)),a,l.color,k])
+    }
     if(l.wave&&b.weight>0)light.push([l,u])
    }
   }
@@ -459,7 +462,10 @@ function drawing(svg,plan,letters){
    halo(pos([534,690]),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
    halo(pos([293,279]),25+17*b.atria,'#f19434',.48*b.atria*smooth((b.time-5.74)/1.1))
   }
-  for(const [p,a,color,k] of pens.slice(-2)){
+  const tips=pens.slice(-2)
+  const extra=[...pens.slice(0,-2),...branches].find(([p])=>tips.every(([q])=>hypot(p[0]-q[0],p[1]-q[1])>18))
+  if(extra)tips.push(extra)
+  for(const [p,a,color,k] of tips){
    const r=(4.62+.94*b.lub+.5*b.surge)*(k<5?.83:1)
    halo(p,r*3.8,color,a*.53);dot(p,r*1.18,'#ffefde',a);dot(p,r,color,a)
    dot([p[0]-.9,p[1]-1],r*.47,'#ffecd8',a*.95)
