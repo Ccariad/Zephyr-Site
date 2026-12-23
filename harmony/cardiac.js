@@ -94,8 +94,7 @@ const cardiac243=(()=>{
  }
  // Integrate a gradually falling beat rate. Fit the last quiet pair to
  // the recording instead of truncating a beat at the end of playback.
- function decrescendo(end){
-  const length=Math.max(.01,end-.55),n=Math.max(1,Math.round(length*.94))
+ function decrescendo(length,n){
   const beats=[]
   for(let i=0;i<=n;i++){
    const u=i/n,x=limit(2*u/(1.46+Math.sqrt(1.46**2-1.84*u)),0,1)
@@ -106,7 +105,11 @@ const cardiac243=(()=>{
   return beats
  }
  function render(plan,dry,stereo,fs,pair){
-  const end=dry.length/fs,beats=decrescendo(end)
+  // Keep the first and last pair in place while slowing the shared audio and drawing clock.
+  const length=Math.max(.01,dry.length/fs-.55)
+  const originalIntervals=Math.max(1,Math.round(length*.94))
+  const intervals=Math.max(1,Math.round(originalIntervals*.8))
+  const beats=decrescendo(length,intervals)
   let base=0,energy=0,peak=0
   const pulse=new Float32Array(dry.length)
   for(const x of dry)base+=x*x
@@ -123,6 +126,8 @@ const cardiac243=(()=>{
    }
   }
   // Normalize against the unfaded beats so the ending stays faint.
+  // Fewer pulses should not make each one louder during normalization.
+  energy*=(originalIntervals+1)/beats.length
   const gain=.85*Math.min(.105*Math.sqrt(base/Math.max(1e-12,energy)),.14/Math.max(peak,1e-9))
   plan.heartGain=gain
   for(let j=0;j<dry.length;j++){
