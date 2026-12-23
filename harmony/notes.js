@@ -122,22 +122,22 @@ function splitDate(value){
   dates.push({m,d,sum:[...y].reduce((a,b)=>a+ +b,0),year:!!y,ending:y?Number(y.slice(-2)):null})
   return ' '
  }).replace(/[,]+/g,' ').trim()
- if(/[/.]/.test(text))throw Error('Use month/day or month/day/year, like 05/09/2000.')
  return {text,dates}
 }
+// Only the musical key reaches the score. Keep the typed title for display.
+function phraseKey(text){
+ return text.replace(/[0-9#*]\uFE0F?\u20E3/gu,'').normalize('NFD').replace(/\p{M}/gu,'').replace(/ß/gi,'SS').replace(/æ/gi,'AE').replace(/œ/gi,'OE').replace(/ø/gi,'O').replace(/ł/gi,'L').toUpperCase().replace(/[^A-Z0-9]/g,'')
+}
 function part(name,dt,v){
-let raw=name.trim(),digits=!raw&&dt, s=digits?('0'+dt.m).slice(-2)+('0'+dt.d).slice(-2):raw.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase()
-if(!digits&&(!/^[A-Z0-9 ’'\-]+$/.test(s)||!/[A-Z0-9]/.test(s)))throw Error('Try letters A–Z, digits 0–9, or a date.')
+let raw=name.trim(),digits=!raw&&dt, s=digits?('0'+dt.m).slice(-2)+('0'+dt.d).slice(-2):phraseKey(raw)
+if(!s)throw Error('Include at least one letter A–Z or digit 0–9.')
 if(harmony()&&!digits&&s==='243'){
  const source='O'.charCodeAt(0)-65
  return [{v,c:s,k:catalog[source].k,source,t:dt?dt.m-1:0,dur:4,accent:true}]
 }
 let n=dt?4+dt.d%3:4,steps=Array.from({length:n},(_,j)=>(Math.floor(16*j/n)+(dt?dt.m-1:0))%16).sort((a,b)=>a-b)
-let j=0,out=[],gap=false
+let j=0,out=[]
 for(let c of s){
-if(!/[A-Z0-9]/.test(c)){gap=true;continue}
-if(gap&&j)j++
-gap=false
 let k=(/[0-9]/.test(c)?+c:c.charCodeAt(0)-65)%5,t=16*Math.floor(j/n)+steps[j%n]
 const source=(/[0-9]/.test(c)?+c:c.charCodeAt(0)-65)%catalog.length
 if(harmony())k=catalog[source].k
@@ -148,7 +148,7 @@ return out
 }
 function compose(){tune();return readMovementEntries(true)}
 function readMovementEntries(updateSolo=false){
- const parts=entryText().split(/[+&]/).map(x=>x.trim()).filter(Boolean).map(splitDate)
+ const parts=($('asDuet').checked||$('second').value.trim()?entryText().split(/[+&]/):[entryText()]).map(x=>x.trim()).filter(Boolean).map(splitDate)
  if(!parts.length)throw Error('Enter a name, date or number sequence.')
  let voices=[],spare=[]
  for(const p of parts){

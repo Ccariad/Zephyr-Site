@@ -1419,28 +1419,38 @@ function mountSky(){
  const host=document.querySelector('#stage .plateField')
  host.innerHTML='<svg class="outerPlate" viewBox="-440 -210 880 420" aria-hidden="true">'+orbitPlate(true)+'</svg><svg class="innerPlate" viewBox="-210 -210 420 420" aria-hidden="true">'+orbitPlate(false)+'<circle r="98" stroke="#112d48" stroke-width=".6" fill="#fffcf6"/><circle r="94" stroke="#112d48" stroke-width=".35" stroke-dasharray="1 2" fill="none"/><circle cy="-98" r="3" fill="#9f1727"/><circle cy="98" r="3" fill="#9f1727"/></svg>'
 }
+function phraseTitle(){
+ if(incoming)return sharedName||recipient
+ return [$('first').value.trim(),$('second').value.trim()].filter(Boolean).join(' & ')
+}
+function sharedPhrase(){
+ const title=phraseTitle()
+ if(!title||title.length>200||(!incoming&&($('second').value.trim()||$('asDuet').checked||splitDate(title).dates.length)))return ''
+ return title
+}
+function tuneLink(name){
+ const encode=x=>encodeURIComponent(x).replaceAll('~','%7E').replaceAll("'",'%27')
+ const label=sharedPhrase()
+ return site+replay+(name||label?'~'+encode(name):'')+(label?'~q'+encode(label):'')
+}
 function centreWords(label){
- // Keep both names together. Break long names at spaces when possible.
- const pieces=label.toUpperCase().split(/\s*[+&]\s*/).filter(Boolean)
- const rows=[]
- for(const part of pieces){
-  if(rows.length)rows.push('&')
-  let rest=part.trim()
-  while(rest.length>14){
-   let split=rest.lastIndexOf(' ',14)
-   if(split<3)split=12
-   rows.push(rest.slice(0,split));rest=rest.slice(split).trim()
+ const units=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(label),s=>s.segment):Array.from(label)
+ const rows=[],limit=Math.max(13,Math.ceil(Math.sqrt(units.length*3)))
+ while(units.length){
+  let cut=limit
+  if(units.length>limit){
+   const space=units.slice(0,limit+1).lastIndexOf(' ')
+   if(space>=limit/2)cut=space
   }
-  if(rest)rows.push(rest)
+  rows.push(units.splice(0,cut).join('').trim())
  }
  return rows
 }
 function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e1f32',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
- const words=incoming?(recipient||((box?.lily||box?.midnight||box?.nocturne)&&events.length===1&&events[0].lily243?'243':'For you')):entryText().split(/[+&]/).map(x=>splitDate(x).text).filter(Boolean).join(' & ')||entryText()
- const rows=['My Orbit']
- const radius=Math.min(116,Math.max(82,rows.length*6+69)),maxWidth=radius*1.80
+ const words=phraseTitle()||'My Orbit',rows=centreWords(words)
+ const radius=82,maxWidth=radius*1.80
  const g=document.createElementNS(ns,'g')
  g.setAttribute('transform','translate(540 210)');g.setAttribute('class','dialName')
  g.innerHTML='<circle r="'+radius+'" fill="#fffcf6" stroke="'+ink+'" stroke-width=".84"/><circle r="'+(radius-4)+'" fill="none" stroke="'+ink+'" stroke-width=".39" stroke-dasharray=".95 2.2"/><circle cy="-'+radius+'" r="2.7" fill="'+accent+'"/><circle cy="'+radius+'" r="2.7" fill="'+accent+'"/>'
@@ -2242,7 +2252,8 @@ function resetExplanation(){
 
 function orbitTitle(){
  const title=$('greeting')
- const input=incoming?recipient:entryText()
+ const input=phraseTitle()||entryText()
+ if(phraseTitle()){title.textContent=phraseTitle();return}
  const pretty=v=>v.toLowerCase().replace(/(^|[\s’'-])(\p{L})/gu,(_,space,letter)=>space+letter.toUpperCase())
  let names=[]
  try{names=input.split(/[+&]/).map(v=>pretty(splitDate(v).text.trim())).filter(Boolean)}catch{return}
@@ -2260,7 +2271,7 @@ function orbitTitle(){
 function centerEntry(){
  orbitTitle()
  const node=document.querySelector('.invitationText strong')
- const v=[$('first').value,$('second').value].map(x=>x.trim().toUpperCase()).filter(Boolean).join(' & ')||$('dateInput').value
+ const v=[$('first').value,$('second').value].map(x=>x.trim()).filter(Boolean).join(' & ')||$('dateInput').value
  if(!v){node.className='';node.style.fontSize='';node.innerHTML='What does<br>your name<br><em>sound like?</em>';return}
  const rows=centreWords(v)
  node.className='typed';node.textContent=rows.join('\n')
@@ -2275,11 +2286,13 @@ let shownEvents=[],shownPlan=null
 
 function orbitName(){
  const raw=incoming?recipient:($('second').value.trim()?'':$('first').value.trim())
+ if(!incoming&&/[^\p{L}\p{M}]/u.test(raw.trim()))return ''
  const name=labelName(raw).split(' ')[0]
  if(!name||!validName(name))return ''
  return name===name.toUpperCase()||name===name.toLowerCase()?name[0]?.toUpperCase()+name.slice(1).toLowerCase()||'':name
 }
 function orbitNote(name){
+ if(sharedPhrase())return (name?name+', I':'I')+' made “'+sharedPhrase()+'” for you.'
  const pair=shownEvents.some(e=>e.v)&&shownEvents.some(e=>!e.v)
  return (name?name+', ':'')+(pair?(name?'this':'This')+' is our shared Orbit.':(name?'this':'This')+' is your personal Orbit.')
 }
@@ -4276,11 +4289,9 @@ function live(){
 }
 $('entry').oninput=(ev)=>{
  loveExampleActive=false;stop();forgetTune();waitForPlay()
- let el=ev?.target
- if(el?.classList.contains('name')&&!ev.isComposing){
- let i=el.selectionStart,j=el.selectionEnd,v=el.value
- if(v!==v.toUpperCase()){el.value=v.toUpperCase();el.setSelectionRange(v.slice(0,i).toUpperCase().length,v.slice(0,j).toUpperCase().length)}
- }
+ const showDuet=/[+&]/.test($('first').value)&&!$('second').value.trim()
+ $('duetOption').hidden=!showDuet
+ if(!showDuet)$('asDuet').checked=false
  clearTimeout(refresh);refresh=setTimeout(live,60)
  $('error').textContent='';$('solo').selectedIndex=0}
 $('listen').onclick=()=>toggle(true)
@@ -4388,7 +4399,7 @@ function resetPlayer(){
  if($('composerStyle').value==='original'){$('composerStyle').selectedIndex=0;$('composerStyle').querySelector('[value=original]').remove()}
 if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
-$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('composerStyle').selectedIndex=0;showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
+$('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('duetOption').hidden=true;$('composerStyle').selectedIndex=0;showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();$('dateInput').value='';waitForPlay()}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)')
 motionPreference.addEventListener?.('change',()=>{$('drawing').classList.remove('finished');if(playing&&!lab)reveal(scoreTime(),true)})
@@ -4471,7 +4482,7 @@ function previewGift(){
 function personalized(){
  const name=labelName($('gift').value)
  if(!validName(name))throw Error('Invalid name')
- return site+replay+(name?'~'+encodeURIComponent(name):'')
+ return tuneLink(name)
 }
 function audioName(){
  const to=labelName($('gift').value)
@@ -4519,7 +4530,7 @@ function openTuneShare(fromReading){
  if(!latestFile)return
  if(fromReading&&player&&!lab){if(!paused)pauseNow()}
  else if(player){stop();reveal(Infinity)}
- $('feedback').textContent='Anyone with the link can see the optional dedication.'
+ $('feedback').textContent='Anyone with the link can see the title and dedication.'
  editedNote=false
  $('gift').value=orbitName()
  $('message').value=orbitNote($('gift').value)
@@ -4821,8 +4832,8 @@ function compareStar(events,hz,label){
  const shared=duet?voices[0].filter(b=>voices[1].includes(b)):[]
  const picks=duet?shared.length?shared:[voices[0][0],voices[1][0]]:matches(best)
  const node=(tag,parent,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;parent.append(n);return n}
- const owner=incoming?recipient:constellationHeading(label)
- $('starTitle').textContent=owner&&owner!=='Your melody'?owner+'’s Constellation':'Your Constellation'
+ const owner=phraseTitle()||constellationHeading(label)
+ $('starTitle').textContent=owner&&owner!=='Your melody'&&!/[^\p{L}\p{N}]/u.test(owner)?owner+'’s Constellation':'Your Constellation'
  const result=duet?shared.length?'Your two melodies share '+(shared.length===1?'a star.':'the same stars. ' +list(shared)+'.'):'One star for each of you. Hear '+list(picks)+' together.':picks.length>1?list(picks)+' are equally close. Try each one with your melody.':'Listen to your melody with its closest star.'
  node('p',panel,result,'matchLine')
  const profile=node('div',panel,'','starPortrait')
@@ -5326,7 +5337,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  }
  const button=$('showFullLetter')
  const field=$('written')
- const salutation=duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
+ const salutation=sharedPhrase()?orbitNote(''):duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
  const basic=()=>[salutation,readingLead.previousElementSibling.textContent,readingLead.textContent,readingLead.parentElement.querySelector('.reflection')?.textContent,story.moment,replayLine].filter(Boolean).join('\n\n')
  const templates=()=>[basic(),fullMessage().replace('\n\n','\n\n'+story.moment+'\n\n')]
  let defaults=templates(),options=defaults.slice(),mode=0
@@ -5491,7 +5502,7 @@ function reading(events){
  const kinds=distinct(lead)
  const ks=events.map(e=>e.k),mirror=direct()?lead.length>2&&kinds.length>1&&lead.every((p,i)=>p===lead.at(-1-i)):ks.length>2&&ranked.length>1&&ks.join('')===ks.slice().reverse().join('')
  const label=incoming?(sharedName||'A tune for you'):entryText()
- const heading=incoming?'A tune for you':constellationHeading(label)
+ const heading=phraseTitle()||constellationHeading(label)
  const subtitle=duet?'A duet in Pythagorean tuning':'A melody in Pythagorean tuning'
  orbitTitle()
  const header=add('div','')
@@ -5961,7 +5972,7 @@ function reading(events){
  }
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
- const replayLine=publicPage&&replay?'Play your Orbit\n'+site+replay+(firstName?'~'+encodeURIComponent(firstName):''):''
+ const replayLine=publicPage&&replay?'Play your Orbit\n'+tuneLink(firstName):''
  const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',themeTitle.textContent,readingLead.textContent,reflectionText.textContent,lines('.readingBody p,.mantraLabel,.mantraWords'),$('stringIntro').textContent,replayLine].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
@@ -6350,24 +6361,28 @@ let pigments=['#11776e','#af3451','#4859a1','#bb7019','#853e83']
 resetPlayer()
 if(/^#t[123467]-/.test(location.hash)){
  try{
-  const [code,second='',third='',fourth='']=location.hash.split('~')
+  const [code,second='',third='',fourth='',fifth='']=location.hash.split('~')
   const seeded=/^s[0-9]{1,3}$/.test(second),hasTempo=seeded&&/^p[0-9]{2,5}$/.test(third),tag=hasTempo?fourth:seeded?third:second
   sharedSeed=seeded?Number(second.slice(1)):null
  const name=labelName(decodeURIComponent(tag))
  recipient=validName(name)?name:''
  incoming=readTune(code);syncViews();refreshTempoControl()
- const letters=recipient.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'')
- const matches=letters.length===incoming.length&&incoming.every((e,i)=>!e.v&&e.c==='♪'&&e.digit==null&&(letters.charCodeAt(i)-65)%catalog.length===e.source)
+ const extra=hasTempo?fifth:fourth
+ const decoded=extra.startsWith('q')?decodeURIComponent(extra.slice(1)):''
+ const phrase=decoded.length<=200&&!/[\u0000-\u001f\u007f]/u.test(decoded)?decoded:''
+ const letters=phrase?phraseKey(phrase):recipient.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'')
+ const matches=letters.length===incoming.length&&incoming.every((e,i)=>!e.v&&e.c==='♪'&&(e.digit!=null?String(e.digit)===letters[i]:(letters.charCodeAt(i)-65)%catalog.length===e.source))
  incoming.forEach((e,i)=>{
   if(e.c==='♪')e.c=matches?letters[i]:String(e.digit??catalog[e.source]?.n??(i+1))
  })
- if(matches)sharedName=recipient
+ if(matches)sharedName=phrase||recipient
+ if(phrase&&letters==='243'&&incoming.length===1&&incoming[0].source===14)sharedName=phrase
   $('entry').hidden=true
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play your tune</button> <button id="own">Make your own</button></div>')
   $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
   $('own').onclick=()=>{resetPlayer();composerMix=true;setInstrument();$('first').focus()}
-  score=incoming;waitForPlay();if(recipient){const label=document.querySelector('.invitationText strong');label.textContent='For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/(recipient.length+4))+')'}
+  score=incoming;waitForPlay();if(sharedName||recipient){const label=document.querySelector('.invitationText strong');label.textContent=sharedName||'For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/((sharedName||recipient).length+4))+')'}
   orbitTitle()
   $('greeting').style.color=red
   $('hear').textContent='♪ Play your tune';$('own').textContent='Try another name or number'
