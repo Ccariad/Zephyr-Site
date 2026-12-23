@@ -227,57 +227,79 @@ function draw(svg,plan,letters,paths){
    const [x,y]=fn(k/count);
    d+=(k?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);
   }
-  const el=node('path',{d,stroke:c,'stroke-width':w,opacity:alpha,pathLength:1,style:'visibility:hidden;stroke-dasharray:1 1;stroke-dashoffset:1'},paper);
-  const dot=tip?node('circle',{r:5.4,fill:c,stroke:'#fafcff','stroke-width':1.7,visibility:'hidden'},guides):null;
+  const el=node('path',{d,stroke:c,'stroke-width':w,opacity:alpha,pathLength:1,style:'visibility:hidden;stroke-dasharray:1 1;stroke-dashoffset:1'},layer);
+  const dot=tip?node('circle',{cx:400,cy:400,r:5.4,fill:c,stroke:'#fafcff','stroke-width':1.7,visibility:'hidden'},layer):null;
   jobs.push({a,b,el,dot,bass,length:dot?el.getTotalLength():0,last:-1})
  }
- // The lip of the next petal tier is the visible base of the previous one.
- const tiers=[319,246,182,133].map((r,i)=>{
-  const count=[8,10,8,6][i]+(seed>>(i*3))%3;
-  const phase=seed*.021+i*2.4+ids[i%n]*.12;
-  const edges=Array.from({length:count+1},(_,j)=>phase+turn*(j+.125*sin(turn*j/count*3+seed))/count);
-  function lip(a){
-   const q=phase+((a-phase)%turn+turn)%turn;
-   let j=0;while(j<count-1&&q>edges[j+1])j++;
-   const u=(q-edges[j])/(edges[j+1]-edges[j]),v=ids[(j+i*3)%n],s=sin(PI*u);
-   return r+(1-.16*i)*(-30+ s**.48*(33+13*sin(v+j)+7*sin(5*PI*u+v)+4*cos(11*PI*u+j))+10*sin(3*a+seed)+6*cos(5*a+i))
+ // Each petal is a curved fan. Its margins, folded lip and veins share
+ // the same surface, so the strokes meet even when the name changes.
+ let layer=paper;
+ const rad=PI/180;
+ const petals=[];
+ function petal(angle,radius,width,lean,depth,order,front=0){
+  const serial=petals.length,i=serial%n,v=ids[i],interval=ids[(i+1)%n]-v;
+  const phase=seed*.014+v*.61+serial*2.31;
+  const theta=angle*rad+.072*sin(phase)+.003*interval;
+  const length=radius*(1+.045*cos(phase*1.7));
+  const half=width*(1+.13*sin(phase*2)+.002*interval);
+  const curl=lean+.22*sin(phase)+interval*.006;
+  const tone=jewel(letters[i]),edge=jewelEdge(letters[i]);
+  const root=front?85:65;
+  function point(u,t){
+   const s=sin(PI*t),rim=t**4,lip=sin(PI*u);
+   const fold=(.58*sin(8*u+phase)+.32*cos(13*u-1.4*phase)+.14*sin(24*u+v));
+   const spread=.105+.80*sin(2.18*t)+.18*s;
+   const x=half*(u*spread+curl*s+.09*fold*s+.12*sin(phase)*rim);
+   const y=root+(length-root)*t+rim*(depth*(fold*.53-u*u+.31*lip)+half*.23*u*sin(phase))-
+    front*half*.14*s*(1-u*u);
+   const a=x*cos(theta)-y*sin(theta),b=x*sin(theta)+y*cos(theta);
+   const X=a+.105*b,Y=-b*.91+.062*a-9*t;
+   const distance=Math.hypot(X,Y);
+   const scale=distance<290?1:(290+38*Math.tanh((distance-290)/38))/distance;
+   return [400+scale*X,400+scale*Y]
   }
-  return {edges,count,lip}
- });
- const breaks=[notes[0].time,.48*peak,.88*peak,min(.86*finish,peak*1.15),.945*finish];
- tiers.forEach(({edges,count,lip},i)=>{
-  const base=tiers[i+1]?.lip||(()=>87);
-  for(let j=0;j<count;j++){
-   const idx=(j+3*i)%n,v=ids[idx],diff=ids[(idx+1)%n]-v;
-   const color=jewel(letters[idx]),ink=jewelEdge(letters[idx]);
-   const lo=edges[j],span=edges[j+1]-lo,twist=.22+.2*sin(v+seed)+.008*diff;
-   const a=snap(breaks[i]+(breaks[i+1]-breaks[i])*j/count);
-   const duration=min(finish-a,(breaks[i+1]-breaks[i])/count*2.6+.48*factor);
-   const point=(u,t)=>{
-    const angle=lo+span*u,root=lo+span*(.5+twist+.45*(u-.5));
-    const theta=root+(angle-root)*t+sin(PI*t)*span*(.13*sin(v)+.12*(u-.5));
-    return at(theta,base(theta)+max(0,lip(theta)-base(theta))*t)
-   };
-   const line=(fn,k,c,w,o,start,end,dot=false,bass=false)=>stroke(fn,k,c,w,o,a+start*duration,a+end*duration,dot,bass);
-   // One uninterrupted pen sweep from the fold across the scalloped rim.
-   line(t=>t<.26?point(0,t/.26):point((t-.26)/.74,1),128,ink,2.3+.6*cos(v),.98,0,.61,true);
-   line(t=>point(t,.97),84,color,1.36,.94,.18,.69);
-   line(t=>point(.05+.71*t,.89+.08*sin(PI*t)),60,ink,.82,.76,.32,.75);
-   for(let k=0;k<21;k++){
-    const u=(k+.5)/21,fold=.5+.5*cos(4*PI*u+v);
-    const end=k%4===0?.91:.12+.46*fold+.14*sin(k*2.4)**2;
-    line(t=>point(u,t*end),16,k%4?color:ink,k%4?.83:1.32,.42+.43*fold,.22+.36*u,.49+.44*u,false,true);
-    if(k%3===0)line(t=>point(u+.055*t,end*(.45+.48*t)),10,ink,.67,.53,.48,.83,false,true);
-    if(fold>.42)line(t=>point(u,.994-t*(.05+.19*fold)),12,color,.86,.65,.59+.15*u,.83+.17*u)
+  const outline=t=>t<.33?point(-1,t/.33):t<.67?point((t-.33)/.17-1,1):point(1,(1-t)/.33);
+  const start=order<1?peak*.88*order:order<2?peak*(.88+.18*(order-1)):peak*1.06+(finish-peak*1.06)*.78*(order-2);
+  const a=min(finish*.94,snap(start)),span=min(finish-a,(order<1?3.3:order<2?2.9:2.45)*factor);
+  petals.push({front,order,paint(){
+   layer=node('g',{},paper);
+   const mark=(fn,k,c,w,o,l,h,tip=false,bass=false)=>stroke(fn,k,c,w,o,a+span*l,a+span*h,tip,bass);
+   mark(outline,180,edge,2.25+.54*sin(phase),1,0,.68,true);
+   const shape=layer.firstChild;
+   shape.setAttribute('fill','#fafcff');
+   if(front)jobs.at(-1).cup=true;
+   // A doubled, turning edge along the folded part of the lip.
+   mark(t=>point(2*t-1,1-.074*sin(PI*t)**.7*(1+.55*cos(t*10+phase))),90,tone,1.95,.96,.23,.71);
+   mark(t=>point(-1+1.45*t,.98-.09*sin(PI*t)),64,edge,.99,.71,.34,.78);
+   for(let j=0;j<=34;j++){
+    const u=(j-17)/17,pleat=.5+.5*cos(9*u+phase);
+    const reach=min(.96,.18+.48*pleat+.21*u*u+.12*sin(j*4+v));
+    const sweep=(t)=>point(u+(.06*sin(phase+j*.11))*sin(PI*t),t);
+    const delay=.16+.32*(u+1)/2;
+    mark(t=>sweep(t*(j%5?reach:.96)),32,j%5?tone:edge,j%5?.91:1.55,.5+.38*pleat,delay,delay+.43,false,true);
+    if(j%5===0)mark(t=>point(u*.94+.08*t,reach*(.43+.46*t)),18,edge,.81,.62,.45,.82);
+    if(pleat>.4)mark(t=>point(u,.985-t*(.06+.21*pleat)),15,tone,.92,.76,.52+.1*u,.9+.08*u);
+    if(j%2===0)mark(t=>point(u*.89+.11*t,.22+.39*pleat+.11*t),12,edge,.65,.42,.61,.97,false,true)
    }
-  }
- });
- // A last curled filament trails the final arpeggio.
- for(let j=0;j<17;j++){
-  const angle=turn*j/17+seed,u=j/17,c=jewel(letters[j%n]);
-  const a=min(.96*finish,snap((.81+.15*u)*finish));
-  stroke(t=>at(angle+.32*t,85+t*(tiers[3].lip(angle+.32*t)-87)*(.63+.3*sin(j)**2)),24,c,1.85,.96,a,min(finish,a+.11*finish),j%6===0,true)
+  }})
  }
+ // Rear crown, folded side petals, then the foreshortened front cup.
+ // The pair of long side sweeps straddles the principal piano swell.
+ for(const args of [
+  [-34,152,65,-.42,21,0],[12,163,55,.49,26,.04],[54,146,63,-.51,20,.11],
+  [-84,157,68,.28,28,.17],[106,154,77,-.3,23,.21],[-130,140,78,.36,19,.28],
+  [161,139,80,-.28,20,.34],[29,217,97,-.45,38,.37],[-18,237,102,.43,34,.44],
+  [-61,230,101,-.18,43,.51],[78,231,109,.49,32,.56],[-106,226,115,-.32,45,.62],
+  [130,206,125,-.48,36,.71],[177,210,133,.36,37,.79],
+  [-42,298,130,.42,46,.82],[6,319,116,-.31,41,.91],[49,297,118,-.38,53,.97],
+  [-80,323,126,.35,54,1.03],[83,329,137,-.43,50,1.24],
+  [-117,304,132,-.19,41,1.5],[119,304,133,.28,42,1.71],
+  [158,303,139,-.28,50,1.87],[-160,281,131,.34,43,2.02],
+  [-139,196,95,.38,38,2.27,1],[148,204,99,-.52,37,2.5,1],
+  [184,171,106,.24,28,2.79,1]
+ ])petal(...args);
+ petals.sort((a,b)=>a.front-b.front||(a.front?a.order-b.order:b.order-a.order));
+ for(const p of petals)p.paint();
  let clocks;
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
   if(!clocks&&plan.strength&&typeof melodyPCM!=='undefined'&&melodyPCM)clocks=pianoMotion(plan,melodyPCM);
@@ -291,6 +313,7 @@ function draw(svg,plan,letters,paths){
    }
    if(job.last===f)continue;
    job.last=f;
+   if(job.cup)el.style.fillOpacity=String(bound(f*2));
    el.style.visibility=f?'visible':'hidden';
    el.style.strokeDasharray=f===1?'none':'1 1';
    el.style.strokeDashoffset=String(1-f);
