@@ -1691,7 +1691,7 @@ function callaView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='1'&&$('pattern').value==='music'
 }
 function callaCaption(){
- return box?.lily?'Water Lily':'Thirteen calla folds'
+ return box?.lily?'Japanese Water Iris':'Thirteen calla folds'
 }
 function spiralView(){
  return !classicRose&&!oldArrangement&&$('composerStyle').value==='3'&&$('pattern').value==='music'
