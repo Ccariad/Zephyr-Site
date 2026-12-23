@@ -223,17 +223,11 @@ function drawDierama(paper,guides,plan,letters,paths,node){
   return {a,b,h:jewel(entry),span:avg((x,y)=>log2(y/x)),level:avg((x,y)=>log2(sqrt(x*y)/324))}
  })
  const core=node('g',{transform:'translate(400 400) scale(.785)'},paper)
- node('circle',{r:422,fill:'#fffcf6',opacity:.94},core)
  set(guides,'transform','translate(400 400) scale(.785)')
  const group=(p,attrs={})=>node('g',attrs,p)
  const path=(p,d,col,w,fill='none',opacity=1)=>node('path',{d,stroke:col,'stroke-width':w,fill,opacity,'stroke-linejoin':'round'},p)
- const defs=node('defs',{},core)
- let id=0
- function grad(cols){
-  const name='dierama-'+id++,g=node('linearGradient',{id:name,x1:'0%',x2:'0%',y1:'0%',y2:'100%'},defs)
-  cols.forEach((c,i)=>node('stop',{offset:i/(cols.length-1),'stop-color':c},g))
-  return 'url(#'+name+')'
- }
+ // Knock out the lines behind overlapping petals using the page's own paper.
+ const ground='var(--paper, #f8fcff)'
  const pens=Array.from({length:3},()=>{
   const g=group(guides)
   for(const r of [19,14,10,8])node('circle',{r,fill:'currentColor',opacity:.09},g)
@@ -248,19 +242,23 @@ function drawDierama(paper,guides,plan,letters,paths,node){
   if(f>.001&&f<.999)tips.push({p,h,priority,alpha:smooth(f*24)*smooth((1-f)*17)})
  }
  function rod(f,w,h,a,b,leaf=false,tip=true){
-  const layer=group(core),c=tone(h,-.74)
+  const layer=group(core)
   const rail=(x,z)=>{
    const [dx,dy]=pointDiff(f(min(1,z+.003)),f(max(0,z-.003)))
    const k=x*w*(leaf?Math.pow(max(0,sin(PI*z)),.75):.5-.15*z)/max(.001,Math.hypot(dx,dy))
    return shift(f(z),-dy*k,dx*k)
   }
-  const body=path(layer,'',c,leaf?1.18:.65,tone(h,leaf?-.15:-.42))
-  const ribs=(leaf?[-.69,-.43,0,.19,.53,.8]:[0]).map((x,i)=>[x,path(layer,'',i%2?c:tone(h,.68),leaf?(i===2?1.9:.87):w*.21,'none',.85)])
+  const body=path(layer,'',tone(h,-.52),leaf?1.24:1.08,ground)
+  const tracks=leaf?(w>=6?[-.73,-.36,.02,.76]:[-.38]):w>=5?[-.47]:[]
+  const ribs=tracks.map((x,i)=>[x,path(layer,'',tone(h,i===2?-.48:-.20),i===2?1.24:.99,'none',i===3?.53:.84)])
   run(a,b,q=>{
    set(layer,'visibility',q?'visible':'hidden')
    if(!q)return
    set(body,'d','M'+line(z=>rail(1,z),0,q,40)+'L'+line(z=>rail(-1,z),q,0,40)+'Z')
-   for(const [x,r] of ribs)set(r,'d','M'+line(z=>rail(x,z),0,q,40))
+   for(const [x,r] of ribs){
+    const start=leaf?.06+.15*abs(x):0,end=min(q,leaf?.96-.16*abs(x):1)
+    set(r,'d',end>start?'M'+line(z=>rail(x,z),start,end,32):'')
+   }
    if(tip)nib(f(q),h,q,leaf?1:3)
   })
  }
@@ -341,9 +339,37 @@ function drawDierama(paper,guides,plan,letters,paths,node){
    }
    const begin=i<3?lerp(start,reply,i*.24):lerp(start,reply,.55+.15*(i-3))
    const stop=i<3?lerp(reply,finish,.08+.097*i):lerp(reply,finish,.53+.155*(i-3))
-   const iris=grad([dark,tone(h,-.52+.35*light),tone(h,.06+.31*light),tone(h,.39+.27*light),tone(h,.21)])
-   const shape=path(layer,'',dark,1.4,iris,echo?.88:.98)
-   const veins=[path(layer,'',dark,.83,'none',.48),path(layer,'','#fffdf6',1.17,'none',.55)]
+   const shape=path(layer,'',tone(h,-.60),1.55,ground)
+   // Short strokes follow the curved surface. Keep the petal's brightest fold open.
+   const hatch=[
+    path(layer,'',tone(h,-.40),1.18,'none',.84),
+    path(layer,'',tone(h,-.12),1.32,'none',.82),
+    path(layer,'',tone(h,-.24),.93,'none',.62)
+   ]
+   const marks=[]
+   function etch(ink,lo,hi,r1,r2,bow=0){
+    const n=max(3,Math.ceil((hi-lo)*18)),points=[]
+    for(let u=0;u<=n;u++){
+     const z=u/n
+     points.push(pt(petal(lerp(lo,hi,z),lerp(r1,r2,z)+bow*sin(z*PI))))
+    }
+    marks.push({ink,lo,hi,n,points,d:'M'+points.join('L')})
+   }
+   const edge=sin(heading+.36)>0?1:-1
+   for(let n=0;n<11;n++){
+    const r=(n-5)*.17, wobble=sin(3.71*n+1.31*k+j)
+    const depth=unit(.32+.5*(1-light)+.18*edge*r+.16*wobble)
+    etch(n%3===0?0:1,.025+.05*(n%4),.19+.44*depth,r*.81,r,.045*wobble)
+    etch(n%4===0?0:1,.96-(.11+.32*depth)*(.82+.18*wobble),.998,r*.83,r,-.042*wobble)
+   }
+   etch(0,.14,.96,edge*.71,edge*.87,-.04*edge)
+   etch(2,.27,.88,-.78*edge,-.9*edge,.05*edge)
+   etch(1,.16,.89,-.26,-.18,.052*side)
+   // Denser, oblique hatching beside the shadowed seam and under the lip.
+   for(let n=0;n<15;n++){
+    const z=.33+.037*n, w=.5+.5*sin(n*.93+k+j)
+    etch(2,z,z+.064+.037*w,edge*.98,edge*(.47+.18*w+.16*light),-.04*edge)
+   }
    let last=-1
    jobs.push(()=>{
     const f=pct(begin,stop)
@@ -351,13 +377,15 @@ function drawDierama(paper,guides,plan,letters,paths,node){
     if(last===f)return
     last=f
     set(shape,'d',f?'M'+line(z=>petal(z,-1),0,f)+'L'+line(z=>petal(z,1),f,0)+'Z':'')
-    const d=['','']
-    if(f>0)for(let n=1;n<18;n++){
-     const r=n/9-1,z=min(f,.76+.22*sin(n*36.42+k))
-     d[n%3===1?1:0]+='M'+line(v=>petal(v,r),0,z,14)
-     if(f>.72)d[0]+='M'+line(v=>petal(v,r),.72,f,7)
+    const d=['','','']
+    for(const mark of marks){
+     const {ink,lo,hi,n,points}=mark
+     if(f<=lo)continue
+     if(f>=hi){d[ink]+=mark.d;continue}
+     const count=Math.floor(n*(f-lo)/(hi-lo))
+     if(count)d[ink]+='M'+points.slice(0,count+1).join('L')
     }
-    veins.forEach((e,n)=>set(e,'d',d[n]))
+    hatch.forEach((e,n)=>set(e,'d',d[n]))
    })
   }
   sheath(base,h,start,reply,16)
