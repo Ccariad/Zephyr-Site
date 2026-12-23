@@ -242,55 +242,56 @@ function loopTiming(plan,pcm){
  if(taps.length>1&&stop-taps.at(-1).time<.06)taps.pop()
  return {start,stop,taps}
 }
-// One uninterrupted path. On rapid notes, turn back along the ink, then
-// advance farther on the next attack. An odd number of legs ends at center.
-function loopSlots(timing,parts,events,plan){
- const {taps,stop}=timing,spans=[]
- for(let j=0;j<taps.length;){
-  let end=j+1
-  while(end+1<taps.length&&taps[end].time-taps[j].time<.48)end+=2
-  if(end+2===taps.length&&taps[end+1].time-taps[end].time<.48)end+=2
-  const time=taps[j].time,until=taps[end]?.time??stop
-  const legs=[]
-  let total=0
-  for(let k=j;k<end;k++){
-   const a=taps[k].time,b=taps[k+1]?.time??stop
-   const weight=(b-a)**.75*(.85+Math.min(.5,taps[k].level))
-   if((k-j)%2===0)total+=weight
-   legs.push({a,b,weight})
+// One forward distance clock for the whole performance. Overlapping note
+// accents gently vary the speed without resetting velocity at each onset.
+function loopSlots({start,stop,taps},parts,events,plan){
+ const slots=[]
+ let length=0
+ for(const part of parts){
+  const p=part.p,last=slots.at(-1)
+  if(!last||Math.abs(last.cue-p.start)>.00001){
+   const size=p.node.getTotalLength()
+   const note=plan.cues.find(q=>q.v===p.v&&Math.abs(q.time-p.start)<.00001)
+   slots.push({cue:p.start,parts:[],base:length,size,notes:[{id:p.owner??note?.id??0}]})
+   length+=size
   }
-  let high=0,pos=0
-  legs.forEach((l,i)=>{
-   l.from=pos;l.high=high
-   if(i%2)pos-=Math.min(.16,high*.48,l.weight/total*.52)
-   else pos=high=i===legs.length-1?1:high+l.weight/total
-   l.to=pos
-  })
-  const clock=u=>{
-   const t=time+u*(until-time),leg=legs.find(l=>t<l.b)||legs.at(-1)
-   const v=clamp((t-leg.a)/(leg.b-leg.a))
-   const f=leg.from+(leg.to-leg.from)*v*v*(3-2*v)
-   return {f,ink:Math.max(leg.high,f)}
+  part.at=slots.length-1
+  slots.at(-1).parts.push(part)
+ }
+ const duration=stop-start,n=Math.ceil(duration*120),dt=duration/n
+ const speed=new Float64Array(n+1),distance=new Float64Array(n+1)
+ for(const note of taps){
+  const center=(note.time-start)/dt,r=.38/dt
+  for(let i=Math.max(0,Math.floor(center-r));i<=Math.min(n,center+r);i++){
+   const x=(i-center)/r
+   speed[i]+=(.18+.48*note.level)*Math.max(0,1-x*x)**3
   }
-  spans.push({time,until,clock,legs})
-  j=end
  }
- // Keep the original loops, their companion strokes and duet voices.
- const groups=[]
- for(const p of parts){
-  p.at=Infinity
-  if(!groups.length||Math.abs(groups.at(-1)[0].p.start-p.p.start)>.00001)groups.push([])
-  groups.at(-1).push(p)
+ for(let i=0;i<=n;i++){
+  const fade=clamp((n-i)*dt/.35)
+  speed[i]=(1+.62*Math.tanh(speed[i]))*fade*(2-fade)
+  if(i)distance[i]=distance[i-1]+(speed[i-1]+speed[i])/2
  }
- spans.forEach((s,i)=>{
-  const a=i%groups.length
-  s.parts=groups.length<=spans.length?groups[a]:groups.slice(Math.floor(i*groups.length/spans.length),Math.floor((i+1)*groups.length/spans.length)).flat()
-  for(const p of s.parts)p.at=Math.min(i,p.at)
-  const path=s.parts[0].p
-  const note=plan.cues.find(q=>q.v===path.v&&Math.abs(q.time-path.start)<.00001)
-  s.notes=[{id:note?.id??i%events.length}]
- })
- return spans
+ const scale=length/distance[n]
+ function travel(t){
+  const x=clamp((t-start)/duration)*n,i=Math.min(n-1,Math.floor(x)),u=x-i
+  return scale*(distance[i]+u*(speed[i]+.5*u*(speed[i+1]-speed[i])))
+ }
+ function when(d){
+  let lo=start,hi=stop
+  for(let i=0;i<32;i++){
+   const mid=(lo+hi)/2
+   if(travel(mid)<d)lo=mid
+   else hi=mid
+  }
+  return (lo+hi)/2
+ }
+ for(const [i,s] of slots.entries()){
+  s.time=i?slots[i-1].until:start
+  s.until=i===slots.length-1?stop:when(s.base+s.size)
+  s.clock=u=>clamp((travel(s.time+u*(s.until-s.time))-s.base)/s.size)
+ }
+ return slots
 }
 function continuousArt(svg,plan,waves,events){
  const group=$('melody'),pen=$('phrasePearl')
@@ -498,19 +499,21 @@ function continuousArt(svg,plan,waves,events){
      if(!item||item.last===u)continue
      item.last=u
      item.node.style.opacity=u?(item.alpha??1):0
-     const sign=part.at%2?-1:1
+     const sign=plan.loopTiming?1:part.at%2?-1:1
      item.node.style.strokeDashoffset=sign*(1-u)
      for(const ray of item.rays||[]){ray.style.strokeDashoffset=sign*(1-u);ray.style.visibility=u?'visible':'hidden'}
     }
-    if(part.dot)part.dot.node.style.opacity=clamp((u-.45)*10)
+    if(part.dot&&part.dot.last!==u){part.dot.last=u;part.dot.node.style.opacity=clamp((u-.45)*10)}
    }
-   tracer.style.visibility=slot&&!finished?'visible':'hidden'
+   tracer.style.visibility=slot&&!finished&&!plan.loopTiming?'visible':'hidden'
    if(slot&&!finished){
     const path=slot.parts[0].p.node
-    const pos=path.getPointAtLength((i%2?1-f:f)*path.getTotalLength())
+    const pos=path.getPointAtLength(plan.loopTiming?f*slot.size:(i%2?1-f:f)*path.getTotalLength())
     x=pos.x;y=pos.y
+    if(!plan.loopTiming){
     tracer.setAttribute('d',path.getAttribute('d'));tracer.setAttribute('stroke',slot.parts[0].at<i?'#da9146':col)
     tracer.style.strokeDashoffset=(i%2?-1:1)*(1-f)
+    }
    }
   }
   const points=[[x,y,col]]
@@ -2074,6 +2077,36 @@ function draw(events,perform=false){
   }
  })
  continue
+ }
+ if($('pattern').value==='loops'&&box?.twoPass){
+  // Alternate the curvature, carrying the exit tangent into the next loop.
+  // Sparse scores get extra turns in their own order during sustained notes.
+  const start=0,stop=box.end
+  const cycles=Math.max(1,Math.round((stop-start)/(2.15*cues.length)))
+  const n=cycles*cues.length
+  let heading=v?Math.PI:0
+  for(let i=0;i<n;i++){
+   const e=cues[i%cues.length],k=e.k,prev=cues[(i+cues.length-1)%cues.length].k
+   const hand=(i%2?-1:1)*(v?-1:1)
+   const turn=(v?-1:1)*(.50+.09*k+.036*(k-prev))
+   const reach=Math.min(186,111+14*k+Math.min(17,4*(e.dur||4)))
+   const c=jewel(e),time=cycles===1?e.time:start+(stop-start)*i/n
+   const curve=(u,scale)=>{
+    const a=heading+hand*Math.PI*u+turn*u*u*(3-2*u)
+    const r=scale*reach*sin(Math.PI*u)*(1+.055*sin(tau*u+k))
+    return [540+1.18*r*cos(a),210+r*sin(a)]
+   }
+   for(const scale of (n>32?[1]:[.965,1])){
+    let d='M540 210'
+    for(let j=1;j<=160;j++)d+='L'+point(...curve(j/160,scale))
+    trace(d,scale===1?c:(snowEdges[c]||'#b3814d'),scale===1?(n>32?1.3:2):.7,time,(stop-start)/n)
+    if(scale===1)Object.assign(layers.at(-1),{v,k,owner:e.id})
+   }
+   const [x,y]=curve(.5,1)
+   if(n<33)layer(dot(x,y,3+k*.65,c)+ring(x,y,7+k*.65,.85,.78,'','#ad753b'),time,.16)
+   heading+=turn
+  }
+  continue
  }
  let a=v?Math.PI:0,prev=cues[0].k
  cues.forEach((e,i)=>{
