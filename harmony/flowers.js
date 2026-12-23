@@ -467,12 +467,20 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
   const len=path.getTotalLength(),clock=penTempo(start,end,plan.adagioAccents||notes,plan.stretch),pen=showTip?ringTip(guides,dark(c),.9):null,tails=[]
   path.setAttribute('stroke-dasharray',len+' '+(len+2))
   const branches=[]
+  // The five layers reuse the exact same points and normals on this strand.
+  const points=new Map()
   const point=(u,r=0)=>{
-   const p=path.getPointAtLength(u*len)
+   let p=points.get(u)
+   if(!p){
+    const {x,y}=path.getPointAtLength(u*len)
+    p={x,y};points.set(u,p)
+   }
    if(!r)return [p.x,p.y]
-   const b=path.getPointAtLength(Math.min(len,u*len+1)),a=path.getPointAtLength(Math.max(0,u*len-1))
-   const theta=Math.atan2(b.y-a.y,b.x-a.x)
-   return [p.x-r*Math.sin(theta),p.y+r*Math.cos(theta)]
+   if(p.theta===undefined){
+    const b=path.getPointAtLength(Math.min(len,u*len+1)),a=path.getPointAtLength(Math.max(0,u*len-1))
+    p.theta=Math.atan2(b.y-a.y,b.x-a.x)
+   }
+   return [p.x-r*Math.sin(p.theta),p.y+r*Math.cos(p.theta)]
   }
   // Draw a tapered filament by advancing both edges along the traced path.
   if(band){

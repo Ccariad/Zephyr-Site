@@ -41,6 +41,57 @@ function arithmeticStory(e){
 }
 const studies={"17":[243,[256],1,""]}
 
+// Keep only the most recent Movement in memory, identified by pitches, never by name.
+// A cold tap or an unsupported worker still uses the identical foreground renderer.
+const movementPrep=(()=>{
+ const src=document.getElementById('movementAudio').src
+ let job=null,ready=null,timer
+ const key=(voice,pairs)=>voice+'|'+pairs.map(q=>q.n+','+q.m).join('|')
+ function cancel(){
+  clearTimeout(timer)
+  job?.worker?.terminate()
+  clearTimeout(job?.limit)
+  job?.finish?.(ready?.id===job.id?ready:null)
+  job=null
+ }
+ async function prepare(){
+  if(document.hidden||!studies[$('tone').value]||sample||playing||pendingStart)return
+  const voice=+$('voice').value
+  if(voice!==3)return
+  const pairs=entryText()?readMovementEntries().map(e=>catalog[e.source]):[]
+  const id=key(voice,pairs)
+  if(ready?.id===id)return
+  const current=job={id}
+  await prepareVoice(voice)
+  if(current!==job)return
+  const worker=current.worker=new Worker(src)
+  current.pending=new Promise(resolve=>current.finish=resolve)
+  current.limit=setTimeout(()=>{if(current===job)cancel()},3000)
+  worker.onmessage=({data})=>{
+   if(current===job){ready={id,...data};cancel()}
+  }
+  worker.onerror=()=>{if(current===job)cancel()}
+  worker.postMessage({voice,pairs,bank:recorded.get(voice)})
+ }
+ function schedule(){
+  cancel()
+  if(navigator.connection?.saveData||typeof Worker==='undefined')return
+  if(!playing&&!pendingStart&&!sample&&+$('voice').value===3)prepareVoice(3)?.catch(()=>{})
+  timer=setTimeout(()=>prepare().catch(()=>cancel()),240)
+ }
+ function get(voice,pairs){
+  const id=key(voice,pairs)
+  if(job?.id===id&&job.pending)return job.pending
+  cancel()
+  return ready?.id===id?ready:null
+ }
+ $('entry').addEventListener('input',schedule)
+ $('composerStyle').addEventListener('change',schedule)
+ $('voice').addEventListener('change',schedule)
+ window.addEventListener('pagehide',()=>{cancel();ready=null})
+ window.addEventListener('pageshow',schedule)
+ return {get}
+})()
 $('hearStudy').onclick=async()=>{
  const btn=$('hearStudy'),piece=studies[$('tone').value]
  if(!piece)return
@@ -59,6 +110,7 @@ $('hearStudy').onclick=async()=>{
  $('caption').textContent=''
  document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'))
  const voice=+$('voice').value
+ let ready=piece[0]===243?movementPrep.get(voice,study.pairs):null
  let flower
  function followStudy(){
   if(sample!==handle)return
@@ -81,11 +133,18 @@ $('hearStudy').onclick=async()=>{
  btn.textContent='Stop';btn.setAttribute('aria-label','Stop movement');$('error').textContent=''
  clip.onended=handle.stop
  try{
+  if(ready?.then){
+   btn.textContent='Loading…';ready=await ready
+   if(sample!==handle)return
+  }
   const loading=prepareVoice(voice)
   if(loading){btn.textContent='Loading…';await loading}
   if(sample!==handle)return
   btn.textContent='Stop'
-  clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice,study)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
+  if(ready){
+   study.times=ready.times;study.pitches=ready.pitches
+   clip.src=url=URL.createObjectURL(ready.blob)
+  }else clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice,study)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
   // Prepare the paths before the first sound, including on a cached replay.
   flower=studyFlower(study.times,study.pitches)
   handle.setSpeed(+$('tempo').value)

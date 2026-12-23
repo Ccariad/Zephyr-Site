@@ -58,7 +58,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    dot.setAttribute('visibility','visible')
   }
  }
- const jobs=[],svg=paper.ownerSVGElement,n=letters.length
+ const jobs=[],n=letters.length
  const clamp=x=>Math.max(0,Math.min(1,x)),xy=p=>p.map(x=>x.toFixed(2)).join(' ')
  const pitch=pairs.map(([a,b])=>Math.tanh(Math.log2(b/a)))
  const key=letters.reduce((v,e,i)=>v+(i+1)*(e.c?.codePointAt(0)||0)*.12+pitch[i],0)
@@ -209,6 +209,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  bud(budLeaf,[567,910],.28,.65,4)
  // A flower's small sway is local to its attachment. Each pen stays on
  // its own stroke and follows the same moving coordinate system.
+ let rails
  const starts=[.127,.265,.354,.493,.658,.537,.712,.443]
  for(const i of [0,1,2,3,4,7,6,5]){
   const {x,y,scale,angle,id}=flowers[i],t=starts[i],hero=i===5
@@ -244,13 +245,15 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    const b='M0 1 C37 12 79 40 121 18 C156 -3 169 -7 190 3 C214 17 203 45 171 43'
    const closed=a+' C203 45 214 17 190 3 C169 -7 156 -3 121 18 C79 40 37 12 0 1Z'
    form(closed,delay,.265,pal,pal.turn,2.8)
-   const top=node('path',{d:a},defs),bottom=node('path',{d:b},defs)
-   const sample=(p,L,u)=>{const point=p.getPointAtLength(L*u);return [point.x,point.y]}
-   const lenA=top.getTotalLength(),lenB=bottom.getTotalLength()
-   const rails=Array.from({length:42},(_,k)=>{
-    const u=k/41;return [sample(top,lenA,u),sample(bottom,lenB,u)]
-   })
-   top.remove();bottom.remove()
+   if(!rails){
+    const top=node('path',{d:a},defs),bottom=node('path',{d:b},defs)
+    const sample=(p,L,u)=>{const point=p.getPointAtLength(L*u);return [point.x,point.y]}
+    const lenA=top.getTotalLength(),lenB=bottom.getTotalLength()
+    rails=Array.from({length:42},(_,k)=>{
+     const u=k/41;return [sample(top,lenA,u),sample(bottom,lenB,u)]
+    })
+    top.remove();bottom.remove()
+   }
    for(let j=1;j<=11;j++){
     const d=rails.map(([r,s],k)=>(k?'L':'M')+xy(mix(r,s,j/12+.019*sin(k*.52+phase+j)))).join('')
     if(j===6)fine(d,id,at(delay+.04+.012*j),span*.235,1.8,black,.75,false,true)
@@ -377,7 +380,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   let lo=0,hi=last
   while(lo<hi){const m=(lo+hi+1)>>1;if(times[m]<=t)lo=m;else hi=m-1}
   for(const h of hands)h.now=h.d[lo]+move(h.v[lo],Math.max(0,t-times[lo]))
-  if(!orbit){orbit=svg.querySelector('.dialOrbit');if(orbit)orbit.style.animation='none'}
+  if(!orbit){orbit=paper.ownerSVGElement.querySelector('.dialOrbit');if(orbit)orbit.style.animation='none'}
   if(orbit)orbit.setAttribute('transform','rotate('+(45+Math.max(0,t)*5)+')')
   for(const job of jobs)job(t)
  }}
