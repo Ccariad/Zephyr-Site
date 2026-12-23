@@ -103,108 +103,153 @@ function waterLily(svg,plan,paths){
  const jobs=[],tracks=[],ink=seq.map(drawingInk)
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
- const pen=node('circle',{r:4.5,stroke:ink[0],'stroke-width':2,fill:'none'},guides)
- const music=a.events
- function draw(layer,d,col,w,o,t,b,lead=false){
-  let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])
-  const L=p.getTotalLength();p.setAttribute('stroke-dasharray',L+' '+(L+1))
-  const cues=music.filter(q=>q[0]>=t&&q[0]<b)
-  let steps=180,v=[0],last=-1
-  for(let j=0;j<steps;j++){
-   const f=(j+.5)/steps,s=t+(b-t)*f
-   let g=.31
-   for(let [at,h,level] of cues)g+=2.8*level*Math.exp(-(((s-at-.074)/.118)**2))
-   v.push(v[j]+g*Math.min(1,f*13,(1-f)*9))
-  }
-  jobs.push(s=>{
-   const k=clamp((s-t)/(b-t))*steps,i=Math.min(steps-1,Math.floor(k)),u=(v[i]+(v[i+1]-v[i])*(k-i))/v[steps]
-   if(u===last)return
+ const notes=plan.events, defs=node('defs',{},paper)
+ const {sin,cos,PI}=Math
+ const seed=a.tags.reduce((s,v,i)=>(s*31+v*(i+1))%65521,7)
+ let state=seed
+ const random=()=>((state=state*16807%2147483647)/2147483647)
+ const t0=notes[0].time,end=plan.end
+ const add=(start,span,paint)=>{
+  let last
+  jobs.push(t=>{
+   const u=clamp((t-start)/span)
+   if(last!==u)paint(u)
    last=u
-   p.setAttribute('visibility',u?'visible':'hidden')
-   p.setAttribute('stroke-dashoffset',L*(1-u))
-   if(lead&&s>=t&&s<b){
-    const q=p.getPointAtLength(L*u)
-    pen.setAttribute('cx',q.x);pen.setAttribute('cy',q.y);pen.setAttribute('stroke',col)
-    pen.setAttribute('opacity',clamp(Math.min((s-t)/.07,(b-s)/.07)))
-   }
   })
-  tracks.push([t,b,L])
  }
- function petal(i,layer,angle,r,w,bend,first,tip,end,color,lead=false){
-  const c=Math.cos(angle*rad),s=Math.sin(angle*rad),base=75
-  const pt=(x,y)=>[400+x*c+y*s,400+x*s-y*c].map(q=>q.toFixed(2)).join(' ')
-  const xy=(x,y)=>pt(w*x+bend*y*y,base+(r-base)*y)
-  let left='M'+xy(-.1,0)+' C'+xy(-.62,.11)+' '+xy(-1.13,.31)+' '+xy(-.89,.59)+' C'+xy(-.74,.78)+' '+xy(-.23,.88)+' '+xy(0,1)
-  let right='M'+xy(0,1)+' C'+xy(.16,.87)+' '+xy(.96,.77)+' '+xy(.98,.46)+' C'+xy(1.02,.24)+' '+xy(.43,.12)+' '+xy(.1,0)
-  if(!a.reference){
-   const lean=.06*Math.sin(i+layer)
-   left='M'+xy(-.1,0)+' C'+xy(-.5,.1)+' '+xy(-1.13,.38)+' '+xy(-.91,.67)+' C'+xy(-.73,.93)+' '+xy(-.24,.91)+' '+xy(lean,1)
-   right='M'+xy(lean,1)+' C'+xy(.24,.92)+' '+xy(.86,.94)+' '+xy(.97,.61)+' C'+xy(1.1,.27)+' '+xy(.34,.13)+' '+xy(.1,0)
-  }
-  const wash=node('path',{d:left+right.slice(right.indexOf(' C'))+' Z',fill:'#fafcff',opacity:0},layers[layer])
-  const tint=node('path',{d:wash.getAttribute('d'),fill:color,opacity:0},layers[layer])
-  jobs.push(t=>{const u=curve(clamp((t-tip)/(end-tip)));wash.setAttribute('opacity',u*(layer===1?.64:.90));tint.setAttribute('opacity',u*(layer===1?.052:.085))})
-  draw(layer,left,color,lead?2.45:1.8,.96,first,tip,lead)
-  draw(layer,right,color,lead?2.15:1.72,.97,tip,end,lead)
-  let e=music.filter(q=>q[0]>first+.05&&q[0]<end-.17).map(q=>q[0])
-  for(let j=0;j<5;j++){
-   const k=[0,-.46,.53,-.77,.78][j],a=e[Math.floor(j*e.length/5)]??first+.14
-   const d='M'+xy(.06*k,.01)+' C'+xy(k*.43,.19)+' '+xy(k*1.15-.13,.39)+' '+xy(k*.84,.57)+' Q'+xy(k*.66,.73)+' '+xy(.1*k,.945-.22*Math.abs(k))
-   draw(layer,d,color,j===0?1.2:.88,j===0?.71:.46,a,Math.max(a+.17,end-.065*(4-j)))
-  }
- }
- const order=[0,4,2,6,3,1,5]
-
- for(let i=0;i<n;i++){
-  const t=st[i],b=st[i+1],span=b-t
-  const notes=music.filter(q=>q[4]===i&&q[3]!=='ripple')
-  const call=notes.find(q=>q[3]==='call')[0],answer=notes.find(q=>q[3]==='answer')[0]
-  const h=a.tags[i],p=a.tags[(i+n-1)%n],wide=Math.max(6,n)
-  const ang=a.reference?order[i]*360/7-3:((i%2?Math.ceil(wide/2):0)+Math.floor(i/2))*360/wide+(h%11-5)*.36+2*(a.tags[0]%8)
-  const w=Math.min(115,735/wide),r=264+1.43*h+6*Math.sin(p+i)
-  petal(i,1,ang,a.reference?[314,293,307,316,298,308,291][i]:r,a.reference?68+(i%3)*4:w,a.reference?[13,-14,23,-9,17,-20,-16][i]:w*((p+h)%13-6)/18,call,answer,b,ink[i],true)
-  const t1=notes[2][0],t2=notes.find(q=>q[0]>answer+.12*scale)?.[0]??answer+.48*(b-answer)
-  if(n>=6&&n<17)petal(i,2,ang+180+(!a.reference&&n%2===0?180/n:0),234+13*Math.cos(i*1.7),a.reference?54:.69*w,19*Math.sin(i+1),t,t1+(answer-t1)*.74,t2,ink[(i+3)%n])
-  if(n<12)petal(i,3,ang+7,151+12*Math.sin(i),a.reference?31:.49*w,-11,answer,t2,b,ink[(i+5)%n])
-  if(n<6){
-   const slots=[0,3,1,4,2,5]
-   for(let j=n+i;j<6;j+=n)petal(j,2,ang+(slots[j]-slots[i])*60,262+14*Math.sin(j),57,11,t,answer,b,ink[i])
-   for(let j=i;j<6;j+=n)petal(j,2,ang+(slots[j]-slots[i])*60+30,196+10*Math.cos(j),39,-7,call,answer,b,ink[i])
-  }
- }
- function arc(rx,ry,offset,range,col,w,opacity,t,b,lead=false){
-  const pos=u=>[400+rx*Math.cos(u),400+ry*Math.sin(u)].join(' ')
-  const d='M'+pos(offset)+' A'+rx+' '+ry+' 0 '+(Math.abs(range)>pi?1:0)+' '+(range>0?1:0)+' '+pos(offset+range)
-  draw(0,d,col,w,opacity,t,b,lead)
- }
- for(let i=0;i<Math.min(n,7);i++){
-  let t=a.starts[i],b=a.starts[i+1],k=i%2
-  arc(271+i*8,94+i*25,(k?0:pi)-.52,1.05,ink[i],1.35,.57,t,b)
- }
- if(!a.reference){
-  // Spread three rings out from behind the petals on actual closing notes.
-  const hits=music.filter(q=>q[3]==='ripple')
-  ;[0,3,6].forEach((j,i)=>{
-   const ring=node('ellipse',{cx:400,cy:400,rx:0,ry:0,stroke:ink[(n-1+i)%n],'stroke-width':1.85-.22*i,opacity:0},layers[0])
-   const birth=hits[j][0],finish=st[n]+(3.33+.48*i)*scale
-   jobs.push(now=>{
-    const u=clamp((now-birth)/(finish-birth)),v=1-(1-u)**2
-    ring.setAttribute('rx',92+(263-13*i)*v)
-    ring.setAttribute('ry',58+(226-12*i)*v)
-    ring.setAttribute('opacity',curve(Math.min(1,u*7))*(.82-.43*v))
-   })
+ const tipJobs=[]
+ function line(g,d,color,w,alpha,start,span,pen){
+  const path=node('path',{d,stroke:color,'stroke-width':w,opacity:alpha,pathLength:1,'stroke-dasharray':'1 1','data-start':start},g)
+  const len=pen?path.getTotalLength():0
+  let progress=0
+  add(start,span,u=>{
+   progress=u*(1.32-.32*u)
+   path.style.visibility=u?'visible':'hidden'
+   path.style.strokeDashoffset=1-progress
   })
- }else{
- arc(337,264,pi*.5,pi,ink[1%n],1.85,.85,st[n]+0.0*scale,st[n]+3.55*scale,true)
- arc(337,264,pi*.5,-pi,ink[n-1],1.15,.65,st[n]+0.22*scale,st[n]+3.55*scale)
- arc(346,282,pi*.5,-pi*1.998,ink[0],1.15,.7,st[n]+0.52*scale,st[n]+4.09*scale)
- arc(322,251,pi*.5,pi*1.998,ink[n-1],1,.62,st[n]+1.34*scale,st[n]+4.33*scale)
-
+  if(pen)tipJobs.push({start,stop:start+span,color,point:()=>path.getPointAtLength(progress*len)})
  }
- paths.rosePen={list:[{alpha:1}],paint(t){pen.setAttribute('opacity',0);for(const j of jobs)j(t)}}
+ // Broken horizontal reflections. Each patch belongs to one played symbol.
+ const pool=layers[0]
+ for(let i=0;i<68;i++){
+  const q=notes[Math.floor(i*notes.length/68)],color=ink[q.owner]
+  const y=340+random()*342
+  const radius=Math.sqrt(1-((y-400)/337)**2)*295
+  const x=400+(random()*2-1)*radius
+  const patch=node('g',{stroke:color},pool)
+  for(let j=0;j<9;j++){
+   const width=8+random()*54,xx=x+(random()-.5)*60-width/2,yy=y+random()*32-16
+   node('path',{d:'M'+xx+' '+yy+' q'+width*.4+' '+(random()*6-3)+' '+width+' '+(random()*4-2),'stroke-width':j<2?10:1+random()*5,opacity:j<2?.065:.09+.32*random()},patch)
+  }
+  add(q.time,Math.min(end-q.time,1.65*scale),u=>{
+   patch.setAttribute('opacity',u*(.74+.26*sin(PI*u)))
+   patch.setAttribute('transform','translate('+((1-u)*18)+',0)')
+  })
+ }
+ const low=notes.filter(q=>q.f<235||q.role==='ripple')
+ let prev=-Infinity
+ for(const q of low){
+  if(q.time-prev<.58*scale)continue
+  prev=q.time
+  const closing=q.time>=plan.coda
+  const ripple=node('g',{stroke:ink[q.owner]},pool)
+  const y=closing?488+random()*45:502+random()*74
+  for(let j=0;j<3;j++)node('ellipse',{cx:0,cy:0,rx:308-j*14,ry:74-j*5,'stroke-width':2.25-.48*j,'stroke-dasharray':'94 9 31 5 47 28 18 7',opacity:1-j*.26},ripple)
+  add(q.time,Math.min(end-q.time,3.25*scale),u=>{
+   ripple.setAttribute('transform','translate(400 '+y+') scale('+(.21+.84*u*(2-u))+')')
+   ripple.setAttribute('opacity',sin(PI*u)*.46+(closing?.26*u:0))
+  })
+ }
+ // Three staggered ranks of foreshortened petals, anchored at the orbit.
+ const ranks=[Math.max(11,Math.min(18,n*2),n-16),9,7]
+ const petals=[]
+ for(const [tier,count] of ranks.entries())for(let j=0;j<count;j++){
+  const angle=(j+.14+.46*tier+.19*(random()-.5))*2*PI/count+.014*(seed%19)
+  const owner=petals.length%n
+  const reach=[315,257,177][tier]*(.895+.12*random())
+  const dx=reach*sin(angle),dy=-reach*cos(angle)*(cos(angle)>0?.94:.70)-[12,25,14][tier]
+  const l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l
+  const bend=(random()-.5)*86+13*sin(angle*3)
+  const w=[68,58,41][tier]*(.86+random()*.3)
+  const pt=(t,k)=>{
+   const r=56+(l-56)*t
+   const b=w*k+bend*t*t
+   return (400+r*ux-b*uy).toFixed(2)+' '+(400+r*uy+b*ux-18*sin(t*PI)).toFixed(2)
+  }
+  petals.push({owner,tier,pt,dy,angle,index:petals.length})
+ }
+ const body=notes.filter(q=>q.time<plan.coda)
+ const byOwner=seq.map((e,i)=>body.filter(q=>q.owner===i))
+ const used=seq.map(()=>0)
+ for(const p of petals){
+  const row=byOwner[p.owner]
+  const count=petals.filter(x=>x.owner===p.owner).length
+  const j=used[p.owner]++
+  const first=Math.floor(j*row.length/count)
+  p.at=row[first]?.time??t0
+  p.until=row[Math.floor((j+1)*row.length/count)]?.time??st[p.owner+1]
+  p.strikes=row.slice(first).filter(q=>q.time<p.until)
+ }
+ // Send three outlines out together at the opening chord.
+ for(const k of [0,Math.floor(ranks[0]*.35),Math.floor(ranks[0]*.7)])petals[k].at=t0
+ for(const p of petals.sort((a,b)=>a.tier-b.tier||a.dy-b.dy)){
+  const {owner,pt,tier,index,at,strikes}=p
+  const color=ink[owner],edge=inkFor(seq[owner])
+  const g=node('g',{'data-letter':owner},layers[1+tier])
+  const C=(a,b,c,d,e,f)=>' C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
+  const root='M'+pt(0,0)
+  const left=root+C(.18,-.34,.38,-1.08,.68,-.56)+C(.84,-.29,.89,-.08,1,0)
+  const right=root+C(.21,.54,.48,.93,.75,.39)+C(.87,.21,.93,.06,1,0)
+  const outline=left+C(.93,.06,.87,.21,.75,.39)+C(.48,.93,.21,.54,0,0)+'Z'
+  const id='lilyWash'+index
+  const [x1,y1]=pt(0,0).split(' '),[x2,y2]=pt(1,0).split(' ')
+  const grad=node('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1,y1,x2,y2},defs)
+  for(const [offset,c,opacity] of [[0,edge,.82],[.23,color,.79],[.57,color,.38],[.84,'white',.75],[1,color,.69]])
+   node('stop',{offset,'stop-color':c,'stop-opacity':opacity},grad)
+  const fill=node('g',{},g)
+  node('path',{d:outline,fill:'#fafcff',opacity:.93},fill)
+  node('path',{d:outline,fill:'url(#'+id+')'},fill)
+  node('path',{d:left+C(.76,-.09,.66,-.39,.44,-.31)+C(.2,-.21,.1,-.07,0,0)+'Z',fill:color,opacity:.29},fill)
+  node('path',{d:root+C(.48,.44,.77,.35,1,0)+C(.72,.21,.5,.01,0,0)+'Z',fill:'white',opacity:.65},fill)
+  const duration=Math.max(.14,Math.min(1.36*scale,(p.until-at)*.9))
+  add(at+duration*.32,duration*.68,u=>fill.setAttribute('opacity',curve(u)))
+  line(g,left,edge,2.05,.95,at,duration,true)
+  line(g,right,color,2.45,.99,at,duration*1.09,false)
+  for(let k=-7;k<=7;k++){
+   const h=k/7,tip=.96-.24*Math.abs(h)
+   const q=strikes[Math.floor((k+7)*strikes.length/15)]
+   const start=q?.time??at
+   const d=root+C(.18,h*.24,.37,h*.69,.56,h*.56)+C(.68,h*.49,.72,h*.32,tip,h*.19)
+   line(g,d,k===0?'white':edge,k===0?2.4:k%3?.76:1.16,k===0?.94:.46,start,Math.min(1.04*scale,Math.max(.16,p.until-start)),k===-6||k===-2||k===3||k===6)
+  }
+ }
+ // Small curled filaments open on the last arpeggio.
+ const last=notes.filter(q=>q.time>=plan.coda)
+ for(let i=0;i<54;i++){
+  const q=last[Math.floor(i*last.length/54)]||notes.at(-1)
+  const a=2*PI*i/54,r=88+random()*30
+  const pt=(d,k)=>[400+d*cos(a+k),400+d*sin(a+k)].join(' ')
+  const color=ink[i%n]
+  line(layers[4],'M'+pt(65,0)+' Q'+pt(89,.09)+' '+pt(r,.015),color,2,.88,q.time,Math.min(end-q.time,.78*scale),i%9===0)
+ }
+ const pens=Array.from({length:4},()=>node('circle',{r:5.1,stroke:'white','stroke-width':1.6},guides))
+ paths.rosePen={list:[{alpha:1}],paint(t){
+  for(const job of jobs)job(t)
+  const centers=[]
+  let count=0
+  for(const job of tipJobs){
+   if(t<job.start||t>=job.stop)continue
+   const pt=job.point()
+   if(centers.some(q=>Math.hypot(pt.x-q.x,pt.y-q.y)<17))continue
+   centers.push(pt)
+   const pen=pens[count++]
+   pen.setAttribute('cx',pt.x);pen.setAttribute('cy',pt.y)
+   pen.setAttribute('fill',job.color);pen.setAttribute('visibility','visible')
+   if(count===pens.length)break
+  }
+  for(;count<pens.length;count++)pens[count].setAttribute('visibility','hidden')
+ }}
 }
-
-
 // Only the approved seven-letter performance uses the original video soundtrack.
 // All other entries use the piano score calculated above.
 let cached
