@@ -2253,7 +2253,7 @@ function orbitTitle(){
  const title=$('greeting')
  const input=phraseTitle()||entryText()
  if(phraseTitle()){title.textContent=phraseTitle();return}
- const pretty=v=>v.toLowerCase().replace(/(^|[\s’'-])(\p{L})/gu,(_,space,letter)=>space+letter.toUpperCase())
+ const pretty=v=>v.toUpperCase()
  let names=[]
  try{names=input.split(/[+&]/).map(v=>pretty(splitDate(v).text.trim())).filter(Boolean)}catch{return}
  if(!input&&!incoming){title.innerHTML='The Architecture of <em>Harmony</em>';return}
@@ -4166,7 +4166,76 @@ if($('caption').textContent!==$('position').textContent)$('caption').textContent
 }
 }
 let pendingOpening=null,pendingName=false,pendingInk=true
-async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=false,oldOpening=null,includeInk=true,remaining=null){tune();clearTimeout(refresh);
+// Suggest common first names locally. A one-edit match is never a required spelling.
+const nameReview=(()=>{
+ const known=new Set((`AARON ABBY ABIGAIL ABRAHAM ADAM ADELA ADELE ADRIAN ADRIANA ADRIENNE AIDAN AIDEN ALAN ALBERT ALEX ALEXA ALEXANDER ALEXANDRA ALEXIS ALICE ALICIA ALISON ALLAN ALLEN ALLISON ALYSSA AMANDA AMBER AMELIA AMY ANDREA ANDREW ANGEL ANGELA ANGELICA ANGELINA ANNA ANNE ANNIE ANTHONY ANTONIO ARIA ARIANA ARIEL ARTHUR ASHER ASHLEY AUDREY AUSTIN AUTUMN AVA AVERY
+BARBARA BEATRICE BECKY BENJAMIN BERNARD BETH BETHANY BETTY BEVERLY BIANCA BLAKE BOBBY BRANDON BRENDA BRIAN BRIANNA BRIDGET BRITTANY BROOKE BRUCE BRYAN CALEB CAMERON CAMILA CAMILLA CARLA CARLOS CAROL CAROLINE CAROLYN CARRIE CARTER CATHERINE CATHY CECILIA CHAD CHARLES CHARLIE CHARLOTTE CHASE CHLOE CHRIS CHRISTIAN CHRISTINA CHRISTINE CHRISTOPHER CLAIRE CLARA CLAUDIA CODY COLIN CONNOR CORA COURTNEY CRAIG CRYSTAL CYNTHIA
+DANIEL DANIELA DANIELLE DAVID DEBORAH DEBRA DENISE DENNIS DIANA DIANE DIEGO DONALD DONNA DOROTHY DOUGLAS DYLAN EDWARD ELEANOR ELENA ELIAS ELIJAH ELIZABETH ELLA ELLEN ELLIE EMILY EMMA ERIC ERICA ERIK ERIN ETHAN EVAN EVELYN FELIX FIONA FLORENCE FRANCES FRANCIS FRANK GABRIEL GABRIELA GABRIELLA GEORGE GEORGIA GIULIA GLORIA GRACE GREGORY
+HANNAH HARRY HAZEL HEATHER HELEN HENRY HOLLY HUDSON HUNTER ISABEL ISABELLA ISABELLE ISAAC JACK JACKSON JACOB JACQUELINE JAMES JANE JANET JANICE JASON JAVIER JEAN JEFFREY JENNIFER JEREMY JESSICA JOAN JOANNA JOAQUIN JOHN JONATHAN JORDAN JOSE JOSEPH JOSHUA JULIA JULIAN JULIE JUSTIN
+KAREN KATE KATHERINE KATHLEEN KATIE KAYLA KEITH KELLY KENNETH KEVIN KIMBERLY KRISTEN LAURA LAUREN LEONARDO LIAM LILY LINDA LISA LOGAN LUCAS LUCY LUIS LUKE LYDIA MADELINE MADISON MANUEL MARGARET MARIA MARIE MARILYN MARK MARTHA MARTA MARTIN MARY MASON MATTHEW MAYA MEGAN MELISSA MICHAEL MICHELLE MILES MOLLY MONICA MORGAN
+NANCY NATALIE NATHAN NICHOLAS NICOLE NOAH NORA OLIVER OLIVIA OSCAR OWEN PAMELA PATRICIA PATRICK PAUL PETER PHILIP RACHEL RAYMOND REBECCA RICHARD ROBERT ROBIN RONALD ROSA ROSE RYAN
+SAMANTHA SAMUEL SANDRA SARA SARAH SCARLETT SCOTT SEBASTIAN SHARON SHIRLEY SIMON SOFIA SOPHIA SOPHIE STEPHANIE STEPHEN STEVEN SUSAN TAYLOR TERESA THEODORE THERESA THOMAS TIMOTHY TYLER VALENTINA VANESSA VICTORIA VIOLET VIRGINIA WALTER WILLIAM WILLOW ZOE`).split(/\s+/))
+ const accepted=new Set()
+ const fields=[$('first'),$('second')]
+ function capitals(el){
+  const raw=el.value,out=raw.toUpperCase()
+  if(raw===out)return
+  const offset=n=>raw.slice(0,n).toUpperCase().length
+  const a=offset(el.selectionStart),b=offset(el.selectionEnd),dir=el.selectionDirection
+  el.value=out;el.setSelectionRange(a,b,dir)
+ }
+ for(const field of fields){
+  field.addEventListener('input',ev=>{accepted.clear();if(!ev.isComposing)capitals(field)})
+  field.addEventListener('compositionend',()=>{capitals(field);centerEntry()})
+  field.addEventListener('change',()=>capitals(field))
+ }
+ function close(a,b){
+  if(Math.abs(a.length-b.length)>1)return false
+  if(a.length>b.length)return close(b,a)
+  let i=0
+  while(i<a.length&&a[i]===b[i])i++
+  if(a.length!==b.length)return a.slice(i)===b.slice(i+1)
+  return a.slice(i+1)===b.slice(i+1)||
+    (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
+ }
+ return resume=>{
+  const dialog=$('nameReview')
+  if(dialog.open)return true
+  for(const field of fields){
+   capitals(field)
+   const value=field.value
+   for(const m of value.matchAll(/[^\s+&]+/g)){
+    const word=m[0]
+    if(!/^[A-Z]{5,14}$/.test(word)||known.has(word)||accepted.has(word))continue
+    const matches=[...known].filter(n=>n.length>=5&&close(word,n))
+    if(matches.length!==1)continue
+    const suggestion=matches[0]
+    $('reviewPrompt').textContent='Did you mean '+suggestion+'?'
+    $('reviewUse').textContent='Use '+suggestion
+    $('reviewKeep').textContent='Keep '+word
+    $('reviewKeep').onclick=()=>{dialog.close();accepted.add(word);resume()}
+    $('reviewUse').onclick=()=>{
+     dialog.close()
+     field.setRangeText(suggestion,m.index,m.index+word.length,'end')
+     const kept=[...accepted]
+     field.dispatchEvent(new Event('input',{bubbles:true}))
+     for(const w of kept)accepted.add(w)
+     resume()
+    }
+    $('reviewEdit').onclick=()=>{
+     dialog.close();$('entry').classList.add('editing')
+     field.focus();field.setSelectionRange(m.index,m.index+word.length)
+    }
+    dialog.showModal()
+    return true
+   }
+  }
+  return false
+ }
+})()
+async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=false,oldOpening=null,includeInk=true,remaining=null){
+ if(!test&&!incoming&&!readOnly&&nameReview(()=>start(test,seek,keepPaused,readOnly,fromName,oldOpening,includeInk,remaining)))return
+ tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
 stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
 try{

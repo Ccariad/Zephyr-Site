@@ -1157,6 +1157,15 @@ svg [stroke="#fffbf6" i]{stroke:#f8fcff}
  body :is(button,a)[aria-pressed=true]:not(:where(#pairs *, .jewels *, svg *)){font-weight:700!important}
  body #stage #pairs b[role] small{font-weight:600}
 }
+
+body #entry input.name{text-transform:uppercase!important}
+body #entry input.name::placeholder{text-transform:none!important}
+#nameReview{width:min(355px,86vw);box-sizing:border-box;padding:25px;border:1px solid #b5c5cc;border-radius:18px;background:#f8fbfd;color:#101e31;text-align:center;font:20px/1.35 Georgia,serif}
+#nameReview::backdrop{background:#101e3166}
+#reviewPrompt{font-size:22px;margin:0 0 14px;overflow-wrap:anywhere}
+#nameReview button{display:block;width:100%;padding:10px;min-height:44px;margin:5px 0;white-space:normal;overflow-wrap:anywhere;font:inherit;color:#730e26;background:none;border:none;border-radius:25px;cursor:pointer}
+#nameReview #reviewUse{background:#820e29;color:white}
+#nameReview #reviewEdit{font-size:17px;text-decoration:underline}
 </style></head><body><header><a class="brand" href="https://www.zephyreweatherford.com/#harmony"><i class="seal">ZW</i> Zephyre Weatherford</a><h1 id="siteTitle">The Architecture of <em>Harmony</em></h1><span id="greeting" hidden>The Architecture of <em>Harmony</em></span><nav><a href="#learn">How it works</a><a href="https://www.zephyreweatherford.com/harmony/faq.html" target="_blank" rel="noopener">FAQ</a><a href="#story">How it began</a></nav></header>
 <style>
 @media screen {
@@ -2146,7 +2155,7 @@ body main:has(#musicPair) :is(#story,#readingMenu,#readingEnd):empty{display:non
 @media screen and (max-width: 480px){
  body main #reading #musicPair #star #starResult .playRow button{padding-inline:5px}
 }
-body #entry input.name,body .invitationText strong.typed,body #drawing .dialName text{text-transform:none!important}
+body .invitationText strong.typed,body #drawing .dialName text{text-transform:none!important}
 body #entry #duetOption:not([hidden]){display:flex;align-items:center;gap:8px;position:static;width:auto;height:auto;min-height:44px;clip-path:none;overflow:visible;color:#841717;font:17px Georgia,serif;cursor:pointer}
 body #entry #asDuet{appearance:auto;width:18px;height:18px;accent-color:#841717}
 #readingTitle,#greeting,#starTitle{overflow-wrap:anywhere}
@@ -2167,9 +2176,9 @@ body .hero .invitation #received #hear {
   -webkit-text-fill-color:currentColor;
 }
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics that transforms your name or numbers into music creates the geometry you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
-<label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="sentences" id="first" placeholder="Name, phrase, date or number" spellcheck="false" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
+<label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" autocorrect="off" id="first" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
-<label id="duetOption" hidden><input id="asDuet" type="checkbox"> Play as a duet</label><div id="secondBox"  hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="sentences" spellcheck="false" enterkeyhint="go" placeholder="Enter the other name"></div>
+<label id="duetOption" hidden><input id="asDuet" type="checkbox"> Play as a duet</label><div id="secondBox"  hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" autocorrect="off" spellcheck="true" enterkeyhint="go" placeholder="Enter the other name"></div>
 <div id="error" role="alert"></div>
 </form><div class="quick" id="instrumentPanel">
 
@@ -2281,5 +2290,11 @@ body .hero .invitation #received #hear {
 <script src="/harmony/debussy-lily.js?v=colors243-1"></script>
 <script src="/harmony/chopin243.js?v=colors243-1"></script>
 <script src="/harmony/midnight243.js?v=colors243-1"></script>
-<script src="/harmony/player.js?v=harmonic-fingerprint-1"></script>
+<dialog id="nameReview" aria-labelledby="reviewPrompt">
+<p id="reviewPrompt"></p>
+<button type="button" id="reviewUse"></button>
+<button type="button" id="reviewKeep"></button>
+<button type="button" id="reviewEdit">Edit spelling</button>
+</dialog>
+<script src="/harmony/player.js?v=name-review-1"></script>
 <script src="/harmony/heartbeat.js?v=colors243-1"></script></body></html>
