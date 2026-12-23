@@ -113,7 +113,8 @@ function waterIris(svg,plan,paths){
   fill:'none','stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none'})
  const defs=node(flower,'defs'),water=group(flower),back=group(flower),front=group(flower)
  const guide=group(flower,{id:'roseGuide'})
- const pen=node(guide,'circle',{r:5,'stroke-width':2.35,fill:paper,visibility:'hidden'})
+ const ball={r:5,'stroke-width':2.35,fill:paper}
+ const tips=Array.from({length:4},()=>node(guide,'circle',{...ball,visibility:'hidden'}))
  const smooth=x=>x*x*(3-2*x)
  const mix=(x,y,t)=>x+(y-x)*t
  const polar=(r,a)=>[r*cos(a),r*sin(a)]
@@ -252,7 +253,7 @@ function waterIris(svg,plan,paths){
    const rib=t=>q*(.58+.41*smooth(t))+.088*sin(phase+5*t+q)*sin(PI*t)
    const a=beat(.12+.63*abs(q)+(k>0?.08:0))
    const b=Math.min(end,a+duration*(.81-.24*abs(q)))
-   line(inkwork,lane(rib,.018,reach),k%3?light:dark,k===0?2.1:k%3?1.25:1.55,k===0?.94:.81,a,b,k===0?1:0)
+   line(inkwork,lane(rib,.018,reach),k%3?light:dark,k===0?2.1:k%3?1.25:1.55,k===0?.94:.81,a,b,k===0?1:abs(k)===3?.5:0)
    if(k!==0){
     const cut=.38+.21*(.5+.5*cos(phase+k*2))
     const fork=t=>rib(t)+Math.sign(k)*(.11+.055*cos(phase+k))*smooth((t-cut)/(reach-cut))
@@ -317,8 +318,59 @@ function waterIris(svg,plan,paths){
   const ridge=t=>s*(.36+.58*t+.12*sin(PI*2*t+q.f*.018)*sin(PI*t))
   const a=i%2===0?1:0
   const b=mix(q.time,end,.46+.54*i/Math.max(1,ripples.length-1))
-  line(part.g,part.lane(ridge,a,1-a),part.light,3.35,.91,q.time,b,i===0||i===ripples.length-1?3:0)
+  line(part.g,part.lane(ridge,a,1-a),part.light,3.35,.91,q.time,b,i===0||i===ripples.length-1?3:1)
   line(part.g,part.lane(t=>ridge(t)*.92,a,1-a),part.dark,1.23,.87,q.time,b)
+ }
+ // Keep the two dotted rows between the flower and the outer rim.
+ // Test the full size of the letter halos, including their accent pulse.
+ const {duet,times}=plan.idea
+ const count=duet?times.length:n
+ const dense=count>=19
+ const radii=dense?(duet?[301,354.6]:[count>56?306:308,350]):[308,342]
+ const rows=radii.map(r=>group(flower,{'data-iris-row':r}))
+ const labels=seq.map((e,i)=>{
+  const index=duet?times.indexOf(e.t):i
+  const theta=2*PI*(index+.5)/count-PI/2
+  const [x,y]=polar(duet&&e.v?274:328,theta)
+  return {x,y,space:n>12?26.5:e.c.length>1?50:40}
+ })
+ function clear([x,y]){
+  return Math.hypot(x,y+362)>45&&Math.hypot(x,y-362)>20&&
+   labels.every(l=>Math.hypot(x-l.x,y-l.y)>l.space)
+ }
+ // Each petal leaves two short runs of three balls. Offset the runs into
+ // open space so they read as arcs without covering a name or a duet.
+ for(const [j,part] of parts.entries()){
+  const centre=part.slot*PI/3+PI/12
+  const points=angle=>Array.from({length:6},(_,i)=>{
+   const row=i%2
+   // With many letters, centre the pairs on the gaps between labels.
+   const step=2*PI/count
+   const gap=Math.round((angle+PI/2)/step)+Math.floor(i/2)-1
+   return polar(radii[row],dense?gap*step-PI/2:angle+(i-2.5)*.047)
+  })
+  let best=[],score=-1
+  for(let k=0;k<=40&&score<6;k++){
+   const offset=Math.ceil(k/2)*(k%2?-1:1)*.017
+   if(dense&&offset!==0&&Math.abs(offset)>.51-3*PI/count)break
+   const run=points(centre+offset)
+   const open=run.filter(clear).length
+   if(open>score){best=run;score=open}
+  }
+  const next=parts[j+1]?.start??coda
+  const accents=hits.filter(e=>e.time>=part.start&&e.time<next)
+  best.forEach((pt,i)=>{
+   if(!clear(pt))return
+   const [cx,cy]=pt
+   const index=turn>0?i:5-i
+   const at=accents[Math.floor(index*accents.length/6)]?.time??part.start
+   const bead=node(rows[i%2],'circle',{...ball,cx,cy,stroke:part.dark,opacity:0})
+   animate(at,at+.64*rate,u=>{
+    bead.setAttribute('opacity',smooth(clamp(u*5))*(1-.29*smooth(u)))
+    bead.setAttribute('fill',part.light)
+    bead.setAttribute('fill-opacity',1-.8*smooth(u))
+   })
+  })
  }
  pens.sort((a,b)=>b.priority-a.priority||b.a-a.a)
  paths.rosePen={list:[{alpha:1}],paint(t){
@@ -328,12 +380,22 @@ function waterIris(svg,plan,paths){
    dial.setAttribute('data-iris-centre','')
   }
   for(const job of jobs)job(t)
-  const lead=pens.find(p=>t>=p.a&&t<p.b)
-  if(!lead){pen.setAttribute('visibility','hidden');return}
-  const p=lead.point()
-  pen.setAttribute('opacity',clamp(Math.min(t-lead.a,lead.b-t)/(.068*rate)))
-  pen.setAttribute('cx',p.x);pen.setAttribute('cy',p.y)
-  pen.setAttribute('stroke',lead.color);pen.setAttribute('visibility','visible')
+  // Every visible ball stays attached to its stroke, even on reverse seeks.
+  const active=[]
+  for(const job of pens){
+   if(t<job.a||t>=job.b)continue
+   const p=job.point()
+   const space=active.reduce((d,q)=>Math.min(d,Math.hypot(p.x-q.x,p.y-q.y)),Infinity)
+   if(space<15)continue
+   const tip=tips[active.length]
+   const fade=clamp(Math.min(t-job.a,job.b-t)/(.068*rate))
+   tip.setAttribute('opacity',fade*clamp((space-15)/9))
+   tip.setAttribute('cx',p.x);tip.setAttribute('cy',p.y)
+   tip.setAttribute('stroke',job.color);tip.setAttribute('visibility','visible')
+   active.push(p)
+   if(active.length===tips.length)break
+  }
+  for(let i=active.length;i<tips.length;i++)tips[i].setAttribute('visibility','hidden')
  }}
 }
 
