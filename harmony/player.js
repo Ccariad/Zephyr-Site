@@ -2266,7 +2266,7 @@ $('pairs').classList.toggle('longSequence',events.length>7)
 $('pairs').innerHTML=[0,1].map(v=>{
  const part=events.filter(e=>e.v===v)
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
- return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
+ return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+';--pair-color:'+jewel(e)+';--pair-edge:'+jewelEdge(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
 if(harmony()&&box){
  const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false,ink:petalLetter(e)}))

@@ -2378,6 +2378,18 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
 @media screen {
  body:not(.waiting) main .hero #intro64{display:none!important}
  body main #stage #pairs b[role=button]{font-size:24.15px!important}
+ /* Keep the pigment visible while the letter takes its darker reading color. */
+ body main #stage #pairs b[role=button].roseLetter{
+  justify-items:center;align-content:center;row-gap:3px;line-height:1.05;min-height:46px
+ }
+ body main #stage #pairs b[role=button].roseLetter::after{
+  content:"";display:block;box-sizing:border-box;width:12px;height:12px;border-radius:50%;
+  background:var(--pair-color);border:1px solid var(--pair-edge);pointer-events:none
+ }
+ @media(max-width:360px){
+  body main #stage #pairs>div{grid-template-columns:repeat(var(--slots,1),minmax(0,1fr));max-width:96vw}
+  body main #stage #pairs:not(.longSequence) b[role=button]{width:min(44px,calc(94vw / var(--slots,1)))}
+ }
  body main #stage #pairs.longSequence b[role=button]{font-size:21.85px!important}
  body main #stage #letterMath{font-size:17px!important}
  body:not(.waiting) main .hero #entry:not(.editing) .row #editName{
@@ -2547,6 +2559,6 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
 <script src="/harmony/discover.js?v=name-layout-1"></script>
-<script src="/harmony/player.js?v=compact-play-1"></script>
-<script src="/harmony/heartbeat.js?v=vein-sync-1"></script>
+<script src="/harmony/player.js?v=letter-colors-1"></script>
+<script src="/harmony/heartbeat.js?v=flow-243-1"></script>
 </body></html>
