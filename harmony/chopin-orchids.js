@@ -132,7 +132,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    const p=a.map((q,k)=>mix(q,b[k],j/count))
    const mid=j===Math.ceil(count/2)
    fine(bez(p),id,t+span*(.09+.42*j/count),span*.76,mid?2.1:j%4?1.1:1.85,
-    mid?black:j%3===0?'#fff':pal.ink,mid?.79:j%3===0?.72:.56,!petal,mid&&count>7)
+    mid?black:j%3===0?'#fff':pal.ink,mid?.79:j%3===0?.72:.56,!petal,mid&&count>12)
   }
   return (u,v)=>mix(curve(a,u),curve(b,u),v)
  }
@@ -216,6 +216,8 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   const span=hero?.441:i===4?.315:.285
   const pal=palette(id),heart=palette(gold)
   const sign=(i===2||i===4||i===7)?-1:1
+  // Keep the central bloom fully lit. On the seven supporting orchids,
+  // leave the two ribbon veins and the centre fan vein without moving tips.
   const mount='translate('+xy([x,y])+') rotate('+angle+') scale('+sign*scale+' '+scale+')'
   const group=layer(paper,{'data-orchid':i,'data-pigment':pal.col,transform:mount})
   const lamps=layer(guides,{transform:mount})
@@ -256,7 +258,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    }
    for(let j=1;j<=11;j++){
     const d=rails.map(([r,s],k)=>(k?'L':'M')+xy(mix(r,s,j/12+.019*sin(k*.52+phase+j)))).join('')
-    if(j===6)fine(d,id,at(delay+.04+.012*j),span*.235,1.8,black,.75,false,true)
+    if(j===6)fine(d,id,at(delay+.04+.012*j),span*.235,1.8,black,.75,false,hero)
     else marks(d,delay+.04+.012*j,.235,j%4===0?'#fff':pal.ink,j%3===0?1.45:1.1,j%4===0?.71:.44)
    }
    form('M186 -19 C237 -17 229 43 184 49 C207 28 224 1 186 -19Z',delay+.185,.121,pal,pal.reverse,1.35,false)
@@ -295,7 +297,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     const stroke=arc(start,c1,c2,end)
     if(k===Math.round(count*.38)||k===Math.round(count*.73)){
      const first=k<count*.5
-     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first)
+     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first&&(hero||side!==0))
     }else lines[k%6]+=stroke
    }
    rim.remove()
