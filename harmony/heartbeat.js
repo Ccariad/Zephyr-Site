@@ -112,8 +112,7 @@ function anatomy(letters){
  }
  // Lighten only the two cross-hatching layers. Keep outlines and vascular ink at full opacity.
  const lines=cuts.map(l=>({...l,color:color(l.color,l.p[0][0]),
-  alpha:(l.layer===1||l.layer===17)?l.alpha*.8*.95:l.alpha}))
- const branches=[]
+  alpha:(l.layer===1||l.layer===17)?l.alpha*.8:l.alpha}))
  function add(p,a,b,w,color,alpha,kind,layer,pen=0,wave=0,lag=0){
   if(a>=35.8)return
   lines.push({p:sample(p,w>1?2.35:3.1),a,b:min(35.8,max(a+.017,b)),w,color,alpha,kind,layer,pen,wave,lag})
@@ -123,7 +122,6 @@ function anatomy(letters){
   add(p,a,b,w*1.26+2.2,parchment,.92,2,layer-2)
   add(p,a,b,w*1.18+.4,dark,.98*gain,2,layer-1)
   add(p,a,b,w,c,.99*gain,2,layer,tip,shine,lag)
-  if(!tip)branches.push(lines[lines.length-1])
   if(w>3){
    add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.21,0xfff0c4,.86*gain,2,layer+1)
    add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.62,dark,.62,0,layer+1)
@@ -171,43 +169,6 @@ function anatomy(letters){
  tree(1,1,7.15,7.154,12.39,12.398,20.87,.95)
  tree(2,1,6.55,14.146,19.36,19.39,26.59,.95)
  tree(3,1,5.6,21.138,26.47,26.493,32.61,1.14)
- // Keep new tips on visible ink, inside the chamber and clear of the foreground vessel.
- const cover=upper.concat(lower.slice().reverse())
- function inside([x,y],edge){
-  let hit=false
-  for(let i=0,j=edge.length-1;i<edge.length;j=i++){
-   const a=edge[i],b=edge[j]
-   if((a[1]>y)!==(b[1]>y)&&x<a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]))hit=!hit
-  }
-  return hit
- }
- const visible=p=>inside(p,ring)&&!inside(p,cover)
- // Count each vessel once, excluding its outlines, highlights and underpainting.
- const fine=lines.slice(cuts.length).filter(l=>l.layer===11)
- const extra=Math.round(.05*(4+branches.length+fine.length))
- const forks=[]
- for(const l of branches){
-  if(l.layer!==9)continue
-  const p=at(l.p,.81),v=tangent(l.p,.81,.05),h=min(32,l.p.length*.97)
-  const d=rot(v,.82+.15*sin(l.a))
-  const fork=arc(p,advance(p,rot(v,.51),h*.33),advance(p,d,h*.83),advance(p,rot(d,.06),h))
-  if(fork.every(visible))forks.push({fork,l})
- }
- // Distribute the new forks across the four trees without shifting the original veins.
- for(let i=0;i<min(extra,forks.length);i++){
-  const {fork,l}=forks[Math.floor((i+.5)*forks.length/extra)]
-  const start=portion(l.a,l.b,.81)+.04
-  add(fork,start,start+.76,l.w*.8,blend(l.color,deep,.36),.91,2,11)
- }
- // Give each of the two extra pens a complete stroke before it moves to another.
- // Schedule once in score order so pause, seek and replay keep the same tips.
- const free=[0,0]
- for(const l of branches.concat(fine.filter(l=>l.w>1&&l.p.length>=8)).sort((a,b)=>a.a-b.a)){
-  const slot=free.findIndex(t=>t<=l.a)
-  if(slot<0||!l.p.every(visible))continue
-  l.branchTip=true
-  free[slot]=l.b
- }
  // Paint the forks between the outline and its final cross-hatching.
  lines.splice(3179,0,...lines.splice(cuts.length))
  for(const l of lines){
@@ -409,7 +370,7 @@ function drawing(svg,plan,letters){
   const rewind=t<prior;prior=t
   const b=pulse(plan,t),z=penTime(t),deform=project?null:b
   const pos=project?q=>q:q=>flex(q,b)
-  const pens=[],tips=[],light=[]
+  const pens=[],light=[]
   c.clearRect(-10,-20,825,840)
   let clipped=false,front=false
   for(const [k,s] of layers){
@@ -441,9 +402,9 @@ function drawing(svg,plan,letters){
     if(z<=l.a)continue
     const u=unit((z-l.a)/(l.b-l.a))
     stroke(c,l,u,deform)
-    if((l.pen||l.branchTip)&&u<1){
+    if(l.pen&&u<1){
      const a=smooth(u/.027)*smooth((1-u)/.053)
-     if(a>.08)(l.branchTip?tips:pens).push([pos(at(l.p,u)),a,l.color,k])
+     if(a>.08)pens.push([pos(at(l.p,u)),a,l.color,k])
     }
     if(l.wave&&b.weight>0)light.push([l,u])
    }
@@ -472,7 +433,7 @@ function drawing(svg,plan,letters){
    halo(pos([534,690]),27+19*b.vent,'#f88b44',.39*b.vent*smooth((b.time-2.19)/.93))
    halo(pos([293,279]),25+17*b.atria,'#f1a334',.48*b.atria*smooth((b.time-5.74)/1.1))
   }
-  for(const [p,a,color,k] of tips.concat(pens.slice(-2))){
+  for(const [p,a,color,k] of pens.slice(-2)){
    const r=(4.62+.94*b.lub+.5*b.surge)*(k<5?.83:1)
    halo(p,r*3.8,color,a*.53);dot(p,r*1.18,'#fff8de',a);dot(p,r,color,a)
    dot([p[0]-.9,p[1]-1],r*.47,'#fff9d8',a*.95)
