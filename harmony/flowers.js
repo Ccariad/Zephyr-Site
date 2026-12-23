@@ -176,7 +176,8 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
  const map=(pt,d)=>d.replace(/(-?[0-9.]+),(-?[0-9.]+)/g,(_,x,y)=>xy(pt(+x,+y)))
  const attacks=[...new Set(notes.map(q=>q.time))]
  const nearest=t=>attacks.reduce((a,b)=>Math.abs(a-t)<=Math.abs(b-t)?a:b)
- const first=attacks[0],last=plan.end,resolve=plan.resolution
+ // Hold the finished Adagio through the quiet tail of the approved master.
+ const first=attacks[0],last=plan.adagio?35.8:plan.end,resolve=plan.resolution
  const late=u=>nearest(resolve+(last-resolve)*u)
  const dark=c=>shadeNote(c,.69)
  function bead(pt,color,at,size){
