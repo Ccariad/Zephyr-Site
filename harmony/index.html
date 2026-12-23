@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="harmony-release" content="139"><title>The Architecture of Harmony | Harmony 243 by Zephyre Weatherford</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob: data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'"><meta name="harmony-release" content="140"><title>The Architecture of Harmony | Harmony 243 by Zephyre Weatherford</title>
 <link rel="canonical" href="https://www.zephyreweatherford.com/harmony/">
 <meta name="description" content="Explore The Architecture of Harmony by Zephyre Weatherford. Harmony 243 turns your name into music and draws the same mathematical relationships in motion.">
 <meta name="author" content="Zephyre Weatherford">
@@ -2358,4 +2358,108 @@ body main #stage[data-artwork] #pairs b[role].roseLetter.sounded{color:var(--pet
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
 <script src="/harmony/player.js?v=snow-1"></script>
-<script src="/harmony/heartbeat.js?v=personal-vessels-1"></script></body></html>
+<script src="/harmony/heartbeat.js?v=personal-vessels-1"></script><script id="harmony-recent-words-v1">
+(() => {
+  'use strict';
+  const entry = document.getElementById('entry');
+  const fields = ['first', 'second'].map(id => document.getElementById(id));
+  if (!entry || fields.some(field => !field)) return;
+  const key = 'harmony243.recentWords.v1', limit = 20;
+  const valid = word => typeof word === 'string' && /^\p{L}[\p{L}\p{M}'’\-]{0,47}$/u.test(word);
+  const words = value => value.toUpperCase().split(/[\s+&]+/u).filter(valid);
+  const unique = list => [...new Set(list.filter(valid))].slice(0, limit);
+  let recent = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(stored)) recent = unique(stored);
+  } catch {}
+  const dirty = new Set();
+  const panels = new Map();
+  const css = document.createElement('style');
+  css.textContent = '#entry .h243-recent[hidden]{display:none!important}#entry .h243-recent:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin:3px 0 6px;padding:0;text-align:left;width:100%;box-sizing:border-box}#entry .h243-recent .h243-recent-label{flex:1 1 100%;font:13px Georgia,serif;color:#43576b;text-transform:none}#entry .h243-recent button{border:0;border-bottom:1px solid #82909e;background:none;box-shadow:none;border-radius:0;color:#132a43;min-height:44px;padding:4px 7px;font:15px Georgia,serif;letter-spacing:normal;text-transform:none;max-width:100%;overflow-wrap:anywhere;cursor:pointer}#entry .h243-recent .h243-clear{font-size:13px;color:#841717;margin-left:auto}#entry .h243-recent button:focus-visible{outline:2px solid #841717;outline-offset:2px}';
+  document.head.append(css);
+  function store() {
+    try { if (recent.length) localStorage.setItem(key, JSON.stringify(recent)); else localStorage.removeItem(key); } catch {}
+  }
+  function hideAll() { for (const panel of panels.values()) panel.hidden = true; }
+  function remember() {
+    if (document.getElementById('nameReview')?.open || entry.hidden || (typeof incoming !== 'undefined' && incoming)) return;
+    const entered = fields.filter(field => dirty.has(field)).flatMap(field => {
+      const list = words(field.value);
+      return list.length > 1 ? list.filter(word => word !== 'AND') : list;
+    });
+    if (entered.length) { recent = unique([...entered, ...recent]); store(); }
+    dirty.clear();
+    hideAll();
+  }
+  function current(field) {
+    const value = field.value, start = field.selectionStart ?? value.length, end = field.selectionEnd ?? start;
+    if (start === 0 && end === value.length) return {a: 0, b: end, prefix: ''};
+    let a = start, b = end;
+    while (a > 0 && !/[\s+&]/u.test(value[a - 1])) a--;
+    while (b < value.length && !/[\s+&]/u.test(value[b])) b++;
+    return {a, b, prefix: value.slice(a, start).toUpperCase()};
+  }
+  function render(field) {
+    const panel = panels.get(field);
+    if (document.activeElement !== field || entry.hidden) return;
+    hideAll();
+    const {a, b, prefix} = current(field);
+    const exact = field.value.slice(a, b).toUpperCase();
+    const matches = recent.filter(word => word.startsWith(prefix) && (!prefix || word !== exact)).slice(0, 6);
+    panel.replaceChildren();
+    if (!matches.length) return;
+    const label = document.createElement('span');
+    label.className = 'h243-recent-label';
+    label.textContent = 'Recent names · on this device';
+    panel.append(label);
+    for (const word of matches) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.textContent = word; button.setAttribute('aria-label', 'Use ' + word);
+      button.addEventListener('click', () => {
+        field.focus();
+        field.setRangeText(word, a, b, 'end');
+        dirty.add(field);
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+        panel.hidden = true;
+      });
+      panel.append(button);
+    }
+    const clear = document.createElement('button');
+    clear.type = 'button'; clear.className = 'h243-clear'; clear.textContent = 'Clear history';
+    clear.addEventListener('click', () => { recent = []; store(); hideAll(); field.focus(); });
+    panel.append(clear); panel.hidden = false;
+  }
+  for (const field of fields) {
+    const panel = document.createElement('div');
+    panel.className = 'h243-recent'; panel.id = 'h243-recent-' + field.id; panel.hidden = true;
+    panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'Recent name suggestions');
+    field.setAttribute('aria-controls', panel.id);
+    (field.id === 'first' ? field.closest('.row') : field).after(panel);
+    panels.set(field, panel);
+    const update = () => render(field);
+    field.addEventListener('focus', () => setTimeout(update, 0));
+    field.addEventListener('click', update);
+    field.addEventListener('select', update);
+    field.addEventListener('keyup', event => { if (event.key !== 'Escape') update(); });
+    field.addEventListener('input', event => { if (event.isTrusted) dirty.add(field); if (!event.isComposing) update(); });
+    field.addEventListener('compositionend', update);
+    field.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { panel.hidden = true; event.stopPropagation(); } });
+    const leave = () => setTimeout(() => { if (document.activeElement !== field && !panel.contains(document.activeElement)) panel.hidden = true; }, 0);
+    field.addEventListener('blur', leave); panel.addEventListener('focusout', leave);
+    panel.addEventListener('pointerdown', event => { if (event.target.closest('button')) event.preventDefault(); });
+  }
+  // Save only user-entered words when the visitor chooses to play, after spelling review.
+  const schedule = () => setTimeout(remember, 0);
+  entry.addEventListener('submit', schedule);
+  document.addEventListener('click', event => {
+    if (event.target.closest('#play,#composerPlay,#instrumentPlay,#reviewUse,#reviewKeep,[data-view]')) schedule();
+  });
+  entry.addEventListener('reset', () => { dirty.clear(); hideAll(); });
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    try { const value = JSON.parse(event.newValue || '[]'); recent = Array.isArray(value) ? unique(value) : []; } catch { recent = []; }
+    for (const field of fields) if (document.activeElement === field) render(field);
+  });
+})();
+</script></body></html>
