@@ -134,7 +134,7 @@ function anatomy(letters){
   const [x,y]=l.p[0],shade=l.layer===1||l.layer===17
   if(shade&&omitted.has(i))continue
   const pressure=.91+.055*sin(x/29+y/51)+.035*cos(i*2.32)
-  lines.push({...l,color:color(l.color,x),alpha:shade?l.alpha*.8*pressure:l.alpha})
+  lines.push({...l,color:color(l.color,x),alpha:shade?l.alpha*.64*pressure:l.alpha})
  }
  const baseCount=lines.length,insertAt=3179-Array.from(omitted).filter(i=>i<3179).length
  function add(p,a,b,w,color,alpha,kind,layer,pen=0,wave=0,lag=0){
@@ -202,7 +202,9 @@ function anatomy(letters){
   const n=l.p.length-1
   l.width=Float32Array.from(l.p,(_,i)=>{
    const t=i/n,s=max(0,sin(PI*t))
-   return l.w*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
+   const [x,y]=l.p[i],upperWeight=bell((y-313)/123)*bell((x-385)/235)
+   const accent=l.layer===1||l.layer===17?1:1+upperWeight*(.18+.32*sin(t*6.28+l.a+x*.009))
+   return accent*l.w*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
   })
  }
  return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock}
@@ -512,3 +514,4 @@ anatomicalHeartbeat=function(svg,plan,letters){
  drawing(svg,plan,letters)
 }
 })()
+

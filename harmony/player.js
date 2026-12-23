@@ -1248,6 +1248,7 @@ function roseFinal(t,score){
  g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
 function reveal(t,withIntro=false){
+ box?.paintName?.(t)
  const pen=strokes.rosePen
  if(!pen)phraseLight(t)
  const intro=withIntro&&box?.ink&&Number.isFinite(t)&&!motionPreference.matches?box.ink:null
@@ -1259,7 +1260,6 @@ function reveal(t,withIntro=false){
  if(t===Infinity)$('drawing').classList.add('finished')
  for(const v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
  if(pen){
-  box.paintName?.(t)
   if(pen.paint)pen.paint(t)
   else inkRose(pen,t)
   if(!pen.fineFlower)roseFinal(t,box)
@@ -2002,7 +2002,7 @@ $('pairs').innerHTML=[0,1].map(v=>{
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
  return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
-if(rose&&box?.events){
+if(harmony()&&box){
  const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false,ink:petalLetter(e)}))
  for(const {node,ink} of letters){node.classList.add('roseLetter');node.style.setProperty('--petal-ink',ink)}
  box.paintName=now=>{
@@ -4147,6 +4147,7 @@ progress(t)
 if(!lab){
 document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'));let words=[]
 if(box?.twoPass||!motionPreference.matches||!$('drawing').classList.contains('finished'))reveal(t,true);
+else box?.paintName?.(t)
 for(let v of [0,1]){
  const e=(box?.performance||box?.cues||seq).filter(e=>e.v===v&&e.time<=t).at(-1)
  if(!e||t-e.time>=(box?.twoPass?e.len:Math.max(.48,e.len)))continue
@@ -4689,7 +4690,7 @@ $('fileTune').onclick=()=>sendMusic(false)
 // The Colors of 243: precomputed pigment keys; private source values are not exposed.
 const legacyPalette=["#9272f9","#ff3505","#00bcae","#ffab00","#00bd64","#009cff","#184eff","#da08cf","#ff0053","#7921ff"]
 const legacyJewel=e=>legacyPalette[e.digit??(/^\d$/.test(e.c)?+e.c:((e.source??e.k??0)+1)%10)]||legacyPalette[0]
-const palette=[["#f2f2f2","Pearl","Mathematical color","A hue from the mathematical color wheel"],["#dd0e0e","Scarlet","Mathematical color","A hue from the mathematical color wheel"],["#ff8100","Amber","Mathematical color","A hue from the mathematical color wheel"],["#91dd0e","Lime","Mathematical color","A hue from the mathematical color wheel"],["#41dd0e","Spring green","Mathematical color","A hue from the mathematical color wheel"],["#0edd65","Emerald","Mathematical color","A hue from the mathematical color wheel"],["#0eddae","Turquoise","Mathematical color","A hue from the mathematical color wheel"],["#0edddd","Cyan","Mathematical color","A hue from the mathematical color wheel"],["#0e73dd","Azure","Mathematical color","A hue from the mathematical color wheel"],["#0e15dd","Indigo","Mathematical color","A hue from the mathematical color wheel"],["#aa0edd","Violet","Mathematical color","A hue from the mathematical color wheel"],["#dd0e85","Magenta","Mathematical color","A hue from the mathematical color wheel"],["#dd0e5e","Rose","Mathematical color","A hue from the mathematical color wheel"]]
+const palette=[["#f2f2f2","Pearl","Mathematical color","A hue from the mathematical color wheel"],["#dd0e0e","Scarlet","Mathematical color","A hue from the mathematical color wheel"],["#ff8100","Amber","Mathematical color","A hue from the mathematical color wheel"],["#91dd0e","Lime","Mathematical color","A hue from the mathematical color wheel"],["#41dd0e","Spring green","Mathematical color","A hue from the mathematical color wheel"],["#0edd65","Emerald","Mathematical color","A hue from the mathematical color wheel"],["#0eddae","Turquoise","Mathematical color","A hue from the mathematical color wheel"],["#0edddd","Cyan","Mathematical color","A hue from the mathematical color wheel"],["#0e73dd","Azure","Mathematical color","A hue from the mathematical color wheel"],["#0e15dd","Indigo","Mathematical color","A hue from the mathematical color wheel"],["#c000ff","Violet","Mathematical color","A hue from the mathematical color wheel"],["#dd0e85","Magenta","Mathematical color","A hue from the mathematical color wheel"],["#dd0e5e","Rose","Mathematical color","A hue from the mathematical color wheel"]]
 const colorKeys=[1,4,7,10,2,4,8,11,4,5,8,9,10,12,6,3,4,1,4,7,10,2,4,8,11,4]
 const digitOf=e=>{
  if(Number.isInteger(e.source)&&e.source>=0&&e.source<colorKeys.length)return colorKeys[e.source]
