@@ -129,84 +129,102 @@ function waterLily(svg,plan,paths){
   })
   if(pen)tipJobs.push({start,stop:start+span,color,point:()=>{const pt=path.getPointAtLength(progress*len);return g.motion?pt.matrixTransform(g.motion.matrix):pt}})
  }
- // Broken horizontal reflections. Each patch belongs to one played symbol.
- const pool=layers[0]
- for(let i=0;i<68;i++){
-  const q=notes[Math.floor(i*notes.length/68)],color=ink[q.owner]
-  const y=320+random()*365
-  const radius=Math.sqrt(1-((y-400)/337)**2)*295
-  const x=400+(random()*2-1)*radius
-  const patch=node('g',{stroke:color},pool)
-  for(let j=0;j<9;j++){
-   const width=8+random()*54,xx=x+(random()-.5)*60-width/2,yy=y+random()*32-16
-   node('path',{d:'M'+xx+' '+yy+' q'+width*.4+' '+(random()*6-3)+' '+width+' '+(random()*4-2),'stroke-width':j<2?10:1+random()*5,opacity:j<2?.065:.09+.32*random()},patch)
+ // Divide the treble into phrases, retaining a call for each letter even
+ // when that voice sits below the middle of the accompaniment.
+ const body=notes.filter(q=>q.time<plan.coda)
+ const median=body.map(q=>q.f).sort((a,b)=>a-b)[Math.floor(body.length/2)]
+ const high=body.filter(q=>q.f>=median||q.role==='call'||q.role==='answer')
+ const turns=high.filter((q,i)=>i&&i+1<high.length&&q.f>high[i-1].f&&q.f>=high[i+1].f)
+ const count=Math.min(high.length,5,Math.max(1,Math.round(Math.sqrt(turns.length))))
+ const flowers=[],petals=[]
+ const mean=(arr,fn)=>arr.reduce((v,q)=>v+fn(q),0)/arr.length
+ const drift=high[0].f<=high.at(-1).f?1:-1
+ for(let id=0;id<count;id++){
+  const row=high.slice(Math.floor(id*high.length/count),Math.floor((id+1)*high.length/count))
+  const spread=Math.log2(Math.max(...row.map(q=>q.f))/Math.min(...row.map(q=>q.f)))
+  const energy=mean(row,q=>q.level)
+  const rise=Math.tanh(Math.log2(row.at(-1).f/row[0].f))
+  const pitch=Math.tanh(mean(row,q=>Math.log2(q.f/median)))
+  const power=clamp(energy*1.4+.17*spread)
+  const w=(id===0?150:55)+power*(id===0?72:89)
+  const h=(id===0?142:75)+64*power+pitch*21
+  const targetX=400+drift*(id===0?128:250)*Math.tanh(rise-pitch-.25)
+  const targetY=438-128*pitch+104*(id/count)
+  // Pack the note-selected sites inside the orbit, leaving the title clear.
+  let best=null
+  for(let shrink=1;shrink>.36;shrink-=.08){
+   const W=w*shrink,H=h*shrink
+   for(let x=118;x<=682;x+=14)for(let y=284;y<=640;y+=14){
+    if(y-H<217&&Math.abs(x-400)<W+62)continue
+    if(Math.hypot(Math.abs(x-400)+W*1.07,Math.abs(y-400))>325||
+       Math.hypot(Math.abs(x-400)+W*.54,Math.abs(y-H-400))>315)continue
+    if(flowers.some(f=>Math.hypot((x-f.x)/(W+f.w+16),(y-H*.43-f.y+f.h*.43)/((H+f.h)*.56+16))<1))continue
+    const cost=Math.hypot(x-targetX,y-targetY)+490*(1-shrink)
+    if(!best||cost<best.cost)best={x,y,w:W,h:H,cost}
+   }
   }
-  add(q.time,Math.min(end-q.time,1.65*scale),u=>{
-   patch.setAttribute('opacity',u*(.74+.26*sin(PI*u)))
-   patch.setAttribute('transform','translate('+((1-u)*18)+',0)')
+  if(!best){flowers.at(-1).row.push(...row);continue}
+  flowers.push({...best,row,lean:rise*.16,open:clamp(.15+.31*spread),count:Math.max(row.length>24?Math.ceil(row.length/4):0,Math.round(8+best.w/17))})
+ }
+ paper.dataset.blooms=flowers.length
+ const pool=layers[0]
+ // Every low note pushes a wave away from its own flower. Long tones
+ // leave horizontal fragments of the petal color below the waterline.
+ for(const q of notes){
+  const f=flowers.findLast(f=>f.row[0].time<=q.time)||flowers[0]
+  const color=ink[q.owner],sustain=Math.min(end-q.time,Math.max(.32,q.d))
+  if(q.f<median||q.role==='ripple'||q===notes[0]){
+   const wave=node('g',{stroke:color},pool)
+   const width=Math.min(320-Math.abs(f.x-400),f.w+42+q.level*128)
+   for(let j=0;j<3;j++)node('ellipse',{cx:0,cy:0,rx:width-j*8,ry:width*(.23-j*.02),'stroke-width':2.5-j*.53,'stroke-dasharray':'86 9 32 6 54 21',opacity:1-j*.26},wave)
+   add(q.time,Math.min(end-q.time,1.5*scale+sustain),u=>{
+    wave.setAttribute('transform','translate('+f.x+' '+(f.y+7+u*13)+') scale('+(.12+.88*u*(2-u))+')')
+    wave.setAttribute('opacity',sin(PI*u)*(.23+.57*q.level)+(q.role==='ripple'?.17*u:0))
+   })
+  }
+  const glimmer=node('g',{stroke:color},pool)
+  const depth=Math.min(706-f.y,35+50*sustain/scale)
+  const origin=f.x+f.w*.83*Math.tanh(Math.log2(q.f/median))
+  for(let k=0;k<Math.min(21,4+5*sustain/scale);k++){
+   const v=random(),y=f.y+6+depth*v
+   const extent=Math.sqrt(Math.max(0,335**2-(y-400)**2))
+   const x=400+Math.sign(origin-400)*Math.min(extent*.8,Math.abs(origin-400))+(random()-.5)*48
+   const l=7+random()*Math.min(f.w*.46,63)
+   node('path',{d:'M'+(x-l/2)+' '+y+'q'+l*.42+' '+(random()*7-3.5)+' '+l+' '+(random()*4-2),'stroke-width':1+random()*7,opacity:(.14+.47*random())*(1-.66*v)},glimmer)
+  }
+  add(q.time,sustain,u=>{
+   glimmer.setAttribute('opacity',curve(clamp(6*u))*(.38+.57*sin(PI*u)))
+   glimmer.setAttribute('transform','translate('+((1-u)*18*sin(PI*2*u))+' '+(u*7)+')')
   })
  }
- const low=notes.filter(q=>q.f<235||q.role==='ripple')
- let prev=-Infinity
- for(const q of low){
-  if(q.time-prev<.58*scale)continue
-  prev=q.time
-  const closing=q.time>=plan.coda
-  const ripple=node('g',{stroke:ink[q.owner]},pool)
-  const y=closing?495+random()*44:455+random()*24
-  for(let j=0;j<3;j++)node('ellipse',{cx:0,cy:0,rx:308-j*14,ry:74-j*5,'stroke-width':2.25-.48*j,'stroke-dasharray':'94 9 31 5 47 28 18 7',opacity:1-j*.26},ripple)
-  add(q.time,Math.min(end-q.time,3.25*scale),u=>{
-   ripple.setAttribute('transform','translate(400 '+y+') scale('+(.21+.84*u*(2-u))+')')
-   ripple.setAttribute('opacity',sin(PI*u)*.46+(closing?.26*u:0))
-  })
- }
- // A broad open cup, a closed bud and a half-open foreground flower.
- const flowers=[
-  {x:349,y:452,w:219,h:201,count:Math.max(19,n),lean:-.08},
-  {x:636,y:332,w:45,h:122,count:7,lean:.21},
-  {x:474,y:609,w:141,h:134,count:13,lean:-.14}
- ]
- const petals=[]
  for(const [id,f] of flowers.entries()){
   const base=node('g',{},pool)
   for(let k=0;k<4;k++){
    node('ellipse',{cx:f.x,cy:f.y+6+k*4,rx:f.w*(.83+k*.11),ry:9+6*k,stroke:ink[(k+id)%n],'stroke-width':k?1.5:3,opacity:.52,'stroke-dasharray':'71 8 13 4 30 8'},base)
   }
-  add(t0,1.3*scale,u=>base.setAttribute('opacity',curve(u)))
+  add(f.row[0].time,1.3*scale,u=>base.setAttribute('opacity',curve(u)))
   for(let j=0;j<f.count;j++){
-   const owner=(j+id)%n,tier=j%3
+   const first=Math.floor(j*f.row.length/f.count)
+   const q=f.row[first],owner=q.owner,tier=j%3
+   const next=Math.max(first+1,Math.floor((j+1)*f.row.length/f.count))
+   const at=q.time,until=f.row[next]?.time??flowers[id+1]?.row[0].time??plan.coda
+   const strikes=f.row.slice(first,next)
    const z=(Math.floor(j/3)+.45+.13*tier)/(Math.ceil((f.count-tier)/3))
    const side=(2*z-1)*(.965+.035*sin(a.tags[owner]+j))
-   const seedNote=notes.find(q=>q.owner===owner&&q.role==='call')||notes[0]
+   const seedNote=q
    const lift=.94+.07*sin(seedNote.f*.061+j)+.04*random()
-   const height=f.h*lift*(.965+.035*cos(a.tags[owner]))*(1-.29*tier)*(1-(id===1?.22:.80)*side**2)
+   const height=f.h*lift*(.965+.035*cos(a.tags[owner]))*(1-.29*tier)*(1-(.28+.49*f.open)*side**2)
    const dx=f.w*side*(1+.11*tier)+height*f.lean
    const len=Math.hypot(dx,height)
-   const width=(id===0?58:id===1?28:43)*(.86+.24*random())
+   const width=Math.min(f.h*.38,f.w*.55)*(.86+.24*random())
    const rootX=f.x+side*f.w*.04,rootY=f.y-5*side**2
    const pt=(t,k)=>{
     const b=width*k,bulge=sin(PI*t)
-    return (rootX+dx*t+b*height/len+side*width*.27*bulge).toFixed(2)+' '+(rootY-height*t+b*dx/len+Math.abs(side)*width*.24*bulge).toFixed(2)
+    return (rootX+dx*t+b*height/len+side*width*.27*bulge).toFixed(2)+' '+(rootY-height*t+b*dx/len+Math.abs(side)*width*.12*bulge).toFixed(2)
    }
-   petals.push({id,owner,tier,pt,dy:-height,index:petals.length,rootX,rootY,side,j})
+   petals.push({id,owner,tier,pt,dy:-height,index:petals.length,rootX,rootY,side,j,at,until,strikes})
   }
  }
- // Alternate the sites of new strokes through the score.
- petals.sort((a,b)=>a.j/flowers[a.id].count-b.j/flowers[b.id].count)
- const body=notes.filter(q=>q.time<plan.coda)
- const byOwner=seq.map((e,i)=>body.filter(q=>q.owner===i))
- const used=seq.map(()=>0)
- for(const p of petals){
-  const row=byOwner[p.owner]
-  const count=petals.filter(x=>x.owner===p.owner).length
-  const j=used[p.owner]++
-  const first=Math.floor(j*row.length/count)
-  p.at=row[first]?.time??t0
-  p.until=row[Math.floor((j+1)*row.length/count)]?.time??st[p.owner+1]
-  p.strikes=row.slice(first).filter(q=>q.time<p.until)
- }
- // Send three outlines out together at the opening chord.
- for(const p of petals)if(!p.j)p.at=t0
  for(const p of petals.sort((a,b)=>a.tier-b.tier||a.dy-b.dy)){
   const {owner,pt,tier,index,at,strikes}=p
   const color=ink[owner],edge=inkFor(seq[owner])
@@ -216,7 +234,7 @@ function waterLily(svg,plan,paths){
   g.transform.baseVal.appendItem(joint)
   g.motion=joint
   const motion=notes.filter(q=>q.time>=at&&(q.owner===owner||q.f<220))
-  const opening=(p.side*24+5*sin(index*4))*(p.id===1?.5:1)
+  const opening=(p.side*24+5*sin(index*4))*(.6+flowers[p.id].open*.52)
   let old
   jobs.push(t=>{
    if(t<at&&old===undefined)return
@@ -234,9 +252,9 @@ function waterLily(svg,plan,paths){
   })
   const C=(a,b,c,d,e,f)=>' C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
   const root='M'+pt(0,0)
-  const left=root+C(.18,-.34,.38,-1.08,.68,-.56)+C(.84,-.29,.89,-.08,1,0)
-  const right=root+C(.21,.54,.48,.93,.75,.39)+C(.87,.21,.93,.06,1,0)
-  const outline=left+C(.93,.06,.87,.21,.75,.39)+C(.48,.93,.21,.54,0,0)+'Z'
+  const left=root+C(.18,-.34,.38,-1.08,.68,-.56)+C(.86,-.32,.99,-.26,1,0)
+  const right=root+C(.21,.54,.48,.93,.75,.39)+C(.88,.23,.99,.23,1,0)
+  const outline=left+C(.99,.23,.88,.23,.75,.39)+C(.48,.93,.21,.54,0,0)+'Z'
   const id='lilyWash'+index
   const [x1,y1]=pt(0,0).split(' '),[x2,y2]=pt(1,0).split(' ')
   const grad=node('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1,y1,x2,y2},defs)
@@ -259,21 +277,10 @@ function waterLily(svg,plan,paths){
    line(g,d,k===0?'white':edge,k===0?2.4:k%3?.76:1.16,k===0?.94:.46,start,Math.min(1.04*scale,Math.max(.16,p.until-start)),k===-6||k===-2||k===3||k===6)
   }
  }
- // Reflected streaks break on the lower notes and settle on the last chord.
- for(let i=0;i<150;i++){
-  const f=flowers[i%3],h=random(),x=f.x+f.w*(random()-.5)*1.64
-  const y=f.y+10+h*(i%3===2?65:124),w=4+random()*35
-  const q=notes[Math.floor(i*notes.length/150)]
-  const path=node('path',{d:'M'+(x-w/2)+' '+y+' q'+w*.48+' '+(random()*5-2.5)+' '+w+' 0',stroke:ink[q.owner],'stroke-width':1+random()*6},pool)
-  add(q.time,Math.min(end-q.time,2.1*scale),u=>{
-   path.setAttribute('opacity',(.19+.27*sin(PI*u))*curve(clamp(u*5)))
-   path.setAttribute('transform','translate('+(14*sin(u*2*PI)*(1-u))+' '+(u*8)+')')
-  })
- }
  const last=notes.filter(q=>q.time>=plan.coda)
  for(let i=0;i<24;i++){
   const q=last[Math.floor(i*last.length/24)]||notes.at(-1)
-  const f=flowers[i%3],x=f.x-40+random()*80,y=f.y+15+random()*24
+  const f=flowers[i%flowers.length],x=f.x-40+random()*80,y=f.y+15+random()*24
   line(layers[4],'M'+x+' '+y+' q'+(i%2?25:-25)+' 4 '+(i%2?53:-53)+' 0',ink[q.owner],2,.66,q.time,Math.min(end-q.time,.84*scale),i%4===0)
  }
  const pens=Array.from({length:4},()=>node('circle',{r:5.1,stroke:'white','stroke-width':1.6},guides))
