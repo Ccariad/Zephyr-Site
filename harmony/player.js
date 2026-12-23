@@ -1502,8 +1502,7 @@ function draw(events,perform=false){
  const printKey=$('printKey')
  printKey.hidden=$('pattern').value!=='fingerprint'
  if(!printKey.hidden){
-  const source=incoming?'Each pair of notes draws part of your fingerprint.':events.every(e=>/^[A-Z]$/.test(e.c))?'Each letter becomes two notes.':events.every(e=>/^\d+$/.test(e.c))?'Each number becomes two notes.':'Each letter or number becomes two notes.'
-  printKey.innerHTML=source+'<br><em>The distance between them shapes the ridges.</em>'
+  printKey.innerHTML='<strong>Your Harmonic Fingerprint</strong><br><em>Your mathematics. Your music. Your fingerprint.</em>'
  }
  const rose=harmony()&&$('pattern').value==='music';$('stage').classList.toggle('alternate',!rose)
  $('drawing').classList.toggle('rose',rose)
@@ -5302,7 +5301,7 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   counts.classList.add('moreMusic')
   if(!signatureFlower()&&!spiralView()&&!callaView()&&!frostView())portrait.append(counts)
  }else if($('pattern').value==='fingerprint'){
-  petalSection.querySelector('h3').textContent='Your musical fingerprint'
+  petalSection.querySelector('h3').textContent='Your Harmonic Fingerprint'
   petalSection.querySelector('p').textContent='Each pair of notes starts a group of ridges. The distance between the notes shapes the curves. The last notes join them into a single print.'
  }else if($('pattern').value==='resonance'){
   petalSection.querySelector('h3').textContent='Resonance'
