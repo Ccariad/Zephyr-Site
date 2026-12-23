@@ -140,6 +140,26 @@ const cardiac243=(()=>{
     peak=Math.max(peak,Math.abs(x))
    }
   }
+  // Reuse the piano view's strongest 16 ms rule for the other pulse targets.
+  // The isolated pulse is available before it is added to the music.
+  if(!plan.nocturne){
+   const width=Math.round(.016*fs)
+   function center(a,b){
+    const start=Math.round(a*fs),end=Math.min(pulse.length,Math.round(b*fs))
+    let sum=0,best=0,at=a
+    for(let i=start;i<end;i++){
+     sum+=pulse[i]**2
+     if(i-start>=width)sum-=pulse[i-width]**2
+     if(sum>best){best=sum;at=(i-width/2)/fs}
+    }
+    return at
+   }
+   for(const beat of beats){
+    const split=beat.at+.24*beat.span
+    beat.lubPeak=center(beat.at,split)
+    beat.dubPeak=center(split,beat.at+.49*beat.span)
+   }
+  }
   // Normalize against the unfaded beats so the ending stays faint.
   // Fewer pulses should not make each one louder during normalization.
   energy*=(originalIntervals+1)/beats.length

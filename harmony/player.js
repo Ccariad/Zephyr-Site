@@ -5622,109 +5622,6 @@ window.addEventListener('afterprint',()=>{
  $('readingEnd').hidden=printState49.end;printState49=null
 })
 // Each question opens a theme. Keep the two sentences together as a single scene.
-function readingPrompts(identity,frequencies,anchorFor){
- const themes={
-  243:[
-   ['Who can you sit with in silence?','Who knows you by your hello?','Whose quiet company do you enjoy?','When do your shoulders drop?','Who can you pick up with after years apart?','Who makes ordinary errands a pleasure?','Who knows exactly what makes you laugh?','Who do you call just because?'],
-   ['Sometimes the greatest comfort is being with someone who expects nothing from you. Even silence feels different in their company.',
-    'A friend can tell from the way you say hello that it’s been a long day. There’s a little relief in getting to skip the explanation.',
-    'You can spend an hour on the phone doing separate things. Every so often, the sound of a page turning reminds you someone is there.',
-    'Someone puts the kettle on and takes down two cups. For the next few minutes, you have nowhere else to be.',
-    'There’s a particular pleasure in picking up a conversation after years apart. Somewhere in the first few minutes you slip back into your old shorthand.',
-    'An ordinary errand can turn into the best part of the day with the right company. You find yourself taking the long way back.',
-    'Sometimes the most welcome message is a photograph of something utterly ridiculous. Someone saw it and knew exactly who would laugh.',
-    'Think of the person you call with the smallest bit of news. A surprising amount of closeness lives in those little updates.']
-  ],
-  216:[
-   ['What did you notice first?','When did you last trust a hunch?','What feels different today?','Which detail keeps coming back?','What became clear overnight?','What caught your ear?'],
-   ['Someone says the usual words with a longer pause in the middle. You find yourself asking a different question.',
-    'A walk can give a stubborn problem a little room. Halfway home, you may find you’ve been trying to answer the wrong question.',
-    'Try describing a familiar place from memory. The first detail you reach for might surprise you.',
-    'Picture saying yes to a plan, then imagine the call that cancels it. That first flicker of relief or disappointment is worth noticing.',
-    'A friend tells a story you’ve heard before. This time you catch the part they always hurry past.',
-    'Put a difficult choice aside until morning. Notice which part of yesterday’s argument still makes sense over breakfast.']
-  ],
-  256:[
-   ['Where do you feel most at home?','Which ritual steadies you?','What makes a place yours?','Where do you always return?','What do you unpack first?','Which familiar sound settles you?'],
-   ['There’s a moment in a friend’s kitchen when you stop asking where the glasses are. Belonging can happen that quietly.',
-    'A well-worn path lets your feet do the remembering. For a few minutes your thoughts can wander.',
-    'On a difficult morning, making breakfast the usual way can help. Your hands already know how to begin.',
-    'A familiar recipe can bring a whole room back to you. Sometimes you can practically hear the chairs scraping across the floor.',
-    'The first night in a new place can feel strange. A familiar book beside the bed makes one small corner yours.',
-    'Some people leave a light on when they know you’re coming. Long before you reach the door, you know you’re expected.']
-  ],
-  288:[
-   ['What would you make just for fun?','What did you love making as a child?','When did you last lose track of time?','What would you try with an hour to spare?','What would you happily do badly?','What makes you curious enough to play?'],
-   ['Try drawing something with the hand you rarely use. The crooked line might be the part you keep.',
-    'Hum the beginning of a familiar song. Give it a different ending and see where your voice goes.',
-    'Some ideas begin as doodles in the margin. Give one of them a whole page.',
-    'Take a picture of the most ordinary thing in the room. Now try it from the floor.',
-    'A kitchen spoon and a tabletop are enough for a rhythm. Leave a beat out on purpose and listen to what happens.',
-    'Give yourself ten minutes to make something nobody else will see. You get to decide when it’s finished.']
-  ],
-  324:[
-   ['What have you already decided?','Which choice feels like yours?','What are you ready to try?','What deserves your next yes?','Where would you like to take the lead?','What would you choose without an audience?'],
-   ['Sometimes the hardest part of a decision is telling someone who hoped you’d choose differently. Try saying it aloud once while you’re alone.',
-    'Look at the one thing you keep moving to next week. Give it fifteen minutes today and see what changes.',
-    'Imagine a friend asking for your advice about the same choice. You may be much clearer on their behalf.',
-    'A small promise to yourself is a good place to start. Pick one you can keep before the day ends.',
-    'Think of something you once needed help to do. You might be the person someone asks for help now.',
-    'Notice the moment you start explaining a perfectly reasonable preference. Try ending the sentence a little earlier.']
-  ],
-  342:[
-   ['Who could use a little kindness today?','When did someone give you a break?','Who makes it easy to be yourself?','What can you forgive yourself for?','Who could use a patient listener?','When did you last let someone help?'],
-   ['Someone learning a new skill gets to make mistakes. Save a little of that patience for yourself.',
-    'There’s a kindness in letting someone finish a difficult sentence. A few extra seconds can give them room to say what they mean.',
-    'A friend who’s struggling may welcome a very ordinary invitation. A walk around the block leaves room to talk or simply walk.',
-    'Think of a small favor you still remember years later. The person who did it might love to know.',
-    'Sometimes a second invitation matters more than the first. It tells someone they’re still welcome after saying no.',
-    'It can be hard to accept an offer of help. Think of how good it feels when someone accepts yours.']
-  ],
-  384:[
-   ['What have you been meaning to say?','Who gets your unedited thoughts?','When do you sound most like yourself?','What would you say in a voice note?','Who would you love to thank?','Which words are you holding back?'],
-   ['Try saying a difficult sentence as if you were talking to an old friend. Notice which words you leave out.',
-    'A message can get more formal with every rewrite. Read the first draft aloud before you delete it.',
-    'The same three words can sound like a question or a promise. Listen to where your voice rises.',
-    'A compliment is easier to believe when it comes with a detail. Tell someone exactly what you noticed.',
-    'There’s a difference between writing a laugh and hearing it. Send a little of your actual voice with the next story you tell.',
-    'Try leaving a pause after the part that matters most. Give the other person a chance to answer.']
-  ],
-  0:[
-   ['Which sound stays with you?','What do you hear when you pause?','Which note would you hum again?','What sound brings back a memory?','Where does your attention go first?','What did you hear the second time?'],
-   ['Let the last note fade before you play it again. Listen for the first sound in the room that takes its place.',
-    'Try tapping along with one part of the melody. On the next pass, let a different part lead.',
-    'Close your eyes for the first few notes. Notice whether a place or a person comes to mind.',
-    'Try humming the part you remember. Play it again and listen for what your memory changed.',
-    'Pick a single note to follow. Notice how different it feels when its neighbors change.',
-    'Let the tune finish and wait a few seconds. See if you can find its opening note again.']
-  ]
- }
- const key=identity.trim().normalize('NFC').toUpperCase()
- function pick(s,n){
-  let h=2166136261
-  for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)
-  h=Math.imul(h^(h>>>16),2246822507)
-  return ((h^(h>>>13))>>>0)%n
- }
- const used=new Set(),out=new Map()
- for(const f of frequencies){
-  const base=anchorFor(f)||0,lists=themes[base]
-  // Pick one complete scene within the verified theme. Never mix separate examples.
-  const size=Math.min(...lists.map(list=>list.length))
-  let k=key==='LOVE'&&base===243&&f===486?0:pick(key+'|'+f,size)
-  for(let j=0;j<size&&used.has(lists[1][k]);j++)k=(k+1)%size
-  const pair=lists.map(list=>list[k])
-  used.add(pair[1])
-  if(f===frequencies[0]&&key!=='LOVE'){
-   const name=orbitName()
-   const prefix=/^[0-9]{1,12}$/.test(key)?'As '+key+' plays':name&&name.length<=18&&validName(identity)&&name.length>1?name:''
-   if(prefix)pair[0]=prefix+', '+pair[0][0].toLowerCase()+pair[0].slice(1)
-  }
-  out.set(f,pair)
- }
- return out
-}
-
 function reading(events){
  resetExplanation()
  const panel=$('reading'),range=$('rangeNotes')
@@ -6000,38 +5897,13 @@ function reading(events){
  const soundLabel=spelling?events.length+' letter'+(events.length===1?'':'s'):duet?'Two voices':'Your tune'
  const sig=top[0]
  const localLine=duet?events.filter(e=>!e.v):events
- // Symbolic readings are independent of note names, intervals and rose colors.
- const themesByHz={
-  216:['Third eye','Light','Indigo','Intuition and clarity','I see.'],
-  243:['Crown',null,'Purple','Connection and inner peace','I am connected.'],
-  256:['Root','Earth','Red','Grounding and stability','I am here. I belong.'],
-  288:['Sacral','Water','Orange','Creativity and playfulness','I create.'],
-  324:['Solar plexus','Fire','Yellow','The power to choose','I choose my direction.'],
-  342:['Heart','Air','Green','Compassion and acceptance','I give and receive love.'],
-  384:['Throat','Space','Blue','Communication and self-expression','I speak.']
- }
- const symbolicSources=[
-  ['Earth Tuned · Instrument chart','https://www.earthtuned.com/products/sound-sword'],
-  ['Cleveland Clinic · Chakra symbolism','https://health.clevelandclinic.org/chakras']
- ]
- const anchors=Object.keys(themesByHz).map(Number)
- // Require an exact chart entry. No rounding, nearby notes or inferred octave links.
- const anchorFor=f=>anchors.includes(f)?f:f===432?216:f===486?243:f===512?256:null
- const identity=incoming&&!sharedName?events.map(e=>[e.v,e.source,e.t,...heard(e)].join('/')).join('|'):label
- const readings=readingPrompts(identity,[sig,...hz.filter(f=>f!==sig)],anchorFor)
  const personal=document.createElement('section')
  personal.id='personalTheme'
- const themeTitle=document.createElement('h3')
  const readingLead=document.createElement('p')
- const reflectionText=document.createElement('p')
- reflectionText.className='reflection'
- personal.append(themeTitle,readingLead,reflectionText)
+ personal.append(readingLead)
  readingLead.id='readingMoment'
  let selected=sig
  let clearComparison=()=>{}
- const bridge=document.createElement('p')
- bridge.className='noteBridge'
- readingLead.before(bridge)
  const trace=f=>{
   const matching=events.filter(e=>freqs(e).includes(f))
   const marks=distinct(matching.map(e=>e.c))
@@ -6050,44 +5922,9 @@ function reading(events){
   const who=join(parts)
   return count(f)>1?who[0].toUpperCase()+who.slice(1)+' share a note.':'This note comes from '+who+'.'
  }
- const showMeaning=(host,f,full=true)=>{
-  const saved=dest;dest=host
-  const base=anchorFor(f),[center,element,hue,theme,mantra]=themesByHz[base]||[]
-  const [question,reflection]=readings.get(f)
-  if(full){
-   themeTitle.textContent=theme||'A moment to listen'
-   bridge.textContent=trace(f)+(base?' It inspired this reflection.':'')
-   readingLead.textContent=question
-   reflectionText.textContent=reflection
-   clearComparison()
-  }else{
-   dest=add('div','')
-   dest.className='frequency'
-   add('h4',theme||'A moment to listen')
-   add('p',question).className='noteQuestion'
-   add('p',reflection).className='reflection'
-  }
-  dest=host
-  if(!full)add('p',trace(f)).className='noteOrigin'
-  if(!base){dest=saved;return}
-  const body=add('div','');body.className='readingBody';dest=body
-  add('h4','Why this reflection?').className='meaningTitle'
-  add('p','Earth Tuned’s chart pairs '+f+' Hz with the '+center.toLowerCase()+' chakra. Its symbolism inspired this reflection on '+theme.toLowerCase()+'.')
-  add('p','This is a symbolic interpretation. A note can’t tell us who you are or how you feel.')
-  for(const [text,url] of symbolicSources){
-   const link=add('a',text);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.display='block'
-  }
-  for(const [name,description,kind] of [['Chakra',center,'chakraLine'],['Element',element,'elementLine'],['Color',hue,'elementLine']]){
-   if(!description)continue
-   const row=add('p','');row.className=kind
-   const label=document.createElement('strong'),meaning=document.createElement('span')
-   label.textContent=name;meaning.textContent=description
-   row.append(label,' ',meaning)
-  }
-  dest=host
-  add('p','A phrase to try').className='mantraLabel'
-  add('p','“'+mantra+'”').className='mantraWords'
-  dest=saved
+ const showNote=f=>{
+  readingLead.textContent=trace(f)+' Listen for '+displayHz(f)+' Hz.'
+  clearComparison()
  }
  const addOctave=()=>{
   const octave=add('button','');octave.className='octave';octave.type='button'
@@ -6117,7 +5954,7 @@ function reading(events){
   const block=index?listening:add('div','');if(!index)block.className='soundMoment';dest=block
   if(index===0){
    {
-    const readingForNote=add('div','');readingForNote.setAttribute('aria-live','polite')
+    readingLead.setAttribute('aria-live','polite')
     dest=personal
     const choices=add('div','');choices.className='toneChoices'
     const choiceStatus=add('span','');choiceStatus.setAttribute('role','status');choiceStatus.className='readStatus'
@@ -6136,7 +5973,7 @@ function reading(events){
      option.onclick=()=>{
       stop()
       for(const btn of opts)btn.setAttribute('aria-pressed',String(btn===option))
-      selected=f;readingForNote.replaceChildren();showMeaning(readingForNote,f);setPythagorean(f)
+      selected=f;showNote(f);setPythagorean(f)
       choiceStatus.textContent=''
       if(!+$('level').value){choiceStatus.textContent='Raise the volume to listen.';return}
       const title='♪ '+caption
@@ -6149,12 +5986,13 @@ function reading(events){
      }
     }
     if(moreChoices)choices.append(moreChoices)
-    showMeaning(readingForNote,sig)
+    showNote(sig)
     dest=block
    }
    dest=range
    const playerDetails=add('details','');playerDetails.className='earMenu';dest=playerDetails
    add('summary',duet?'♪ Listen to your duet':spelling?'♪ Listen to '+heading:'♪ Listen to your music')
+   add('p','Each example plays for six seconds.').className='readStatus'
    playerDetails.append(listening)
    addOctave()
    playerDetails.ontoggle=()=>{if(!playerDetails.open&&listening.querySelector('[aria-pressed=true]'))sample?.stop()}
@@ -6167,7 +6005,7 @@ function reading(events){
     if(!+$('level').value){feedback.textContent='Raise the volume to listen.';return}
     feedback.textContent=''
     try{
-     soundPair(1,undefined,resetPhrase,false,phrase)
+     playReadingNotes(phrase.flatMap(e=>heard(e)),resetPhrase)
      playPhrase.textContent='■ Stop';playPhrase.setAttribute('aria-pressed','true')
     }catch{resetPhrase();feedback.textContent='Tap again to start the sound.'}
    }
@@ -6176,22 +6014,14 @@ function reading(events){
    dest=extra
    add('h4','How your reading begins')
    add('p','The reading compares the two pitches on each key in order. An echo repeats pitches exactly. An interval compares the distance between pitches. The playback button isolates the examples in the text.')
-   add('h4','How the optional reflection begins')
+   add('h4','How the listening examples work')
    add('p','I count the notes assigned to your letters or numbers. If several notes tie for first place, you can explore each one. The composer’s arrangement may sound different from these pairs.')
    cite('Pitch and octaves','https://www.phys.unsw.edu.au/jw/musFAQ.html')
    cite('How beats work','https://www.physicsclassroom.com/reviews/sound/Sound-Waves-and-Music-Review-Answers')
-   if(hz.some(anchorFor)){
-    add('h4','Where the symbols come from')
-    add('p','I use exact matches from Earth Tuned’s instrument chart and the chakra symbolism described by Cleveland Clinic. The questions and examples are my own interpretations. Other notes get a listening exercise.')
-    for(const f of top){
-     const base=anchorFor(f)
-     if(base)add('p',trace(f)+' The chart links '+f+' Hz to the '+themesByHz[base][0].toLowerCase()+' chakra.')
-    }
-   }
    cite('Philolaus and Pythagorean tuning','https://plato.stanford.edu/entries/philolaus/')
    add('h4','Sources')
    const sourceList=add('div','');sourceList.className='readingLinks';dest=sourceList
-   if(hz.some(anchorFor))references.push(...symbolicSources)
+
    for(const [text,url] of references){const link=add('a',text);link.href=url;link.target='_blank';link.rel='noopener noreferrer'}
   }
   dest=listening
@@ -6208,7 +6038,7 @@ function reading(events){
    try{
     const mode=index===0?'turn':index===1?'chord':'mix'
     if(index===0)playReadingNotes(top,error=>{reset();if(error)feedback.textContent='Tap again to hear the notes.'})
-    else soundPair(0,undefined,reset,false,false,{mode,frequencies:hz,track:index===2?melodyPCM:null})
+    else soundPair(0,undefined,reset,false,false,{mode,readingSample:true,frequencies:hz,track:index===2?melodyPCM:null})
     b.textContent='■ Stop';b.setAttribute('aria-pressed','true')
     feedback.textContent=''
    }catch{sample?.stop();reset();feedback.textContent='Tap again to start the sound.'}
@@ -6501,14 +6331,14 @@ function mixPitches(mix,rate,{frequencies,mode,track,stretch=1}){
  }
  const separate=mode==='turn',blend=mode==='mix'
  if(studies[$('tone').value]&&(separate||blend||mode==='chord')){
-  if(blend)for(let i=0;i<mix.length;i++)mix[i]=.73*track[i]
+  if(blend)for(let i=0;i<mix.length;i++)mix[i]=.73*(track[i]||0)
   const span=mix.length/(separate?frequencies.length:1)
   frequencies.forEach((f,i)=>strike(+$('voice').value,mix,rate,separate?Math.round(i*span):0,f,span/rate,(blend?.25:.54)/(separate?1:frequencies.length)))
   return
  }
  const span=separate?mix.length/frequencies.length:mix.length
  const amplitude=(blend?.24:.7)/(separate?1:frequencies.length)
- if(blend)for(let i=0;i<mix.length;i++)mix[i]=.73*track[i]
+ if(blend)for(let i=0;i<mix.length;i++)mix[i]=.73*(track[i]||0)
  frequencies.forEach((freq,j)=>{
   const start=separate?Math.round(span*j):0
   const omega=Math.PI*2*freq/rate
@@ -6519,13 +6349,15 @@ function mixPitches(mix,rate,{frequencies,mode,track,stretch=1}){
  })
 }
 // Start directly in the tap handler, even when the instrument bank is still loading.
-function playReadingNotes(notes,done=()=>{},report=()=>{},seconds=6){
- const rate=24000,n=Math.round(rate*seconds),pcm=new Float32Array(n*notes.length)
+function playReadingNotes(notes,done=()=>{},report=()=>{}){
+ if(!notes.length)throw Error('No notes to play')
+ const rate=24000,seconds=6/notes.length,pcm=new Float32Array(rate*6)
  const voice=+$('voice').value
  for(const [i,f] of notes.entries()){
   if(!(Number.isFinite(f)&&f>0))throw Error('Invalid pitch')
-  const start=i*n
-  strike(recorded.has(voice)?voice:0,pcm,rate,start,f,seconds,.65)
+  const start=Math.round(i*pcm.length/notes.length)
+  const n=Math.round((i+1)*pcm.length/notes.length)-start
+  strike(recorded.has(voice)?voice:0,pcm,rate,start,f,n/rate,.65)
   // Keep the pitch audible after the sampled attack has died away.
   let peak=.001
   for(let j=0;j<n;j++){
@@ -6596,7 +6428,7 @@ function soundPair(a,b,done,beats=false,stringDemo=false,portrait=null){
  sample=handle
  const rate=24000
  const length=portrait?.mode==='interval'?12:stringDemo?(Math.max(...stringDemo.map(e=>e.t))-Math.min(...stringDemo.map(e=>e.t)))*.18+1.5:6
- const frames=portrait?.mode==="composer"?rate*3*portrait.frequencies.length:portrait?.mode==="numberKeys"?Math.ceil(rate*(.58*portrait.frequencies.length+.6)*(portrait.stretch??1)):portrait?.track?.length??(portrait?.mode==='turn'?rate*(portrait.frequencies.length===1?4:1.5*portrait.frequencies.length):Math.ceil(length*rate))
+ const frames=portrait?.mode==="composer"?rate*3*portrait.frequencies.length:portrait?.mode==="numberKeys"?Math.ceil(rate*(.58*portrait.frequencies.length+.6)*(portrait.stretch??1)):portrait?.mode==='mix'?6*rate:(portrait?.mode==='turn'?rate*(portrait.frequencies.length===1?4:1.5*portrait.frequencies.length):Math.ceil(length*rate))
  const buffer=context.createBuffer(1,frames,rate)
  const mix=buffer.getChannelData(0)
  if(portrait)mixPitches(mix,rate,portrait)
@@ -6606,6 +6438,15 @@ function soundPair(a,b,done,beats=false,stringDemo=false,portrait=null){
   const mode=+$('voice').value
   strike(mode,mix,rate,i*3*rate,f,single?6:3,mode===11?.86:.61)
  })
+ if(portrait?.readingSample){
+  // Sampled notes can decay before the end of the listening example.
+  const amplitude=(portrait.mode==='chord'?.22:.08)/portrait.frequencies.length
+  for(const f of portrait.frequencies){
+   const w=2*Math.PI*f/rate
+   for(let j=0;j<mix.length;j++)mix[j]+=amplitude*Math.min(1,j/(rate*.25))*Math.sin(w*j)
+  }
+  for(let i=0;i<rate*.18;i++)mix[mix.length-1-i]*=i/(rate*.18)
+ }
  const source=context.createBufferSource()
  source.buffer=buffer;source.connect(gain);nodes.push(source)
  source.onended=()=>{bus.disconnect();finishSample()}

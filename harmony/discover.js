@@ -18,8 +18,8 @@ const harmonyDiscovery=(()=>{
   const up=e=>e.y>e.x
   const motion=e=>up(e)?'rises':'falls'
   const ratio=e=>Math.max(e.x,e.y)/Math.min(e.x,e.y)
-  const step=e=>({2:'an octave',1.125:'a whole tone',1.5:'a fifth'})[ratio(e)]||
-   (ratio(e)===4/3?'a fourth':ratio(e)===256/243?'a tiny step from one pitch to its neighbor':'from '+displayHz(e.x)+' to '+displayHz(e.y)+' Hz')
+  const step=e=>({2:'an octave',1.125:'a whole tone',1.5:'a perfect fifth'})[ratio(e)]||
+   (ratio(e)===4/3?'a perfect fourth':ratio(e)===256/243?'a tiny step from one pitch to its neighbor':'between two pitches')
   const label=i=>{
    const s=a[i].c
    if(!/^[A-Z0-9]+$/.test(s))return 'pair '+(i+1)
@@ -31,7 +31,22 @@ const harmonyDiscovery=(()=>{
   const subject=typed.toUpperCase()===raw&&/^[A-Z]{2,16}$/.test(raw)&&!a.some(e=>e.v)?raw[0]+raw.slice(1).toLowerCase():'your sequence'
   const cap=s=>s[0].toUpperCase()+s.slice(1)
   const words=ids=>ids.map(i=>a[i].c).join(' · ')
-  const out=(title,text,ids)=>({title,text,ids,pairs:ids.map(i=>[a[i].x,a[i].y])})
+  const out=(title,detail,ids)=>{
+   const hues=unique(ids.map(i=>palette[digitOf(events[i])][1].toLowerCase()))
+   const paints=list(hues.slice(0,3))
+   const [i,j]=ids
+   const place=subject==='your sequence'?'Your sequence':subject+', your name'
+   let prose=detail
+   if(title==='A journey in reverse'){
+    const interval=step(a[i])
+    prose=place+' has a little trick up its sleeve. '+cap(label(i))+' '+(up(a[i])?'climbs':'falls')+' '+interval+', and '+label(j)+' travels exactly the same distance home.'
+    if([2,1.5,4/3].includes(ratio(a[i])))prose+=' The relationship between those notes is one the ancient Pythagoreans studied.'
+   }
+   const ink=title==='A journey in reverse'&&hues.length===2&&a[i].c!==a[j].c&&/^[A-Z]+$/.test(raw)?
+    'In Harmony 243, a mathematical color system Zephyre Weatherford developed gives those two letters their own colors, painting this little exchange in '+paints+'.':
+    'Watch for '+paints+' in the drawing. '+(hues.length===1?'That shade comes':'Those shades come')+' from the mathematical color system Zephyre Weatherford developed for Harmony 243.'
+   return {title,text:prose+'\n\n'+ink,detail,ids,pairs:ids.map(i=>[a[i].x,a[i].y])}
+  }
   const all=span(0,n)
   const left=all.filter(i=>!a[i].v),right=all.filter(i=>a[i].v)
   if(left.length&&right.length){
@@ -45,17 +60,17 @@ const harmonyDiscovery=(()=>{
    const {i,j,x,y,together,pitch}=best
    const who=cap(label(i))+' in the first voice and '+label(j)+' in the second'
    if(same(x,y))return out('Two voices, one tune','A little echo connects your two voices. '+who+' play exactly the same two notes in the same order.',[i,j])
-   if(pitch)return out('A meeting in the middle','Listen for the note your two voices share. '+who+' both touch '+displayHz(pitch)+' Hz. A small rendezvous in your duet.',[i,j])
+   if(pitch)return out('A meeting in the middle','Listen for the note your two voices share. '+who+' both touch the same pitch. A small rendezvous in your duet.',[i,j])
    if(ratio(x)===ratio(y))return out('A shared stride','Your voices have a little step in common. '+who+' travel the same musical distance'+(up(x)===up(y)?' in the same direction.':', one up and one down.'),[i,j])
    return out('Two voices in conversation','Two different gestures open your duet. The first voice '+motion(a[left[0]])+' '+step(a[left[0]])+' and the second '+motion(a[right[0]])+' '+step(a[right[0]])+'.',[left[0],right[0]])
   }
   if(n===1){
    if(first.x===243&&first.y===256)return out('The step that started it all','You found the two notes at the heart of Harmony 243. From E to F, just thirteen more vibrations a second. A whole story in one small step.',[0])
    if(ratio(first)===2)return out('One note, two heights','A little octave hides inside '+label(0)+'. One note vibrates exactly twice as fast as the other. Listen for the resemblance.',[0])
-   return out('A miniature melody','Two notes are enough for a little journey. '+cap(label(0))+' '+motion(first)+' '+step(first)+', from '+displayHz(first.x)+' to '+displayHz(first.y)+' Hz.',[0])
+   return out('A miniature melody','Two notes are enough for a little journey. '+cap(label(0))+' '+motion(first)+' '+step(first)+'.',[0])
   }
   if(raw==='LOVE'&&a[1].x===243&&a[1].y===256)return out('The heart of LOVE','Look where the two notes that started it all have turned up. Inside the O of LOVE, E rises to F by just thirteen vibrations a second. So little distance between them.',[1])
-  if(a.every(e=>same(e,first)))return out('A perfect refrain','One little tune carries the entire sequence. All '+n+' pairs start on '+displayHz(first.x)+' Hz and finish on '+displayHz(first.y)+' Hz. A perfect refrain.',[0,z])
+  if(a.every(e=>same(e,first)))return out('A perfect refrain','Every key sings the same two notes in the same order. A perfect refrain.',[0,z])
   if(n>=3&&a.every((e,i)=>same(e,a[z-i])))return out('A musical mirror','There’s a lovely trick hidden in '+subject+'. Play the pairs from left to right, then from right to left. Keep the two notes within each pair in order and you get exactly the same tune. A musical mirror.',n<=8?all:[0,1,z-1,z])
   // Find the longest non-overlapping passage, favoring a change of spelling.
   let best
@@ -90,13 +105,15 @@ const harmonyDiscovery=(()=>{
    const p=ids.find(i=>a[i].y===f&&up(a[i]))
    const q=ids.find(i=>a[i].x===f&&a[i].c!==a[p]?.c)
    const r=ids.find(i=>a[i].y===f&&!up(a[i])&&![a[p]?.c,a[q]?.c].includes(a[i].c))
-   if(p!=null&&q!=null&&r!=null&&r<p)return out('A meeting in orbit','Follow '+label(r)+' down to '+displayHz(f)+' Hz. '+cap(label(p))+' arrives from below, and '+label(q)+' sets off from that very pitch. Three paths, one meeting place in '+subject+'.',[r,p,q])
-   if(p!=null&&q!=null&&r!=null)return out('A musical conjunction','Three paths meet on a single note in '+subject+'. '+cap(label(p))+' rises to it, '+label(q)+' begins there, and '+label(r)+' descends to meet it. A little conjunction at '+displayHz(f)+' Hz.',[p,q,r])
+   if(p!=null&&q!=null&&r!=null&&r<p)return out('A meeting in orbit','Follow '+label(r)+' down to its last note. '+cap(label(p))+' arrives from below, and '+label(q)+' sets off from that very pitch. Three paths, one meeting place in '+subject+'.',[r,p,q])
+   if(p!=null&&q!=null&&r!=null)return out('A musical conjunction','Three paths meet on a single note in '+subject+'. '+cap(label(p))+' rises to it, '+label(q)+' begins there, and '+label(r)+' descends to meet it. A little musical conjunction.',[p,q,r])
   }
   for(let i=0;i<z;i++)for(let j=i+1;j<n;j++){
+   if(a[i].x===a[j].y&&a[i].y===a[j].x&&a[i].x<a[i].y&&a[i].c!==a[j].c&&/^[A-Z]+$/.test(raw)&&subject!=='your sequence'&&new Set(raw).size>=3)
+    return out('A journey in reverse',subject+', '+label(i)+' and '+label(j)+' have a lovely little arrangement. '+cap(label(i))+' climbs from '+displayHz(a[i].x)+' to '+displayHz(a[i].y)+' Hz. '+cap(label(j))+' takes the same two notes home, from '+displayHz(a[j].x)+' to '+displayHz(a[j].y)+' Hz. A perfect return.',[i,j])
    if(a[i].x===a[j].y&&a[i].y===a[j].x)return out('A journey in reverse','In '+subject+', one pair knows the way back. '+cap(label(i))+' '+motion(a[i])+' from '+displayHz(a[i].x)+' to '+displayHz(a[i].y)+' Hz. '+cap(label(j))+' retraces those two notes in reverse. A perfect return.',[i,j])
   }
-  if(n>=3&&first.x===last.y)return out('A closed orbit','The very first note of '+label(0)+' comes back as the last note of '+label(z)+'. Listen for '+displayHz(first.x)+' Hz at both ends. Your notes complete a little orbit.',[0,z])
+  if(n>=3&&first.x===last.y)return out('A closed orbit','The very first note of '+label(0)+' comes back as the last note of '+label(z)+'. Your notes complete a little orbit.',[0,z])
   if(n>=3&&a.every((e,i)=>e.y/e.x===a[z-i].y/a[z-i].x)&&a.some(e=>e.y/e.x!==first.y/first.x))
    return out('A mirror in the intervals','There’s a lovely symmetry in '+subject+'. Read the pairs from either end. Their exact pitches change, but the direction and distance of every step follow the same pattern. A mirror made of intervals.',n<=8?all:[0,1,z-1,z])
   const climbs=all.filter(i=>up(a[i]))
@@ -112,20 +129,20 @@ const harmonyDiscovery=(()=>{
   for(let i=0;i<z;i++)for(let j=z;j>i;j--){
    if(same(a[i],a[j])){
     const phrase=a[i].c===a[j].c?'A familiar voice returns. ':'Two different characters have found the same voice. '
-    return out('A pair of echoes',phrase+cap(label(i))+' and '+label(j)+' both '+(up(a[i])?'rise':'fall')+' from '+displayHz(a[i].x)+' to '+displayHz(a[i].y)+' Hz. Two places, one little tune.',[i,j])
+    return out('A pair of echoes',phrase+cap(label(i))+' and '+label(j)+' both '+(up(a[i])?'rise':'fall')+' through the very same notes. Two places, one little tune.',[i,j])
    }
   }
-  for(let i=0;i<z;i++)if(a[i].y===a[i+1].x)return out('A seamless handoff','There’s a lovely handoff from '+label(i)+' to '+label(i+1)+'. One pair finishes on '+displayHz(a[i].y)+' Hz and the next begins on that very note. Listen for the join.',[i,i+1])
+  for(let i=0;i<z;i++)if(a[i].y===a[i+1].x)return out('A seamless handoff','There’s a lovely handoff from '+label(i)+' to '+label(i+1)+'. One leaves a note hanging in the air. The next picks it up.',[i,i+1])
   const [f,ids]=ranked[0]
   if(ids.length>1){
    const chosen=ids.slice(0,4)
    if(ids.length===2){
     const [i,j]=ids
     const part=k=>a[k].x===f?'first':'second'
-    if(part(i)===part(j))return out('A shared '+(part(i)==='first'?'departure':'landing'),'Listen to '+label(i)+' and '+label(j)+' in '+subject+'. Both pairs '+(part(i)==='first'?'begin':'end')+' on '+displayHz(f)+' Hz, even though their other notes differ. Two paths with a shared '+(part(i)==='first'?'departure.':'landing.'),ids)
-    return out('A note in common','A single note connects '+label(i)+' and '+label(j)+' in '+subject+'. The '+part(i)+' note of one becomes the '+part(j)+' note of the other. Listen for their little echo at '+displayHz(f)+' Hz.',ids)
+    if(part(i)===part(j))return out('A shared '+(part(i)==='first'?'departure':'landing'),'Listen to '+label(i)+' and '+label(j)+' in '+subject+'. Both pairs '+(part(i)==='first'?'begin':'end')+' on the same note, even though their other notes differ. Two paths with a shared '+(part(i)==='first'?'departure.':'landing.'),ids)
+    return out('A note in common','A single note connects '+label(i)+' and '+label(j)+' in '+subject+'. The '+part(i)+' note of one becomes the '+part(j)+' note of the other. Listen for their little echo.',ids)
    }
-   return out('A thread of sound','One note weaves through '+list(chosen.map(label))+'. Listen to each pair and you’ll find '+displayHz(f)+' Hz in every one. A thread of sound through '+subject+'.',chosen)
+   return out('A thread of sound','One note weaves through '+list(chosen.map(label))+'. A thread of sound through '+subject+'.',chosen)
   }
   const widest=all.reduce((i,j)=>ratio(a[j])>ratio(a[i])?j:i)
   const narrow=all.reduce((i,j)=>ratio(a[j])<ratio(a[i])?j:i)
@@ -201,7 +218,7 @@ const harmonyDiscovery=(()=>{
   $('readingTitle').textContent=title
   const lead=node('section','','discovery')
   lead.id='discovery'
-  const summary=node('p',text);summary.id='hiddenHarmony'
+  const summary=node('p',text);summary.style.whiteSpace='pre-line';summary.id='hiddenHarmony'
   lead.append(summary)
   const actions=node('div','','listenDiscovery')
   const listen=node('button','♪ Hear the pattern')
@@ -214,26 +231,40 @@ const harmonyDiscovery=(()=>{
    if(!+$('level').value){status.textContent='Raise the volume to listen.';return}
    const reset=error=>{listen.setAttribute('aria-pressed','false');listen.textContent='♪ Hear the pattern';status.textContent=error?'Tap again to listen.':''}
    listen.textContent='■ Stop';listen.setAttribute('aria-pressed','true')
-   try{playReadingNotes(discovery.pairs.flat(),reset,(f,i)=>{status.textContent=events[discovery.ids[Math.floor(i/2)]].c+' · '+displayHz(f)+' Hz'},.72)}catch{reset(true)}
+   try{playReadingNotes(discovery.pairs.flat(),reset,(f,i)=>{status.textContent=events[discovery.ids[Math.floor(i/2)]].c+' · '+displayHz(f)+' Hz'})}catch{reset(true)}
   }
   actions.append(listen,share)
   lead.append(actions,status)
-  const philosophy=foldSection('The Philosophy of Resonance','philosophy')
-  philosophy.append(node('p','A string responds to a vibration. What responds in us when we hear it? The reflections here draw on philosophy, color symbolism and chakra traditions. They are invitations to think, not measurements of personality.'))
-  philosophy.append(personal,range.querySelector('.soundMoment'))
-  const hints=['a quiet beginning','courage','warmth','curiosity','renewal','growth','openness','clarity','distance','contemplation','imagination','playfulness','affection']
   const colors=unique(events.map(digitOf))
-  const colorNotes=node('p',colors.map(d=>palette[d][1]+' for '+hints[d]).join(', ')+'.')
-  philosophy.append(node('h3','Colors as metaphors'),node('p','Here is how I imagine your palette. These associations are poetic choices.'),colorNotes)
+  const groups=colors.map(d=>events.filter(e=>digitOf(e)===d))
+  const recurring=groups.find(g=>g.length>1&&g.every(e=>e.c===g[0].c))
+  const example=recurring?.[0]??events[0]
+  const [f,g]=heard(example)
+  const hue=palette[digitOf(example)][1].toLowerCase()
+  const first=recurring?'Follow the '+hue+' through the drawing. It marks '+(recurring.length===2?'both appearances':'all '+recurring.length+' appearances')+' of '+example.c+'.':example.c+' brings '+hue+' into your drawing.'
+  colorStory.querySelector('h3').after(node('p',first,'colorHint'))
+  const math=foldSection('Behind the Music','keyEvidence')
+  math.append(node('p','These are the note pairs on your keys. The arrangement can change their pitch and timing.'))
+  for(const i of discovery.ids){
+   const e=events[i], [x,y]=heard(e)
+   math.append(node('p',e.c+' · '+displayHz(x)+' → '+displayHz(y)+' Hz · '+palette[digitOf(e)][1]))
+  }
+  math.append(node('p','The intervals follow Pythagorean tuning. I use a separate color wheel to assign each key its hue. Different keys can share a color.'))
+  lead.append(math)
+  const philosophy=foldSection('The Inner Sky · A Symbolic Reflection','philosophy')
+  const reflection=recurring?'Imagine the returning notes as stars joined by a thread of '+hue+'. What would you carry back to where you began?': 'Imagine '+hue+' as the first light in a night sky. What would you like to see come into view?'
+  philosophy.append(node('p',reflection,'reflection'))
+  $('star').querySelector('#philosophy')?.remove()
+  $('star').append(philosophy)
+  range.querySelector('.earMenu').before(personal)
   for(const [i,row] of [...colorStory.querySelectorAll('.colorLine')].entries()){
    const group=events.filter(e=>digitOf(e)===colors[i])
    const count=group.length
    row.querySelector('span').textContent=unique(group.map(e=>e.c)).join(' · ')
    row.append(node('small',count+(count===1?' pair':' pairs')))
   }
-  colorStory.append(node('p','Each dot groups the characters that share its color. The count includes repeats.','colorHint'))
   left.prepend(lead)
-  right.append(philosophy)
+
 
   header.querySelector('.readingLabel').setAttribute('aria-hidden','true')
   return text
@@ -243,7 +274,7 @@ const harmonyDiscovery=(()=>{
   nav.setAttribute('aria-label','Harmony guide')
   $('reading').after(nav)
   const groups=[
-   ['Discover',[['Hidden harmony','discovery'],['Your colors','readingRight'],['Your place in the universe','star'],['The Philosophy of Resonance','philosophy']]],
+   ['Discover',[['Hidden harmony','discovery'],['Your colors','readingRight'],['Your place in the universe','star'],['The Inner Sky · A Symbolic Reflection','philosophy']]],
    ['Explore',[['Compose your numbers','quickComposer'],['The mathematics behind your music','learn'],['The hidden geometry','melodyIntro'],['The Colors of 243','colors243'],['Musical experiments','experiments']]],
    ['About',[['How it began','originStory'],['The significance of 243','lab'],['Pythagorean history','historyNotes'],['Sources','inside']]]
   ]

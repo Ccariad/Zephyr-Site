@@ -85,6 +85,15 @@ function shadedSpirals(svg,plan,letters,paths){
   const other=owners.findIndex((_,i)=>!major.has(i)&&toneAt(i)!==toneAt(id)&&[...major].filter(j=>toneAt(j)===toneAt(i)).length<5)
   if(other>=0){major.delete(id);major.add(other)}
  }
+ // Project the ordered letter keys and their signed intervals onto a circle.
+ // Keep ten prominent petals, the shared center, timing and original colors.
+ const angles=pair.map((q,i)=>{
+  const letter=letters[q.id]??q
+  const [a,b]=heard(letter)
+  return tau*((letter.source+1)/26+i/(n+1)) + Math.log2(b/a)*pi/2
+ })
+ const contour=angles.reduce((sum,a,i)=>sum+sin(a+(i+1)*2.399963),0)/Math.sqrt(n)
+ const phase=.30*Math.tanh(contour)
  let large=0,small=0
  for(let i=0;i<n;i++){
   const e=pair[i],b=replies.get(e.id),k=e.k,l=b?.k??k,v=k-l,D=Math.abs(v)
@@ -95,14 +104,19 @@ function shadedSpirals(svg,plan,letters,paths){
    const sector=big?large++:small++
    const hand=(Math.sign(v)||1)*(j===2?-1:1)
    const q=pair[(i+1)%n].k
-   const length=big?Math.min(277,161+24*D+13*q+24*cos(sector*2.41)):66+10*l+10*sin(sector*2.41)
-   const width=big?94+10*l+6*k+16*sin(sector*2.41):32+4*k
-   const root=201,lean=(big?.14:.05)*sin(sector*2.41+v*.73)
+   const arc=angles[i]+j*2.399963
+   const bend=sin(arc+angles[(i+1)%n]*.5+phase)
+   const spread=cos(arc+phase)
+   const height=big?Math.min(277,161+24*D+13*q+24*cos(sector*2.41)):66+10*l+10*sin(sector*2.41)
+   const length=Math.min(big?277:129,height*(1+.17*bend))
+   const breadth=big?94+10*l+6*k+16*sin(sector*2.41):32+4*k
+   const width=Math.min(big?156:60,breadth*(1+.14*spread))
+   const root=201,lean=(big?.16:.085)*bend+(big?.14:.05)*sin(sector*2.41+v*.73)
    const slot=big||(total===20)?sector*3%10:sector*10/(total-10)
-   const angle=tau*(slot+(big?.5:0))/10-(big?.05*hand:0)+.022*(v-1)+.032*sin(sector*2.41)
+   const angle=phase+.035*spread+tau*(slot+(big?.5:0))/10-(big?.05*hand:0)+.022*(v-1)+.032*sin(sector*2.41)
    function coil(side){
     return Array.from({length:181},(_,z)=>{
-     const u=z/180,theta=tau*(1.98+.058*D)*u
+     const u=z/180,theta=tau*(1.98+.058*D+.22*spread)*u
      const thick=.154*Math.pow(Math.max(0,sin(pi*u)),.44)*(1-.47*u)
      const r=(exp(-1.24*u)-.26)/.74+side*thick*(1-.36*u)
      const dy=length*.54*(1-r*cos(theta)),x=hand*width*r*sin(theta)*(.85-.15*cos(theta))
