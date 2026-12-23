@@ -67,14 +67,14 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  const fit=.527,frame='translate(400 400) scale('+fit+') translate(-627 -627)'
  for(const g of [paper,guides])g.setAttribute('transform',frame)
  const layer=(parent,attrs={})=>node('g',attrs,parent)
- const pigments=new Map()
+ const pigments=new Map(),black='#141418'
  function palette(id){
   const col=colors[id%n]
   if(pigments.has(col))return pigments.get(col)
   const ink=inkFor(letters[id%n]),edge=jewelEdge(letters[id%n]),uid='orchid-'+pigments.size
   const wash=(name,stops,axis={x1:0,y1:0,x2:0,y2:1})=>{
    const ident=uid+name,g=node('linearGradient',{id:ident,...axis},defs)
-   for(const [offset,c,a] of stops)node('stop',{offset,'stop-color':c,'stop-opacity':a},g)
+   for(const [offset,c,a] of stops)node('stop',{offset,'stop-color':c,'stop-opacity':a*.63},g)
    return 'url(#'+ident+')'
   }
   const set={col,ink,edge,
@@ -91,15 +91,16 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  const beat=x=>Math.min(last-1,Math.max(0,Math.round(x<=1?x*coda:coda+(x-1)*(last-coda))))
  const onset=(x,bass)=>pulses[+bass].find(i=>i>=beat(x)&&i<last)??beat(x)
  let inkLayer=layer(paper),guideLayer=layer(guides),size=fit
- function draw(d,id,start,span,w,stroke,paint='',pen=false,bass=false,alpha=1){
-  const a=start===0?0:onset(start,bass),b=span<0?last:Math.min(last,Math.max(a+2,beat(start+span)))
+ function draw(d,id,start,span,w,stroke,paint='',pen=false,bass=false,alpha=1,noteRange=null){
+  const a=noteRange?noteRange[0]:start===0?0:onset(start,bass)
+  const b=noteRange?noteRange[1]:span<0?last:Math.min(last,Math.max(a+2,beat(start+span)))
   const h=hands[+bass],col=palette(id),width=w*Math.pow(fit/size,.37)
   const path=node('path',{d,stroke,'stroke-width':width,'stroke-linejoin':'round',opacity:alpha,
    'data-start':times[a],'data-end':times[b],'data-letter':id%n,'data-hand':bass?'left':'right',
    fill:paint||'none','fill-opacity':0},inkLayer)
   const length=path.getTotalLength()
   path.setAttribute('stroke-dasharray',length+' '+(length+3))
-  const tip=pen?luminousTip(guideLayer,col.col,col.ink,w>3?0:w>2?1:2,notes.find(q=>q.time===times[a]).level,size):null
+  const tip=pen?luminousTip(guideLayer,col.col,col.ink,noteRange||w<1.8?3:w>3?0:w>2?1:2,notes.find(q=>q.time===times[a]).level,size):null
   if(tip)path.setAttribute('data-led','true')
   let previous=-1
   jobs.push(t=>{
@@ -114,8 +115,8 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   })
   return path
  }
- function fine(d,id,t,dur,w=1.23,color=palette(id).edge,alpha=.88,bass=false){
-  const p=draw(d,id,t,dur,w,color,'',false,bass,alpha);p.setAttribute('data-vein','true')
+ function fine(d,id,t,dur,w=1.23,color=palette(id).edge,alpha=.88,bass=false,lit=false){
+  const p=draw(d,id,t,dur,w,color,'',lit,bass,alpha);p.setAttribute('data-vein','true')
  }
  // Paired cubic curves define a blade or sepal. Fan veins share the curved surface.
  function curve(c,t){
@@ -129,7 +130,9 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   draw(bez(a)+' C'+b.slice(0,3).reverse().map(xy).join(' ')+'Z',id,t,span,petal?2.9:2.2,pal.ink,pal.silk,true,!petal)
   for(let j=1;j<count;j++){
    const p=a.map((q,k)=>mix(q,b[k],j/count))
-   fine(bez(p),id,t+span*(.09+.42*j/count),span*.76,j%4?1.1:1.85,j%3===0?'#fff':pal.ink,j%3===0?.76:.59,!petal)
+   const mid=j===Math.ceil(count/2)
+   fine(bez(p),id,t+span*(.09+.42*j/count),span*.76,mid?2.1:j%4?1.1:1.85,
+    mid?black:j%3===0?'#fff':pal.ink,mid?.79:j%3===0?.72:.56,!petal,mid&&count>7)
   }
   return (u,v)=>mix(curve(a,u),curve(b,u),v)
  }
@@ -150,8 +153,8 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  const ends=flowers.map(f=>[f.x,f.y])
  const arc=(p,a,b,q)=>bez([p,a,b,q])
  function branch(d,t,span,w=8){
-  draw(d,leaf,t,span,w+2,sap.ink,'',false,true)
-  draw(d,leaf,t,span,w,sap.col,'',true,true)
+  draw(d,leaf,t,span,w+2,black,'',false,true,.81)
+  draw(d,leaf,t,span,w,sap.col,'',true,true,.78)
   fine(d,leaf,t,span,w*.27,'#fff',.81,true)
  }
  // Multiple stems share joints so buds, leaves and flowers stay connected.
@@ -244,7 +247,8 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    top.remove();bottom.remove()
    for(let j=1;j<=11;j++){
     const d=rails.map(([r,s],k)=>(k?'L':'M')+xy(mix(r,s,j/12+.019*sin(k*.52+phase+j)))).join('')
-    marks(d,delay+.04+.012*j,.235,j%4===0?'#fff':pal.ink,j%3===0?1.45:1.1,j%4===0?.71:.44)
+    if(j===6)fine(d,id,at(delay+.04+.012*j),span*.235,1.8,black,.75,false,true)
+    else marks(d,delay+.04+.012*j,.235,j%4===0?'#fff':pal.ink,j%3===0?1.45:1.1,j%4===0?.71:.44)
    }
    form('M186 -19 C237 -17 229 43 184 49 C207 28 224 1 186 -19Z',delay+.185,.121,pal,pal.reverse,1.35,false)
    inkLayer=prior;guideLayer=old
@@ -268,6 +272,9 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   function fan(origin,outline,hem,closing,delay,duration,count,side){
    const contour=outline+' '+hem.slice(hem.indexOf('C'))+' '+closing
    form(contour,delay,duration,pal,pal.lip,2.92)
+   // A separate ink nib catches the scallops. Its light follows one
+   // continuous hem instead of jumping between bundled vein segments.
+   fine(hem,id,at(delay+.36*duration),duration*.62,1.97,black,.82,false,true)
    const rim=node('path',{d:hem},defs),length=rim.getTotalLength()
    const lines=['','','','','','']
    for(let k=1;k<count;k++){
@@ -276,7 +283,11 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     const curl=9*sin(5.3*u+phase)+4*sin(k*.63)
     const c1=[start[0]+p.x*.21+side*12,start[1]+(p.y-start[1])*.49+curl]
     const c2=[p.x*.81+side*4+curl,p.y-(p.y-start[1])*.05-19*sin(3.14159*u)]
-    lines[k%6]+=arc(start,c1,c2,end)
+    const stroke=arc(start,c1,c2,end)
+    if(k===Math.round(count*.38)||k===Math.round(count*.73)){
+     const first=k<count*.5
+     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first)
+    }else lines[k%6]+=stroke
    }
    rim.remove()
    lines.forEach((d,k)=>marks(d,delay+duration*(.27+.065*k),duration*.65,
@@ -324,6 +335,34 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
      k%3?1.7:2.4,k%3?pal.ink:'#fff','',true,false,.8)
    }
    draw('M-13 1 C-13 -11 14 -21 17 -2 Q20 17 5 29 Q-8 22 -13 1Z',gold,1.79,-1,3,heart.ink,heart.silk,true)
+  }
+ }
+ // Draw a double scale in the space between the existing outer circles.
+ // Paired pens travel in opposite directions. Each hand crosses the
+ // divisions on its own piano attacks and both finish on the last note.
+ inkLayer=layer(paper,{'data-rim':'chopin'})
+ guideLayer=layer(guides,{'data-rim':'chopin'})
+ size=fit
+ const degree=Math.PI/180
+ const polar=(angle,r)=>[627+r*cos(angle*degree)/fit,627+r*sin(angle*degree)/fit]
+ for(const bass of [true,false]){
+  const strikes=pulses[+bass],dir=bass?1:-1,r=bass?353:364
+  const crossings=Array.from({length:7},(_,j)=>j===6?last:j===0?0:strikes.length>=6?strikes[Math.floor(strikes.length*j/6)]:Math.round(last*j/6))
+  for(let j=0;j<6;j++)for(const opposite of [0,180]){
+   const a=-90+opposite+j*30*dir,b=a+30*dir
+   const id=(Math.floor(j*n/6)+(opposite?Math.ceil(n/2):0)+(bass?0:1))%n
+   const range=[crossings[j],crossings[j+1]],p=polar(a,r),q=polar(b,r)
+   if(range[1]<=range[0])continue
+   const d='M'+xy(p)+' A'+(r/fit)+' '+(r/fit)+' 0 0 '+(bass?1:0)+' '+xy(q)
+   draw(d,id,0,0,bass?1.48:1.32,bass?black:palette(id).ink,'',true,bass,bass?.74:.8,range)
+   if(bass){
+    let ticks=''
+    for(let k=0;k<10;k++){
+     const angle=a+3*k
+     ticks+='M'+xy(polar(angle,k%5===0?348:353))+' L'+xy(polar(angle,k%5===0?369:k%2===0?362:358))
+    }
+    draw(ticks,id,0,0,1.32,black,'',false,true,.68,range)
+   }
   }
  }
  let orbit
