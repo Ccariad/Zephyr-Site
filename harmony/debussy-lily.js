@@ -127,13 +127,13 @@ function waterLily(svg,plan,paths){
    path.style.visibility=u?'visible':'hidden'
    path.style.strokeDashoffset=1-progress
   })
-  if(pen)tipJobs.push({start,stop:start+span,color,point:()=>path.getPointAtLength(progress*len)})
+  if(pen)tipJobs.push({start,stop:start+span,color,point:()=>{const pt=path.getPointAtLength(progress*len);return g.motion?pt.matrixTransform(g.motion.matrix):pt}})
  }
  // Broken horizontal reflections. Each patch belongs to one played symbol.
  const pool=layers[0]
  for(let i=0;i<68;i++){
   const q=notes[Math.floor(i*notes.length/68)],color=ink[q.owner]
-  const y=340+random()*342
+  const y=320+random()*365
   const radius=Math.sqrt(1-((y-400)/337)**2)*295
   const x=400+(random()*2-1)*radius
   const patch=node('g',{stroke:color},pool)
@@ -153,31 +153,46 @@ function waterLily(svg,plan,paths){
   prev=q.time
   const closing=q.time>=plan.coda
   const ripple=node('g',{stroke:ink[q.owner]},pool)
-  const y=closing?488+random()*45:502+random()*74
+  const y=closing?495+random()*44:455+random()*24
   for(let j=0;j<3;j++)node('ellipse',{cx:0,cy:0,rx:308-j*14,ry:74-j*5,'stroke-width':2.25-.48*j,'stroke-dasharray':'94 9 31 5 47 28 18 7',opacity:1-j*.26},ripple)
   add(q.time,Math.min(end-q.time,3.25*scale),u=>{
    ripple.setAttribute('transform','translate(400 '+y+') scale('+(.21+.84*u*(2-u))+')')
    ripple.setAttribute('opacity',sin(PI*u)*.46+(closing?.26*u:0))
   })
  }
- // Three staggered ranks of foreshortened petals, anchored at the orbit.
- const ranks=[Math.max(11,Math.min(18,n*2),n-16),9,7]
+ // A broad open cup, a closed bud and a half-open foreground flower.
+ const flowers=[
+  {x:349,y:452,w:219,h:201,count:Math.max(19,n),lean:-.08},
+  {x:636,y:332,w:45,h:122,count:7,lean:.21},
+  {x:474,y:609,w:141,h:134,count:13,lean:-.14}
+ ]
  const petals=[]
- for(const [tier,count] of ranks.entries())for(let j=0;j<count;j++){
-  const angle=(j+.14+.46*tier+.19*(random()-.5))*2*PI/count+.014*(seed%19)
-  const owner=petals.length%n
-  const reach=[315,257,177][tier]*(.895+.12*random())
-  const dx=reach*sin(angle),dy=-reach*cos(angle)*(cos(angle)>0?.94:.70)-[12,25,14][tier]
-  const l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l
-  const bend=(random()-.5)*86+13*sin(angle*3)
-  const w=[68,58,41][tier]*(.86+random()*.3)
-  const pt=(t,k)=>{
-   const r=56+(l-56)*t
-   const b=w*k+bend*t*t
-   return (400+r*ux-b*uy).toFixed(2)+' '+(400+r*uy+b*ux-18*sin(t*PI)).toFixed(2)
+ for(const [id,f] of flowers.entries()){
+  const base=node('g',{},pool)
+  for(let k=0;k<4;k++){
+   node('ellipse',{cx:f.x,cy:f.y+6+k*4,rx:f.w*(.83+k*.11),ry:9+6*k,stroke:ink[(k+id)%n],'stroke-width':k?1.5:3,opacity:.52,'stroke-dasharray':'71 8 13 4 30 8'},base)
   }
-  petals.push({owner,tier,pt,dy,angle,index:petals.length})
+  add(t0,1.3*scale,u=>base.setAttribute('opacity',curve(u)))
+  for(let j=0;j<f.count;j++){
+   const owner=(j+id)%n,tier=j%3
+   const z=(Math.floor(j/3)+.45+.13*tier)/(Math.ceil((f.count-tier)/3))
+   const side=(2*z-1)*(.965+.035*sin(a.tags[owner]+j))
+   const seedNote=notes.find(q=>q.owner===owner&&q.role==='call')||notes[0]
+   const lift=.94+.07*sin(seedNote.f*.061+j)+.04*random()
+   const height=f.h*lift*(.965+.035*cos(a.tags[owner]))*(1-.29*tier)*(1-(id===1?.22:.80)*side**2)
+   const dx=f.w*side*(1+.11*tier)+height*f.lean
+   const len=Math.hypot(dx,height)
+   const width=(id===0?58:id===1?28:43)*(.86+.24*random())
+   const rootX=f.x+side*f.w*.04,rootY=f.y-5*side**2
+   const pt=(t,k)=>{
+    const b=width*k,bulge=sin(PI*t)
+    return (rootX+dx*t+b*height/len+side*width*.27*bulge).toFixed(2)+' '+(rootY-height*t+b*dx/len+Math.abs(side)*width*.24*bulge).toFixed(2)
+   }
+   petals.push({id,owner,tier,pt,dy:-height,index:petals.length,rootX,rootY,side,j})
+  }
  }
+ // Alternate the sites of new strokes through the score.
+ petals.sort((a,b)=>a.j/flowers[a.id].count-b.j/flowers[b.id].count)
  const body=notes.filter(q=>q.time<plan.coda)
  const byOwner=seq.map((e,i)=>body.filter(q=>q.owner===i))
  const used=seq.map(()=>0)
@@ -191,11 +206,32 @@ function waterLily(svg,plan,paths){
   p.strikes=row.slice(first).filter(q=>q.time<p.until)
  }
  // Send three outlines out together at the opening chord.
- for(const k of [0,Math.floor(ranks[0]*.35),Math.floor(ranks[0]*.7)])petals[k].at=t0
+ for(const p of petals)if(!p.j)p.at=t0
  for(const p of petals.sort((a,b)=>a.tier-b.tier||a.dy-b.dy)){
   const {owner,pt,tier,index,at,strikes}=p
   const color=ink[owner],edge=inkFor(seq[owner])
   const g=node('g',{'data-letter':owner},layers[1+tier])
+  // Rotate each blade about its own base. Local notes modulate its opening.
+  const joint=svg.createSVGTransform()
+  g.transform.baseVal.appendItem(joint)
+  g.motion=joint
+  const motion=notes.filter(q=>q.time>=at&&(q.owner===owner||q.f<220))
+  const opening=(p.side*24+5*sin(index*4))*(p.id===1?.5:1)
+  let old
+  jobs.push(t=>{
+   if(t<at&&old===undefined)return
+   let tilt=-opening*(1-curve(clamp((t-at)/Math.max(.4,Math.min(2.5*scale,p.until-at)))))
+   if(t>=at&&t<end){
+    for(let i=motion.findLastIndex(q=>q.time<=t);i>=0;i--){
+     const q=motion[i],v=(t-q.time)/(scale*(.94+.12*(index%6)))
+     if(v>=1)break
+     tilt+=sin(PI*v)**2*(q.owner===owner?7:2)*q.level*sin(index*1.73+q.f)
+    }
+    tilt*=clamp((end-t)/scale)
+   }
+   if(old!==tilt)joint.setRotate(tilt,p.rootX,p.rootY)
+   old=tilt
+  })
   const C=(a,b,c,d,e,f)=>' C'+pt(a,b)+' '+pt(c,d)+' '+pt(e,f)
   const root='M'+pt(0,0)
   const left=root+C(.18,-.34,.38,-1.08,.68,-.56)+C(.84,-.29,.89,-.08,1,0)
@@ -223,17 +259,30 @@ function waterLily(svg,plan,paths){
    line(g,d,k===0?'white':edge,k===0?2.4:k%3?.76:1.16,k===0?.94:.46,start,Math.min(1.04*scale,Math.max(.16,p.until-start)),k===-6||k===-2||k===3||k===6)
   }
  }
- // Small curled filaments open on the last arpeggio.
+ // Reflected streaks break on the lower notes and settle on the last chord.
+ for(let i=0;i<150;i++){
+  const f=flowers[i%3],h=random(),x=f.x+f.w*(random()-.5)*1.64
+  const y=f.y+10+h*(i%3===2?65:124),w=4+random()*35
+  const q=notes[Math.floor(i*notes.length/150)]
+  const path=node('path',{d:'M'+(x-w/2)+' '+y+' q'+w*.48+' '+(random()*5-2.5)+' '+w+' 0',stroke:ink[q.owner],'stroke-width':1+random()*6},pool)
+  add(q.time,Math.min(end-q.time,2.1*scale),u=>{
+   path.setAttribute('opacity',(.19+.27*sin(PI*u))*curve(clamp(u*5)))
+   path.setAttribute('transform','translate('+(14*sin(u*2*PI)*(1-u))+' '+(u*8)+')')
+  })
+ }
  const last=notes.filter(q=>q.time>=plan.coda)
- for(let i=0;i<54;i++){
-  const q=last[Math.floor(i*last.length/54)]||notes.at(-1)
-  const a=2*PI*i/54,r=88+random()*30
-  const pt=(d,k)=>[400+d*cos(a+k),400+d*sin(a+k)].join(' ')
-  const color=ink[i%n]
-  line(layers[4],'M'+pt(65,0)+' Q'+pt(89,.09)+' '+pt(r,.015),color,2,.88,q.time,Math.min(end-q.time,.78*scale),i%9===0)
+ for(let i=0;i<24;i++){
+  const q=last[Math.floor(i*last.length/24)]||notes.at(-1)
+  const f=flowers[i%3],x=f.x-40+random()*80,y=f.y+15+random()*24
+  line(layers[4],'M'+x+' '+y+' q'+(i%2?25:-25)+' 4 '+(i%2?53:-53)+' 0',ink[q.owner],2,.66,q.time,Math.min(end-q.time,.84*scale),i%4===0)
  }
  const pens=Array.from({length:4},()=>node('circle',{r:5.1,stroke:'white','stroke-width':1.6},guides))
  paths.rosePen={list:[{alpha:1}],paint(t){
+  const label=svg.querySelector('.dialName')
+  if(label&&!label.hasAttribute('data-garden')){
+   label.setAttribute('data-garden','')
+   label.setAttribute('transform','translate(540 92) scale(.43)')
+  }
   for(const job of jobs)job(t)
   const centers=[]
   let count=0
