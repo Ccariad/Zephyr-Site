@@ -379,7 +379,7 @@ function anatomy(letters,plan){
  return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock,
   upperBeat:warp([293,279]),lowerBeat:warp([534,690])}
 }
-function pulse(plan,t,surge=0){
+function pulse(plan,t,surge=0,phrase){
  // Audio may finish preparing after the page creates the drawing. Read its clock at paint time.
  const end=plan.end||37,time=t*37/end,beats=plan.heartCycles
  const hold=1-smooth((t-end+.22)/.22)
@@ -392,13 +392,19 @@ function pulse(plan,t,surge=0){
   const duration=min(.34,b.period*.30)
   const gain=max(b.strength,surge*(.68+.64*smooth((time-11)/19)))
   const mass=gain*hold
+  // Preserve the two measured sound peaks. Only the displacement grows.
+  const muscle=phrase?max(gain,mix(b.strength,1.28,phrase.lift))*hold:mass
   const lower=b.lubPeak==null?dt-.059:t-b.lubPeak
   const upper=b.dubPeak==null?q-.046:t-b.dubPeak
-  vent+=kick(lower,.081,duration*.87)*mass
-  atria+=kick(upper,.076,duration*.83)*mass
+  vent+=kick(lower,.081,duration*.87)*muscle
+  atria+=kick(upper,.076,duration*.83)*muscle
   lub+=kick(b.lubPeak==null?dt:lower,.041,.148)*mass
   dub+=kick(b.dubPeak==null?q:upper,.043,.161)*mass
   if(dt>=0){age=dt;weight=gain*hold;delay=second-at}
+ }
+ if(phrase){
+  vent=mix(vent,1.72,phrase.press)
+  atria=mix(atria,1.20,phrase.press)
  }
  return {time,vent,atria,lub,dub,surge,age,delay,weight}
 }
@@ -536,7 +542,40 @@ function musicClock(plan,span){
   const x=(t-start)/step,i=min(speed.length-1,Math.floor(x))
   return unit(mix(pressure[i],pressure[i+1],x-i))*smooth((stop-t)/.22)
  }
- return {distance,start,stop,force}
+ const finale=plan.nocturne?chopinFinale(plan,notes,levels,step,distance,stop):null
+ return {distance,start,stop,force,finale}
+}
+// Locate the strongest late piano attack in the unmixed performance.
+// A quiet coda (as in Joaquin) can follow the high point by several bars.
+function chopinFinale(plan,notes,levels,step,distance,stop){
+ const scale=plan.nocturne.factor
+ let peak=0,best=0
+ for(const q of notes){
+  if(q.time<plan.end*.5||q.time>=stop)continue
+  let body=0
+  const i=Math.round(q.time/step)
+  for(let j=i-5;j<i+17;j++)body+=levels[j]||0
+  const strength=body*(.6+.4*q.level)
+  if(strength>best){peak=q.time;best=strength}
+ }
+ if(!best)return
+ const from=plan.coda<peak-.5*scale?plan.coda:peak-4.25*scale
+ const begin=notes.find(q=>q.time>=from-.03*scale)?.time
+ const end=min(stop,peak+1.8*scale)
+ if(!(begin<peak&&peak<end))return
+ const a=distance(begin),b=distance(peak),c=distance(end)
+ if(!(a<b&&b<c))return
+ // Use the same integrated piano motion as the pen. No animation timers
+ // or state carried across pause, speed changes, replay or seeking.
+ return (t,z)=>{
+  if(t<=begin||t>=end)return
+  const rise=unit((z-a)/(b-a)),release=unit((z-b)/(c-b))
+  const lift=smooth(rise/.15)*(.38+.62*rise)*(1-smooth(release))
+  const dt=(t-peak)/scale
+  const press=smooth((dt+.065)/.12)*(1-smooth((dt-.055)/.78))*(1-smooth((release-.8)/.2))
+  const blend=smooth(rise/.16)*(1-smooth((release-.83)/.17))
+  return {rise,release,lift,press,blend}
+ }
 }
 // Resolve the drawing in musical distance. A fork can only begin once its
 // parent has reached the junction. The same table works in either seek direction.
@@ -715,6 +754,8 @@ function conduct(lines,plan,letters,clock){
 function drawing(svg,plan,letters){
  const {lines,ring,upper,lower,origin,first,clock,upperBeat,lowerBeat}=anatomy(letters,plan)
  const [coverStart,coverEnd,vessels]=conduct(lines,plan,letters,clock)
+ const trunks=plan.nocturne&&vessels?vessels.filter(v=>v.ink.role==='trunk')
+  .map(v=>v.ink).sort((a,b)=>a.a-b.a):[]
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -785,6 +826,27 @@ function drawing(svg,plan,letters){
   if(u<1||beat)ctx.fill(outline(u<1&&l.backward||l,u,beat))
   else ctx.fill(l.path??=outline(l,1,null))
  }
+ // Trace the existing ink in long, staggered sweeps. The ends meet at
+ // the root on the chord, then travel outward together as it rings.
+ // This layer runs between heartbeats too, even when their light is off.
+ function traceCrescendo({rise,release,lift,press},z,pos){
+  for(const [i,l] of trunks.entries()){
+   if(z<=l.b)continue
+   const start=.38*i/max(1,trunks.length-1)
+   const travel=unit((rise-start)/(1-start))
+   const head=release>0?1.17*release:sin(PI*travel)
+   const shine=smooth(travel/.13)*smooth((z-l.b)/(.045*(l.b-l.a)))*sqrt(lift)
+   if(shine<.01)continue
+   const n=l.p.length-1,lo=max(0,Math.floor((head-.3)*n)),hi=min(n,Math.ceil((head+.3)*n))
+   const p=l.p.slice(lo,hi+1).map(pos)
+   const width=p.map((_,j)=>(l.width[lo+j]+3.6)*bell(((lo+j)/n-head)/.157))
+   c.globalAlpha=shine;c.fillStyle=l.color;c.fill(outline({p,width},1,null))
+   const glint=width.map(w=>.34*w)
+   c.globalAlpha=.96*shine;c.fillStyle='#fff6e5';c.fill(outline({p,width:glint},1,null))
+   halo(pos(at(l.p,head)),16,l.color,.64*shine)
+  }
+  halo(pos(origin),38,'#e2994d',press*.59)
+ }
  let times,music,echoes=[]
  function penTime(t){
   if(!music&&vessels&&plan.heartCycles){
@@ -817,7 +879,8 @@ function drawing(svg,plan,letters){
   const t=max(0,min(plan.end||37,value))
   if(t===prior)return
   const rewind=t<prior;prior=t
-  const z=penTime(t),b=pulse(plan,t,music?.force(t)??0),deform=project?null:b
+  const z=penTime(t),phrase=music?.finale?.(t,z)
+  const b=pulse(plan,t,music?.force(t)??0,phrase),deform=project?null:b
   b.upper=upperBeat;b.lower=lowerBeat;b.root=origin
   const pos=project?q=>q:q=>flex(q,b)
   const pens=[],light=[],branches=[],accents=[]
@@ -884,6 +947,7 @@ function drawing(svg,plan,letters){
     c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()
    }
   }
+  if(phrase)traceCrescendo(phrase,z,pos)
   if(b.time>.45){
    halo(pos(origin),38+10*b.surge,'#e2994d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
    halo(pos(lowerBeat),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
@@ -895,7 +959,10 @@ function drawing(svg,plan,letters){
    if(t<=a||t>=until)continue
    const f=(t-a)/(until-a)
    const u=mix(unit((z-x)/(y-x)),f,.38)
-   const alpha=smooth((t-a)/.075)*smooth((until-t)/.12)
+   // Crossfade the shared retracing motion into Chopin's passage.
+   // Keep the actual drawing and the connected forks in place.
+   const alpha=smooth((t-a)/.075)*smooth((until-t)/.12)*(1-(phrase?.blend??0))
+   if(!alpha)continue
    const power=alpha*(.46+.54*b.surge)
    // Let the crest spread into each connected branch as it passes the
    // junction. A quiet release leaves the engraved lines alone.
