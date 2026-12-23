@@ -110,7 +110,9 @@ function anatomy(letters){
   const s=j===1?(r-49)/190:j===3?(b-53)/187:(g-34)/122
   return blend(deep,keys[j].ink,unit(s))
  }
- const lines=cuts.map(l=>({...l,color:color(l.color,l.p[0][0])}))
+ // Lighten only the two cross-hatching layers. Keep outlines and vascular ink at full opacity.
+ const lines=cuts.map(l=>({...l,color:color(l.color,l.p[0][0]),
+  alpha:(l.layer===1||l.layer===17)?l.alpha*.8:l.alpha}))
  function add(p,a,b,w,color,alpha,kind,layer,pen=0,wave=0,lag=0){
   if(a>=35.8)return
   lines.push({p:sample(p,w>1?2.35:3.1),a,b:min(35.8,max(a+.017,b)),w,color,alpha,kind,layer,pen,wave,lag})
