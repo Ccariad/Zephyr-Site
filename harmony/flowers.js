@@ -4,7 +4,7 @@ function signatureFlower(){
  if(useNocturne())return "Spider Chrysanthemum"
  if($('composerStyle').value==='15')return 'King Protea'
  if(!oldBeethoven&&$('composerStyle').value==='0')return 'King Protea'
- return ({6:'Flame Lily',11:'Ragtime Wisteria',10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
+ return ({6:'Flame Lily',11:'Dancing Lady Orchid',10:'Tulip',5:'Magnolia',12:'Bird of Paradise',14:'Adagio'})[$('composerStyle').value]||''
 }
 function drawSignature(svg,plan,letters,paths){
  const title=signatureFlower(),ns=svg.namespaceURI
@@ -25,7 +25,7 @@ function drawSignature(svg,plan,letters,paths){
  if(title==='King Protea' ||title==='Tulip')return fineFlower(title,paper,guides,notes,plan,letters,paths,node)
  if(title==='Spider Chrysanthemum')return drawChopinMum(paper,guides,notes,plan,letters,paths,node)
  if(title==='Flame Lily')return drawLisztFlame(paper,guides,notes,plan,letters,paths,node)
- if(title==='Ragtime Wisteria')return drawJoplinWisteria(paper,guides,notes,plan,letters,paths,node)
+ if(title==='Dancing Lady Orchid')return drawJoplinOrchid(paper,guides,notes,plan,letters,paths,node)
  if(title==='Adagio')return drawAdagio(paper,guides,notes,plan,letters,paths,node)
  const love=title==='Magnolia'&&letters.map(e=>e.c).join('').toUpperCase()==='LOVE'
  if(love)svg.dataset.loveMagnolia='true'
