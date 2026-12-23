@@ -104,12 +104,27 @@ const cardiac243=(()=>{
   }
   return beats
  }
+ // Keep a small read-only loudness trace with the cached performance.
+ // Sample before mixing in the pulse so a beat cannot start a silent phrase.
+ const envelopes=new WeakMap()
+ function measure(dry,fs){
+  const block=Math.max(1,Math.round(fs/100))
+  const levels=new Float32Array(Math.ceil(dry.length/block))
+  for(let i=0;i<levels.length;i++){
+   let sum=0
+   const stop=Math.min(dry.length,(i+1)*block)
+   for(let j=i*block;j<stop;j++)sum+=dry[j]*dry[j]
+   levels[i]=Math.sqrt(sum/block)
+  }
+  return {levels,step:block/fs}
+ }
  function render(plan,dry,stereo,fs,pair){
   // Keep the first and last pair in place while slowing the shared audio and drawing clock.
   const length=Math.max(.01,dry.length/fs-.55)
   const originalIntervals=Math.max(1,Math.round(length*.94))
   const intervals=Math.max(1,Math.round(originalIntervals*.8))
   const beats=decrescendo(length,intervals)
+  envelopes.set(beats,measure(dry,fs))
   let base=0,energy=0,peak=0
   const pulse=new Float32Array(dry.length)
   for(const x of dry)base+=x*x
@@ -137,6 +152,6 @@ const cardiac243=(()=>{
   }
   return beats
  }
- return {sound,timeline,render}
+ return {sound,timeline,render,musicEnvelope:beats=>envelopes.get(beats)}
 })()
 

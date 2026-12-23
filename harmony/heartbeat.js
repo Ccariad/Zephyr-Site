@@ -460,9 +460,73 @@ function outline(l,u,b,path=new Path2D()){
  for(let j=2*k;j>=0;j-=2)path.lineTo(back[j],back[j+1])
  path.closePath();return path
 }
-// Schedule only after the engraving and nib widths are final. The two
-// engraved sheets follow the continuous music clock. Individual vessels
-// enter on recorded score attacks, including the gaps between accents.
+// Integrate one continuous distance curve from the unmixed music. Each
+// attack gives the pen a push, shorter in a fast run than over a held note.
+// The cumulative table makes seeking and replay independent of frame rate.
+function musicClock(plan,span){
+ const envelope=cardiac243.musicEnvelope?.(plan.heartCycles)
+ const notes=plan.artScore?.attacks
+ if(!envelope||!notes?.length)return
+ const {levels,step}=envelope
+ let peak=0
+ for(const x of levels)peak=max(peak,x)
+ if(!peak)return
+ const lo=levels.findIndex(x=>x>=peak*.01)
+ const hi=levels.findLastIndex(x=>x>=peak*.005)+1
+ const start=lo*step,stop=min(plan.end,hi*step)
+ if(stop-start<.08)return
+ const speed=new Float64Array(hi-lo)
+ for(let j=0;j<speed.length;j++){
+  // Smooth the note body without smoothing away the attacks.
+  let power=0
+  for(let k=-3;k<=3;k++)power+=(4-Math.abs(k))*(levels[lo+j+k]||0)
+  speed[j]=.125+1.08*sqrt(power/(16*peak))
+ }
+ for(let i=0;i<notes.length;i++){
+  const q=notes[i],at=(q.time-start)/step
+  const gap=(notes[i+1]?.time??stop)-q.time
+  const width=min(.105,max(.024,gap*.39))/step
+  const force=.57+1.22*q.level
+  for(let j=max(0,Math.floor(at)-4);j<min(speed.length,at+2.5*width);j++){
+   const d=j+.5-at
+   speed[j]+=force*bell(d/(d<0?1.5:width))
+  }
+ }
+ const path=new Float64Array(speed.length+1)
+ for(let i=0;i<speed.length;i++)path[i+1]=path[i]+speed[i]
+ function distance(t){
+  if(t<=start)return 0
+  if(t>=stop)return span
+  const x=(t-start)/step,i=min(speed.length-1,Math.floor(x))
+  return span*unit(mix(path[i],path[i+1],x-i)/path.at(-1))
+ }
+ return {distance,start,stop}
+}
+// Preserve the engraved paths, widths, entry order and direction. Convert
+// both ends of every vessel to distance after the audio becomes available.
+function alignVessels(vessels,music){
+ const {start,stop,distance}=music
+ const tips=vessels.filter(v=>v.ink.pen).sort((v,w)=>v.ink.a-w.ink.a)
+ // Carry the previous pen through the next entrance. Only adjust a release
+ // when the tips would otherwise disappear between two scheduled notes.
+ let held
+ for(const v of tips){
+  if(held&&held.ink.b<v.ink.a+.065){
+   for(const l of held.stack)l.b=v.ink.a+.065
+  }
+  if(!held||v.ink.b>held.ink.b)held=v
+ }
+ if(held)for(const l of held.stack)l.b=max(l.b,stop)
+ for(const {stack} of vessels){
+  const first=stack[0]
+  const a=min(stop-.04,max(start,first.a)),b=min(stop,max(a+.04,first.b))
+  const begin=distance(a),end=distance(b)
+  for(const l of stack){
+   l.a=begin;l.b=end;l.sec=false
+   if(l.pen){l.onset=a;l.release=b}
+  }
+ }
+}
 function conduct(lines,plan,letters,clock){
  const attacks=plan.artScore?.attacks,end=plan.end,span=clock(37)
  if(!attacks?.length||!end)return [clock(1268/60),clock(1416/60)]
@@ -481,7 +545,7 @@ function conduct(lines,plan,letters,clock){
  const front=t=>span*(bridge+.82*(t-.513))
  const groups=new Map()
  function reverse(l){
-  l.backward={p:l.p.slice().reverse(),width:l.width.slice().reverse(),kind:l.kind}
+  l.backward={p:l.p.slice().reverse(),width:l.width.slice().reverse(),kind:l.kind,lag:l.lag,color:l.color}
  }
  for(const l of lines){
   if(l.role){
@@ -557,20 +621,21 @@ function conduct(lines,plan,letters,clock){
  const pool=finish.length?finish:branches
  const last=pool[Math.floor(unit(.5+.49*cos(cadence))*min(5,pool.length))]
  if(last){
-  const late=attacks.filter(q=>q.time>end*(rag?.945:.89)&&q.time<end*.978)
-  const t=late.at(-1)?.time??end*.94
+  // The recording may have several seconds of decay. Close on the
+  // actual cadence and let the last stroke follow that decay.
+  const t=attacks.at(-1).time
   const answer=branches.find(v=>v.side!==last.side)
   if(answer&&(sweep||drift||rag)){
-   const onset=rag?(late.at(-2)?.time??t-.024*end):t
+   const onset=rag?(attacks.at(-2)?.time??t):t
    play(answer,onset,(rag?t:end)-onset,true,true)
   }
   play(last,t,end-t,sweep||cos(cadence)<0,true)
  }
- return [front(clock(1268/60)/span),front(clock(1416/60)/span)]
+ return [front(clock(1268/60)/span),front(clock(1416/60)/span),vessels]
 }
 function drawing(svg,plan,letters){
  const {lines,ring,upper,lower,origin,first,clock,upperBeat,lowerBeat}=anatomy(letters,plan)
- const [coverStart,coverEnd]=conduct(lines,plan,letters,clock)
+ const [coverStart,coverEnd,vessels]=conduct(lines,plan,letters,clock)
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -641,8 +706,13 @@ function drawing(svg,plan,letters){
   if(u<1||beat)ctx.fill(outline(u<1&&l.backward||l,u,beat))
   else ctx.fill(l.path??=outline(l,1,null))
  }
- let times
+ let times,music
  function penTime(t){
+  if(!music&&vessels&&plan.heartCycles){
+   music=musicClock(plan,clock(37))
+   if(music)alignVessels(vessels,music)
+  }
+  if(music)return music.distance(t)
   if(plan.nocturne&&plan.pianoProgress)return plan.pianoProgress(t)*clock(37)
   if(plan.adagio)return clock(t)
   if(plan.artScore?.progress)return plan.artScore.progress(t)*clock(37)
@@ -705,19 +775,21 @@ function drawing(svg,plan,letters){
     const u=unit((now-l.a)/(l.b-l.a))
     stroke(c,l,u,deform)
     if(l.pen&&u<1){
-     const a=smooth(u/.027)*smooth((1-u)/.053)
+     const a=l.onset==null?smooth(u/.027)*smooth((1-u)/.053):
+      smooth((t-l.onset)/.029)*smooth((l.release-t)/.042)
      if(a>.08)pens.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k])
     }
     if(!l.pen&&k===8&&l.kind===2&&l.alpha>.89&&u<1){
      const a=smooth(u/.085)*smooth((1-u)/.11)
      if(a>.08)branches.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k])
     }
-    if(l.wave&&b.weight>0)light.push([u<1&&l.backward?{...l,...l.backward}:l,u])
+    if(l.wave&&b.weight>0)light.push([u<1&&l.backward||l,u])
    }
   }
   if(clipped)c.restore()
-  if(b.time<2){
-   const a=smooth(b.time/.035)*(1-smooth((b.time-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(b.time/.98))
+  const intro=(t-(music?.start??0))*37/(plan.end||37)
+  if(intro>0&&intro<2){
+   const a=smooth(intro/.035)*(1-smooth((intro-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(intro/.98))
    halo(p,r*4,'#d48636',a*.64);dot(p,r,first==='#009c9c'?'#00634d':css(blend(parseInt(first.slice(1),16),deep,.39)),a)
    dot(p,r*.59,first==='#009c9c'?'#10ba93':first,a);dot(p,r*.27,'#ffe0c0',a)
   }
