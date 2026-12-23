@@ -1921,8 +1921,9 @@ function draw(events,perform=false){
   svg.insertAdjacentHTML('afterbegin','<g transform="translate(400 400) scale(1.9)" pointer-events="none">'+orbitPlate(false,tones)+'</g>')
   if(box.midnight)svg.insertAdjacentHTML('afterbegin','<rect width="800" height="800" fill="#fffbf6"/>')
   labelPlate(svg,events)
-  const center={2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
+  const center={15:'400 400',2:'400 400',0:'400 400',10:'400 413',5:box.midnight||svg.dataset.loveMagnolia==='true'?'400 400':'395 421',12:'187 535',14:'400 383'}[$('composerStyle').value]
   svg.querySelector('.dialName').setAttribute('transform','translate('+center+') scale(1.04)')
+  if(box.dierama)svg.querySelector('.dialName').remove()
   if(box.nocturne){
    const circles=svg.querySelectorAll('.dialName circle')
    circles[0].setAttribute('fill','#ffffff');circles[0].setAttribute('stroke','#9596a6')
@@ -3221,7 +3222,7 @@ function phrasePath(line,roots,shape){
 }
 // Share the duration of each letter between the score and its drawing.
 // 8 Piazzolla, 9 reserved, 10 Vivaldi, 11 Scott Joplin, 12 Hans Zimmer. The first eight IDs stay stable in links.
-const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,null,2.76,3.04,2.88,2.64,4.32]
+const phraseUnits=[3.52,3.96,3.84,3.16,3,3,3,3.54,3.2,null,2.76,3.04,2.88,2.64,4.32,3.52]
 // Take One at 90% speed. Scale added phrases with the playback clock.
 function takeOne(p,s){
  const rate=p.stretch*.9
@@ -3277,6 +3278,7 @@ function composerScore(keys,cues,idea,stretch){
  if(useNocturne())return nocturne243.score(keys,cues,idea,stretch)
  const s=+$('composerStyle').value, D=phraseUnits[s]
  if(s===1&&choiceId()==='17')return debussyLily.score(keys,cues,idea,stretch)
+ if(s===15)return pianoDierama.performance(keys,cues,idea,stretch,idea.times.map(t=>seq.filter(e=>e.t===t)))
  if(s===0&&!oldBeethoven)return beethoven243.performance(keys,cues,idea,stretch,idea.times.map(t=>seq.filter(e=>e.t===t)))
  const roots=[[-2,-4,-6,-3,-4,-5],[0,-4,1,2,-2,-4],[0,-2,3,1,4,0],[-2,-4,0,-3,-2,-4],[-2,-4,0,1,-3,-2],[0,-3,-2,-4,1,0],[3,0,1,-2,4,3],[1,-1,-3,0,3,1],
   [-2,-3,-4,-1,-5,-6],null,[1,0,-1,-2,-3,-2],[0,-3,0,-2,1,-3],[-2,-5,-3,-6,0,-3],[0,4,-2,1,4,0],[-2,-3,-4,-5,-6,-5]][s]
@@ -3647,6 +3649,7 @@ function tangoReeds(f,rate){
 function renderComposer(out,rate,plan){
  if(plan.midnight?.ref)return midnight243.render(out,rate,plan)
  if(plan.nocturne)return nocturne243.render(out,rate,plan)
+ if(plan.dierama&&pianoDierama.piano())return pianoDierama.render(out,rate,plan)
  if(plan.beethoven16&&beethoven243.piano())return beethoven243.render(out,rate,plan)
  if(plan.useMaster)return vivaldi243.render(out,plan)
  const style=+$('composerStyle').value
@@ -4241,7 +4244,7 @@ stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=se
 try{
 if(!test){
  $('play').textContent='Loading…'
- const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:useMidnight()?[]:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3]})[$('composerStyle').value]
+ const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:useMidnight()?[]:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3],15:[]})[$('composerStyle').value]
  const loading=recordedAdagio()?adagioMaster():banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
  if(loading){
   $('caption').textContent='Loading music…'
@@ -4256,7 +4259,7 @@ if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 12
 seq=[{hz:a,time:0,len:4.4},{hz:b,time:4.54,len:4.35}]
 $('info').textContent=a+' Hz'
 }else{
-if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
+if(!manualTempo||recordedVivaldi())setTempo(.85*($('pattern').value==='waves'&&$('composerStyle').value!=='10'&&$('composerStyle').value!=='15'&&!($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)?.63:.90))
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4270,6 +4273,7 @@ seq=score.filter(e=>!solo||e.v===solo-1)
 if(useMidnight()){await midnight243.prepare(seq);if(token!==run)return}
 if(useNocturne()){await nocturne243.prepare(seq);if(token!==run)return}
 if(!oldArrangement&&choiceId()==='17'&&$("composerStyle").value==='10'){await vivaldi243.prepare();if(token!==run)return}
+if(!oldArrangement&&$('composerStyle').value==='15'){await pianoDierama.prepare(seq);if(token!==run)return}
 if(!oldArrangement&&!oldBeethoven&&$('composerStyle').value==='0'){await beethoven243.prepare(seq);if(token!==run)return}
 if(!harmony()&&Number($('tone').value)===6)box=planBox()
 if(harmony()||Number($('tone').value)>=7)box=nameEcho()
@@ -4309,7 +4313,7 @@ const originalLily=!test&&box?.lily?.reference&&Math.abs(box.lily.rate-1)<.00001
 if(originalLily)player.roundsLeft=1
 const originalWaltz=!test&&box?.midnight?.ref&&Math.abs(box.midnight.factor-1)<.00001&&$('pattern').value!=='waves'&&!offset
 const recording=box?.adagio?await adagioMaster():originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
- (box.nocturne?nocturne243:box.beethoven16?beethoven243:vivaldi243):null
+ (box.nocturne?nocturne243:box.dierama?pianoDierama:box.beethoven16?beethoven243:vivaldi243):null
 if(token!==run)return
 player.nativeRecording=!!recording
 if(recording){
@@ -4469,8 +4473,8 @@ $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  sample?.stop()
  if(player||pendingStart)stop()
  if(instrument){composerMix=false;beforeGrieg=null}
- else if($('composerStyle').value==='2'||$('composerStyle').value==='7'||$('composerStyle').value==='10'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
-  if(['10','0','2'].includes($('composerStyle').value)){manualTempo=false;setTempo(.85*.90)}
+ else if($('composerStyle').value==='15'||$('composerStyle').value==='2'||$('composerStyle').value==='7'||$('composerStyle').value==='10'||($('composerStyle').value==='0'&&!oldArrangement&&!oldBeethoven)){
+  if(['10','0','2','15'].includes($('composerStyle').value)){manualTempo=false;setTempo(.85*.90)}
   if(beforeGrieg===null)beforeGrieg=composerMix
   composerMix=true
  }else if(beforeGrieg!==null){
