@@ -2224,7 +2224,65 @@ body main #stage[data-artwork] #pairs b[role].roseLetter.sounded{color:var(--pet
 #colors243 [title="Turquoise"],#reading .colorLine[data-pigment="6"]::before{outline:1px solid #088367;outline-offset:0}
 #drawing :is(path,line,ellipse,polyline,circle)[stroke="#f2f2f2" i]{stroke:#727986}
 #colors243 [title="Pearl"],#reading .colorLine[data-pigment="0"]::before{outline:1px solid #727986;outline-offset:0}
-</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">The same mathematics gives each letter or number two notes and a color. The order you enter them shapes the melody, the drawing and the sequence of colors you see.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
+/* Keep the instrument neutral. The pigments belong to the music. */
+body #views .patternChoice{--viewInk:#102439!important}
+body #views .patternChoice:has([aria-pressed=true]),body #views .patternChoice:has([aria-expanded=true]){--viewInk:#71132f!important}
+body main .hero .invitation #instrumentPanel #views .patternChoice button{min-height:37px}
+body main .hero .invitation #instrumentPanel #views .patternChoice button:before{inset-block:0}
+body .hero #instrumentPanel .adagioInfo{grid-column:1/-1;max-width:48ch;margin:0 auto 4px;font:16px/1.35 var(--book);color:#33465a;text-align:center}
+body #intro64 #harmonyDefinition{display:none!important}
+body #intro64 #sharedMath{max-width:42ch!important;font-weight:400!important}
+body #stage .readJump,body main #reading #discovery button,body main #reading #star .skyPath button{display:inline-block;border:none;background:transparent;box-shadow:none;color:#71132f;font:600 17px/1.35 var(--book);padding:8px 2px;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+body #stage .readJump{margin:0 auto}
+body:has(#reading[hidden]) #stage .readJump,body.waiting .readJump,body #stage.studyPlaying .readJump{display:none!important}
+body main #reading:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:none;align-items:start;column-gap:34px;row-gap:18px;margin:28px auto 20px;max-width:1020px}
+body main #reading:not([hidden])>:is(.orbitHeader,#readingLeft,#readingRight,#musicPair,#readingExplore){grid-area:auto!important;min-width:0;margin:0!important;padding:0!important}
+body main #reading:not([hidden])>:is(.orbitHeader,#musicPair,#readingExplore){grid-column:1/-1!important}
+body main #reading .orbitHeader .readingLabel{font:italic 600 clamp(26px,3vw,34px)/1.18 var(--book)!important;text-align:left}
+body main #reading #readingLeft #discovery #hiddenHarmony{font:normal clamp(19px,2vw,22px)/1.46 var(--book)!important;margin:0 0 8px!important;color:#102439;text-align:left;text-wrap:pretty}
+body #reading .listenDiscovery{display:flex;align-items:center;gap:0 22px;flex-wrap:wrap}
+body main #reading #discovery #shareReadingTop{color:#102439}
+body main #reading #discovery .pairHint,body main #reading #readingRight .colorHint,body #send #giftDiscovery{font:normal 16px/1.4 var(--book)!important;color:#304359!important;text-align:left!important;margin:6px 0 14px}
+body main #reading #readingRight .colorRibbon{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))!important;gap:14px 6px!important;overflow:visible!important;align-items:start}
+body main #reading #readingRight p.colorLine{display:flex!important;flex-direction:column;align-items:center;min-width:0;width:100%;margin:0!important;padding:0!important;gap:2px}
+body main #reading #readingRight p.colorLine strong,body main #reading #readingRight p.colorLine span{font-size:16px!important;line-height:1.24!important;white-space:normal!important;max-width:100%;text-align:center;overflow-wrap:anywhere}
+body main #reading #readingRight p.colorLine small{font:14px var(--book);color:#415567}
+body main #reading #readingRight .roseColors h3{text-align:left!important}
+body main #reading #musicPair #star .skyPath{display:flex;flex-wrap:wrap;gap:0 17px}
+body main #reading #musicPair #star .skyPath button{font-size:16px;text-decoration:none;color:#102439}
+body main #reading #musicPair #star .skyPath button[aria-pressed=true]{color:#71132f;text-decoration:underline}
+body main #reading #philosophy{font:18px/1.45 var(--book);text-align:left}
+body #philosophy .readingBody a{color:#71132f;text-decoration:underline}
+body #philosophy .reflection{font-style:italic}
+body main #reading #listenTray #nameStory>h3{display:none}
+body main #reading #readingExplore{display:block}
+body main #reading #readingExplore #skyDrawer{margin:0!important}
+body main .harmonyIndex{width:min(93%,1020px);margin:26px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:20px 32px;border-block:1px solid #ced8e1;padding:22px 0}
+body main .harmonyIndex h3{font:italic 600 24px/1.2 var(--book);color:#71132f;text-align:left;margin:0 0 7px}
+body main .harmonyIndex a{display:block;text-align:left;padding:8px 0;font:17px/1.35 var(--book);color:#102439;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#a0adbc}
+body main .harmonyIndex a:hover{color:#71132f}
+body main:has(#reading[hidden]) .harmonyIndex .afterTune{display:none}
+body main :is(#story,#readingMenu,#readingEnd):not(:has(details[open],#composer:not([hidden]))){display:none!important}
+body main :is(#melodyIntro,#originStory,#colors243,#learn,#experiments,#lab,#historyNotes,#inside,#musicMath,#harmonyStory):not([open]),body main #quickComposer:not(:has(#composer:not([hidden]))){display:none!important}
+body main :is(#discovery,#readingRight,#star,#philosophy,#composer,details){scroll-margin-top:22px}
+body main #reading #musicPair{padding-block:10px!important}
+@media(max-width:740px){
+ body main #reading:not([hidden]){grid-template-columns:minmax(0,1fr);width:90%;row-gap:16px}
+ body main #reading #readingRight .colorRibbon{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ body main .harmonyIndex{width:88%}
+ body main #reading #readingRight p.colorLine strong{font-size:15px!important}
+}
+@media print{body main .harmonyIndex,body main .readJump,body main .listenDiscovery,body main .skyPath,body main #philosophy{display:none!important}}
+body main .hero #instrumentPanel .adagioInfo{order:1;font:italic 16px/1.35 var(--book)!important;margin:5px auto 10px!important;max-width:43ch}
+body main #reading #readingRight p.colorLine small{letter-spacing:normal;text-transform:none;font-weight:400}
+body main #reading #readingLeft #discovery .listenDiscovery{gap:0 15px}
+body main #reading #readingLeft #discovery .listenDiscovery button{font-size:16px}
+body main #reading .orbitHeader .readingLabel{text-wrap:balance}
+body main #reading #musicPair #star #starResult .skyInvitation{font-weight:400!important}
+body main .hero #instrumentPanel .adagioInfo{order:0;grid-row:auto}
+body main .hero #instrumentPanel #composerChoice{order:-1}
+
+</style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div class="endButtons"><button id="endPlay">Replay</button></div><button id="endOptions" aria-expanded="false" aria-controls="entry echoBar">Change name or replay a section</button></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><p id="printKey" hidden></p><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button><button type="button" id="newTune">Try another name</button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music.</p><p id="sharedMath">Harmony 243 gives each letter or number two notes and a color. Change their order and see what happens.</p></section><p id="loveExample"><button type="button" data-example="LOVE" id="demo63">♪ Try LOVE</button> <span>Listen for the O at 243 Hz.</span></p><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" autocorrect="off" id="first" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
 <label id="duetOption" hidden><input id="asDuet" type="checkbox"> Play as a duet</label><div id="secondBox"  hidden><label for="second">Second name</label><input id="second" class="name" autocapitalize="characters" autocorrect="off" spellcheck="true" enterkeyhint="go" placeholder="Enter the other name"></div>
@@ -2295,7 +2353,7 @@ body main #stage[data-artwork] #pairs b[role].roseLetter.sounded{color:var(--pet
 <p id="keyNotice" role="status"></p></section></div></div>
 
 <dialog id="readingShare" aria-labelledby="readingShareTitle"><h2 id="readingShareTitle">Send this reading</h2><textarea aria-label="Your reading" id="written"></textarea><button type="button" id="showFullLetter" aria-pressed="false">Include musical details</button><div class="ways"><button id="textReading">Text</button><button id="waReading">WhatsApp</button><button id="emailReading">Email</button><button id="nativeSend">More…</button></div><button id="copyWritten">Copy message</button><button id="sendThis" hidden>Share music</button><button autofocus id="closeWritten">Close</button><div id="copyStatus" role="status"></div></dialog>
-<dialog id="send" aria-labelledby="giftHeading"><button type="button" id="closeTune" aria-label="Close gift" autofocus>×</button><h2 class="giftHeading" id="giftHeading">Give someone their name in music</h2><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p></dialog>
+<dialog id="send" aria-labelledby="giftHeading"><button type="button" id="closeTune" aria-label="Close gift" autofocus>×</button><h2 class="giftHeading" id="giftHeading">Give someone their name in music</h2><label for="gift">For (optional)</label> <input id="gift" placeholder="Their name" autocomplete="off" maxlength="36"><div class="dedication"><label for="message">Your note</label><input id="message" maxlength="140" autocomplete="off" placeholder="Write them a line"></div><p id="giftDiscovery"></p><div id="card"><h2 id="forName"></h2><em id="notePreview"></em><div id="mini"></div><audio controls id="sample" preload="metadata"></audio><p id="description"></p></div><button id="saveArt">Save artwork</button><div class="ways"><button id="textTune">Text</button><button id="waTune">WhatsApp</button><button id="mail" hidden>Email</button><button id="linkTune">More…</button></div><div class="row"><button id="fileTune">Share audio</button><a class="link" id="saveTune" download="Harmony.wav">Save audio</a></div><p style="overflow-wrap:anywhere" role="status" id="feedback"></p></dialog>
 <div class="skyAndStrings" id="skyHome"><section id="star" hidden aria-labelledby="starTitle"><h2 id="starTitle">Your closest musical match</h2><div id="starResult"></div></section>
 
 <section id="strings" aria-labelledby="stringsTitle" hidden>
@@ -2360,7 +2418,8 @@ body main #stage[data-artwork] #pairs b[role].roseLetter.sounded{color:var(--pet
 <button type="button" id="reviewKeep"></button>
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
-<script src="/harmony/player.js?v=score-art-1"></script>
+<script src="/harmony/discover.js?v=hidden-1"></script>
+<script src="/harmony/player.js?v=hidden-1"></script>
 <script src="/harmony/heartbeat.js?v=heart-form-1"></script><script id="harmony-recent-words-v1">
 (() => {
   'use strict';

@@ -2548,6 +2548,7 @@ function orbitName(){
  return name===name.toUpperCase()||name===name.toLowerCase()?name[0]?.toUpperCase()+name.slice(1).toLowerCase()||'':name
 }
 function orbitNote(name){
+ if(name&&sharedPhrase()&&name.toUpperCase()===sharedPhrase().toUpperCase())return name+', I thought you’d enjoy this.'
  if(sharedPhrase())return (name?name+', I':'I')+' made “'+sharedPhrase()+'” for you.'
  const pair=shownEvents.some(e=>e.v)&&shownEvents.some(e=>!e.v)
  return (name?name+', ':'')+(pair?(name?'this':'This')+' is our shared Orbit.':(name?'this':'This')+' is your personal Orbit.')
@@ -2563,31 +2564,6 @@ function deliverOrbit(channel,body,subject){
 }
 for(const channel of ['text','wa','email']){
  $(channel+'Reading').onclick=()=>deliverOrbit(channel,$('written').value,'Your personal Orbit')
-}
-// The site accepts newsletter requests by email. Never include gift data or send automatically.
-function newsletterInvite(){
- const form=document.createElement('form')
- form.className='joinHarmony'
- form.innerHTML=`<h3>Stay connected</h3>
- <p>Discover new musical creations, mathematical discoveries and the stories behind them.</p>
- <input name="address" type="email" aria-label="Your email address" placeholder="Your email address" autocomplete="email" maxlength="254" required>
- <label><input name="agree" type="checkbox" required><span>Yes, I’d like to receive Zephyre’s newsletter.</span></label>
- <button type="submit">Join by email</button>
- <p class="joinHelp" role="status">Optional. Tap Send in your email app to finish.</p>`
- const help=form.querySelector('.joinHelp')
- form.onsubmit=e=>{
-  e.preventDefault()
-  const {address,agree}=form.elements
-  if(!agree.checked||!form.reportValidity())return
-  const body='Please add '+address.value.trim()+' to Zephyre’s free newsletter. I agree to receive newsletter emails at this address.'
-  help.textContent='Send the draft to finish. If it didn’t open, email ccariad222@gmail.com with the subject “Newsletter signup”.'
-  location.href='mailto:ccariad222@gmail.com?subject=Newsletter%20signup&body='+encodeURIComponent(body)
- }
- return form
-}
-for(const dialog of [$('readingShare'),$('send')]){
- dialog.append(newsletterInvite())
- dialog.addEventListener('close',()=>dialog.querySelector('.joinHarmony').replaceWith(newsletterInvite()))
 }
 async function shareWrittenReading(){
  if(!incoming&&!entryText().trim()){$('first').focus();$('error').textContent='Enter a name, date or number first.';return}
@@ -4914,7 +4890,11 @@ function audioName(){
  const to=labelName($('gift').value)
  return (to&&validName(to)?'For '+to:'A melody for you')+(latestFile?.type==='audio/mp4'?'.m4a':latestFile?.type==='audio/mpeg'?'.mp3':'.wav')
 }
-function giftText(){return $('message').value.trim()||orbitNote(labelName($('gift').value))}
+function giftText(){
+ const msg=$('message').value.trim()||orbitNote(labelName($('gift').value))
+ const discovery=$('reading').hidden?'':$('hiddenHarmony')?.textContent
+ return discovery&&!msg.includes(discovery)?msg+'\n\n'+discovery:msg
+}
 let editedNote=false
 $('message').oninput=()=>{editedNote=true;previewGift()}
 $('gift').oninput=()=>{if(!editedNote)$('message').value=orbitNote(labelName($('gift').value));previewGift()}
@@ -4969,6 +4949,7 @@ function openTuneShare(fromReading){
   if(mini.querySelector('[data-flower]'))path.style.visibility='visible';path.style.strokeDashoffset=0;path.style.fillOpacity=path.getAttribute('fill-opacity');path.style.opacity=strokes.rosePen.list[0].alpha
  }
  mini.querySelectorAll('[id]').forEach(x=>x.id='gift-'+x.id);mini.querySelectorAll('[fill],[stroke],[clip-path]').forEach(x=>{for(const k of ['fill','stroke','clip-path'])if(x.getAttribute(k)?.startsWith('url(#'))x.setAttribute(k,x.getAttribute(k).replace('url(#','url(#gift-'))});$('mini').replaceChildren(mini)
+ $('giftDiscovery').textContent=$('reading').hidden?'':$('hiddenHarmony')?.textContent||''
  $('description').textContent=oldArrangement?'Original':$('composerStyle').selectedOptions[0].text+(choiceId()==='17'||legacyBowl?'':' · '+$('instrumentStyle').selectedOptions[0].text)
  previewURL=URL.createObjectURL(latestFile)
  $('sample').src=$('saveTune').href=previewURL
@@ -5223,33 +5204,19 @@ function compareStar(events,hz,label){
  const panel=$('starResult')
  panel.replaceChildren()
  $('star').hidden=false
- const entries=[]
- function option(title,n){
-  if(!Number.isSafeInteger(n)||n<=0)return
-  let pitch=n,steps=0
-  while(pitch<192){pitch*=2;steps++}
-  while(pitch>=384){pitch/=2;steps--}
-  entries.push({title,n,pitch,steps})
- }
- const named=!!sharedName||!incoming&&label.split(/[+&]/).some(s=>/[A-Z]/i.test(splitDate(s).text))
- if(!incoming&&!named){
-  for(const part of label.split(/[+&]/).map(splitDate)){
-   for(const num of part.text.match(/\d+/g)||[])option('number',+num)
-   for(const d of part.dates){option('month',d.m);option('day',d.d);if(d.year)option('year ending',d.ending)}
-  }
- }
- if(!entries.length)for(const pitch of hz)entries.push({title:'note',n:pitch,pitch,steps:0})
- const planet=closestSky(entries,planets),best=closestSky(entries,stars)
+ const entries=hz.map(pitch=>({title:'note',pitch}))
+ const named=events.every(e=>/^[A-Z]$/.test(e.c))
+ const planet=closestSky(entries,planets)
  const matches=m=>[...m.ties,...m.equal]
  const list=arr=>new Intl.ListFormat('en').format(arr.map(o=>o.name))
  const duet=events.some(e=>e.v===1)&&events.some(e=>e.v===0)
  const voices=duet?[0,1].map(v=>matches(closestSky(events.filter(e=>e.v===v).flatMap(e=>heard(e).map(pitch=>({pitch}))),stars))):[]
  const shared=duet?voices[0].filter(b=>voices[1].includes(b)):[]
- const picks=duet?shared.length?shared:[voices[0][0],voices[1][0]]:matches(best)
+ const trail=harmonyDiscovery.sky(events)
+ const picks=duet?shared.length?shared:[voices[0][0],voices[1][0]]:trail.map(r=>r.body)
  const node=(tag,parent,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;parent.append(n);return n}
- const owner=phraseTitle()||constellationHeading(label)
- $('starTitle').textContent=owner&&owner!=='Your melody'&&!/[^\p{L}\p{N}]/u.test(owner)?owner+'’s Constellation':'Your Constellation'
- const result=duet?shared.length?'Your two melodies share '+(shared.length===1?'a star.':'the same stars. ' +list(shared)+'.'):'One star for each of you. Hear '+list(picks)+' together.':picks.length>1?list(picks)+' are equally close. Try each one with your melody.':'Listen to your melody with its closest star.'
+ $('starTitle').textContent='Your Place in the Universe'
+ const result=''
  node('p',panel,result,'matchLine')
  const profile=node('div',panel,'','starPortrait')
  const evocation=node('p',panel,'','skyInvitation')
@@ -5271,7 +5238,7 @@ function compareStar(events,hz,label){
  }
  menu.value=picks[0].name
  const more=node('details',panel)
- node('summary',more,duet?'How were your stars chosen?':'How is your star chosen?')
+ node('summary',more,'How were your stars chosen?')
  const copy=node('div',more)
  const skyDrawer=foldSection('Explore the sky','skyDrawer')
  panel.append(skyDrawer)
@@ -5300,7 +5267,7 @@ function compareStar(events,hz,label){
   status.textContent=''
   profile.replaceChildren();copy.replaceChildren()
   const caption=panel.querySelector('.matchLine')
-  caption.textContent=body.years?'A planet joins your melody.':duet?(shared.length?'Your two melodies share a star.':'One star for each of you.') :picks.length>1?'More than one star comes close.':''
+  caption.textContent=body.years?'A planet joins your melody.':duet?(shared.length?'Your two melodies share a star.':'One star for each of you.') :''
   caption.hidden=false
   if(!body.years){
    if(!picks.includes(body))caption.textContent=''
@@ -5332,11 +5299,11 @@ function compareStar(events,hz,label){
    const focus=entries[0].title==='note'?'your melody':'your numbers'
    const invitation='Tap “Play together” and listen for the '+voice+'.'
    if(!picks.includes(body)){
-    evocation.textContent='Can you pick out '+name+' on '+voice+' in your duet?'
+    evocation.textContent='Listen for '+name+' on '+voice+' alongside your music.'
    }else if(duet){
     evocation.textContent=(shared.length?'You both found a note close to the same star. ':'Now let a star join in. ')+invitation
    }else{
-    const spot=letter?'one of the two notes in '+(owner==='LOVE'?'the '+letter+' in LOVE':'your letter '+letter):'a note in '+focus
+    const spot=letter?'one of the two notes in '+(label==='LOVE'?'the '+letter+' in LOVE':'your letter '+letter):'a note in '+focus
     evocation.textContent='Shifted up by octaves, this star’s rhythm '+(near.distance<.00001?'matches ':'nearly matches ')+spot+'.'
    }
    const tone=Number(near.tone.toFixed(3)),direction=near.tone<near.pitch?'below':'above'
@@ -5357,17 +5324,19 @@ function compareStar(events,hz,label){
   if(!portrait&&body.fact)node('p',profile,body.fact,'skyFact')
   const line=text=>node('p',copy,text)
   line('Imagine playing the same note higher and higher on a piano. Each step up an octave doubles the speed of the vibration. That’s how a rhythm measured in starlight becomes a note you can hear.')
-  line(duet?'If the same star comes closest to a note in each of your melodies, you share a star.':'Your star is the closest match among the stars here to one of the notes in '+(entries[0].title==='note'?'your melody':'the music of your numbers')+'.'+(picks.length>1?' It’s a tie! Try each star and see which duet you like best.':''))
+  line(duet?'A shared star means each voice has the same closest star in this selection.':'I group your key notes by pitch, counting octaves together. I take the most frequent groups first, breaking ties by links to your featured notes, then by the number of different characters and order of appearance. For each I compare stellar oscillations by shifting them in whole octaves and finding the smallest musical distance. I show up to three different stars from this collection.')
+  line('This is a musical comparison. The instruments and chords are my interpretation of the measurements. A match carries no prediction or claim of rarity.')
   line('Johannes Kepler imagined music in the heavens. Four centuries later, the space telescope named for him caught tiny changes in starlight that let astronomers measure some of those rhythms.')
   if(duet)voices.forEach((group,i)=>line((i?'Second melody':'First melody')+' · '+list(group)))
   if(portrait)line(body.fact)
   if(body.years)line('The rhythm of '+body.name+' comes from the time it takes to travel around the Sun. Listen for the '+planetVoices[body.name][1].toLowerCase()+'.')
   node('a',copy,'Kepler LEGACY measurements · Table 1').href='https://arxiv.org/abs/1612.00436'
   line('Closest planet · '+planet.names+'.')
-  if(portrait){node('h4',copy,'Symbolism');portrait.forEach(t=>node('p',copy,t))}
+  
  }
  show()
  menu.onchange=()=>{if(active>=0)sample?.stop();show()}
+ if(!duet)harmonyDiscovery.starLinks(trail,menu,panel,events)
  function playSky(mode){
   if(active===mode){sample?.stop();return}
   if(player||playing||pendingStart)stop()
@@ -5535,139 +5504,6 @@ function petalDance(host,events,total,spot=[]){
  }
 }
 // The story comes from the ordered pairs the person can actually hear.
-// Keep the poetic interpretation separate from the measurements below it.
-function personalStory(events,duet,top,rose,total){
- const first=events[0],last=events.at(-1)
- const text=e=>String(e.c)
- const natural=events.every(e=>/^[A-Z]$/.test(e.c))
- const who=e=>natural?e.c:/^[0-9]+$/.test(e.c)?'the number '+e.c:'the opening pair'
- const firstWord=s=>s[0].toUpperCase()+s.slice(1)
- const up=e=>heard(e)[1]>heard(e)[0]
- const interval=e=>['a whole octave','a whole tone','the smallest step in this scale','a fourth','a fifth'][e.k]
- const turn=e=>(up(e)?'rises ':'falls ')+interval(e)
- const count=events.length, letters=events.map(text).join('')
- const same=(a,b)=>heard(a).every((f,i)=>heard(b)[i]===f)
- const noteShape=e=>['an octave apart','a whole tone apart','barely a step apart','a fourth apart','a fifth apart'][e.k]
- const joined=xs=>new Intl.ListFormat('en').format(xs)
- const partners=natural&&events.flatMap((e,i)=>events.slice(i+1).filter(x=>x.c!==e.c&&same(e,x)).map(x=>[e,x]))
- const twin=partners?.length?partners[0]:null
- const times=n=>n===2?'twice':n===3?'three times':n+' times'
- const a=events.filter(e=>!e.v),b=events.filter(e=>e.v)
- const repeated=events.find(e=>text(e)===text(last)&&e!==last)||
-  events.find(e=>events.filter(x=>x.c===e.c).length>1)
- const meeting=duet&&a.find(e=>b.some(x=>x.k===e.k&&x.t===e.t))
- const title=duet?'Your Duet':'Your Sound'
- let moment='',reflection=''
- if(duet){
-  const pair=meeting&&b.find(x=>x.k===meeting.k&&x.t===meeting.t)
-  const shared=a.find(e=>b.some(x=>x.k===e.k))
-  const sharedNote=shared&&b.find(x=>x.k===shared.k)
-  if(meeting){
-   moment=natural?'Listen for the moment '+meeting.c+' in the first name meets '+pair.c+' in the second.':'Listen for the moment both voices move together.'
-   moment+=up(meeting)===up(pair)?' Just there, both voices move '+(up(meeting)?'up':'down')+' by '+interval(meeting)+'.':' One of you goes up, the other down. You cover exactly the same distance.'
-   reflection='I like that you can hear two quite distinct voices and still catch them finishing each other’s sentences.'
-  }else if(shared){
-   moment=(natural?'Listen to the '+shared.c+' in the first name, then the '+sharedNote.c+' in the second. ':'Listen to the two voices in turn. ')+'They sing the very same interval, each in its own time.'
-   reflection='It reminds me of two people who arrive separately at exactly the same thought.'
-  }else{
-   moment='The first voice '+turn(a[0])+'. The other '+turn(b[0])+'. In all the pairs you’ve given me, the two voices never once choose the same interval.'
-   reflection='I’d play this twice. Follow just one of you each time and notice how much you miss the other when you listen alone.'
-  }
- }else if(letters==='LOVE'&&natural){
-  moment='Of all the places for my two favorite notes to turn up, there they are in the O of LOVE. Listen for that small step from E to F.'
-  reflection='It takes so little to go from one to the other. I rather like that about love.'
- }else if(count===1){
-  const pair=catalog[first.source]
-  if(pair?.n===243&&pair.m===256){
-   moment='You found the two notes that started it all. Listen to E lean ever so slightly toward F.'
-   reflection='That little distance between them was enough to give me a rose with thirteen petals.'
-  }else{
-   moment=firstWord(who(first))+' gives you two notes '+noteShape(first)+'. The first time through, the second note '+(up(first)?'rises':'falls')+'.'
-   reflection='Try humming just the first note. See if you can still hear it in your head when the other one arrives.'
-  }
- }else if(natural&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&Math.abs(Math.log2(heard(last)[1]/heard(last)[0]))>Math.abs(Math.log2(heard(first)[1]/heard(first)[0]))+1e-8){
-  moment='Listen to the first '+(count-1)+' letters. You hear the same pair of notes '+times(count-1)+'. Then the '+last.c+' '+turn(last)+'.'
-  reflection='I rather like that little hesitation before the leap. I’d call this one “A Moment of Courage.”'
- }else if(count>2&&events.every((e,i)=>same(e,events[count-i-1]))&&!events.every(e=>same(e,first))){
-  moment='Start at either end of '+(natural?'your name':'your sequence')+' and play the pairs one at a time. The same little tune is waiting for you in both directions.'
-  reflection='I wonder how many times you’ve looked at those '+(natural?'letters':'numbers')+' without seeing the mirror.'
- }else if(same(first,last)&&count>2&&!events.every(e=>same(e,first))){
-  moment=(first.c===last.c?'Your first and last '+(natural?'letters':'numbers')+' are the same. ':firstWord(who(first))+' and '+who(last)+' look different, but they sing the very same pair of notes. ')+'Listen to how differently that pair feels at the other end of the journey.'
-  reflection='The first time, it’s an invitation. The second time, it feels like coming home.'
- }else if(twin&&count>=3&&letters!=='LOVE'){
-  const [x,y]=twin
-  moment='Try the '+x.c+' and the '+y.c+' in your name, one after the other. Different letters, exactly the same two notes. Each '+turn(x)+'.'
-  const middle=events.slice(events.indexOf(x)+1,events.indexOf(y))
-  if(last.c!==x.c&&last.c!==y.c&&events.slice(0,-1).some(e=>e.c===last.c)){
-   reflection='And that last '+last.c+'? Leave it off and you lose the little echo of the very first '+last.c+'. I’d keep it.'
-  }else if(!middle.length)reflection='I like to think of them sitting there side by side, knowing something about each other that the rest of us just found out.'
-  else reflection='It’s rather like hearing someone laugh in another room and knowing immediately who it is.'
- }else if(repeated&&natural){
-  const occur=events.filter(e=>e.c===repeated.c)
-  const left=events.indexOf(repeated),right=events.lastIndexOf(occur.at(-1))
-  const between=events.slice(left+1,right).map(text)
-  if(occur.length===2&&right===count-1&&between.length===1){
-   moment='Your '+between[0]+' has a pair of '+last.c+'’s for company. Each '+last.c+' '+turn(last)+', once on either side.'
-   reflection='Listen to those last three letters on their own. You can walk all the way around that little tune and find yourself back where you started.'
-  }else if(occur.length===2&&right===count-1&&between.length&&between.length<=5){
-   moment='I’m rather fond of your two '+repeated.c+'’s. The first '+turn(repeated)+'. Then '+joined(between)+' have their turn, and the last '+last.c+' brings those very same notes back.'
-   reflection='It’s the musical equivalent of looking across a crowded room and finding the one face you hoped would be there.'
-  }else if(occur.length===2&&left===0&&between.length&&between.length<=5){
-   moment='The first '+first.c+' '+turn(first)+'. Let '+joined(between)+' go by and there it is again, just before '+events[right+1].c+'.'
-   reflection='The first time you hear those notes, they’re strangers. By the time they come back, you’ve been expecting them.'
-  }else if(right===left+1){
-   moment='That double '+repeated.c+' of yours gets the same two notes '+times(2)+', one pair right after the other. Try saying your name the way the music does, giving each '+repeated.c+' its turn.'
-   reflection='It’s funny how easily the eye skips over something the ear insists on hearing.'
-  }else{
-   moment='Your '+repeated.c+' has a little tune of its own. It '+turn(repeated)+', and you get to hear it '+times(occur.length)+' on the first trip through your name.'
-   reflection='Once you know what to listen for, you’ll recognize it coming around the corner.'
-  }
- }else if(events.every(e=>same(e,first))){
-  moment='The same two notes turn up '+times(count)+' in your melody. You could pick out that little pattern with two fingers.'
-  reflection='Listen again when the music turns around. Which way would you sing it?'
- }else{
-  const lift=events.find(e=>up(e)!==up(first))
-  const tiny=events.find(e=>e.k===2)
-  const octave=events.find(e=>e.k===0)
-  if(tiny&&octave){
-   moment='Listen to '+who(octave)+' and '+who(tiny)+' separately. One crosses an entire octave. The other barely moves at all.'
-   reflection='I’d be curious to know which one stays with you. My money’s on the little one.'
-  }else if(lift){
-   const before=events[events.indexOf(lift)-1]
-   moment=firstWord(who(before))+' '+turn(before)+'. Then '+who(lift)+' turns right around and heads '+(up(lift)?'up':'down')+'.'
-   if(natural&&count>3&&count<=12){
-    const opposite=events.filter(e=>up(e)===up(lift))
-    if(opposite.length===1)moment='Your '+lift.c+' is the only letter in your name that wants to go '+(up(lift)?'up':'down')+'. Every other pair of notes goes the other way.'
-   }
-   reflection=natural&&events.filter(e=>up(e)===up(lift)).length===1&&count>3&&count<=12?'I have a soft spot for the one who hears the instructions and goes right ahead anyway.':'Close your eyes for the second round. See if you can catch those two trading places.'
-  }else{
-   moment='From '+who(first)+' to '+who(last)+', every pair of notes '+(up(first)?'rises':'falls')+'. The second time through, every single pair changes its mind.'
-   reflection=up(first)?'I hear a succession of little questions. Listen for the answer in the closing chords.':'It reminds me of walking down a familiar flight of stairs and turning suddenly to see who’s calling your name.'
-  }
- }
- const day=!incoming&&!!($('dateInput').value||/\d[./-]\d/.test(entryText()))
- if(day&&!duet&&natural)reflection+=' The date you chose sets the rhythm.'
- if(day&&!natural&&!duet)reflection='I used the month and day for the notes. You’re the only one who knows what was happening while the calendar was quietly writing music.'
- const tiny=events.filter(e=>e.k===2)
- const name=natural&&orbitName()
- if(rose&&!duet&&natural&&tiny.length===1&&count>1){
-  const letter=tiny[0].c
-  const step=up(tiny[0])?'E to F':'F to E'
-  moment=(letters==='LOVE'?'The O in LOVE':(name?name+', the ':'The ')+letter)+' barely moves from '+step+', yet it draws 13 of your '+total+' petals.'
- }else if(rose&&!duet&&natural&&tiny.length>1&&tiny.every(e=>e.c===tiny[0].c)){
-  moment='Each '+tiny[0].c+' moves just one small step from '+(up(tiny[0])?'E to F':'F to E')+'. Together they draw '+(13*tiny.length)+' of your '+total+' petals.'
- }else if(count===1){
-  moment=tiny.length?(up(first)?'E takes one small step up to F.':'F takes one small step down to E.')+(rose?' That step draws all 13 petals.':' Listen for it in reverse the second time.'):'Your two notes are '+noteShape(first)+'. Listen for them in reverse the second time.'
- }else if(natural&&!duet&&count>=4&&events.slice(0,-1).every(e=>same(e,first))&&!same(first,last)){
-  moment='After '+(count-1)+' letters singing the same two notes, the '+last.c+' '+turn(last)+'.'+(petals[last.k]===2?' I’d call that “A Moment of Courage.”':'')
- }else if(!duet&&natural&&repeated&&moment.length>125){
-  moment='Listen for the '+repeated.c+' in your name. It '+turn(repeated)+' each time it returns in the first round.'
- }else if(day&&!natural&&!duet){
-  moment='Your month and day supply the notes. Listen for the rise and fall of each pair.'
- }
- const sentences=moment.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[moment]
- return {title,moment:sentences.slice(0,2).join('').trim(),reflection:''}
-}
 function foldSection(label,id){
  const section=document.createElement('details')
  section.className='moreMusic'
@@ -5677,21 +5513,18 @@ function foldSection(label,id){
  return section
 }
 function personalizePage({events,duet,top,rose,total,range, readingLead,fullMessage,left,right,leadSection,petalSection,colorStory,header,orbit,shareReading,firstName,replayLine}){
- const story=personalStory(events,duet,top,rose&&!spiralView()&&!signatureFlower()&&!callaView()&&!frostView(),total)
+ const titleText=duet?'Your Duet':'Your Sound'
  const tools=document.createElement('span')
  tools.className='readingLabel';tools.textContent='Your Reading'
  header.append(tools)
- $('letterMath').after(shareReading)
+
  const portrait=document.createElement('section')
  portrait.id='portrait'
  const title=document.createElement('h3')
- title.textContent=story.title
+ title.textContent=titleText
  const words=document.createElement('div')
  words.className='portraitWords'
  words.append(title)
- for(const phrase of [story.moment,story.reflection].filter(Boolean)){
-  const line=document.createElement('p');line.textContent=phrase;line.className='musicalDetail';words.append(line)
- }
  portrait.append(words)
  if(rose){
   const flower=petalSection.querySelector('.flowerPlay')
@@ -5711,10 +5544,10 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
   petalSection.querySelector('h3').textContent='Resonance'
   petalSection.querySelector('p').textContent='I borrowed the idea from Chladni figures, the patterns that grains of sand trace on a vibrating plate. Here, your notes guide a point of light along the curves.'
  }
- const details=foldSection('Your notes and the story behind them','signatureNotes')
+ const details=foldSection('Explore your notes','signatureNotes')
  range.querySelector(':scope > h3').remove()
  details.append(range)
- for(const line of words.querySelectorAll('.musicalDetail'))range.querySelector('.exploreSound').append(line)
+
  left.prepend(details,portrait)
  if(rose)petalSection.hidden=true
  else {
@@ -5734,11 +5567,11 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  const explore=document.createElement('div')
  explore.id='readingExplore'
  explore.append($('skyDrawer'),strings)
- left.prepend(readingLead.parentElement)
+ const discovery=harmonyDiscovery.makeReading(events,duet,header,left,right,shareReading,readingLead.parentElement,range,colorStory)
  const pair=document.createElement('div')
  pair.id='musicPair'
  pair.append(portrait,$('star'))
- if(incoming)explore.prepend(newsletterInvite())
+
  $('reading').append(pair,explore)
  const sections=(id,title,children)=>{
   const fold=foldSection(title,id)
@@ -5754,19 +5587,10 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  }
  const button=$('showFullLetter')
  const field=$('written')
- const salutation=sharedPhrase()?orbitNote(''):duet?'I put our names together. Listen to what happens when the two voices meet.':firstName?firstName+', I thought you’d like to hear what your name sounds like.':'I made a little piece of music for you.'
- const basic=()=>[salutation,readingLead.parentElement.querySelector('h3').textContent,readingLead.previousElementSibling.textContent,readingLead.textContent,readingLead.parentElement.querySelector('.reflection')?.textContent,replayLine].filter(Boolean).join('\n\n')
- const templates=()=>[basic(),fullMessage()]
- let defaults=templates(),options=defaults.slice(),mode=0
+ const intro=duet?'I put these two voices together for you.':firstName?firstName+', listen to what I found in your name.':sharedPhrase()?'Listen to what I found in “'+sharedPhrase()+'”.':'Listen to what I found in these notes.'
+ const options=[false,true].map(long=>[intro,discovery,long?fullMessage():'',replayLine].filter(Boolean).join('\n\n'))
+ let mode=0
  field.value=options[0]
- readingLead.parentElement.onclick=event=>{
-  if(!event.target.closest('.toneChoices button'))return
-  options[mode]=field.value
-  const next=templates()
-  options=options.map((draft,i)=>draft===defaults[i]?next[i]:draft)
-  defaults=next
-  field.value=options[mode]
- }
  button.textContent='Include musical details'
  button.setAttribute('aria-pressed','false')
  button.onclick=()=>{
@@ -6346,6 +6170,8 @@ function reading(events){
    const cite=(title,url)=>references.push([title,url])
    dest=extra
    add('h4','How your reading begins')
+   add('p','The reading compares the two pitches on each key in order. An echo repeats pitches exactly. An interval compares the distance between pitches. The playback button isolates the examples in the text.')
+   add('h4','How the optional reflection begins')
    add('p','I count the notes assigned to your letters or numbers. If several notes tie for first place, you can explore each one. The composer’s arrangement may sound different from these pairs.')
    cite('Pitch and octaves','https://www.phys.unsw.edu.au/jw/musFAQ.html')
    cite('How beats work','https://www.physicsclassroom.com/reviews/sound/Sound-Waves-and-Music-Review-Answers')
@@ -6385,7 +6211,7 @@ function reading(events){
  })
  dest=range
  const explore=add('details','');explore.className='exploreSound';dest=explore
- add('summary','Explore your notes')
+ add('summary','Compare individual pitches')
  add('p',top.map(noteLabel).join(' · '))
  add('p',soundLabel+' · '+tones.length+' notes · '+hz.length+' distinct pitches').className='soundStats'
  const compare=add('div','');compare.id='compare'
@@ -6402,7 +6228,7 @@ function reading(events){
    if(b.getAttribute('aria-pressed')==='true'){sample?.stop();return}
    stop()
    if(!+$('level').value){response.textContent='Raise the volume to hear your notes.';return}
-   noteReading.replaceChildren();if(f!==selected)showMeaning(noteReading,f,false)
+   noteReading.replaceChildren();if(f!==selected)noteReading.textContent='Listen for '+displayHz(f)+' Hz in your pairs.'
    const marks=chars(events.filter(e=>freqs(e).includes(f)))
    response.textContent=(marks?'Listen for it on '+marks+'. ':'')+(count(f)>1?'You hear it '+times(count(f))+' in your melody.':'')
    const done=()=>{b.setAttribute('aria-pressed','false');b.textContent=pitchName(f)==='Tone'?String(f):pitchName(f)}
@@ -6414,7 +6240,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=publicPage&&replay?'Play your Orbit\n'+tuneLink(firstName):''
- const fullMessage=()=>[orbitNote(firstName),lines('.colorLine'),lines('.printNumbers'),rose?(signatureFlower()?signatureFlower():frostView()?'Nordic Frost Flower':callaView()?callaCaption():spiralView()?'10 spiral petals':total+' petals'):'',themeTitle.textContent,readingLead.textContent,reflectionText.textContent,trace(selected),anchorFor(selected)?'Earth Tuned’s chart links '+selected+' Hz to the '+themesByHz[anchorFor(selected)][0].toLowerCase()+' chakra. The reflection draws on the symbolism described by Cleveland Clinic.':'',noteLabel(selected),replayLine].filter(Boolean).join('\n\n')
+ const fullMessage=()=>[lines('.colorLine'),events.map(e=>e.c+' · '+calculation(e)).join('\n'),recordedAdagio()?'The artwork follows the recorded Adagio. Tap the keys to hear your own note pairs.':''].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
@@ -6688,8 +6514,8 @@ function mixPitches(mix,rate,{frequencies,mode,track,stretch=1}){
  })
 }
 // Start directly in the tap handler, even when the instrument bank is still loading.
-function playReadingNotes(notes,done=()=>{},report=()=>{}){
- const rate=24000,seconds=6,n=rate*seconds,pcm=new Float32Array(n*notes.length)
+function playReadingNotes(notes,done=()=>{},report=()=>{},seconds=6){
+ const rate=24000,n=Math.round(rate*seconds),pcm=new Float32Array(n*notes.length)
  const voice=+$('voice').value
  for(const [i,f] of notes.entries()){
   if(!(Number.isFinite(f)&&f>0))throw Error('Invalid pitch')
@@ -6722,10 +6548,10 @@ function playReadingNotes(notes,done=()=>{},report=()=>{}){
  }
  sample=handle
  try{
-  handle.update();report(notes[0])
+  handle.update();report(notes[0],0)
   audio.ontimeupdate=()=>{
    const next=Math.min(notes.length-1,Math.floor(audio.currentTime/seconds))
-   if(next!==current){current=next;report(notes[next])}
+   if(next!==current){current=next;report(notes[next],next)}
   }
   audio.onended=()=>finish(false);audio.onerror=()=>finish(true)
   audio.src=url
@@ -6817,6 +6643,10 @@ if(/^#t[123467]-/.test(location.hash)){
   if(e.c==='♪')e.c=matches?letters[i]:String(e.digit??catalog[e.source]?.n??(i+1))
  })
  if(matches)sharedName=phrase||recipient
+ if(!matches&&incoming.some(e=>e.v)&&incoming.every(e=>e.source!=null)){
+  for(const e of incoming)if(e.c!=='✧')e.c=String(e.digit??(e.lily243?'243':String.fromCharCode(65+e.source)))
+ }
+ if(phrase&&letters==='243'&&incoming.length===1&&incoming[0].source===14)incoming[0].c='243'
  if(phrase&&letters==='243'&&incoming.length===1&&incoming[0].source===14)sharedName=phrase
   $('entry').hidden=true
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play your tune</button> <button id="own">Make your own</button></div>')
@@ -6842,6 +6672,7 @@ for(const [anchor,group,child] of [['learn','musicMath','learn'],['story','harmo
  }
 }
 if(location.hash==='#learn')$('learn').open=true
+harmonyDiscovery.guide()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',()=>resetPlayer())
 ;(()=>{
