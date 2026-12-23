@@ -508,9 +508,16 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
    return .72*clock(f)+.28*(1-(1-f)**2)
   }}
   if(plan.adagio)traces.push(trace)
+  const pickup=plan.adagio&&letters.length===1&&letters[0].c==='243'&&role==='suspension'
   let prev=-1
   jobs.push((t,frame,travel)=>{
-   const u=trace.progress?trace.progress(frame,travel):trace.original(t)
+   let u=trace.progress?trace.progress(frame,travel):trace.original(t)
+   // This lone, long strand otherwise moves less than a pixel on the attack.
+   // Ease forward from the recorded onset, returning to the score by 12%.
+   if(pickup&&u<.12&&Number.isFinite(plan.soundStart)){
+    const elapsed=Math.max(0,frame/60-plan.soundStart)
+    u=u*clamp(elapsed/.05)+.045*(1-Math.exp(-elapsed/.22))*(1-u/.12)**2
+   }
    if(prev===u)return
    prev=u
    path.setAttribute('visibility',u?'visible':'hidden')

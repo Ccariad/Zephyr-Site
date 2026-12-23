@@ -62,7 +62,7 @@ $('hearStudy').onclick=async()=>{
  let flower
  function followStudy(){
   if(sample!==handle)return
-  flower.paint(clip.currentTime,clip.duration)
+  flower.paint(clip.currentTime)
   anim=requestAnimationFrame(followStudy)
  }
  const clip=new Audio()
@@ -86,9 +86,11 @@ $('hearStudy').onclick=async()=>{
   if(sample!==handle)return
   btn.textContent='Stop'
   clip.src=piece[0]!==47||voice?(url=movementURL(piece,voice,study)):piece[3].startsWith('./')?piece[3]:'data:audio/mpeg;base64,'+piece[3]
-  handle.setSpeed(+$('tempo').value);await clip.play()
-  if(sample!==handle)return
-  flower=studyFlower(study.times,study.pitches);followStudy()
+  // Prepare the paths before the first sound, including on a cached replay.
+  flower=studyFlower(study.times,study.pitches)
+  handle.setSpeed(+$('tempo').value)
+  followStudy()
+  await clip.play()
  }catch{if(sample===handle){handle.stop();$('error').textContent='Tap Listen again to play the movement.'}}
 }
 function fitInstrument(){

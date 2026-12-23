@@ -4064,16 +4064,23 @@ function studyFlower(times,pitches){
  svg.innerHTML=html
  stage.append(svg);stage.classList.add('studyPlaying')
  const paths=svg.querySelectorAll('path')
- if(stage.getBoundingClientRect().top < -50)stage.scrollIntoView({block:'start'})
- return {paint(t,duration){
+ // Each pair starts together. Short notes finish before the next attack.
+ // Draw the final pair in one beat and hold it through the ringing chord.
+ const beat=times[1]-times[0]
+ const spans=times.map((at,i)=>i+1<times.length?Math.min(beat,times[i+1]-at):beat)
+ const previous=new Float64Array(paths.length).fill(-1)
+ const rect=svg.getBoundingClientRect()
+ if(rect.top<0||rect.bottom>innerHeight)svg.scrollIntoView({block:'center',behavior:'instant'})
+ return {paint(t){
+  const still=motionPreference.matches
   paths.forEach((path,j)=>{
-   const i=j>>1,start=times[i]+(j%2)*.18
-   const span=i===times.length-1&&Number.isFinite(duration)&&duration>start?duration-start:(j%2?.64:1.12)
-   const u=motionPreference.matches?1:clamp((t-start)/span)
-   if(path.dataset.done)return
-   path.style.strokeDashoffset=1-u
-   path.style.fillOpacity=.83*clamp((u-.48)/.52)
-   if(u===1)path.dataset.done='1'
+   const i=j>>1,span=spans[i]*(j%2 ? .72 : 1)
+   const u=still?1:clamp((t-times[i])/span)
+   if(previous[j]===u)return
+   previous[j]=u
+   const ink=1-(1-u)**2
+   path.style.strokeDashoffset=1-ink
+   path.style.fillOpacity=.83*ink
   })
  },remove(){svg.remove();stage.classList.remove('studyPlaying')}}
 }
@@ -4609,7 +4616,8 @@ if(!test&&$('sendThis'))$('sendThis').hidden=!latestFile
 if(!test&&box?.twoPass&&melodyPCM){
  if(pendingInk)box.ink=openingInk(melodyPCM,box.opening)
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)
- box.bloomStart=pendingInk?Math.max(0,first)/24000:box.opening
+ box.soundStart=Math.max(0,first)/24000
+ box.bloomStart=pendingInk?box.soundStart:box.opening
  scoreMotion(box,melodyPCM)
  if(box.artScore&&['waves','resonance'].includes($('pattern').value)){
   bindArtClock(box,melodyPCM,first)

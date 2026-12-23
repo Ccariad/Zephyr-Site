@@ -49,7 +49,9 @@ function drawLisztFlame(paper,guides,notes,plan,letters,paths,node){
   const call=calls.get(id)??e.time??0,reply=replies.get(id)??Math.min(last-.03,call+Math.max(.04,e.len||.25));
   const next=perf.find(q=>!q.answer&&q.v===e.v&&q.time>reply+.0001&&q.id!==id)?.time??Math.max(reply+.18,Math.min(last,plan.resolution||last));
   const span=Math.max(.16,next-call),overlap=.33*span;
-  const begin=call,answer=Math.max(call+.018,reply),end=Math.min(last,next+overlap);
+  // The single 243 has a pickup just before its melodic call.
+  const begin=count===1&&letters[0].c==='243'&&attacks.length?Math.min(call,attacks[0].time):call;
+  const answer=Math.max(call+.018,reply),end=Math.min(last,next+overlap);
   const left=pts(-1),right=pts(1),gid='flame-ink-'+i;
   const g=node('linearGradient',{id:gid,gradientUnits:'objectBoundingBox',x1:'0%',y1:'0%',x2:'100%',y2:'80%'},defs);
   for(const [offset,shade,alpha] of [[0,ink(color),.80],[.19,color,.70],[.42,color,.20],[.60,color,.07],[.78,color,.35],[1,fine(color),.72]])node('stop',{offset,'stop-color':shade,'stop-opacity':alpha},g);
