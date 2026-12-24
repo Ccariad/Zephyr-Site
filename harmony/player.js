@@ -3850,6 +3850,22 @@ const lisztPiano=(()=>{
     buf=L.map((v,i)=>(v+R[i])*.5)
    })().finally(()=>loading=null))
   },
+  // A single note at any pitch, released over its last third of a second.
+  sample(f,duration,velocity,rate){
+   let best=Infinity,take
+   for(const t of takes){
+    const d=Math.abs(Math.log2(f/t[2]))*12+.056*Math.abs(velocity-t[3])
+    if(d<best){best=d;take=t}
+   }
+   const [start,length,pitch]=take,inc=f/pitch*24000/rate,off=start*24000
+   const n=Math.min(Math.round(duration*rate),Math.floor((length-.02)*24000/inc))
+   const out=new Float32Array(n)
+   for(let j=0;j<n;j++){
+    const q=off+j*inc,a=Math.floor(q),w=q-a
+    out[j]=(buf[a]+w*(buf[a+1]-buf[a]))*Math.min(1,(n-j)/(.35*rate))
+   }
+   return out
+  },
   // Replace one note in place, keeping the loudness of the note it replaces.
   note(src,rate,f,level){
    const half=Math.round(rate/2),was=rms(src,half),velocity=40+60*Math.min(1,level)
@@ -4326,6 +4342,13 @@ if(owner!=null&&(!box?.events||t>=seq[owner].time)){
  item.classList.add('active')
  showCalculation(seq[owner])
 }
+const sung=box?.nameNotes?.findLast(q=>q.time<=t)
+if(sung){
+ for(const active of document.querySelectorAll('#pairs .active'))active.classList.remove('active')
+ const item=$('pair'+sung.id)
+ if(item){item.style.setProperty('--lit',inkFor(seq[sung.id]));item.classList.add('active')}
+ showCalculation(seq[sung.id])
+}
 if(box?.anchors?.length&&t>=box.coda)words=['Both tones together']
 let msg=words.join('     +     ')||(box?(t<box.cues[0].time?'Introduction':t>=box.coda?(Number($('tone').value)>=7?'Last letters':'Final chords'):'♪'):'·')
 if($('caption').textContent!==$('position').textContent)$('caption').textContent=$('position').textContent
@@ -4478,9 +4501,15 @@ const signature=!test&&!box?.nocturne&&box?.twoPass?JSON.stringify([box.useMaste
 const originalLily=!test&&box?.lily?.reference&&Math.abs(box.lily.rate-1)<.00001&&$('pattern').value!=='waves'&&!offset
 if(originalLily)player.roundsLeft=1
 const originalWaltz=!test&&box?.midnight?.ref&&Math.abs(box.midnight.factor-1)<.00001&&$('pattern').value!=='waves'&&!offset
-const recording=box?.adagio?await adagioMaster():originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
+let recording=box?.adagio?await adagioMaster():originalWaltz?await midnight243.prepare(seq):originalLily?await debussyLily.master():!test&&box?.exactMaster&&$('pattern').value!=='waves'&&!offset?
  (box.nocturne?nocturne243:box.dierama?pianoDierama:box.beethoven16?beethoven243:vivaldi243):null
 if(token!==run)return
+if(recording&&box.adagio){
+ await lisztPiano.load()
+ if(token!==run)return
+ box.nameNotes=adagioNotes(box,seq)
+ recording=adagioWithName(recording,box.nameNotes)
+}
 player.nativeRecording=!!recording
 if(recording&&box.adagio&&$('pattern').value==='waves'){
  const stereo=recording.channels(),o=catalog[14]
@@ -5997,7 +6026,7 @@ function reading(events){
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
  const replayLine=''
- const fullMessage=()=>[lines('.colorLine'),events.map(e=>e.c+' · '+calculation(e)).join('\n'),recordedAdagio()?'The artwork follows the recorded Adagio. Tap the keys to hear your own note pairs.':''].filter(Boolean).join('\n\n')
+ const fullMessage=()=>[lines('.colorLine'),events.map(e=>e.c+' · '+calculation(e)).join('\n'),recordedAdagio()?'Your note pairs play over the Adagio, and the artwork follows its accents.':''].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
  const left=document.createElement('div'),right=document.createElement('div')
@@ -6031,9 +6060,70 @@ function adagioMaster(){
   if(Math.abs(decoded.duration-37)>.12||decoded.numberOfChannels!==2)throw Error('Albinoni audio unavailable.')
   const right=decoded.getChannelData(1)
   const mono=decoded.getChannelData(0).map((x,i)=>(x+right[i])*.5)
-  return {file:()=>file,pcm:()=>mono,channels:()=>[decoded.getChannelData(0).slice(),right.slice()]}
+  const full=await new Offline(2,1,44100).decodeAudioData((await file.arrayBuffer()))
+  return {file:()=>file,pcm:()=>mono,channels:()=>[decoded.getChannelData(0).slice(),right.slice()],full:()=>[full.getChannelData(0),full.getChannelData(1)]}
  })().catch(e=>{adagioLoad=null;throw e})
  return adagioLoad
+}
+// The name's own note pairs, played over the composition. Each note starts on a
+// measured accent, the same clock the drawing follows.
+function adagioNotes(plan,letters){
+ const times=plan.adagioAccents.map(a=>a.time),out=[]
+ const slots=[]
+ for(let i=2;i+1<times.length;i+=2)slots.push([times[i],times[i+1],times[i+2]??plan.end])
+ // Short names return several times. Long names share the span evenly.
+ let units=slots
+ if(letters.length>slots.length){
+  // A long name takes one accent per letter.
+  units=times.slice(2).map((a,i)=>{const b=times[i+3]??plan.end;return [a,(a+b)/2,b]})
+  if(letters.length>units.length){
+   const a=times[2],step=(times.at(-1)-a)/letters.length
+   units=letters.map((_,i)=>[a+i*step,a+(i+.5)*step,a+(i+1)*step])
+  }
+ }
+ const total=letters.length*Math.max(1,Math.floor(units.length/letters.length))
+ for(let k=0;k<total;k++){
+  const [t0,t1,t2]=units[k],e=letters[k%letters.length]
+  const [n,m]=catalog[e.source]?[catalog[e.source].n,catalog[e.source].m]:heard(e)
+  out.push({time:t0,f:n*2,d:t1-t0+1.1,velocity:76,level:1,id:k%letters.length})
+  out.push({time:t1,f:m*2,d:t2-t1+1.1,velocity:64,level:.82,id:k%letters.length})
+ }
+ return out
+}
+function adagioWithName(base,notes){
+ const rate=44100,[L,R]=base.full(),mel=new Float32Array(L.length)
+ for(const q of notes){
+  const y=lisztPiano.sample(q.f,q.d,q.velocity,rate),head=Math.min(y.length,Math.round(rate/3))
+  let p=0
+  for(let j=0;j<head;j++)p+=y[j]*y[j]
+  const gain=.075*q.level/Math.max(1e-6,Math.sqrt(p/head)),at=Math.round(q.time*rate)
+  for(let j=0;j<y.length&&at+j<mel.length;j++)mel[at+j]+=y[j]*gain
+ }
+ // Balance the name against the composition wherever the name is sounding.
+ let under=0,over=0,count=0
+ for(let i=0;i<mel.length;i++)if(Math.abs(mel[i])>1e-4){under+=(L[i]*L[i]+R[i]*R[i])/2;over+=mel[i]*mel[i];count++}
+ const g=Math.sqrt(under/Math.max(1e-9,over))*1.05
+ const out=[new Float32Array(L.length),new Float32Array(L.length)]
+ let power=0
+ for(let i=0;i<L.length;i++){
+  const a=out[0][i]=L[i]+mel[i]*g,b=out[1][i]=R[i]+mel[i]*g
+  power+=(a*a+b*b)/2
+ }
+ // Level with the other composers, rounding off only the highest peaks.
+ const level=.126/Math.sqrt(Math.max(1e-9,power/L.length))
+ for(const x of out)for(let i=0;i<x.length;i++){
+  const v=x[i]*level
+  x[i]=Math.abs(v)<.76?v:Math.sign(v)*(.76+.23*Math.tanh((Math.abs(v)-.76)/.23))
+ }
+ // Analysis and the Heartbeat mix use 24 kHz, like every other composer.
+ const down=x=>{
+  const y=new Float32Array(Math.floor(x.length*24000/rate))
+  for(let i=0;i<y.length;i++){const q=i*rate/24000,a=Math.floor(q),w=q-a;y[i]=x[a]+w*((x[a+1]??x[a])-x[a])}
+  return y
+ }
+ const low=out.map(down),mono=low[0].map((x,i)=>(x+low[1][i])*.5)
+ const file=new File([wave243(out[0],rate,32767/23500,out)],'Harmony.wav',{type:'audio/wav'})
+ return {file:()=>file,pcm:()=>mono,channels:()=>low.map(x=>x.slice())}
 }
 function timeAdagio(plan){
  // Map the existing flower to the retreat, swell and release of the recording.
