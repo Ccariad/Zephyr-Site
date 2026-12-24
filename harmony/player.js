@@ -1455,64 +1455,50 @@ function adagioOpeningTime(plan,t,lead){
  if(t<=0||t>=end)return t
  return t+lead*(1-t/end)**2
 }
-// The piano's own lines and beads, over the continuous drawing. The first notes
-// draw petals outward from the centre. Later notes set beads along them, and a
-// last ring of beads closes the flower.
-let noteLayer
-function noteLines(t){
- const notes=$('pattern').value!=='waves'&&box?.nameNotes,svg=$('drawing'),view=svg.getAttribute('viewBox')
- // The flower sits just inside the circle while the piano's lines are drawn.
+// The flower's design is unchanged; it only sits a little inside the circle.
+function fitAdagio(){
  for(const id of ['melody','roseGuide']){
-  const e=$(id),fit=notes&&$('pattern').value==='music'
+  const e=$(id),fit=box?.nameNotes&&$('pattern').value==='music'
   if(!e)continue
   if(fit&&!e.hasAttribute('transform')){e.setAttribute('transform','translate(400 400) scale(.96) translate(-400 -400)');e.dataset.fit='1'}
   else if(!fit&&e.dataset.fit){e.removeAttribute('transform');delete e.dataset.fit}
  }
+}
+// One thin line for every note, beside the flower's own strokes: it leaves the
+// centre on the attack, curls outward, flares briefly and settles.
+let noteLayer
+function noteLines(t){
+ const notes=$('pattern').value==='music'&&box?.nameNotes,svg=$('drawing')
  if(!notes){noteLayer?.node.remove();noteLayer=null;return}
- if(!noteLayer||!noteLayer.node.isConnected||noteLayer.notes!==notes||noteLayer.view!==view){
+ if(!noteLayer||!noteLayer.node.isConnected||noteLayer.notes!==notes){
   noteLayer?.node.remove()
   const make=(tag,parent,attrs)=>{
    const e=document.createElementNS(svg.namespaceURI,tag)
    for(const k in attrs)e.setAttribute(k,attrs[k])
    parent.append(e);return e
   }
-  const [x,y,w,h]=view.split(' ').map(Number),R=Math.min(w,h)/2
-  const cx=x+w/2,cy=y+h*.5,unit=R/400
   const node=make('g',svg,{id:'noteLines',fill:'none','stroke-linecap':'round','pointer-events':'none'})
-  const count=Math.min(10,2*seq.length),lines=[],beads=[]
-  const bead=(time,px,py,size,color)=>beads.push({time,size:size*unit,e:make('circle',node,{cx:px.toFixed(2),cy:py.toFixed(2),r:0,fill:color,stroke:'none'})})
-  notes.forEach((q,k)=>{
-   const color=inkFor(seq[q.id])
-   if(k<count){
-    const turn=Math.floor(k/2)*2*Math.PI/Math.ceil(count/2)-Math.PI/2+.3,side=k%2?1:-1,reach=R*(k%4<2?.79:.69)
-    const at=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)
-    const g=make('g',node,{stroke:color,visibility:'hidden'})
-    const strands=[0,1].map(j=>make('path',g,{d:'M'+at(R*.19,turn+side*.06)+'C'+at(reach*.45,turn+side*(.46-.07*j))+' '+at(reach*(.86-.05*j),turn+side*(.28-.05*j))+' '+at(reach,turn),
-     'stroke-width':unit*[2,.9][j],opacity:[.85,.4][j],pathLength:1,'stroke-dasharray':'1 1'}))
-    lines.push({time:q.time,g,strands,turn,reach,color})
-    bead(q.time+1.1,cx+reach*Math.cos(turn),cy+reach*Math.sin(turn),5,color)
-   }else{
-    const line=lines[k%count],path=line.strands[0],pass=Math.floor(k/count)
-    const point=path.getPointAtLength(path.getTotalLength()*Math.max(.3,1-.17*pass-.06*(k%2)))
-    bead(q.time,point.x,point.y,4.2,color)
-   }
+  const all=notes.map(q=>({time:q.time,id:q.id}))
+  // Accents of the composition that fall between the name's notes get a line too.
+  for(const a of box.adagioAccents)if(!all.some(q=>Math.abs(q.time-a.time)<.15))all.push({time:a.time,id:all.length%seq.length})
+  all.sort((a,b)=>a.time-b.time)
+  const lines=all.map((q,k)=>{
+   const turn=k*2.399963-Math.PI/2,side=k%2?1:-1,reach=[312,262,288,236][k%4]
+   const at=(r,a)=>(400+r*Math.cos(a)).toFixed(2)+' '+(394+r*Math.sin(a)).toFixed(2)
+   const color=drawingInk(seq[q.id])
+   const strands=[0,1].map(j=>make('path',node,{d:'M'+at(86,turn-side*.12)+'C'+at(reach*.55,turn-side*.2)+' '+at(reach*(.94-.05*j),turn+side*(.04+.03*j))+' '+at(reach*(.86-.04*j),turn+side*(.38+.04*j)),
+    stroke:color,opacity:[.8,.35][j],pathLength:1,'stroke-dasharray':'1 1'}))
+   return {time:q.time,strands}
   })
-  // The closing ring blooms bead by bead through the last seconds.
-  const last=36
-  for(let i=0;i<last;i++){
-   const a=i*2*Math.PI/last-Math.PI/2,r=R*(i%2?.82:.75),color=lines[i%lines.length].color
-   bead(box.end-5+i*4/last,cx+r*Math.cos(a),cy+r*Math.sin(a),i%2?4:6,color)
-  }
-  noteLayer={node,notes,view,lines,beads}
+  noteLayer={node,notes,lines}
  }
  for(const l of noteLayer.lines){
-  const u=Math.min(1,Math.max(0,(t-l.time)/1.8))
-  l.g.setAttribute('visibility',u>0?'visible':'hidden')
-  for(const path of l.strands)path.style.strokeDashoffset=1-Math.sin(u*Math.PI/2)
- }
- for(const b of noteLayer.beads){
-  const u=Math.min(1,Math.max(0,(t-b.time)/.6))
-  b.e.setAttribute('r',(b.size*Math.sin(u*Math.PI/2)*(1+.35*Math.sin(u*Math.PI))).toFixed(2))
+  const u=Math.min(1,Math.max(0,(t-l.time)/1.2)),flare=t<l.time?0:Math.max(0,1-(t-l.time)/.55)
+  l.strands.forEach((path,j)=>{
+   path.style.visibility=u>0?'visible':'hidden'
+   path.style.strokeDashoffset=1-Math.sin(u*Math.PI/2)
+   path.setAttribute('stroke-width',([1.5,.8][j]*(1+1.8*flare)).toFixed(2))
+  })
  }
 }
 function reveal(t,withIntro=false){
@@ -1523,6 +1509,7 @@ function reveal(t,withIntro=false){
  let tip=null
  if(motionPreference.matches&&t>=0)t=Infinity
  if(illuminate)illuminate(t)
+ fitAdagio()
  noteLines(t)
  if(box?.paintArt){
   const lead=box.adagio&&$('pattern').value!=='waves'
@@ -1536,7 +1523,7 @@ function reveal(t,withIntro=false){
    // A name has a slow pickup. The single 243 already has two fast tips.
    const single=seq.length===1&&seq[0].c==='243'
    const lead=single ? .045:.045+.22*(1-Math.exp(-Math.max(0,t)/.10))
-   pen.paint(box?.adagio?adagioOpeningTime(box,t,lead):t)
+   pen.paint(box?.nameNotes&&$('pattern').value==='music'?t:box?.adagio?adagioOpeningTime(box,t,lead):t)
   }
   else inkRose(pen,t)
   if(!pen.fineFlower)roseFinal(t,box)

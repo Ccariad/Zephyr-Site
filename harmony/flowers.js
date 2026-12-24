@@ -435,7 +435,7 @@ function adagioClock(traces){
  return (t,jobs)=>{
   const frame=Math.max(0,Math.min(motion.length-1,t*60))
   const local=t>=35.8?t:sample(motion,frame),travel=sample(adagioTravel,frame)
-  for(const job of jobs)job(local,frame,travel)
+  for(const job of jobs)job(local,frame,travel,t)
  }
 }
 
@@ -482,6 +482,22 @@ function adagio243Stroke(path,len,role,plan){
   const u=(t-start)/(end-start)
   const distance=span>0?(travel(t)-base)/span:u
   return from+(to-from)*clamp(.62*clock(u)+.38*distance)
+ }
+}
+// Strokes keep their drawing order. They are shared out over every piano note,
+// start on its attack, and are still moving when the next notes arrive.
+function noteStroke(trace,traces){
+ let cache
+ return t=>{
+  if(cache?.of!==box.nameNotes){
+   const times=[...new Set(box.nameNotes.map(q=>q.time))].sort((a,b)=>a-b)
+   const k=traces.slice().sort((a,b)=>a.start-b.start).indexOf(trace)
+   const j=Math.floor(k*times.length/traces.length),from=times[j]
+   cache={of:box.nameNotes,from,to:Math.min(box.end-.4,times[j+3]??box.end-.4)}
+   if(cache.to<from+.8)cache.to=Math.min(box.end,from+.8)
+  }
+  const f=clamp((t-cache.from)/(cache.to-cache.from))
+  return .4*f+.6*Math.sin(f*Math.PI/2)
  }
 }
 function drawAdagio(paper,guides,notes,plan,letters,paths,node){
@@ -562,10 +578,12 @@ function drawAdagio(paper,guides,notes,plan,letters,paths,node){
    return .72*clock(f)+.28*(1-(1-f)**2)
   }}
   if(plan.adagio&&!solo243)traces.push(trace)
+  // With the name's notes, each note begins the next strokes of the same flower.
+  trace.note=plan.adagio&&!solo243?noteStroke(trace,traces):null
   const phrase=solo243?adagio243Stroke(path,len,phraseName,plan):null
   let prev=-1
-  jobs.push((t,frame,travel)=>{
-   const u=phrase?phrase(t):trace.progress?trace.progress(frame,travel):trace.original(t)
+  jobs.push((t,frame,travel,real)=>{
+   const u=trace.note&&box?.nameNotes&&$('pattern').value==='music'?trace.note(real):phrase?phrase(t):trace.progress?trace.progress(frame,travel):trace.original(t)
    if(prev===u)return
    prev=u
    path.setAttribute('visibility',u?'visible':'hidden')
