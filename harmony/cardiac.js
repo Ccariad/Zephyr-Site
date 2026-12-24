@@ -142,11 +142,12 @@ const cardiac243=(()=>{
  }
  // Each beat lands on a note that is really played: about one a second, the
  // name's notes first, fading toward the end.
+ // Beats land on attacks heard in the music itself, for every composer.
  function onNotes(plan,dry,fs){
-  const notes=plan.beatNotes
+  const notes=audioOnsets(dry,fs)
   const beats=timeline({events:notes.map(e=>({time:e.time,f:e.f,level:(e.level||.3)*(e.name?3:1)}))},dry,fs)
    .filter(p=>!p.bridge)
-  const lead=plan.nocturne?.059:.043,length=dry.length/fs
+  const lead=plan.nocturne?.059:.072,length=dry.length/fs
   for(const p of beats)p.at=Math.max(0,p.time-lead)
   for(const [i,p] of beats.entries()){
    const next=beats[i+1]
@@ -162,8 +163,8 @@ const cardiac243=(()=>{
   const length=Math.max(.01,dry.length/fs-.55)
   const originalIntervals=Math.max(1,Math.round(length*.94))
   const intervals=Math.max(1,Math.round(originalIntervals*.8))
-  const beats=plan.beatNotes?onNotes(plan,dry,fs):decrescendo(length,intervals)
-  if(plan.nocturne&&!plan.beatNotes)chopinCrescendo(plan,beats)
+  const heard=onNotes(plan,dry,fs),beats=heard.length>2?heard:decrescendo(length,intervals)
+  if(plan.nocturne&&beats!==heard)chopinCrescendo(plan,beats)
   envelopes.set(beats,measure(dry,fs))
   let base=0,energy=0,peak=0
   const pulse=new Float32Array(dry.length)

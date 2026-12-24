@@ -4632,7 +4632,7 @@ if(recording&&box.adagio&&$('pattern').value==='waves'){
  if(signature)lastRender={signature,pcm:melodyPCM,file:latestFile,heartCycles:box.heartCycles}
 }
 if(!test&&$('sendThis'))$('sendThis').hidden=!latestFile
-if(!test&&box?.nocturne&&melodyPCM&&$('pattern').value!=='waves'){box.onsets=audioOnsets(melodyPCM)}
+if(melodyPCM&&$('pattern').value!=='waves'&&(box?.nocturne&&!test||$('composerStyle').value==='3')){box.onsets=audioOnsets(melodyPCM)}
 if(!test&&box?.twoPass&&melodyPCM){
  if(pendingInk)box.ink=openingInk(melodyPCM,box.opening)
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)

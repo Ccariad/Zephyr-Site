@@ -163,21 +163,19 @@ function shadedSpirals(svg,plan,letters,paths){
   }
   rotate(s,da,sz)
  }
- function sweep(p,start,end){
-  const len=[0],frames=[],beats=notes.filter(e=>e.time>=start-.45&&e.time<=end+.34)
+ // The pen follows the attacks heard in the recording: each one pushes it on
+ // within about a tenth of a second, over a very slight steady glide.
+ function sweep(p,start,end,heard){
+  const len=[0],hits=heard.filter(e=>e.time>=start-.02&&e.time<end-.06)
   for(let i=1;i<p.length;i++)len.push(len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]))
-  let sum=0
-  for(let t=start;t<end;t+=1/120){
-   frames.push(sum)
-   let speed=.32
-   for(const e of beats)speed+=2*e.level*exp(-(((t-e.time-.08)/.168)**2))
-   sum+=speed*(.26+.74*sin(pi*(t-start)/(end-start)))
-  }
-  frames.push(sum)
+  const rise=u=>u<=0?0:1-(1+u/.055)*exp(-u/.055)
+  const pushed=t=>hits.reduce((sum,e)=>sum+(.35+e.level)*rise(t-e.time),0)
+  const whole=pushed(end)
   return t=>{
    if(t>=end)return 180
    if(t<=start)return 0
-   const l=frames[Math.floor((t-start)*120)]/sum*len[180]
+   const steady=(t-start)/(end-start)
+   const l=(whole?.3*steady+.7*pushed(t)/whole:steady)*len[180]
    let j=1
    while(j<180&&len[j]<l)j++
    return j-1+(l-len[j-1])/(len[j]-len[j-1])
@@ -188,15 +186,30 @@ function shadedSpirals(svg,plan,letters,paths){
   const j=Math.floor(x),tip=j>=180?p[180]:p[j].map((v,k)=>mix(v,p[j+1][k],x-j))
   return {d:'M'+p.slice(0,j+1).map(xy).join('L')+'L'+xy(tip),tip}
  }
+ // Once the sound is ready, start, turn and finish every spiral on a heard attack.
+ let timed
+ function follow(){
+  const heard=plan.onsets||notes
+  if(timed===heard)return
+  timed=heard
+  const near=t=>heard.reduce((best,e)=>Math.abs(e.time-t)<Math.abs(best-t)?e.time:best,heard[0]?.time??t)
+  for(const s of all){
+   s.t=near(s.plan.t);s.end=Math.max(near(s.plan.end),s.t+.5);s.mid=near(s.plan.mid)
+   if(!(s.mid>s.t+.2&&s.mid<s.end-.2))s.mid=s.t+(s.end-s.t)*.56
+   s.go=sweep(s.out,s.t,s.mid,heard);s.ret=sweep(s.back,s.mid,s.end,heard)
+   s.state=undefined
+  }
+ }
  for(const s of all){
   s.back.reverse()
-  s.go=sweep(s.out,s.t,s.mid);s.ret=sweep(s.back,s.mid,s.end)
+  s.plan={t:s.t,mid:s.mid,end:s.end}
   const group=node(g,'g',{'data-coil':s.id,'data-tone':s.col,'data-major':s.big,stroke:s.edge,'stroke-width':1.9,'stroke-linejoin':'round',fill:'none'})
   s.front=node(group,'path',{});s.strip=node(group,'path',{fill:'url(#coil'+s.id+')','fill-opacity':.94})
   s.detail=coilDetail(s,group.namespaceURI,group);s.detail(0)
  }
  const marker=node(g,'circle',{r:6,fill:'#fafcff','stroke-width':2.2})
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
+  follow()
   let pen
   for(const s of all){
    const state=t<s.t?-1:t>=s.end?1:0
