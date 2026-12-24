@@ -132,7 +132,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    const p=a.map((q,k)=>mix(q,b[k],j/count))
    const mid=j===Math.ceil(count/2)
    fine(bez(p),id,t+span*(.09+.42*j/count),span*.76,mid?2.1:j%4?1.1:1.85,
-    mid?black:j%3===0?'#fff':pal.ink,mid?.79:j%3===0?.72:.56,!petal,mid&&count>12)
+    mid?black:j%3===0?'#fff':pal.ink,mid?.79:j%3===0?.72:.56,!petal)
   }
   return (u,v)=>mix(curve(a,u),curve(b,u),v)
  }
@@ -155,7 +155,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  const arc=(p,a,b,q)=>bez([p,a,b,q])
  function branch(d,t,span,w=8){
   draw(d,leaf,t,span,w+2,black,'',false,true,.81)
-  draw(d,leaf,t,span,w,sap.col,'',true,true,.78)
+  draw(d,leaf,t,span,w,sap.col,'',w>=5,true,.78)
   fine(d,leaf,t,span,w*.27,'#fff',.81,true)
  }
  // Multiple stems share joints so buds, leaves and flowers stay connected.
@@ -207,6 +207,35 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
  bud(curve([top,[853,240],[902,177],[964,176]],.74),[920,147],.655,.67,4)
  bud([964,176],[1008,169],.71,.51,5)
  bud(budLeaf,[567,910],.28,.65,4)
+ // Follow the last treble ascent, then open the central flower through
+ // the descent. Exclude the rolled final chord when finding the high note.
+ // The Robert reference rounds attack times to six decimal places.
+ const pickup=plan.coda-.000001*plan.nocturne.factor
+ const run=notes.filter(e=>!e.left&&e.time>=pickup&&e.time<finish-.09*plan.nocturne.factor)
+ const summit=run.slice(Math.floor(run.length/2)).reduce((p,q)=>!p||q.f>p.f?q:p,null)
+ const ascent=pulses[0].filter(j=>times[j]>=pickup&&times[j]<=(summit?.time??finish))
+ const cue=u=>ascent[Math.round(clamp(u)*(ascent.length-1))]??coda
+ const gather=Math.max(0,times.findIndex(t=>t>=plan.coda-.94*plan.nocturne.factor))
+ const smooth=u=>u*u*(3-2*u)
+ function phrasing(t,a,b){
+  if(t<=times[a])return 0
+  if(t>=times[b])return 1
+  const h=hands[0]
+  return smooth(clamp(.56*(t-times[a])/(times[b]-times[a])+.44*(h.now-h.d[a])/(h.d[b]-h.d[a])))
+ }
+ // A moving highlight follows the original line. Both edges run off
+ // the end of the curve, leaving the final ink and saved print untouched.
+ function glint(d,tone,width){
+  const brush=layer(guideLayer,{visibility:'hidden',fill:'none','stroke-linecap':'round'})
+  for(const [stroke,w,span] of [[tone,width,.32],['#fff',width*.42,.22]])
+   node('path',{d,pathLength:1,stroke,'stroke-width':w,'stroke-dasharray':span+' 2'},brush)
+  return u=>{
+   if(u<=0||u>=1){brush.setAttribute('visibility','hidden');return}
+   brush.setAttribute('visibility','visible')
+   brush.setAttribute('stroke-dashoffset',(.32-1.32*u).toFixed(4))
+   brush.setAttribute('opacity',(.96*sin(Math.PI*u)**.65).toFixed(3))
+  }
+ }
  // A flower's small sway is local to its attachment. Each pen stays on
  // its own stroke and follows the same moving coordinate system.
  let rails
@@ -216,8 +245,33 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   const span=hero?.441:i===4?.315:.285
   const pal=palette(id),heart=palette(gold)
   const sign=(i===2||i===4||i===7)?-1:1
-  // Keep the central bloom fully lit. On the seven supporting orchids,
-  // keep one side vein lit and let the folded underside draw without a tip.
+  // Stagger the openings up the stem, across the crown and back to the center.
+  const entry=[0,.13,.26,.53,.66,.86,.77,.4][i]
+  const open=cue(entry),answer=cue(entry+.10)
+  const spread=hero?last:cue(entry+.23),resolve=entry>.65?last:cue(entry+.33)
+  // Fold each petal at its attachment before it opens. Transform its
+  // drawing tips with the same hinge and derive every frame from score time.
+  function hinge(side,ribbon=false){
+   const ink=inkLayer,light=guideLayer
+   const start=side*sign<0?open:answer,end=side*sign<0?spread:resolve
+   const sweep=[]
+   let previous=-1,previousRise=-1
+   jobs.push(time=>{
+    const rise=phrasing(time,start,end)
+    const fold=phrasing(time,gather,open)*(1-rise)
+    if(rise!==previousRise){
+     for(const paint of sweep)paint(rise)
+     previousRise=rise
+    }
+    if(fold===previous)return
+    previous=fold
+    const tr=ribbon?'rotate('+(side*(hero?24:18)*fold).toFixed(3)+')':
+     'rotate('+(side*(hero?14:10)*fold).toFixed(3)+' 0 24) translate(0 24) scale('+
+      (1-(side?.06:.22)*fold).toFixed(4)+' '+(1-(side?.04:.12)*fold).toFixed(4)+') translate(0 -24)'
+    for(const g of [ink,light])if(fold)g.setAttribute('transform',tr);else g.removeAttribute('transform')
+   })
+   return sweep
+  }
   const mount='translate('+xy([x,y])+') rotate('+angle+') scale('+sign*scale+' '+scale+')'
   const group=layer(paper,{'data-orchid':i,'data-pigment':pal.col,transform:mount})
   const lamps=layer(guides,{transform:mount})
@@ -242,9 +296,12 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    const prior=inkLayer,old=guideLayer
    const turn=side===1?8+10*wave(12+i):-5+7*wave(55+i)
    const tr='rotate('+turn+') scale('+side*(1+.07*wave(36+i+side))+' '+(1+.09*wave(24+i+side))+')'
-   inkLayer=layer(group,{transform:tr});guideLayer=layer(lamps,{transform:tr})
+   inkLayer=layer(group);guideLayer=layer(lamps)
+   const sweep=hinge(side,true)
+   inkLayer=layer(inkLayer,{transform:tr});guideLayer=layer(guideLayer,{transform:tr})
    const a='M0 1 C44 -12 51 -65 103 -52 C139 -49 152 -19 187 -20 C235 -22 254 18 212 48 C191 63 177 54 171 43'
    const b='M0 1 C37 12 79 40 121 18 C156 -3 169 -7 190 3 C214 17 203 45 171 43'
+   sweep.push(glint(a,pal.ink,hero?9:7))
    const closed=a+' C203 45 214 17 190 3 C169 -7 156 -3 121 18 C79 40 37 12 0 1Z'
    form(closed,delay,.265,pal,pal.turn,2.8)
    if(!rails){
@@ -281,11 +338,15 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   // Hand-shaped lobes. The hem of each one is also the target of a fan
   // of curved lines that follow the folds from throat to scalloped edge.
   function fan(origin,outline,hem,closing,delay,duration,count,side){
+   inkLayer=layer(group);guideLayer=layer(lamps)
+   const sweep=hinge(side)
    const contour=outline+' '+hem.slice(hem.indexOf('C'))+' '+closing
    form(contour,delay,duration,pal,pal.lip,2.92)
    // A separate ink nib catches the scallops. Its light follows one
    // continuous hem instead of jumping between bundled vein segments.
-   fine(hem,id,at(delay+.36*duration),duration*.62,1.97,black,.82,false,true)
+   fine(hem,id,at(delay+.36*duration),duration*.62,1.97,black,.82,false,hero||side===0)
+   const edge=glint(hem,pal.ink,hero?10:8)
+   sweep.push(u=>edge((u-.38)/.62))
    const rim=node('path',{d:hem},defs),length=rim.getTotalLength()
    const lines=['','','','','','']
    for(let k=1;k<count;k++){
@@ -297,12 +358,15 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     const stroke=arc(start,c1,c2,end)
     if(k===Math.round(count*.38)||k===Math.round(count*.73)){
      const first=k<count*.5
-     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77,false,first&&(hero||side===sign))
+     fine(stroke,id,at(delay+duration*(first?.25:.6)),duration*.69,1.74,black,.77)
+     const vein=glint(stroke,pal.col,first?8:5)
+     sweep.push(u=>vein((u-(first?0:.14))/.72))
     }else lines[k%6]+=stroke
    }
    rim.remove()
    lines.forEach((d,k)=>marks(d,delay+duration*(.27+.065*k),duration*.65,
     k===1||k===4?'#fff':k===0?pal.col:pal.ink,k%2?1.15:1.52,k===1||k===4?.77:.47))
+   inkLayer=group;guideLayer=lamps
   }
   // Lower skirt and the rolled-under shadows remain visible between folds.
   form('M-5 5 C-32 118 -142 123 -102 222 C-84 279 -59 257 -47 281 C-32 311 -26 275 -9 294 C20 322 17 284 53 284 C91 280 72 246 114 253 C168 271 158 163 115 139 Q41 96 -5 5Z',.221,.225,pal,pal.reverse,2.62,hero)
@@ -335,7 +399,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    // Runs in the coda answer one another across the whole spray.
    const a=1+.124*[0,2,1,4,3,0,3.5,1.5][i]
    draw(arc([-6,46],[-14,101],[-82,161],[-96,214]),id,a,.27,1.9,'#fff','',true,false,.84)
-   draw(arc([15,43],[38,91],[110,191],[173,212]),id,a+.17,.24,1.85,pal.edge,'',true,false,.85)
+   draw(arc([15,43],[38,91],[110,191],[173,212]),id,a+.17,.24,1.85,pal.edge,'',false,false,.85)
   }
   if(hero){
    // Leave the last luminous stitches in the central bloom for the cadence.
@@ -343,7 +407,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
     const side=k%2?1:-1,r=Math.floor(k/2),a=1+.077*k
     const p=[side*(7+2*r),13+2*r],q=[side*(19+10*r),63+13*r]
     draw(arc(p,[side*20,33],[q[0]*.6,q[1]-7],q),id,a,k===11?-1:.18,
-     k%3?1.7:2.4,k%3?pal.ink:'#fff','',true,false,.8)
+     k%3?1.7:2.4,k%3?pal.ink:'#fff','',k%4===1||k%4===2,false,.8)
    }
    draw('M-13 1 C-13 -11 14 -21 17 -2 Q20 17 5 29 Q-8 22 -13 1Z',gold,1.79,-1,3,heart.ink,heart.silk,true)
   }
