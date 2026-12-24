@@ -111,8 +111,9 @@ function waterIris(svg,plan,paths){
  const group=(p,a)=>node(p,'g',a)
  const flower=group($('melody'),{id:'waterIris','data-flower':'Japanese Water Iris',transform:'translate(540 210) scale(.5)',
   fill:'none','stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none'})
- const defs=node(flower,'defs'),water=group(flower),back=group(flower),front=group(flower)
- const guide=group(flower,{id:'roseGuide'})
+ const defs=node(flower,'defs'),bloom=group(flower,{id:'irisBloom'})
+ const water=group(bloom),back=group(bloom),front=group(bloom)
+ const guide=group(bloom,{id:'roseGuide'})
  const ball={r:5,'stroke-width':2.35,fill:paper}
  const tips=Array.from({length:4},()=>node(guide,'circle',{...ball,visibility:'hidden'}))
  const smooth=x=>x*x*(3-2*x)
@@ -193,8 +194,10 @@ function waterIris(svg,plan,paths){
   const phase=1.71*slot+phrase+v.arc*3.7+delta*2.2+v.span
   const side=turn*([2,3,6,7].includes(slot)?-1:1)
   const axis=base+.094*sin(phase)+.069*v.arc
-  const width=breadth[slot]*(1+.11*sin(phase*.75+lift)+.065*abs(v.arc))
-  const length=(broad?288:274)+heights[slot]+(broad?12:17)*cos(phase)+10*sin(v.span+delta*2)+9*(v.answer.level-.6)
+  const tall=slot===1||slot===3||slot===5
+  const width=(tall?1.11:1)*breadth[slot]*(1+.11*sin(phase*.75+lift)+.065*abs(v.arc))
+  // Extend the three shorter petals into the gaps between the falls.
+  const length=tall?307+7*cos(phase):(broad?288:274)+heights[slot]+(broad?12:17)*cos(phase)+10*sin(v.span+delta*2)+9*(v.answer.level-.6)
   const curl=side*(broad?.164:.225)+.076*sin(phase+.6)
   const yaw=.19*sin(phase+v.arc)+.085*lift
   const limit=plan.idea.duet?236:296
@@ -205,7 +208,7 @@ function waterIris(svg,plan,paths){
    const fan=z*(puff+(broad?.5:.81)*(1-t)**4)
    const ripple=sin(phase+10*fan+5*t)+.45*cos(18*fan-7*t+phase)
    const lip=sin(phase+12*fan+3*t)+.48*sin(phase*1.2-23*fan+5*t)
-   const bow=turn*(.22*t-.14)+side*.21*sin(PI*t)+curl*sin(PI*(1.47*t-.29))+.07*side*sin(PI*2*t)+yaw*(t-.4)
+   const bow=(tall?side*.19*sin(PI*t)*(.35+t):0)+turn*(.22*t-.14)+side*.21*sin(PI*t)+curl*sin(PI*(1.47*t-.29))+.07*side*sin(PI*2*t)+yaw*(t-.4)
    const a=axis+bow+width*fan*(1+.064*sin(phase+10*t+z)+.033*ripple)+.024*puff*sin(phase+t*9)
    const reach=(length-80)*t+(broad?9:3)*t**3*lip+4*fan*ripple*t+7*fan*sin(phase+4*t)*t
    // Compress the last part of the longest falls smoothly, clear of the letters.
@@ -231,7 +234,7 @@ function waterIris(svg,plan,paths){
   }
   const start=ev.time,following=entries[j+1]?.time??coda
   const gap=following-start
-  const run=j===0?Math.min(2.12*rate,Math.max(1.15*rate,gap*1.12))
+  const run=j===0?Math.min(1.42*rate,Math.max(1.05*rate,gap*.94))
    :Math.min((broad?5.45:5.12)*rate,Math.max(1.42*rate,gap*.96))
   const stop=closing?mix(start,end,j===6?.72:.87):Math.min(coda+rate*.55,start+run)
   const duration=stop-start
@@ -239,11 +242,11 @@ function waterIris(svg,plan,paths){
   const beat=f=>closing?ripples[Math.min(6,(j===6?0:3)+Math.round(f*5))].time
    :Math.max(start,Math.min(open,nearest(start+duration*f).time))
   const answer=j===0?first.call.time:beat(.17)
-  line(inkwork,left,light,j===0||closing?4.25:3.55,.96,start,open,closing?5:3)
+  line(inkwork,left,light,j===0?4.9:closing?4.25:3.55,.96,start,open,closing?5:3)
   line(inkwork,right.slice().reverse(),dark,2.37,.97,answer,stop,closing?4:2)
   line(inkwork,lane(-side*.972),dark,1.35,.94,start,open)
   line(inkwork,lane(t=>side*(.92-.095*sin(PI*t)),1,0),light,2.75,.88,answer,stop)
-  fade(wash,start+duration*(j===0?.18:.34),stop)
+  fade(wash,start+duration*(j===0?.09:.34),stop)
   fade(folds,start+duration*.5,stop+duration*.24)
   // The narrow bands give the pen pressure without an opaque petal fill.
   silk(-side,t=>-side*(1-.14*sin(PI*t)**2),light,.41)
@@ -315,7 +318,8 @@ function waterIris(svg,plan,paths){
     axis+PI+turn*(.14+.75*u-.72*sin(PI*u)+bend*sin(2*PI*u)+k*.29*sin(PI*u)**.81))
    const outgoing=sample(t=>reflect(t,0),0,1,100)
    const incoming=sample(t=>reflect(t,1),1,0,100)
-   line(water,incoming,dark,j===0?2.75:1.52,.84,v0,j===0?Math.min(v1+.72*rate,start+2.4*rate):v1+.72*rate,2)
+   line(water,incoming,dark,j===0?2.75:1.52,.84,v0,j===0?Math.min(v1+.72*rate,start+1.6*rate):v1+.72*rate,2)
+   if(j===0)line(water,sample(t=>reflect(t,.64),0,1,100),light,2.9,.92,first.call.time,start+1.72*rate,2)
    line(water,outgoing,light,2.21,.88,v1,v2+.25*rate,2)
    line(water,sample(t=>reflect(t,.13),0,.96,96),dark,1.08,.74,v1,v2+.3*rate)
   }
@@ -394,6 +398,9 @@ function waterIris(svg,plan,paths){
    })
   })
  }
+ // Use playback time for reproducible drift on pause, replay and seek.
+ const driftStart=hits[0].time
+ const driftClock=penTempo(driftStart,end,notes,rate)
  pens.sort((a,b)=>b.priority-a.priority||b.a-a.a)
  paths.rosePen={list:[{alpha:1}],paint(t){
   const dial=svg.querySelector('.dialName')
@@ -401,6 +408,8 @@ function waterIris(svg,plan,paths){
    dial.setAttribute('transform','translate(540 210) scale(.50)')
    dial.setAttribute('data-iris-centre','')
   }
+  const travel=driftClock(clamp((t-driftStart)/(end-driftStart)))
+  bloom.setAttribute('transform','rotate('+(turn*9*smooth(travel))+')')
   for(const job of jobs)job(t)
   // Every visible ball stays attached to its stroke, even on reverse seeks.
   const active=[]
