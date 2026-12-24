@@ -200,12 +200,12 @@ function anatomy(letters,plan){
  }
  function vessel(p,a,b,w,c,tip,lag,layer,gain=1,shine=1){
   const edge=snowEdges[css(c)],dark=edge?parseInt(edge.slice(1),16):blend(c,deep,.46)
-  add(p,a,b,w*1.26+2.2,parchment,.92,2,layer-2)
-  add(p,a,b,w*1.18+(edge?1.1:.4),dark,.98*gain,2,layer-1)
+  add(p,a,b,w*1.16+.94,parchment,.83,2,layer-2)
+  add(p,a,b,w*1.11+(edge?.67:.28),dark,.90*gain,2,layer-1)
   add(p,a,b,w,c,.99*gain,2,layer,tip,shine,lag)
-  if(w>3){
-   add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.21,0xfff0c4,.86*gain,2,layer+1)
-   add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.62,dark,.62,0,layer+1)
+  if(w>3.2){
+   add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.16,0xfff0c4,.69*gain,2,layer+1)
+   add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.39,dark,.52,0,layer+1)
   }
  }
  // Use all four corridors. The name rotates their order and determines
@@ -260,7 +260,9 @@ function anatomy(letters,plan){
   const turn=voice?.sample('direction',.5)??0
   const level=voice?.level??.38
   const pressure=(.88+.28*level+.13*q.span+.04*cos(key))
-  const width=(root?[6.65,7.65,5.95,5.25][route]:branch?3.85:role==='twig'?2.23:1.35)*pressure
+  // Preserve the hierarchy in the engraving even on a narrow screen.
+  // The smaller a parent is at the fork, the lighter its tributary.
+  const caliber=root?[4.95,5.65,4.28,3.82][route]:branch?2.86:role==='twig'?1.66:1.04
   // The first knot of every offshoot is a position on its parent, never
   // a nearby free-floating point. A tangent leads into the fork.
   let junction=0
@@ -273,11 +275,12 @@ function anatomy(letters,plan){
    })
    const p=parent.raw[junction],v=tangent(parent.raw,junction/(parent.raw.length-1),.03)
    const d=dir(p,knots[1]),len=min(14,.38*hypot(knots[1][0]-p[0],knots[1][1]-p[1]))
-   const start=dir([0,0],[d[0]+.64*v[0],d[1]+.64*v[1]])
+   const pull=root?.24:.52
+   const start=dir([0,0],[d[0]+pull*v[0],d[1]+pull*v[1]])
    knots.splice(0,1,p,advance(p,start,len))
   }
   const raw=sample(arc(...knots),1.55)
-  const depth=root?4.4:branch?3.5:2.25
+  const depth=root?3.7:branch?2.55:1.68
   const p=offset(raw.map(contour),u=>depth*sin(PI*u)**2*
    (sin(key+u*PI*(1.4+q.span))+.52*turn+.17*sin(4*PI*u+key)))
   // Propagate the parent's exact displacement to the new stroke's root.
@@ -289,6 +292,7 @@ function anatomy(letters,plan){
    }
   }
   const u=parent?junction/(parent.p.length-1):0
+  const width=caliber*pressure*(root?1:(1.09-.29*u)*(.96+.09*sin(key)))
   const id=trace(p,role,q,width,route,parent?.id??null,u,.036+route*.038)
   const s={id,raw,p,route,role,junction,parent}
   strokes.push(s)
@@ -311,54 +315,55 @@ function anatomy(letters,plan){
  // Atrial turns and marginal tributaries. Avoid running surface veins
  // through the open ends of the great vessels.
  const hood=arm(rim,[302,389],[271,387],[241,400],[221,424],[211,442])
- const shoulder=arm(rim,[270,411],[248,431],[225,457],[221,490],[244,539])
- const side=arm(rim,[246,507],[271,533],[314,552],[351,588],[402,631],[452,677])
- const fan=arm(inner,[310,428],[292,454],[284,486],[297,523],[332,551])
- const bend=arm(inner,[317,496],[346,522],[385,563],[440,600],[479,650],[528,706])
- const deepWall=arm(inner,[367,569],[387,601],[413,637],[459,677],[501,697])
+ const shoulder=arm(rim,[272,409],[246,419],[223,443],[218,473],[229,500],[252,518])
+ const side=arm(rim,[246,507],[281,530],[317,539],[350,561],[372,595],[402,617],[451,635])
+ const fan=arm(inner,[310,428],[287,447],[276,481],[292,509],[323,525])
+ const bend=arm(inner,[317,496],[350,515],[376,543],[416,559],[456,594],[470,635],[498,660])
+ const deepWall=arm(inner,[395,592],[409,620],[439,653],[481,672],[501,694])
 
  // Anterior groove and diagonal branches. The two faces of the descending
  // vessel answer one another over the convex surface rather than radiating
  // from a single central knot.
- const diagonal=arm(groove,[408,401],[386,423],[371,463],[380,512],[406,552],[454,594])
- const low=arm(groove,[431,499],[436,541],[451,576],[474,618],[491,664],[531,711])
- const high=arm(groove,[410,427],[436,449],[483,464],[525,494],[553,543],[571,594],[574,650])
- const middle=arm(groove,[428,490],[456,518],[486,542],[517,579],[532,627],[557,679],[576,715])
- const apex=arm(groove,[473,588],[503,619],[524,666],[549,702],[566,723])
+ const diagonal=arm(groove,[408,401],[376,418],[362,453],[375,489],[405,518],[417,542])
+ const low=arm(groove,[445,533],[441,559],[454,591],[491,625],[499,666],[522,696])
+ const high=arm(groove,[410,427],[439,441],[483,448],[521,469],[539,501],[573,526],[584,553])
+ const middle=arm(groove,[428,490],[465,507],[508,554],[547,574],[566,604],[567,648],[583,679])
+ const apex=arm(groove,[473,588],[510,608],[531,641],[553,658],[564,688])
 
  // Opposite shoulder, circumflex turn and the long outer border.
- const crown=arm(outer,[449,366],[477,350],[499,336],[526,332],[551,348])
- const arch=arm(outer,[486,368],[521,396],[542,440],[574,482],[586,532],[590,580])
- const border=arm(outer,[566,420],[596,450],[615,502],[627,563],[625,629],[609,701])
- const fold=arm(outer,[602,491],[596,536],[598,595],[591,649],[583,696])
+ const crown=arm(outer,[449,366],[480,350],[507,343],[539,348],[551,367])
+ const arch=arm(outer,[486,368],[519,393],[543,430],[571,446],[589,470])
+ const border=arm(outer,[564,417],[588,430],[611,467],[620,516],[632,556])
+ const fold=arm(outer,[610,553],[587,583],[581,623],[594,656])
 
  // Fine continuations, each deliberately placed between two larger arcs.
- taper(hood,[266,388],[252,373],[250,345],[262,316],[288,303])
- taper(hood,[242,399],[217,393],[206,373],[213,339])
- taper(shoulder,[228,451],[207,443],[198,419],[199,393])
- taper(shoulder,[225,497],[239,513],[256,549],[286,584],[326,615])
- taper(side,[292,543],[318,567],[348,600],[382,620])
- taper(side,[349,586],[377,601],[399,620],[426,638])
- const lace=taper(fan,[293,451],[266,468],[256,489],[264,515])
- taper(fan,[291,509],[308,522],[334,545],[362,563])
- taper(bend,[379,558],[405,569],[431,585],[465,624])
- taper(deepWall,[391,608],[414,625],[440,655],[474,683])
- const inside=taper(diagonal,[375,447],[350,466],[342,494],[360,531],[399,564])
- taper(diagonal,[378,501],[398,524],[419,560],[449,578])
- taper(low,[450,575],[463,609],[474,642],[500,681])
- const curl=taper(high,[460,457],[480,487],[517,523],[534,555],[544,603])
- taper(high,[533,505],[558,526],[573,556],[582,598])
- taper(middle,[472,532],[496,567],[527,604],[542,651])
- taper(middle,[522,594],[546,616],[564,652],[576,691])
- taper(apex,[521,659],[529,688],[553,717])
- const upperWall=taper(arch,[523,400],[496,421],[468,421],[443,409],[420,411])
- taper(arch,[552,456],[543,480],[559,514],[580,545])
- taper(border,[609,482],[623,515],[633,566],[632,614])
- taper(fold,[597,580],[583,607],[581,649],[584,681])
- filament(lace,[266,468],[265,450],[279,427],[298,414])
- filament(inside,[347,480],[335,471],[330,447],[341,419],[369,404])
- filament(curl,[514,520],[503,491],[486,474])
- filament(upperWall,[489,422],[469,438],[445,435],[430,422])
+ // Follow the upper folds before turning down either side.
+ const atrial=taper(hood,[265,388],[251,367],[257,343],[280,327],[300,328])
+ taper(hood,[242,399],[217,385],[210,362],[219,342],[235,331])
+ taper(shoulder,[228,438],[210,432],[199,411],[203,390])
+ taper(shoulder,[226,495],[242,508],[262,534],[296,550])
+ taper(side,[317,539],[332,566],[361,581])
+ taper(side,[374,596],[379,615],[402,640],[426,648])
+ const lace=taper(fan,[288,447],[265,453],[253,472],[261,493])
+ taper(fan,[284,502],[319,510],[338,526])
+ taper(bend,[381,546],[408,541],[434,554])
+ taper(deepWall,[431,645],[453,677],[482,691])
+ const inside=taper(diagonal,[364,446],[342,464],[337,485],[348,506])
+ taper(diagonal,[375,489],[401,493],[419,509])
+ taper(low,[461,599],[466,629],[485,653])
+ const curl=taper(high,[477,447],[499,470],[504,495],[520,520],[550,532])
+ taper(high,[542,504],[541,533],[564,564],[570,584])
+ taper(middle,[486,530],[492,560],[509,588],[534,600])
+ taper(middle,[547,574],[551,610],[565,633])
+ taper(apex,[531,641],[533,673],[552,696])
+ const upperWall=taper(arch,[526,406],[501,423],[467,417],[441,395])
+ taper(arch,[548,433],[541,461],[550,485],[571,498])
+ taper(crown,[516,343],[535,354],[544,376],[535,397])
+ taper(fold,[584,606],[596,622],[601,648])
+ filament(atrial,[257,343],[246,338],[241,322])
+ filament(inside,[342,464],[339,443],[350,419],[373,403])
+ filament(curl,[505,496],[486,478],[458,470])
+ filament(upperWall,[489,422],[479,404],[459,388])
  // The same physical length must advance at the same rate after the
  // composer's deformation. Recompute the join on the resampled parent.
  const byBundle=new Map(strokes.map(s=>[s.id,s]))
@@ -386,11 +391,16 @@ function anatomy(letters,plan){
    l.p=sample(l.p,1.7)
   }
   const n=l.p.length-1
+  // Ease the heavy outlines of the great vessels without changing
+  // the outside contour of the ventricles or the fine hatching.
+  const upperVessel=!l.role&&l.w>=1.75&&(l.layer>=18||
+   (l.layer>=2&&l.layer<=5&&l.p.every(p=>p[1]<410)))
+  const gauge=l.w*(upperVessel?.82:1)
   l.width=Float32Array.from(l.p,(_,i)=>{
    const t=i/n,s=max(0,sin(PI*t))
    const [x,y]=l.p[i],upperWeight=bell((y-313)/123)*bell((x-385)/235)
    const accent=l.layer===1||l.layer===17?1:1+upperWeight*(.18+.32*sin(t*6.28+l.a+x*.009))
-   return (weight?1+.62*weight[i]:1)*accent*l.w*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
+   return (weight?1+.62*weight[i]:1)*accent*gauge*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
   })
  }
  return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock,
@@ -928,7 +938,7 @@ function drawing(svg,plan,letters){
      const n=l.p.length-1,tail=min(u,.17,12/n)
      c.strokeStyle=l.color;c.lineCap='round'
      c.globalAlpha=.76*smooth((1-u)/.13)*smooth(u/.06)
-     c.lineWidth=(l.pen?2.85:1.91)*(.8+.3*b.surge)
+     c.lineWidth=(l.pen?2.05:1.26)*(.8+.3*b.surge)
      c.beginPath();c.moveTo(...pos(at(l.p,u-tail)))
      for(let i=Math.ceil((u-tail)*n);i<u*n;i++)c.lineTo(...pos(l.p[i]))
      c.lineTo(...pos(at(l.p,u)));c.stroke()
