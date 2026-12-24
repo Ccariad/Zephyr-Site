@@ -2517,6 +2517,17 @@ body.learn243 main #story .studySources{border-top:1px solid #ced8df;padding-top
  body main #reading #readingLeft:has(>#petalSection[hidden]:only-child){display:none!important}
  body main #more243 #movementGuide{font:16px/1.32 var(--book);color:#38526a;margin:4px auto 10px}
 }
+@media screen and (max-width: 600px) {
+  body.waiting:not(.learn243):not(:has(#received)) main .hero #intro64 { order: 2; margin: 16px auto 10px; }
+  body.waiting:not(.learn243):not(:has(#received)) main .hero .invitation { margin-top: 8px; }
+  body.waiting:not(.learn243):not(:has(#received)) main .hero .invitation #entry .row { row-gap: 8px !important; }
+  body.waiting:not(.learn243):not(:has(#received)) main .hero #entry .row #play {
+      min-width: 118px !important;
+      min-height: 46px !important;
+      font-size: 19px !important;
+    }
+  body.waiting:not(.learn243):not(:has(#received)) main .hero #entry #first { scroll-margin-block: 12px 155px; }
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div id="resultActions"><button type="button" id="share" hidden>Share</button><button type="button" id="newTune">Play another name</button></div></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="firstLook" aria-label="Your discovery"></section><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music. The same mathematical relationships shape the music, geometry and colors you discover here.</p><p id="sharedMath">Enter your name. Choose a composer. Listen as your melody takes shape.</p></section><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><button id="editName" type="button">Change name</button><input class="name" autocapitalize="characters" autocorrect="off" id="first" autocomplete="off" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <button type="button" id="endPlay" hidden>Restart</button><div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for speed and volume"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
