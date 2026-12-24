@@ -1685,7 +1685,6 @@ body .hero #instrumentPanel label[for=composer]{display:inline;font:normal clamp
 body .hero #instrumentPanel #composerStyle{display:inline-block;position:static;opacity:1;width:auto;min-width:0;max-width:100%;font:normal clamp(16px,4.3vw,19px)/1.2 var(--book);color:#570c29;background:transparent;border:0;appearance:auto;min-height:44px;cursor:pointer;padding:0}
 @media(max-width:370px){body .hero #instrumentPanel{column-gap:3px}body .hero #instrumentPanel #toggleMix svg{display:none}}
 body #stage[data-artwork=music] #pairs b[role].roseLetter{color:#061422!important}
-body #stage[data-artwork=music] #pairs b[role].roseLetter.sounded{color:var(--petal-ink)!important}
 body #stage[data-artwork=music].finale #pairs:not([hidden]){display:block!important}
 
 body .hero .invitation #instrumentPanel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:0}
@@ -2202,7 +2201,6 @@ body main .hero #instrumentPanel #views p.patternCopy{grid-column:1/-1;width:aut
  body main .hero .invitation #instrumentPanel #views .patternChoice button::after{
   content:"";display:block;position:absolute;inset:-4px 0;pointer-events:auto}
 }
-body main #stage[data-artwork] #pairs b[role].roseLetter.sounded{color:var(--petal-ink)!important}
 
 #drawing :is(path,line,ellipse,polyline,circle)[stroke="#ff8100" i]{stroke:#a95500}
 #colors243 [title="Amber"],#reading .colorLine[data-pigment="2"]::before{outline:1px solid #a95500;outline-offset:0}
@@ -2378,13 +2376,22 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
 @media screen {
  body:not(.waiting) main .hero #intro64{display:none!important}
  body main #stage #pairs b[role=button]{font-size:24.15px!important}
- /* Keep the pigment visible while the letter takes its darker reading color. */
+ /* Keep the artwork caption quiet. The full pigments belong with Your Sound. */
  body main #stage #pairs b[role=button].roseLetter{
-  justify-items:center;align-content:center;row-gap:3px;line-height:1.05;min-height:46px
+  justify-items:center;align-content:center;line-height:1.05;min-height:44px;color:#061422!important
  }
- body main #stage #pairs b[role=button].roseLetter::after{
-  content:"";display:block;box-sizing:border-box;width:12px;height:12px;border-radius:50%;
-  background:var(--pair-color);border:1px solid var(--pair-edge);pointer-events:none
+ body main #stage #pairs b[role=button].roseLetter.active{
+  color:var(--petal-ink)!important;background:transparent;box-shadow:none;text-shadow:none
+ }
+ body main #reading #listenKeys:has(>button:nth-child(7)){column-gap:4px}
+ body main #reading #listenKeys:has(>button:nth-child(7)) button.soundLetter{min-width:44px;width:44px;min-height:44px;height:44px;padding:0}
+ body main #reading #listenKeys button.soundLetter{
+  position:relative;margin-bottom:22px;overflow:visible
+ }
+ body main #reading #listenKeys button.soundLetter::after{
+  content:"";display:block;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  box-sizing:border-box;width:15px;height:15px;border-radius:50%;pointer-events:none;
+  background:var(--pair-color);border:1px solid var(--pair-edge)
  }
  @media(max-width:360px){
   body main #stage #pairs>div{grid-template-columns:repeat(var(--slots,1),minmax(0,1fr));max-width:96vw}
@@ -2559,6 +2566,6 @@ body main #stage #pairs.longSequence>div b[role]{min-width:0!important;width:aut
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
 <script src="/harmony/discover.js?v=name-layout-1"></script>
-<script src="/harmony/player.js?v=letter-colors-1-alb-open-105"></script>
+<script src="/harmony/player.js?v=sound-dots-9064dada9"></script>
 <script src="/harmony/heartbeat.js?v=engraved-branches-1"></script>
 </body></html>

@@ -1456,7 +1456,6 @@ function adagioOpeningTime(plan,t,lead){
  return t+lead*(1-t/end)**2
 }
 function reveal(t,withIntro=false){
- box?.paintName?.(t)
  const pen=strokes.rosePen
  if(!pen)phraseLight(t)
  const intro=withIntro&&box?.ink&&Number.isFinite(t)&&!motionPreference.matches?box.ink:null
@@ -2282,18 +2281,13 @@ $('pairs').classList.toggle('longSequence',events.length>7)
 $('pairs').innerHTML=[0,1].map(v=>{
  const part=events.filter(e=>e.v===v)
  const slots=[...new Set(events.map(e=>e.t))].sort((a,b)=>a-b)
- return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+';--pair-color:'+jewel(e)+';--pair-edge:'+jewelEdge(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
+ return part.length?'<div style="--slots:'+slots.length+'"><span>'+(incoming?'VOICE '+(v+1):'INPUT')+'<br>NOTE</span>'+part.map(e=>'<b '+(harmony()?'role="button" tabindex="0" aria-label="Hear '+e.c+'" ':'')+'style="grid-column:'+(slots.indexOf(e.t)+1)+';--petal-ink:'+inkFor(e)+';--lit:'+jewel(e)+'" id="pair'+e.id+'">'+e.c+'</b>').join('')+'</div>':''
 }).join('')
 if(harmony()&&box){
- const letters=events.map(e=>({node:$('pair'+e.id),time:e.time,lit:false,ink:petalLetter(e)}))
- for(const {node,ink} of letters){node.classList.add('roseLetter');node.style.setProperty('--petal-ink',ink)}
- box.paintName=now=>{
-  for(const letter of letters){
-   const lit=now>=letter.time
-   if(letter.lit===lit)continue
-   letter.lit=lit
-   letter.node.classList.toggle('sounded',lit)
-  }
+ for(const e of events){
+  const node=$('pair'+e.id)
+  node.classList.add('roseLetter')
+  node.style.setProperty('--petal-ink',petalLetter(e))
  }
 }
 $('caption').textContent=incoming?'Play your tune or make your own.':''
@@ -4273,18 +4267,16 @@ progress(t)
 if(!lab){
 document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'));let words=[]
 if(box?.twoPass||!motionPreference.matches||!$('drawing').classList.contains('finished'))reveal(t,true);
-else box?.paintName?.(t)
 for(let v of [0,1]){
  const e=(box?.performance||box?.cues||seq).filter(e=>e.v===v&&e.time<=t).at(-1)
  if(!e||t-e.time>=(box?.twoPass?e.len:Math.max(.48,e.len)))continue
  if(e.id<0)continue
- const paired=box?.idea?.rows.find(b=>b.some(q=>q.id===e.id)&&b[1].time<=t)
- if(paired&&!box.twoPass)for(const q of paired)$('pair'+q.id)?.classList.add('active')
  showCalculation(seq[e.id])
  $('pair'+e.id).style.setProperty('--lit',inkFor(e));$('pair'+e.id).classList.add('active');words.push(direct()?displayHz(box.keys[e.keyIndex].f)+' Hz':(e.answer?(Number($('tone').value)===9?'Piano answers ':'Reply ' ):e.c+' plays ')+notes[e.k]);$('key'+e.id).classList.add('on')
 }
 const owner=strokes.rosePen?.active?.opal
 if(owner!=null&&(!box?.events||t>=seq[owner].time)){
+ for(const active of document.querySelectorAll('#pairs .active'))active.classList.remove('active')
  const item=$('pair'+owner)
  item.style.setProperty('--lit',inkFor(seq[owner]))
  item.classList.add('active')
@@ -5710,6 +5702,9 @@ function reading(events){
  keys.id='listenKeys';detail.id='detail';detail.setAttribute('aria-live','polite')
  events.forEach((e,index)=>{
   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Play '+e.c+(duet?', voice '+(e.v+1)+', letter '+(voices[e.v].children.length+1):', '+(index+1)+' of '+events.length));voices[e.v].append(b);b.textContent=e.c
+  b.className='soundLetter'
+  b.style.setProperty('--pair-color',jewel(e))
+  b.style.setProperty('--pair-edge',jewelEdge(e))
   b.style.color=letterInk(e);b.style.borderColor=inkFor(e)
   b.onclick=()=>{
    if(playing&&!paused)pauseNow()
@@ -5721,6 +5716,7 @@ function reading(events){
    const description=e.c+' · '+palette[d][1]+(rose&&!signatureFlower()&&!spiralView()&&!callaView()&&!frostView()?' · '+petals[e.k]+' petals':'')+' · '+(z>a?'up ':'down ')+plain[e.k]
    detail.textContent=description
    if(!+$('level').value){detail.textContent='Raise the volume to hear both notes.';return}
+   for(const active of document.querySelectorAll('#pairs .active'))active.classList.remove('active')
    const match=$('pair'+e.id)
    b.setAttribute('aria-pressed','true');match?.classList.add('active')
    function done(error){
