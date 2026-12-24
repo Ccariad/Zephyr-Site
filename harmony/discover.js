@@ -289,7 +289,7 @@ const harmonyDiscovery=(()=>{
   $('keysLink').textContent='Compose with letters and numbers'
   group('exploreHarmony','Explore the music',$('quickComposer'),$('learn'),$('melodyIntro'),$('experiments'))
   group('aboutHarmony','About Harmony 243',$('originStory'),$('lab'),$('colors243'))
-  const note=node('p','Your drawing changes with your notes. The Adagio recording stays the same.','adagioInfo')
+  const note=node('p','Your drawing changes with your notes.','adagioInfo')
   $('composerChoice').after(note)
   const refresh=()=>note.hidden=!recordedAdagio()
   $('composerStyle').addEventListener('change',refresh)

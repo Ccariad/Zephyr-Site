@@ -2534,6 +2534,53 @@ body.learn243 main #story .studySources{border-top:1px solid #ced8df;padding-top
  body main #mixSettings #endPlay {grid-column:1/-1;justify-self:center;min-height:44px;padding:0 18px;background:transparent;border:1px solid #71132f;border-radius:24px;color:#71132f;font:600 17px var(--book)}
  body main #mixSettings :is(#endPlay,#sendSignature)[hidden] {display:none!important}
 }
+/* Harmony page typography. Keep generated colors and artwork independent. */
+@media screen {
+ body:not(.learn243) {
+  --h-ink:#061422; --h-wine:#570c29; --h-action:#71132f; --h-red:#841717;
+  --h-rule:#c6d2de; --h-section:clamp(22px,2.5vw,25px);
+ }
+ body:not(.learn243) main .hero .invitation #instrumentPanel .adagioInfo {
+  font:600 18px/1.36 var(--book)!important;color:var(--h-ink)!important;
+  margin:6px auto 4px!important;opacity:1;text-wrap:balance
+ }
+ body:not(.learn243) main :is(#intro64 #harmonyDefinition,#firstLook #hiddenHarmony,#more243 p,#gift55 p,#giftSelection,#reading p,#instrumentPanel #views p.patternCopy) {
+  font:400 18px/1.44 var(--book)!important;color:var(--h-ink)!important
+ }
+ body:not(.learn243) main :is(#firstLook #readingTitle,#reading h3,#more243 h2,#gift55 #makeGift,#intro64 #discoverHarmony,#instrumentPanel #shapeLabel) {
+  font:italic 600 var(--h-section)/1.2 var(--book)!important;color:var(--h-wine)!important;text-wrap:balance
+ }
+ body:not(.learn243) main :is(#more243 #movementGuide,#reading #colorHint,#send #giftDiscovery,#readingShare .linkHint,#send #feedback) {
+  font:400 17px/1.4 var(--book)!important;color:var(--h-ink)!important
+ }
+ body:not(.learn243) main .hero #instrumentPanel #mixSettings :is(label,output),
+ body:not(.learn243) main dialog:is(#send,#readingShare) :is(label,#description,#saveTune,#saveArt) {
+  color:var(--h-ink)!important;font:600 16px/1.25 var(--book)!important
+ }
+ body:not(.learn243) main .hero #instrumentPanel #mixSettings :is(#sendSignature,#endPlay) {
+  border:1px solid var(--h-action)!important;border-radius:24px!important;
+  color:var(--h-action)!important;background:#fff!important;font:600 17px/1.25 var(--book)!important
+ }
+ body:not(.learn243) main .hero #entry .row #toggleMix,
+ body:not(.learn243) main #firstLook .listenDiscovery :is(button,#shareReadingTop),
+ body:not(.learn243) main #finishActions #print {
+  font:600 17px/1.3 var(--book)!important;color:var(--h-action)!important
+ }
+ body:not(.learn243) main :is(#entry #play,#stage #resultActions #share,#gift55 #giftStart,#received #hear) {
+  font-family:var(--book)!important;font-weight:600!important;color:white!important;
+  background-color:var(--h-red)!important;border-radius:26px!important
+ }
+ body:not(.learn243) main :is(#entry #play,#stage #resultActions #share,#gift55 #giftStart,#received #hear):hover {background-color:var(--h-wine)!important}
+ body:not(.learn243) main #stage #orbitEnd #resultActions :is(#share,#downloadArt,#newTune) {
+  min-height:44px!important;font:600 16px/1.25 var(--book)!important
+ }
+ body:not(.learn243) main #stage #orbitEnd #resultActions #downloadArt {color:var(--h-action)!important}
+ body:not(.learn243) main #reading #readingExplore>details>summary {font:600 19px/1.35 var(--book)!important;color:var(--h-wine)!important}
+ body:not(.learn243) main :is(#firstLook,#more243,#instrumentPanel,#readingExplore>details) {border-color:var(--h-rule)!important}
+ body:not(.learn243) main :is(#first,#second,#gift,#message,#written)::placeholder {color:#304359!important;opacity:1}
+ body:not(.learn243) header nav a {font-size:clamp(14px,1.4vw,17px)!important}
+ body:not(.learn243) footer {font-size:15px!important;color:var(--h-ink)!important}
+}
 </style><main><section class="hero"><figure class="art" id="stage"><div class="plateField" aria-hidden="true"></div><svg id="drawing" viewBox="-160 44 1080 412" role="img" aria-label="A drawing traced by the notes of your melody"></svg><div class="invitationText"><strong>What does<br>your name<br><em>sound like?</em></strong></div><figcaption><div id="orbitEnd"><h2 id="endTitle"></h2><p id="endFacts"></p><div id="resultActions"><button type="button" id="share" hidden>Share</button><button type="button" id="newTune">Play another name</button></div></div><div class="tag" id="plate"></div><div id="pairs"></div><div id="letterMath"></div><div id="echoBar" hidden><button type="button" id="echoNow"></button><button type="button" id="otherExample" hidden></button></div><div id="caption" aria-live="off"></div></figcaption></figure><section id="firstLook" aria-label="Your discovery"></section><section id="intro64" aria-label="About Harmony 243"><h2 id="discoverHarmony">I discovered numbers with music hidden inside them.</h2><p id="harmonyDefinition"><strong>Harmony 243</strong> is an original way of composing music. The same mathematical relationships shape the music, geometry and colors you discover here.</p><p id="sharedMath">Enter your name. Choose a composer. Listen as your melody takes shape.</p></section><noscript><p>Turn on JavaScript to play music. You can <a href="/harmony/faq.html">read how names become melodies</a> without it.</p></noscript><div class="invitation"><p id="inactive" data-nosnippet role="status">Loading the piano… If this message stays here, open this page in Safari.</p><form id="entry" autocomplete="off" novalidate>
 <label for="first">Enter a name, phrase, date or number sequence</label><div class="row"><input class="name" autocapitalize="characters" autocorrect="off" id="first" autocomplete="off" placeholder="Name, phrase, date or number" spellcheck="true" enterkeyhint="go" aria-label="Enter a name, phrase, date or number sequence"><button class="primary" id="play" type="submit">Play</button>
 <div id="controlsLine"><button type="button" id="toggleMix" aria-expanded="false" aria-controls="mixSettings" aria-label="Controls for playback and sharing"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round"><path d="M2 5.5h9m4 0h3M2 14.5h3m4 0h9"/><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="14.5" r="2"/></svg>Controls</button></div></div>
@@ -2669,7 +2716,7 @@ body.learn243 main #story .studySources{border-top:1px solid #ced8df;padding-top
 <button type="button" id="reviewKeep"></button>
 <button type="button" id="reviewEdit">Edit spelling</button>
 </dialog>
-<script src="/harmony/discover.js?v=harmonic-discovery-2"></script>
+<script src="/harmony/discover.js?v=harmonic-discovery-3"></script>
 <script src="/harmony/player.js?v=signature-controls-4"></script>
 <script src="/harmony/heartbeat.js?v=chopin-rise-1"></script>
 <script src="/harmony/guide.js?v=signature2"></script></body></html>
