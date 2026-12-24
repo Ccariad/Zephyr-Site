@@ -2627,14 +2627,7 @@ function waitForPlay(){
  $('letterMath').replaceChildren();$('drawing').replaceChildren();$('pairs').replaceChildren();$('breakdown').replaceChildren();$('score').replaceChildren();$('tally').textContent=''
  $('plate').textContent='';$('caption').textContent='';illuminate=null;strokes=[]
 }
-function compactNameEntry(){
- // Preserve editable phrases, dates and duet separators when the letters alone omit information.
- const simple=!incoming&&harmony()&&!$('pairs').hidden&&!$('second').value.trim()&&!$('dateInput').value&&
-  $('first').value.trim().toUpperCase()===seq.map(e=>e.c).join('')
- $('entry').classList.toggle('editing',!simple)
-}
 function showOrbitEnd(){
- compactNameEntry()
  const n=seq.length,count=seq.reduce((sum,e)=>sum+petals[e.k],0)
  const letters=seq.every(e=>/^[a-z]$/i.test(e.c))
  const title=$('greeting').textContent
@@ -4485,7 +4478,6 @@ if(readOnly){
  return
 }
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
-if(!test)compactNameEntry()
 player.src=track
 if(box?.adagio){player.preservesPitch=true;if('webkitPreservesPitch' in player)player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
@@ -4519,11 +4511,6 @@ if(wantPause||player.paused){
  wantPause=false;pauseNow();paintAt(scoreTime())
 }else{showPlay(true);tick()}
 }catch(e){if(token!==run)return;stop();$(test?'info':'error').textContent=e.name==='NotAllowedError'?'Tap Play to start sound.':e.message}
-}
-$('editName').onclick=()=>{
- $('entry').classList.add('editing')
- $('first').focus()
- $('first').select()
 }
 $('play').onclick=e=>{e.preventDefault();toggle()}
 $('entry').onsubmit=e=>{e.preventDefault();toggle()}
@@ -6523,8 +6510,8 @@ if(!/^#t[123467]-/.test(location.hash)){
  function show(open){
   trigger.setAttribute('aria-expanded',String(open))
   panel.hidden=!open
-  // Reveal both sliders with the smallest movement needed on shorter screens.
-  if(open)(send.hidden?$('level'):send).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+  // Reveal all controls with the smallest movement needed on shorter screens.
+  if(open)panel.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
  }
  trigger.onclick=()=>show(panel.hidden)
  trigger.closest('.invitation').addEventListener('keydown',e=>{
