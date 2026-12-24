@@ -140,13 +140,30 @@ const cardiac243=(()=>{
   }
   for(let i=first;i<last;i++)beats[i].period=beats[i+1].at-beats[i].at
  }
+ // Each beat lands on a note that is really played: about one a second, the
+ // name's notes first, fading toward the end.
+ function onNotes(plan,dry,fs){
+  const notes=plan.beatNotes
+  const beats=timeline({events:notes.map(e=>({time:e.time,f:e.f,level:(e.level||.3)*(e.name?3:1)}))},dry,fs)
+   .filter(p=>!p.bridge)
+  const lead=plan.nocturne?.059:.043,length=dry.length/fs
+  for(const p of beats)p.at=Math.max(0,p.time-lead)
+  for(const [i,p] of beats.entries()){
+   const next=beats[i+1]
+   p.period=next?next.at-p.at:beats[i-1]?.period||1
+   p.span=limit(Math.min(.9,p.period*1.1),.6,1.05)
+   p.second=p.at+p.span/3
+   p.strength=.95-.65*(p.at/length)**3
+  }
+  return beats
+ }
  function render(plan,dry,stereo,fs,pair){
   // Keep the first and last pair in place while slowing the shared audio and drawing clock.
   const length=Math.max(.01,dry.length/fs-.55)
   const originalIntervals=Math.max(1,Math.round(length*.94))
   const intervals=Math.max(1,Math.round(originalIntervals*.8))
-  const beats=decrescendo(length,intervals)
-  if(plan.nocturne)chopinCrescendo(plan,beats)
+  const beats=plan.beatNotes?onNotes(plan,dry,fs):decrescendo(length,intervals)
+  if(plan.nocturne&&!plan.beatNotes)chopinCrescendo(plan,beats)
   envelopes.set(beats,measure(dry,fs))
   let base=0,energy=0,peak=0
   const pulse=new Float32Array(dry.length)

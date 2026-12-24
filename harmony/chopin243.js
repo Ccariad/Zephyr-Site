@@ -97,8 +97,8 @@ function write(line){
 function score(keys,cues,idea,stretch){
  const line=seq,key=type(line),data=refs[key]||write(line),factor=stretch*.9*Math.min(1,84/data.end),end=data.end*factor,coda=data.coda*factor;
  // The name's call and answer notes, marked so they can be heard as the melody.
- const named=new Set(key==='keys'?data.marks.map(j=>data.rows[j]):[])
- const events=data.rows.map(row=>{const [t,f,d,velocity,l]=row;return {name:named.has(row),time:t*factor,f,d:d*factor,velocity,left:!!l,k:0,level:(velocity/110)**2*(l?.7:1),pan:Math.tanh(Math.log2(f/315))*.17,bright:5200}}).sort((a,b)=>a.time-b.time);
+ const named=new Map(key==='keys'?data.marks.map((j,i)=>[data.rows[j],Math.floor(i/2)]):[])
+ const events=data.rows.map(row=>{const [t,f,d,velocity,l]=row;return {name:named.has(row),id:named.get(row),time:t*factor,f,d:d*factor,velocity,left:!!l,k:0,level:(velocity/110)**2*(l?.7:1),pan:Math.tanh(Math.log2(f/315))*.17,bright:5200}}).sort((a,b)=>a.time-b.time);
  line.forEach((e,i)=>{
   const [a,b]=data.marks.slice(i*2,i*2+2).map(j=>data.rows[j]),stop=data.rows[data.marks[2*i+2]]?.[0]??data.coda;
   e.time=a[0]*factor;e.len=(stop-a[0])*factor;

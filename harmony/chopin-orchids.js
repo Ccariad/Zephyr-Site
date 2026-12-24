@@ -429,7 +429,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
    const range=[crossings[j],crossings[j+1]],p=polar(a,r),q=polar(b,r)
    if(range[1]<=range[0])continue
    const d='M'+xy(p)+' A'+(r/fit)+' '+(r/fit)+' 0 0 '+(bass?1:0)+' '+xy(q)
-   draw(d,id,0,0,bass?1.48:1.32,bass?black:palette(id).ink,'',true,bass,bass?.74:.8,range)
+   draw(d,id,0,0,bass?1.48:1.32,bass?black:palette(id).ink,'',false,bass,bass?.74:.8,range)
    if(bass){
     let ticks=''
     for(let k=0;k<10;k++){

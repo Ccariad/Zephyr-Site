@@ -1466,6 +1466,59 @@ function fitAdagio(){
 }
 // One thin line for every note, beside the flower's own strokes: it leaves the
 // centre on the attack, curls outward, flares briefly and settles.
+// Where the piano is actually struck, read from the sound that will play.
+function audioOnsets(pcm,rate=24000){
+ const hop=rate/200,n=Math.floor(pcm.length/hop),e=new Float64Array(n),rise=new Float64Array(n)
+ for(let i=0;i<n;i++){
+  let p=0
+  for(let j=Math.max(1,i*hop);j<(i+1)*hop;j++){const d=pcm[j]-pcm[j-1];p+=d*d}
+  e[i]=Math.log(2e-6+p/hop)
+ }
+ for(let i=2;i<n;i++)rise[i]=Math.max(0,e[i]-(e[i-1]+e[i-2])/2)
+ const found=[]
+ for(let i=2;i<n-8;i++){
+  let local=0,count=0
+  for(let j=Math.max(0,i-30);j<Math.min(n,i+30);j++){local+=rise[j];count++}
+  let top=true
+  for(let j=i-10;j<=i+10;j++)if((rise[j]||0)>rise[i])top=false
+  if(!top||rise[i]<.45||rise[i]<2.2*local/count)continue
+  let peak=0
+  for(let j=i*hop;j<(i+8)*hop;j++)peak=Math.max(peak,Math.abs(pcm[j]))
+  if(peak<.02)continue
+  if(found.length&&i/200-found.at(-1).time<.09)continue
+  found.push({time:i/200,level:peak})
+ }
+ const most=Math.max(1e-6,...found.map(q=>q.level))
+ for(const q of found)q.level/=most
+ return found
+}
+// The drawing swells and brightens on every struck note, then settles.
+function notePulse(t){
+ const notes=box?.onsets
+ const targets=[...document.querySelectorAll('#stage canvas')]
+ let a=0
+ if(notes&&Number.isFinite(t))for(const q of notes){
+  if(q.time>t)break
+  if(t-q.time<.6)a=Math.max(a,(.45+.55*q.level)*Math.exp(-(t-q.time)/.14))
+ }
+ for(const e of targets){
+  e.style.transformBox=e.tagName==='CANVAS'?'border-box':'view-box'
+  e.style.transformOrigin='50% 50%'
+  e.style.transform=a>.01?'scale('+(1+.035*a).toFixed(4)+')':''
+  e.style.filter=a>.01?'saturate('+(1+.6*a).toFixed(2)+') drop-shadow(0 0 '+(9*a).toFixed(1)+'px rgba(214,40,90,'+(.55*a).toFixed(2)+'))':''
+ }
+}
+// The orchids never stop moving. Each struck note lifts the pen's speed and lets
+// it settle again, so the drawing flows and still follows the piano.
+function onsetClock(plan,t){
+ const notes=plan.onsets,end=plan.end
+ if(!Number.isFinite(t)||t<0||!notes.length)return t
+ if(t>=end)return t
+ // Critically damped rise: no jump in position or speed at the attack.
+ const swell=at=>{let sum=0;for(const q of notes){if(q.time>=at)break;const u=(at-q.time)/.16;sum+=(.4+q.level)*(1-(1+u)*Math.exp(-u))}return sum}
+ if(plan.onsetTotal?.of!==notes)plan.onsetTotal={of:notes,sum:swell(end)}
+ return end*(.45*t/end+.55*swell(t)/plan.onsetTotal.sum)
+}
 let noteLayer
 function noteLines(t){
  const notes=$('pattern').value==='music'&&box?.nameNotes,svg=$('drawing')
@@ -1480,7 +1533,7 @@ function noteLines(t){
   const node=make('g',svg,{id:'noteLines',fill:'none','stroke-linecap':'round','pointer-events':'none'})
   const all=notes.map(q=>({time:q.time,id:q.id}))
   // Accents of the composition that fall between the name's notes get a line too.
-  for(const a of box.adagioAccents)if(!all.some(q=>Math.abs(q.time-a.time)<.15))all.push({time:a.time,id:all.length%seq.length})
+  for(const a of box.adagioAccents||[])if(!all.some(q=>Math.abs(q.time-a.time)<.15))all.push({time:a.time,id:all.length%seq.length})
   all.sort((a,b)=>a.time-b.time)
   const lines=all.map((q,k)=>{
    const turn=k*2.399963-Math.PI/2,side=k%2?1:-1,reach=[312,262,288,236][k%4]
@@ -1511,6 +1564,7 @@ function reveal(t,withIntro=false){
  if(illuminate)illuminate(t)
  fitAdagio()
  noteLines(t)
+ notePulse(t)
  if(box?.paintArt){
   const lead=box.adagio&&$('pattern').value!=='waves'
   box.paintArt(lead?adagioOpeningTime(box,t,.045):t)
@@ -1523,7 +1577,7 @@ function reveal(t,withIntro=false){
    // A name has a slow pickup. The single 243 already has two fast tips.
    const single=seq.length===1&&seq[0].c==='243'
    const lead=single ? .045:.045+.22*(1-Math.exp(-Math.max(0,t)/.10))
-   pen.paint(box?.nameNotes&&$('pattern').value==='music'?t:box?.adagio?adagioOpeningTime(box,t,lead):t)
+   pen.paint(box?.nocturne&&box.onsets&&$('pattern').value==='music'?onsetClock(box,t):box?.nameNotes&&$('pattern').value==='music'?t:box?.adagio?adagioOpeningTime(box,t,lead):t)
   }
   else inkRose(pen,t)
   if(!pen.fineFlower)roseFinal(t,box)
@@ -4261,6 +4315,8 @@ function renderTrack(scale,offset=0){
   }
  }
  if(!lab&&box&&$('pattern').value==='waves'){
+  // Chopin's heart takes its beats from the piano notes.
+  if(mode===17&&box.nocturne){box.onsets=audioOnsets(mix);box.beatNotes=box.onsets}
   const o=catalog[14]
   const piano=box.nocturne?mix.slice():null
   box.heartCycles=cardiac243.render(box,mix,stereo,rate,[o.n,o.m])
@@ -4593,6 +4649,7 @@ if(recording&&box.adagio&&$('pattern').value==='waves'){
  if(signature)lastRender={signature,pcm:melodyPCM,file:latestFile,heartCycles:box.heartCycles}
 }
 if(!test&&$('sendThis'))$('sendThis').hidden=!latestFile
+if(!test&&box?.nocturne&&melodyPCM&&$('pattern').value!=='waves'){box.onsets=audioOnsets(melodyPCM)}
 if(!test&&box?.twoPass&&melodyPCM){
  if(pendingInk)box.ink=openingInk(melodyPCM,box.opening)
  const first=melodyPCM.findIndex(x=>Math.abs(x)>=.001)
