@@ -3838,7 +3838,7 @@ const lisztPiano=(()=>{
  let buf=null,loading=null
  const rms=(a,n)=>{let p=0;for(let j=0;j<n;j++)p+=a[j]*a[j];return Math.sqrt(p/n)}
  return {
-  wanted:()=>!legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='6',
+  wanted:()=>!legacy&&!oldArrangement&&choiceId()==='17'&&['1','6'].includes($('composerStyle').value),
   load(){
    if(buf)return null
    return loading||(loading=(async()=>{
@@ -3895,7 +3895,9 @@ function renderComposer(out,rate,plan){
  const style=+$('composerStyle').value
  const choice=+choiceId()
  const L=new Float32Array(out.length),R=new Float32Array(out.length),cache=new Map()
- for(const {time,f,d,level,pan,bright,k:original} of plan.events){
+ for(const {time,f,d,level:written,pan,bright,role,k:original} of plan.events){
+  // In Debussy the name's call and answer stand in front of the accompaniment.
+  const level=!plan.lily?written:written*(role==='call'||role==='answer'?1.35:role==='echo'?.65:.8)
   const k=choice===17?original:choice
   const at=Math.round(time*rate),len=Math.min(Math.round(d*rate),out.length-at)
   if(len<2)continue
@@ -4198,6 +4200,17 @@ function renderTrack(scale,offset=0){
  if(!lab&&box?.idea&&!box.idea.single&&!box.twoPass){
   const tail=Math.floor(box.coda*rate),pause=Math.ceil(.49*box.stretch*rate)
   for(let j=0;j<pause;j++)mix[tail-j-1]*=clamp((j/pause-.6)*2.5)
+ }
+ // One listening level for every composer (-18 dB), matching the Adagio.
+ if(mode===17&&box?.events){
+  const k=scale*23500/32767,channels=new Set([mix,...(stereo||[])])
+  let power=0
+  for(const x of mix)power+=x*x
+  const level=.126/(k*Math.sqrt(Math.max(1e-9,power/n)))
+  for(const x of channels)for(let i=0;i<x.length;i++){
+   const v=x[i]*level*k,a=Math.abs(v)
+   x[i]=(a<.76?v:Math.sign(v)*(.76+.23*Math.tanh((a-.76)/.23)))/k
+  }
  }
  if(!lab&&box&&$('pattern').value==='waves'){
   const o=catalog[14]
