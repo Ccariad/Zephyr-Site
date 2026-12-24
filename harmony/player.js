@@ -3830,6 +3830,46 @@ function tangoReeds(f,rate){
  }
  return v
 }
+// Liszt plays the Salamander Grand Piano by Alexander Holm (CC BY 3.0),
+// from the take map and recording also used by chopin243.js.
+// Each take is [start seconds, duration, pitch in Hz, velocity].
+const lisztPiano=(()=>{
+ const takes=[[0.0,2.6222676,45.969648,49],[2.67226757,2.6222676,45.969648,76],[5.34453515,2.6222676,54.768573,76],[8.01680272,2.6222676,54.768573,49],[10.68907029,2.6222676,54.768573,92],[13.36133787,2.6222676,54.768573,60],[16.03360544,2.6222676,64.992126,60],[18.70587302,2.6222676,77.280171,60],[21.37814059,2.6222676,92.215863,60],[24.05040816,2.6222676,92.210537,49],[26.72267574,2.6222676,92.215863,76],[29.39494331,2.6222676,109.613097,49],[32.06721088,2.6222676,109.619429,76],[34.73947846,2.6222676,130.548588,60],[37.41174603,2.6222676,130.548588,76],[40.08401361,2.6222676,130.548588,39],[42.75628118,2.6222676,130.548588,49],[45.42854875,2.6222676,155.401833,60],[48.10081633,1.8622676,184.261355,49],[50.0130839,1.8622676,184.271998,39],[51.92535147,1.8622676,184.261355,60],[53.83761905,1.8622676,220.101685,49],[55.74988662,1.8622676,220.101685,60],[57.6621542,1.8622676,220.114399,39],[59.57442177,1.8622676,261.398982,76],[61.48668934,1.8622676,261.414082,49],[63.39895692,1.8622676,261.429182,39],[65.31122449,1.8622676,261.398982,60],[67.22349206,1.8622676,311.30675,49],[69.13575964,1.8622676,311.288768,60],[71.04802721,1.8622676,369.268497,76],[72.96029478,1.8622676,369.268497,49],[74.87256236,1.8622676,369.268497,60],[76.78482993,1.8622676,440.228798,92],[78.69709751,1.8622676,440.228798,60],[80.60936508,1.8622676,440.228798,49],[82.52163265,1.8622676,440.228798,108],[84.43390023,1.8622676,440.254227,39],[86.3461678,1.8622676,440.228798,76],[88.25843537,1.8622676,523.916485,76],[90.17070295,1.8622676,523.886223,92],[92.08297052,1.8622676,523.916485,60],[93.9952381,1.8622676,523.916485,49],[95.90750567,1.8622676,523.916485,39],[97.81977324,1.8622676,623.333186,76],[99.73204082,1.8622676,742.171974,76],[101.64430839,1.8622676,742.214845,60],[103.55657596,1.8622676,742.171974,92],[105.46884354,1.8622676,881.933692,92],[107.38111111,1.8622676,881.933692,76],[109.29337868,1.8622676,1050.135454,92]]
+ let buf=null,loading=null
+ const rms=(a,n)=>{let p=0;for(let j=0;j<n;j++)p+=a[j]*a[j];return Math.sqrt(p/n)}
+ return {
+  wanted:()=>!legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='6',
+  load(){
+   if(buf)return null
+   return loading||(loading=(async()=>{
+    const r=await fetch('/harmony/chopin-keys-v1.mp3')
+    if(!r.ok)throw Error('Unable to load Liszt. Tap Play to retry.')
+    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext
+    const a=await new C(2,1,24000).decodeAudioData(await r.arrayBuffer())
+    const L=a.getChannelData(0),R=a.getChannelData(1)
+    buf=L.map((v,i)=>(v+R[i])*.5)
+   })().finally(()=>loading=null))
+  },
+  // Replace one note in place, keeping the loudness of the note it replaces.
+  note(src,rate,f,level){
+   const half=Math.round(rate/2),was=rms(src,half),velocity=40+60*Math.min(1,level)
+   let best=Infinity,take
+   for(const t of takes){
+    const d=Math.abs(Math.log2(f/t[2]))*12+.056*Math.abs(velocity-t[3])
+    if(d<best){best=d;take=t}
+   }
+   const [start,duration,pitch]=take,inc=f/pitch,off=Math.round(start*rate)
+   const len=Math.min(src.length,Math.floor((duration*rate-3)/inc))
+   src.fill(0)
+   for(let j=0;j<len;j++){
+    const q=off+j*inc,a=Math.floor(q),w=q-a
+    src[j]=(buf[a]+w*(buf[a+1]-buf[a]))*Math.min(1,(len-j)/(rate*.3))
+   }
+   const gain=was/Math.max(1e-9,rms(src,half))
+   for(let j=0;j<len;j++)src[j]*=gain
+  }
+ }
+})()
 function renderComposer(out,rate,plan){
  if(plan.midnight?.ref)return midnight243.render(out,rate,plan)
  if(plan.nocturne)return nocturne243.render(out,rate,plan)
@@ -3848,7 +3888,10 @@ function renderComposer(out,rate,plan){
   if(!v&&k===-2){v=tangoReeds(f,rate);cache.set(id,v)}
   if(!v&&k>=0){
    const src=new Float32Array(rate*4)
-   if(!k)playRecording(0,src,rate,0,f,4,1)
+   if(!k){
+    playRecording(0,src,rate,0,f,4,1)
+    if(lisztPiano.wanted())lisztPiano.note(src,rate,f,level)
+   }
    else if(k===13)resonantVoice(13,src,rate,0,f,4,1)
    else {
     const take=recorded.get(k).reduce((a,b)=>Math.abs(Math.log2(a.hz/f))<Math.abs(Math.log2(b.hz/f))?a:b)
@@ -4367,9 +4410,10 @@ if(!test){
  $('play').textContent='Loading…'
  const banks=!oldArrangement&&choiceId()==='17'&&({2:[],3:[3],5:useMidnight()?[]:[3,24],7:[23,2,3],8:[3],10:[],11:[],0:[],12:[3],13:[],14:[3],15:[]})[$('composerStyle').value]
  const loading=recordedAdagio()?adagioMaster():banks?Promise.all(banks.map(loadSound)):loadSound(+$('voice').value)
- if(loading){
+ const piano=lisztPiano.wanted()?lisztPiano.load():null
+ if(loading||piano){
   $('caption').textContent='Loading music…'
-  await loading
+  await Promise.all([loading,piano])
   if(token!==run)return
   $('caption').textContent=''
  }
