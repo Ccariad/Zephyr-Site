@@ -320,7 +320,10 @@ function anatomy(letters,plan){
 function pulse(plan,t){
  // Audio may finish preparing after the page creates the drawing. Read its clock at paint time.
  const end=plan.end||37,time=t*37/end,beats=plan.heartCycles
- const surge=0,hold=1-smooth((t-end+.22)/.22)
+ const finish=plan.nocturne?.finish
+ const surge=finish>plan.coda?smooth((t-plan.coda)/(finish-plan.coda))*
+  (1-smooth((t-finish)/min(.74,end-finish))):0
+ const hold=1-smooth((t-end+.22)/.22)
  let vent=0,atria=0,lub=0,dub=0,weight=0,age=0,delay=.29
  const kick=(x,a,b)=>bell(x/(x<0?a:b))
  for(const b of beats||[]){
@@ -329,7 +332,7 @@ function pulse(plan,t){
   const second=b.second,q=t-second
   const duration=min(.34,b.period*.30)
   const gain=b.strength
-  const mass=gain*hold
+  const mass=gain*hold*(1+.52*surge)
   const lower=b.lubPeak==null?dt-.059:t-b.lubPeak
   const upper=b.dubPeak==null?q-.046:t-b.dubPeak
   vent+=kick(lower,.081,duration*.87)*mass
@@ -663,6 +666,46 @@ function drawing(svg,plan,letters){
   if(u<1||beat)ctx.fill(outline(u<1&&l.backward||l,u,beat))
   else ctx.fill(l.path??=outline(l,1,null))
  }
+ // At successive piano attacks, send light along the actual engraved
+ // trunks and forks. Use score time so pauses and seeks need no animation state.
+ const finish=plan.nocturne?.finish
+ const runs=[]
+ if(finish>plan.coda){
+  const step=min(.42,(finish-plan.coda)/7)
+  for(const note of plan.artScore?.attacks||[]){
+   if(note.time<plan.coda-.05||note.time>=finish-.24)continue
+   const progress=unit((note.time-plan.coda)/(finish-plan.coda))
+   if(runs.length&&note.time-runs.at(-1).time<step*(1-.53*progress))continue
+   runs.push({time:note.time,span:.73-.32*progress,level:.38+.56*progress})
+  }
+  runs.push({time:finish-.32,span:.70,level:1})
+ }
+ function illuminateVessels(t,z,pos,surge){
+  if(!runs.length||!surge)return
+  const active=runs.filter(q=>t>q.time&&t<q.time+q.span)
+  if(!active.length)return
+  c.save()
+  for(const {ink:l} of vessels||[]){
+   if(l.role!=='trunk'&&l.role!=='family'&&l.role!=='twig')continue
+   const u=unit(((l.sec?t:z)-l.a)/(l.b-l.a))
+   if(!u)continue
+   const n=l.p.length-1,branch=l.role!=='trunk',twig=l.role==='twig'
+   const delay=twig?.54:branch?.22+l.lag*.54:0
+   for(const q of active){
+    const head=((t-q.time)/q.span-delay)/(twig?.46:branch?.56:.84)
+    const lo=max(0,head*1.42-.42,l.backward?1-u:0)
+    const hi=min(1,head*1.42,l.backward?1:u)
+    if(hi<=lo)continue
+    c.beginPath();c.moveTo(...pos(at(l.p,lo)))
+    for(let j=Math.floor(lo*n)+1;j<hi*n;j++)c.lineTo(...pos(l.p[j]))
+    c.lineTo(...pos(at(l.p,hi)))
+    const strength=q.level*min(1,(hi-lo)*4)*sqrt(surge)
+    c.strokeStyle=l.color;c.lineWidth=l.w*(1.4+surge)+1;c.globalAlpha=.46*strength;c.stroke()
+    c.strokeStyle='#fff3dc';c.lineWidth=l.w*.54+.8;c.globalAlpha=.96*strength;c.stroke()
+   }
+  }
+  c.restore()
+ }
  let times,music
  function penTime(t){
   if(!music&&vessels&&plan.heartCycles){
@@ -763,6 +806,7 @@ function drawing(svg,plan,letters){
     c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()
    }
   }
+  if(b.surge>0)illuminateVessels(t,z,pos,b.surge)
   if(b.time>.45){
    halo(pos(origin),38+10*b.surge,'#e2994d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
    halo(pos(lowerBeat),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))

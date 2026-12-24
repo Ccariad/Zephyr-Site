@@ -118,12 +118,35 @@ const cardiac243=(()=>{
   }
   return {levels,step:block/fs}
  }
+ // Reshape only Chopin’s existing pairs. Keep the quiet tail after the piano
+ // resolves, with the last strong lower contraction on the rolled chord.
+ function chopinCrescendo(plan,beats){
+  const finish=plan.nocturne?.finish,start=plan.coda
+  if(!(finish>start&&finish<plan.end)||beats.length<5)return
+  const target=finish-.059
+  const last=beats.length-1
+  const tail=Math.min(last-3,Math.max(0,Math.round((beats[last].at-target)/1.55)))
+  const peak=last-tail
+  let first=peak-2
+  while(first>0&&beats[first].at>start-1.6)first--
+  const anchor=beats[first].at,base=beats[first].strength
+  if(target<=anchor)return
+  for(let i=first+1;i<=last;i++){
+   const p=beats[i],u=(i-first)/(peak-first)
+   const at=i<=peak?anchor+(target-anchor)*u:target+(beats[last].at-target)*(i-peak)/tail
+   p.second+=at-p.at
+   p.at=at
+   p.strength=i<=peak?base+(.99-base)*u**1.42:.05+.28*((last-i)/tail)**2
+  }
+  for(let i=first;i<last;i++)beats[i].period=beats[i+1].at-beats[i].at
+ }
  function render(plan,dry,stereo,fs,pair){
   // Keep the first and last pair in place while slowing the shared audio and drawing clock.
   const length=Math.max(.01,dry.length/fs-.55)
   const originalIntervals=Math.max(1,Math.round(length*.94))
   const intervals=Math.max(1,Math.round(originalIntervals*.8))
   const beats=decrescendo(length,intervals)
+  if(plan.nocturne)chopinCrescendo(plan,beats)
   envelopes.set(beats,measure(dry,fs))
   let base=0,energy=0,peak=0
   const pulse=new Float32Array(dry.length)
