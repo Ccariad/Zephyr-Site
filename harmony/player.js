@@ -1492,22 +1492,6 @@ function audioOnsets(pcm,rate=24000){
  for(const q of found)q.level/=most
  return found
 }
-// The drawing swells and brightens on every struck note, then settles.
-function notePulse(t){
- const notes=box?.onsets
- const targets=[...document.querySelectorAll('#stage canvas')]
- let a=0
- if(notes&&Number.isFinite(t))for(const q of notes){
-  if(q.time>t)break
-  if(t-q.time<.6)a=Math.max(a,(.45+.55*q.level)*Math.exp(-(t-q.time)/.14))
- }
- for(const e of targets){
-  e.style.transformBox=e.tagName==='CANVAS'?'border-box':'view-box'
-  e.style.transformOrigin='50% 50%'
-  e.style.transform=a>.01?'scale('+(1+.035*a).toFixed(4)+')':''
-  e.style.filter=a>.01?'saturate('+(1+.6*a).toFixed(2)+') drop-shadow(0 0 '+(9*a).toFixed(1)+'px rgba(214,40,90,'+(.55*a).toFixed(2)+'))':''
- }
-}
 // The orchids never stop moving. Each struck note lifts the pen's speed and lets
 // it settle again, so the drawing flows and still follows the piano.
 function onsetClock(plan,t){
@@ -1564,7 +1548,6 @@ function reveal(t,withIntro=false){
  if(illuminate)illuminate(t)
  fitAdagio()
  noteLines(t)
- notePulse(t)
  if(box?.paintArt){
   const lead=box.adagio&&$('pattern').value!=='waves'
   box.paintArt(lead?adagioOpeningTime(box,t,.045):t)
