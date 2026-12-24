@@ -35,7 +35,13 @@ function unpack(){
   const x=max(0,min(2219,t*60)),j=x|0
   return mix(ticks[j],ticks[min(2219,j+1)],x-j)
  }
- return etching={ring,upper,lower,guides,cuts,clock}
+ const portion=(a,b,t)=>{
+  const z=mix(clock(a),clock(b),t)
+  let l=0,h=2219
+  while(h>l+1){let m=(h+l)>>1;if(ticks[m]<=z)l=m;else h=m}
+  return (l+(z-ticks[l])/(ticks[h]-ticks[l]))/60
+ }
+ return etching={ring,upper,lower,guides,cuts,clock,portion}
 }
 const advance=([x,y],[u,v],k)=>[x+u*k,y+v*k]
 const rot=([x,y],a)=>[x*cos(a)-y*sin(a),y*cos(a)+x*sin(a)]
@@ -137,7 +143,7 @@ function heartForm(plan){
 function anatomy(letters,plan){
  const music=plan?.artScore
  const form=heartForm(plan)
- const {cuts,guides,clock,ring,upper,lower}=unpack(),notes=score(letters)
+ const {cuts,guides,portion,clock,ring,upper,lower}=unpack(),notes=score(letters)
  const groups=guides.map((_,j)=>notes.filter((q,i)=>i%4===j))
  const keys=groups.map((g,j)=>{
   if(!g.length)g.push(notes[j%notes.length])
@@ -187,197 +193,155 @@ function anatomy(letters,plan){
  const lines=[],omitted=sparseHatching()
  for(const [i,l] of cuts.entries()){
   const [x,y]=l.p[0],shade=l.layer===1||l.layer===17
-  // Skip the old painted vessels, including their borders and highlights.
-  // These indices refer to the immutable embedded engraving at the top.
-  const oldVessel=i<=4||i===3913||i===5175||i===5176||(i>=5191&&i<=5200)||i===5306
-  if(oldVessel||(shade&&omitted.has(i)))continue
+  if(shade&&omitted.has(i))continue
   const pressure=.91+.055*sin(x/29+y/51)+.035*cos(i*2.32)
   lines.push({...l,color:color(l.color,x),alpha:shade?l.alpha*.544*pressure:l.alpha})
  }
+ const baseCount=lines.length,insertAt=3179-Array.from(omitted).filter(i=>i<3179).length
  function add(p,a,b,w,color,alpha,kind,layer,pen=0,wave=0,lag=0){
   if(a>=35.8)return
   lines.push({p:sample(p,w>1?2.35:3.1),a,b:min(35.8,max(a+.017,b)),w,color,alpha,kind,layer,pen,wave,lag})
  }
  function vessel(p,a,b,w,c,tip,lag,layer,gain=1,shine=1){
   const edge=snowEdges[css(c)],dark=edge?parseInt(edge.slice(1),16):blend(c,deep,.46)
-  add(p,a,b,w*1.16+.94,parchment,.83,2,layer-2)
-  add(p,a,b,w*1.11+(edge?.67:.28),dark,.90*gain,2,layer-1)
+  add(p,a,b,w*1.26+2.2,parchment,.92,2,layer-2)
+  add(p,a,b,w*1.18+(edge?1.1:.4),dark,.98*gain,2,layer-1)
   add(p,a,b,w,c,.99*gain,2,layer,tip,shine,lag)
-  if(w>3.2){
-   add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.16,0xfff0c4,.69*gain,2,layer+1)
-   add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.39,dark,.52,0,layer+1)
+  if(w>3){
+   add(offset(p,t=>w*.16*(1-.74*t)),a+.01,b+.02,w*.21,0xfff0c4,.86*gain,2,layer+1)
+   add(offset(p,t=>-w*.46*(1-.78*t)),a+.03,b+.03,.62,dark,.62,0,layer+1)
   }
  }
- // Use all four corridors. The name rotates their order and determines
- // which pitch pair owns each fork, even when one symbol plays alone.
+ // Name-owned vascular topology. The four engraved guides are anatomical
+ // corridors, not compulsory vessels. Ordered symbols and their directed
+ // pairs choose the active trunks, their reach, and each independent family.
  const mod=(x,n)=>((x%n)+n)%n
  let signature=0
  for(const q of notes)signature=mod(signature*37+q.code+Math.round(96*q.interval)+Math.round(31*q.base),65521)
+ const rootCount=notes.length===1?2:min(notes.length,2+mod(signature,3))
  const corridors=[0,2,3,1],rotation=mod(signature,4),stride=mod(Math.floor(signature/4),2)?3:1
- const routes=corridors.map((_,i)=>corridors[mod(rotation+i*stride,4)])
+ const routes=Array.from({length:rootCount},(_,i)=>corridors[mod(rotation+i*stride,4)])
  const families=routes.map(()=>[])
  let flow=signature
- for(let i=0;i<max(4,notes.length);i++){
-  const q=notes[i%notes.length]
+ for(const q of notes){
   flow=mod(flow*19+q.code+Math.round(q.interval*144),65521)
-  families[i%4].push({...q,phase:flow/65521})
+  const route=q.index<rootCount?q.index:mod(flow+q.code,rootCount)
+  families[route].push({...q,phase:flow/65521})
  }
- function trace(p,role,q,w,route,parent,u,lag){
-  const bundle=lines.length,layer=({trunk:7,family:8,twig:9,distal:11})[role]
-  // conduct() schedules this whole stack together, including the highlight.
-  const a=({trunk:1,family:7,twig:17,distal:24})[role]+u*7+route*.54
-  const b=a+(role==='trunk'?12:role==='family'?6:2.5)
-  if(role==='distal')add(p,a,b,w,blend(q.ink,deep,.39),.89,2,11)
-  else vessel(p,a,b,w,q.ink,role==='trunk',lag,layer,role==='twig'?.89:role==='family'?.97:1,role==='trunk')
-  for(let i=bundle;i<lines.length;i++)Object.assign(lines[i],{owner:q.index,bundle,role,route,parent,u})
-  return bundle
- }
- // Surface vessels in the original engraving's coordinates. Two origins
- // under the great vessels feed the marginal and descending paths. The
- // knots follow the ventricular walls and narrow towards the apex.
- const banks=routes.map((_,j)=>families[routes.indexOf(j)])
- const strokes=[],count=[0,0,0,0]
- const region=music?.all
- const sway=sin(signature*.37)*10+8*(region?.direction||0)
- const lift=sin(signature*.11)*7+7*(region?.register||0)
- const phase=signature*.021+(region?.leap||0)*6
- // Deform all junctions in the same field. Fade to the original contour
- // at the margins and under the pulmonary trunk.
- function contour([x,y]){
-  const a=(x-414)/235,b=(y-490)/220
-  const inner=unit((y-312)/93)*unit((729-y)/102)*unit((x-193)/90)*unit((636-x)/76)
-  const bend=sway*sin((y-324)/78+.45*a)+9*sin(y/46+x/81+phase)
-  const tilt=lift*cos(x/55+phase)+6*sin(b*4-a*2+phase)
-  const margin=smooth((y-.52*x-389)/-29)
-  const gain=inner*margin
-  return [x+gain*bend,y+gain*tilt]
- }
- function stroke(route,role,parent,knots){
-  const group=banks[route],index=count[route]++
-  const q=group[index%group.length],voice=music?.parts[q.index]
-  const root=role==='trunk',branch=role==='family'
-  const key=q.phase*2*PI+index*1.73+q.interval
-  const turn=voice?.sample('direction',.5)??0
-  const level=voice?.level??.38
-  const pressure=(.88+.28*level+.13*q.span+.04*cos(key))
-  // Preserve the hierarchy in the engraving even on a narrow screen.
-  // The smaller a parent is at the fork, the lighter its tributary.
-  const caliber=root?[4.95,5.65,4.28,3.82][route]:branch?2.86:role==='twig'?1.66:1.04
-  // The first knot of every offshoot is a position on its parent, never
-  // a nearby free-floating point. A tangent leads into the fork.
-  let junction=0
-  if(parent){
-   let best=Infinity
-   const [x,y]=knots[0]
-   parent.raw.forEach(([a,b],i)=>{
-    const d=(x-a)**2+(y-b)**2
-    if(d<best){best=d;junction=i}
-   })
-   const p=parent.raw[junction],v=tangent(parent.raw,junction/(parent.raw.length-1),.03)
-   const d=dir(p,knots[1]),len=min(14,.38*hypot(knots[1][0]-p[0],knots[1][1]-p[1]))
-   const pull=root?.24:.52
-   const start=dir([0,0],[d[0]+pull*v[0],d[1]+pull*v[1]])
-   knots.splice(0,1,p,advance(p,start,len))
+ if(notes.length===1)families[1].push({...notes[0],phase:mod(signature*13,65521)/65521})
+ function inside([x,y]){
+  let hit=false
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+   const [a,b]=ring[i],[c,d]=ring[j]
+   if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
   }
-  const raw=sample(arc(...knots),1.55)
-  const depth=root?3.7:branch?2.55:1.68
-  const p=offset(raw.map(contour),u=>depth*sin(PI*u)**2*
-   (sin(key+u*PI*(1.4+q.span))+.52*turn+.17*sin(4*PI*u+key)))
-  // Propagate the parent's exact displacement to the new stroke's root.
-  if(parent){
-   const [x,y]=parent.p[junction],dx=x-p[0][0],dy=y-p[0][1]
-   for(let i=0;i<p.length;i++){
-    const w=1-smooth(i/24)
-    p[i][0]+=dx*w;p[i][1]+=dy*w
+  return hit
+ }
+ function fit(start,points){
+  for(let attempt=0;attempt<6;attempt++){
+   const scale=.8**attempt
+   const q=arc(start,...points.map(p=>[mix(start[0],p[0],scale),mix(start[1],p[1],scale)]))
+   if(q.every(inside)&&hypot(q.at(-1)[0]-start[0],q.at(-1)[1]-start[1])>7)return q
+  }
+  return null
+ }
+ function lengthOf(p){let z=0;for(let i=1;i<p.length;i++)z+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return z}
+ const familyCount=max(notes.length,rootCount),branchBudget=min(7,max(1,Math.floor(26/familyCount)))
+ let owner=-1,role=''
+ function tracedVessel(path,a,b,w,c,tip,lag,layer,gain=1,shine=1){
+  const at=lines.length
+  vessel(path,a,b,w,c,tip,lag,layer,gain,shine)
+  for(let i=at;i<lines.length;i++){lines[i].owner=owner;lines[i].role=role}
+ }
+ function tracedLeaf(path,a,b,w,c){
+  const at=lines.length
+  add(path,a,b,w,c,.89,2,11)
+  if(lines.length>at){lines[at].owner=owner;lines[at].role='distal'}
+ }
+ for(let ri=0;ri<routes.length;ri++){
+  const j=routes[ri],group=families[ri],first=group[0],last=group.at(-1)
+  const phase=group.reduce((v,q,k)=>v+(k+1)*(q.phase+.17*q.interval),0)
+  const reach=.77+.20*mod(first.code+Math.round(19*last.span)+Math.round(phase*17),19)/18
+  const bend=22*sin(phase*2.7+first.code*.31)+22*first.interval
+  // Keep the engraved boundary, root order and letter ownership fixed.
+  // Two smooth bends carry the phrase's rise and interval sizes into the trunk.
+  const voice=music?.parts[first.index]
+  const tilt=voice?32*voice.direction+17*voice.register:0
+  const bow=voice?32*(voice.leap-.3)+14*voice.sample('direction',.5):0
+  const raw=offset(guides[j],u=>sin(PI*u)*(bend+tilt+bow*cos(PI*u)+23*sin(PI*u+phase)*(.25+last.span)))
+  const whole=raw.slice(0,max(5,Math.ceil(raw.length*reach)))
+  let trunk
+  for(let attempt=0;attempt<6&&!trunk;attempt++){
+   const t=whole.map((p,i)=>[mix(guides[j][i][0],p[0],.7**attempt),mix(guides[j][i][1],p[1],.7**attempt)])
+   if(t.every(inside))trunk=sample(t,2.0)
+  }
+  if(!trunk){
+   const t=guides[j].slice(0,whole.length),outside=t.findIndex(p=>!inside(p))
+   trunk=sample(outside<0?t:t.slice(0,max(2,outside)),2.0)
+  }
+  const width=[6.55,7.15,6.55,5.6][j]*(.92+.17*first.span+.075*cos(phase))*(voice ? .79+.61*voice.level : 1)
+  const lo=4.7+8.1*first.index/max(1,notes.length-1)+.40*first.phase
+  const hi=lo+5.8+1.9*last.span
+  owner=first.index;role='trunk'
+  tracedVessel(trunk,lo,hi,width,first.ink,1,.03+j*.026,7)
+  for(let fi=0;fi<group.length;fi++){
+   const q=group[fi],f=q.span,h=q.base,r=q.reg,c=q.ink
+   owner=q.index;role='family'
+   const phrase=music?.parts[q.index]
+   const forks=phrase?Math.round(branchBudget*(.57+.79*phrase.density)):branchBudget
+   const count=max(1,forks)+(familyCount<18&&f>.54?1:0)
+   const preferred=q.interval<0?-1:1
+   for(let k=0;k<count;k++){
+    const step=(k+.55)/count,frac=(fi+step)/group.length
+    const rise=phrase?.sample('direction',step)??0
+    const slope=phrase?.sample('register',step)??0
+    const leap=phrase?.sample('leap',step)??0
+    const power=phrase?.sample('level',step)??.36
+    const thickness=.80+.56*power
+    const u=max(.13,min(.91,.12+.78*frac+.055*sin(q.phase*2*PI+k*1.8)))
+    const base=at(trunk,u),v=tangent(trunk,u,.013)
+    let side=preferred*(mod(q.code+k+ri,3)===0?-1:1)
+    if(Math.abs(rise)>.52)side=Math.sign(rise)
+    const angle=.51+.69*f+.23*sin(q.phase*2*PI+k*1.4)+.27*slope+.21*rise
+    const distance=(65+54*f+14*r+11*sin(q.code*.61))*(1-.24*frac)*(.86+.27*cos(q.phase*6.28+k*1.5))*(1+.19*slope)
+    function branch(d){
+     const a=side*d*angle,curve=side*d*(.19+.24*sin(q.code*.39+k)+.68*leap+.20*rise)
+     const p0=advance(base,rot(v,.57*a),distance*.24),p1=advance(p0,rot(v,a),distance*.34)
+     const p2=advance(p1,rot(v,a+curve),distance*.27),p3=advance(p2,rot(v,a-curve*.54),distance*.19)
+     return fit(base,[p0,p1,p2,p3])
+    }
+    let path=branch(1)
+    if(!path||lengthOf(path)<19){side=-side;path=branch(1)}
+    if(!path)continue
+    const entry=5.8+21.6*q.index/max(1,notes.length-1)+.9*k/max(1,count-1)+.28*q.phase
+    const when=min(31.6,max(portion(lo,hi,u)+.07,entry))
+    const until=min(34.0,when+1.9+1.6*f+.6*(1-frac))
+    const bw=width*thickness*(.44-.12*u)*(1+.12*sin(q.code*.42+k))
+    role='family';tracedVessel(path,when,until,bw,c,0,.08+.15*u,8,.95)
+    const harmony=phrase?.sample('density',step)??.5
+    const twigCount=familyCount>22?1:1+(harmony+.25*f>.46?1:0)+(harmony+.23*f>.86&&familyCount<10?1:0)
+    for(let t=0;t<twigCount;t++){
+     const z=.28+.49*(t+.4)/twigCount+.05*sin(q.code+t)
+     const p=at(path,z),d=tangent(path,z,.016),sgn=side*(mod(q.code+t+k,2)?-1:1)
+     const aim=rot(d,sgn*(.52+.55*f+.46*leap)),size=max(13,min(distance*.62,lengthOf(path)*.83))*(1-.18*t)
+     const twig=fit(p,[advance(p,rot(d,sgn*.40),size*.31),advance(p,aim,size*.79),advance(p,rot(aim,sgn*.16),size*1.12)])
+     if(!twig)continue
+     const st=min(34.4,portion(when,until,z)+.04),en=min(35.1,st+.90+.65*f)
+     role='twig';tracedVessel(twig,st,en,(1.3+.9*f)*thickness,c,0,.16,9,.83,0)
+     if(familyCount>25&&mod(q.code+t+k,3))continue
+     const z2=.48+.13*sin(q.phase*6.28+k),p2=at(twig,z2),d2=tangent(twig,z2,.025),v2=rot(d2,-sgn*(.60+.31*f))
+     const h2=max(8,min(size*.57,lengthOf(twig)*.82))
+     const leaf=fit(p2,[advance(p2,rot(d2,-sgn*.43),h2*.29),advance(p2,v2,h2*.78),advance(p2,rot(v2,.15*sgn),h2)])
+     if(leaf){
+      const tt=min(35.12,portion(st,en,z2)+.055)
+      tracedLeaf(leaf,tt,min(35.77,tt+.45+.14*f),(.92+.46*f)*thickness,blend(c,deep,.43))
+     }
+    }
    }
   }
-  const u=parent?junction/(parent.p.length-1):0
-  const width=caliber*pressure*(root?1:(1.09-.29*u)*(.96+.09*sin(key)))
-  const id=trace(p,role,q,width,route,parent?.id??null,u,.036+route*.038)
-  const s={id,raw,p,route,role,junction,parent}
-  strokes.push(s)
-  return s
  }
- const stem=(j,...p)=>stroke(j,'trunk',null,p)
- const arm=(s,...p)=>stroke(s.route,'family',s,p)
- const taper=(s,...p)=>stroke(s.route,'twig',s,p)
- // Short scores need time for each tip to travel. Keep the long arcs
- // and reserve the last four hairlines for sustained performances.
- const filament=(s,...p)=>{if(plan.end>=14)stroke(s.route,'distal',s,p)}
-
- // Viewer left. Follow the atrioventricular groove to the margin, then
- // turn with the wall. The second descending sweep shares the first root.
- const rim=stem(0,[363,361],[338,371],[302,389],[270,411],[248,439],[239,481],[253,526],[288,564],[325,598],[385,638])
- const inner=stroke(3,'trunk',rim,[[338,371],[314,410],[307,459],[322,510],[363,565],[404,602],[444,650],[504,704]])
- const groove=stem(1,[420,369],[407,409],[418,462],[438,516],[458,560],[481,603],[504,653],[534,693],[565,728])
- const outer=stroke(2,'trunk',groove,[[420,369],[447,366],[474,365],[522,380],[564,417],[592,461],[605,511],[612,571],[612,632],[600,684],[579,723]])
-
- // Atrial turns and marginal tributaries. Avoid running surface veins
- // through the open ends of the great vessels.
- const hood=arm(rim,[302,389],[271,387],[241,400],[221,424],[211,442])
- const shoulder=arm(rim,[272,409],[246,419],[223,443],[218,473],[229,500],[252,518])
- const side=arm(rim,[246,507],[281,530],[317,539],[350,561],[372,595],[402,617],[451,635])
- const fan=arm(inner,[310,428],[287,447],[276,481],[292,509],[323,525])
- const bend=arm(inner,[317,496],[350,515],[376,543],[416,559],[456,594],[470,635],[498,660])
- const deepWall=arm(inner,[395,592],[409,620],[439,653],[481,672],[501,694])
-
- // Anterior groove and diagonal branches. The two faces of the descending
- // vessel answer one another over the convex surface rather than radiating
- // from a single central knot.
- const diagonal=arm(groove,[408,401],[376,418],[362,453],[375,489],[405,518],[417,542])
- const low=arm(groove,[445,533],[441,559],[454,591],[491,625],[499,666],[522,696])
- const high=arm(groove,[410,427],[439,441],[483,448],[521,469],[539,501],[573,526],[584,553])
- const middle=arm(groove,[428,490],[465,507],[508,554],[547,574],[566,604],[567,648],[583,679])
- const apex=arm(groove,[473,588],[510,608],[531,641],[553,658],[564,688])
-
- // Opposite shoulder, circumflex turn and the long outer border.
- const crown=arm(outer,[449,366],[480,350],[507,343],[539,348],[551,367])
- const arch=arm(outer,[486,368],[519,393],[543,430],[571,446],[589,470])
- const border=arm(outer,[564,417],[588,430],[611,467],[620,516],[632,556])
- const fold=arm(outer,[610,553],[587,583],[581,623],[594,656])
-
- // Fine continuations, each deliberately placed between two larger arcs.
- // Follow the upper folds before turning down either side.
- const atrial=taper(hood,[265,388],[251,367],[257,343],[280,327],[300,328])
- taper(hood,[242,399],[217,385],[210,362],[219,342],[235,331])
- taper(shoulder,[228,438],[210,432],[199,411],[203,390])
- taper(shoulder,[226,495],[242,508],[262,534],[296,550])
- taper(side,[317,539],[332,566],[361,581])
- taper(side,[374,596],[379,615],[402,640],[426,648])
- const lace=taper(fan,[288,447],[265,453],[253,472],[261,493])
- taper(fan,[284,502],[319,510],[338,526])
- taper(bend,[381,546],[408,541],[434,554])
- taper(deepWall,[431,645],[453,677],[482,691])
- const inside=taper(diagonal,[364,446],[342,464],[337,485],[348,506])
- taper(diagonal,[375,489],[401,493],[419,509])
- taper(low,[461,599],[466,629],[485,653])
- const curl=taper(high,[477,447],[499,470],[504,495],[520,520],[550,532])
- taper(high,[542,504],[541,533],[564,564],[570,584])
- taper(middle,[486,530],[492,560],[509,588],[534,600])
- taper(middle,[547,574],[551,610],[565,633])
- taper(apex,[531,641],[533,673],[552,696])
- const upperWall=taper(arch,[526,406],[501,423],[467,417],[441,395])
- taper(arch,[548,433],[541,461],[550,485],[571,498])
- taper(crown,[516,343],[535,354],[544,376],[535,397])
- taper(fold,[584,606],[596,622],[601,648])
- filament(atrial,[257,343],[246,338],[241,322])
- filament(inside,[342,464],[339,443],[350,419],[373,403])
- filament(curl,[505,496],[486,478],[458,470])
- filament(upperWall,[489,422],[479,404],[459,388])
- // The same physical length must advance at the same rate after the
- // composer's deformation. Recompute the join on the resampled parent.
- const byBundle=new Map(strokes.map(s=>[s.id,s]))
- for(const s of strokes){
-  if(!s.parent)continue
-  const source=s.parent.p.map(warp)
-  let travel=0,join=0
-  for(let i=1;i<source.length;i++){
-   travel+=hypot(source[i][0]-source[i-1][0],source[i][1]-source[i-1][1])
-   if(i===s.junction)join=travel
-  }
-  s.u=join/travel
- }
-
+ // Paint the forks between the outline and its final cross-hatching.
+ lines.splice(insertAt,0,...lines.splice(baseCount))
  for(const l of lines){
   const contour=[2,3,18,19,20].includes(l.layer)
   const shoulder=([x,y])=>bell((y-300)/103)*max(bell((x-253)/113),bell((x-538)/115))
@@ -385,31 +349,21 @@ function anatomy(letters,plan){
   if(focus>0)l.color=blend(l.color,0,.31*focus)
   const weight=contour?l.p.map(shoulder):null
   l.a=clock(l.a);l.b=clock(l.b);l.p=l.p.map(warp);l.color=css(l.color)
-  if(l.role){
-   const stem=byBundle.get(l.bundle)
-   l.u=stem.u??0
-   l.p=sample(l.p,1.7)
-  }
   const n=l.p.length-1
-  // Ease the heavy outlines of the great vessels without changing
-  // the outside contour of the ventricles or the fine hatching.
-  const upperVessel=!l.role&&l.w>=1.75&&(l.layer>=18||
-   (l.layer>=2&&l.layer<=5&&l.p.every(p=>p[1]<410)))
-  const gauge=l.w*(upperVessel?.82:1)
   l.width=Float32Array.from(l.p,(_,i)=>{
    const t=i/n,s=max(0,sin(PI*t))
    const [x,y]=l.p[i],upperWeight=bell((y-313)/123)*bell((x-385)/235)
    const accent=l.layer===1||l.layer===17?1:1+upperWeight*(.18+.32*sin(t*6.28+l.a+x*.009))
-   return (weight?1+.62*weight[i]:1)*accent*gauge*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
+   return (weight?1+.62*weight[i]:1)*accent*l.w*.5*(l.kind===0?.14+.86*s**.57:l.kind===1?.76+.26*sin(t*4+.4)**2+.079*sin(11.7*t+l.a):l.kind===2?(.96-t*.76)*(.87+.12*cos(4*PI*t))*(1-.48*smooth((t-.84)/.16)):.23+.99*s)
   })
  }
  return {lines:lines.sort((a,b)=>a.layer-b.layer),ring:ring.map(warp),upper:upper.map(warp),lower:lower.map(warp),origin:warp([420,369]),first:css(keys[0].ink),clock,
   upperBeat:warp([293,279]),lowerBeat:warp([534,690])}
 }
-function pulse(plan,t,surge=0,phrase){
+function pulse(plan,t){
  // Audio may finish preparing after the page creates the drawing. Read its clock at paint time.
  const end=plan.end||37,time=t*37/end,beats=plan.heartCycles
- const hold=1-smooth((t-end+.22)/.22)
+ const surge=0,hold=1-smooth((t-end+.22)/.22)
  let vent=0,atria=0,lub=0,dub=0,weight=0,age=0,delay=.29
  const kick=(x,a,b)=>bell(x/(x<0?a:b))
  for(const b of beats||[]){
@@ -417,21 +371,15 @@ function pulse(plan,t,surge=0,phrase){
   if(dt<-.21||dt>1.4)continue
   const second=b.second,q=t-second
   const duration=min(.34,b.period*.30)
-  const gain=max(b.strength,surge*(.68+.64*smooth((time-11)/19)))
+  const gain=b.strength
   const mass=gain*hold
-  // Preserve the two measured sound peaks. Only the displacement grows.
-  const muscle=phrase?max(gain,mix(b.strength,1.28,phrase.lift))*hold:mass
   const lower=b.lubPeak==null?dt-.059:t-b.lubPeak
   const upper=b.dubPeak==null?q-.046:t-b.dubPeak
-  vent+=kick(lower,.081,duration*.87)*muscle
-  atria+=kick(upper,.076,duration*.83)*muscle
+  vent+=kick(lower,.081,duration*.87)*mass
+  atria+=kick(upper,.076,duration*.83)*mass
   lub+=kick(b.lubPeak==null?dt:lower,.041,.148)*mass
   dub+=kick(b.dubPeak==null?q:upper,.043,.161)*mass
   if(dt>=0){age=dt;weight=gain*hold;delay=second-at}
- }
- if(phrase){
-  vent=mix(vent,1.72,phrase.press)
-  atria=mix(atria,1.20,phrase.press)
  }
  return {time,vent,atria,lub,dub,surge,age,delay,weight}
 }
@@ -447,7 +395,7 @@ function flex([x,y],b){
 // Warp the current layer of wet ink as a single texture. Invert displacement twice
 // so the two pumps stay registered where a returning vessel crosses the chamber.
 function projector(screen){
- const gl=screen.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,failIfMajorPerformanceCaveat:true,preserveDrawingBuffer:true})
+ const gl=screen.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,preserveDrawingBuffer:true})
  if(!gl||!gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision)return null
  const program=gl.createProgram()
  function attach(type,src){
@@ -512,267 +460,8 @@ function outline(l,u,b,path=new Path2D()){
  for(let j=2*k;j>=0;j-=2)path.lineTo(back[j],back[j+1])
  path.closePath();return path
 }
-// Integrate one continuous distance curve from the unmixed music. Each
-// attack gives the pen a push, shorter in a fast run than over a held note.
-// The cumulative table makes seeking and replay independent of frame rate.
-function musicClock(plan,span){
- const envelope=cardiac243.musicEnvelope?.(plan.heartCycles)
- const notes=plan.artScore?.attacks
- if(!envelope||!notes?.length)return
- const {levels,step}=envelope
- let peak=0
- for(const x of levels)peak=max(peak,x)
- if(!peak)return
- const lo=levels.findIndex(x=>x>=peak*.01)
- const hi=levels.findLastIndex(x=>x>=peak*.005)+1
- const start=lo*step,stop=min(plan.end,hi*step)
- if(stop-start<.08)return
- const speed=new Float64Array(hi-lo),energy=new Float64Array(hi-lo)
- for(let j=0;j<speed.length;j++){
-  // Smooth the note body without smoothing away the attacks.
-  let power=0
-  for(let k=-3;k<=3;k++)power+=(4-Math.abs(k))*(levels[lo+j+k]||0)
-  energy[j]=sqrt(power/(16*peak))
-  speed[j]=.20+1.17*energy[j]
- }
- for(let i=0;i<notes.length;i++){
-  const q=notes[i],at=(q.time-start)/step
-  const gap=(notes[i+1]?.time??stop)-q.time
-  const width=min(.14,max(.043,gap*.49))/step
-  const force=.39+.94*q.level
-  for(let j=max(0,Math.floor(at)-4);j<min(speed.length,at+2.5*width);j++){
-   const d=j+.5-at
-   speed[j]+=force*bell(d/(d<0?2.1:width))
-  }
- }
- // Interpolate pressure between 10 ms analysis windows so the paired
- // contractions and the accents stay continuous even on fast displays.
- const pressure=new Float64Array(speed.length+1)
- for(let i=0;i<speed.length;i++){
-  for(let k=-10;k<=3;k++){
-   const j=i+k
-   if(j>=0&&j<speed.length)pressure[i]+=(energy[j]+.17*speed[j])/13
-  }
- }
- const path=new Float64Array(speed.length+1)
- for(let i=0;i<speed.length;i++)path[i+1]=path[i]+speed[i]
- function distance(t){
-  if(t<=start)return 0
-  if(t>=stop)return span
-  const x=(t-start)/step,i=min(speed.length-1,Math.floor(x))
-  return span*unit(mix(path[i],path[i+1],x-i)/path.at(-1))
- }
- // Smooth the visual pressure over the instrumental sound, independently
- // of the steadily decaying heartbeat track.
- function force(t){
-  if(t<start||t>=stop)return 0
-  const x=(t-start)/step,i=min(speed.length-1,Math.floor(x))
-  return unit(mix(pressure[i],pressure[i+1],x-i))*smooth((stop-t)/.22)
- }
- const finale=plan.nocturne?chopinFinale(plan,notes,levels,step,distance,stop):null
- return {distance,start,stop,force,finale}
-}
-// Locate the strongest late piano attack in the unmixed performance.
-// A quiet coda (as in Joaquin) can follow the high point by several bars.
-function chopinFinale(plan,notes,levels,step,distance,stop){
- const scale=plan.nocturne.factor
- let peak=0,best=0
- for(const q of notes){
-  if(q.time<plan.end*.5||q.time>=stop)continue
-  let body=0
-  const i=Math.round(q.time/step)
-  for(let j=i-5;j<i+17;j++)body+=levels[j]||0
-  const strength=body*(.6+.4*q.level)
-  if(strength>best){peak=q.time;best=strength}
- }
- if(!best)return
- const from=plan.coda<peak-.5*scale?plan.coda:peak-4.25*scale
- const begin=notes.find(q=>q.time>=from-.03*scale)?.time
- const end=min(stop,peak+1.8*scale)
- if(!(begin<peak&&peak<end))return
- const a=distance(begin),b=distance(peak),c=distance(end)
- if(!(a<b&&b<c))return
- // Use the same integrated piano motion as the pen. No animation timers
- // or state carried across pause, speed changes, replay or seeking.
- return (t,z)=>{
-  if(t<=begin||t>=end)return
-  const rise=unit((z-a)/(b-a)),release=unit((z-b)/(c-b))
-  const lift=smooth(rise/.15)*(.38+.62*rise)*(1-smooth(release))
-  const dt=(t-peak)/scale
-  const press=smooth((dt+.065)/.12)*(1-smooth((dt-.055)/.78))*(1-smooth((release-.8)/.2))
-  const blend=smooth(rise/.16)*(1-smooth((release-.83)/.17))
-  return {rise,release,lift,press,blend}
- }
-}
-// Resolve the drawing in musical distance. A fork can only begin once its
-// parent has reached the junction. The same table works in either seek direction.
-function alignVessels(vessels,music,attacks){
- const {start,stop,distance}=music,span=distance(stop),duration=stop-start
- const byId=new Map(vessels.map(v=>[v.ink.bundle,v.ink]))
- const notes=attacks.filter(q=>q.time>=start&&q.time<stop).map(q=>({...q,z:distance(q.time)/span}))
- const atBeat=(target,earliest=0,latest=1)=>{
-  let z=max(earliest,min(target,latest)),best=.046
-  for(const q of notes){
-   if(q.z<earliest||q.z>latest)continue
-   const cost=Math.abs(q.z-target)/(1+.48*q.level)
-   if(cost<best){best=cost;z=q.z}
-  }
-  return z
- }
- function seconds(z){
-  if(z<=0)return start
-  if(z>=1)return stop
-  let lo=start,hi=stop
-  for(let i=0;i<22;i++){
-   const mid=(lo+hi)/2
-   if(distance(mid)<span*z)lo=mid
-   else hi=mid
-  }
-  return (lo+hi)/2
- }
- function schedule(v,a,b,pen){
-  for(const l of v.stack){l.a=span*a;l.b=span*b}
-  if(pen){
-   v.ink.pen=1
-   v.ink.onset=seconds(a);v.ink.release=seconds(b)
-  }
- }
- // One continuous pen per side. Spend the score's available distance
- // in proportion to each stroke's length on the finished, warped heart.
- // A new entrance hands off the old tip instead of piling on more pens.
- const roots=vessels.filter(v=>v.ink.role==='trunk').sort((a,b)=>a.order-b.order)
- const weight=v=>Math.pow(v.ink.p.length,.86)
- const last=notes.at(-1)
- for(const side of [roots[0].side,-roots[0].side]){
-  const mains=roots.filter(r=>r.side===side)
-  const arms=vessels.filter(v=>v.side===side&&v.ink.role==='family')
-  const order=mains.concat(arms.sort((a,b)=>a.ink.u+a.accent-b.ink.u-b.accent))
-  const total=order.reduce((s,v)=>s+weight(v),0)
-  const initial=side===roots[0].side?0:atBeat(.031,.012,.049)
-  const limit=side===roots[0].side?.912:.94
-  let cursor=initial,sum=0
-  for(const [i,v] of order.entries()){
-   sum+=weight(v)
-   const z=mix(initial,limit,sum/total)
-   const slack=.19*(limit-initial)*min(weight(v),weight(order[i+1]||v))/total
-   const end=i===order.length-1?limit:atBeat(z,z-slack,z+slack)
-   schedule(v,cursor,end,true)
-   cursor=end
-  }
- }
- // One fine point follows the leading pair across both walls. Wait for
- // the actual fork to be drawn; leave the main stroke uninterrupted.
- const small=vessels.filter(v=>v.ink.role==='twig'||v.ink.role==='distal')
- const arrived=l=>{
-  const parent=byId.get(l.parent)
-  return mix(parent.a,parent.b,l.u)/span
- }
- const queue=small.filter(v=>v.ink.role==='twig').sort((a,b)=>arrived(a.ink)-arrived(b.ink))
- const order=queue.flatMap(v=>[v,...small.filter(w=>w.ink.parent===v.ink.bundle)])
- let remaining=order.reduce((sum,v)=>sum+weight(v),0),cursor=.18
- for(const v of order){
-  const a=max(cursor,arrived(v.ink)+.001)
-  const end=a+(.998-a)*min(1,weight(v)/remaining)
-  schedule(v,a,end,false)
-  remaining-=weight(v)
-  cursor=end
- }
- const pulses=[]
- function sweep(root,a,b,inward){
-  if(b-a<.62)return
-  const l=root.ink,x=distance(a),y=distance(b)
-  const branches=vessels.filter(v=>v.ink.parent===l.bundle).map(v=>v.ink)
-  pulses.push({l,a,b,x,y,inward,branches})
- }
- // Choose accents from the actual closing phrase. A quiet held chord gets
- // a single long release. A run of strong notes brings more veins into play.
- const release=last?max(start+.52*duration,min(last.time,stop-min(.74,.075*duration))):start+.88*duration
- const turn=seconds(atBeat(min(.805,distance(release)/span-.07),.60,.82))
- const begin=seconds(atBeat(min(.625,distance(turn)/span-.085),.52,.665))
- const peak=notes.filter(q=>q.time>=turn&&q.time<release-.18)
-  .sort((a,b)=>b.level-a.level)[0]
- for(const [i,r] of roots.entries()){
-  const delay=i/4
-  const front=seconds(atBeat(mix(distance(begin),distance(turn),.48*delay)/span,.51,.755))
-  const rise=mix(turn,peak?.time??release,.34*delay)
-  const response=mix(release,stop,.17*delay)
-  const ready=seconds(r.ink.b/span)
-  // Over a short name, allow time for one complete return instead of
-  // squeezing two rapid reversals between closely spaced notes.
-  if(response-rise<1.05||rise-front<.9){
-   sweep(r,max(front,ready),response,true)
-  }else{
-   if(i<2||music.force?.(front)>.54)sweep(r,max(front,ready),rise,false)
-   sweep(r,max(rise,ready),response,true)
-  }
-  sweep(r,response,stop,false)
- }
- return pulses
-}
-function conduct(lines,plan,letters,clock){
- const attacks=plan.artScore?.attacks,end=plan.end,span=clock(37)
- if(!attacks?.length||!end)return [clock(1268/60),clock(1416/60)]
- const style=document.getElementById('composerStyle')?.value
- const rag=style==='11',drift=style==='1',legato=style==='14'
- const opening=attacks.slice(0,6),closing=attacks.slice(-6)
- const contour=a=>a.reduce((v,q,i)=>v+(q.direction+.35*q.register)*(i+1)*(1+q.level),0)/a.length
- const name=letters.reduce((v,e,i)=>v+(i+1)*((e.source??0)+1),0)
- const turn=opening.find(q=>Math.abs(q.direction)>.15)?.direction??opening[0].register
- const lead=turn+.45*sin(name*.37)+.13*contour(opening)>0?1:-1
- const cadence=contour(closing)+name*.21
- const insideFirst=rag||style==='3'||style==='6'
- const gap=drift?.012:legato?.054:rag?.036:.09+.12*opening.at(-1).density
- const bridge=.17+.38*unit(.5+contour(attacks.slice(Math.floor(attacks.length/2),Math.floor(attacks.length/2)+5))/8)
- const front=t=>span*(bridge+.82*(t-.513))
- const groups=new Map()
- function reverse(l){
-  l.backward={p:l.p.slice().reverse(),width:l.width.slice().reverse(),kind:l.kind,lag:l.lag,color:l.color}
- }
- for(const l of lines){
-  if(l.role){
-   const key=l.bundle??l
-   if(!groups.has(key))groups.set(key,[])
-   groups.get(key).push(l)
-   continue
-  }
-  const a=l.a/span,b=l.b/span,side=at(l.p,.5)[0]<405?-1:1
-  if(l.layer>=17){
-   l.a=front(a);l.b=front(b)
-  }else if(l.layer===1){
-   const delay=side===lead?.012:gap
-   l.a=span*(delay+(.955-delay)*a);l.b=span*(delay+(.955-delay)*b)
-  }else{
-   const wall=l.layer<=3,delay=(side===lead?0:gap)+(wall?(insideFirst?.083:0):.038)
-   const rate=wall?1.16:.84
-   const offset=wall?.04281:0
-   l.a=span*(delay+rate*max(0,a-offset))
-   l.b=max(l.a+.001*span,span*(delay+rate*max(0,b-offset)))
-   if(wall&&l.pen&&a<.05&&(side===lead||drift))reverse(l)
-  }
- }
- const vessels=Array.from(groups.values(),stack=>{
-  const ink=stack.find(l=>l.layer===({trunk:7,family:8,twig:9,distal:11})[l.role])
-  return {stack,ink}
- })
- // Let the melody choose the leading side, then answer across the heart.
- for(const v of vessels){
-  const l=v.ink,tone=plan.artScore.parts[l.owner]
-  const turn=tone?.sample('direction',l.u)??0
-  const left=l.route===0||l.route===3
-  v.side=left?-1:1
-  v.order=(v.side===lead?0:1)+(l.route>1?2:0)
-  v.accent=.12*turn+.095*sin(l.owner+cadence)
- }
- // Assign provisional times for a pre-render without sound. The measured
- // music clock replaces them before the first audible frame.
- alignVessels(vessels,{start:0,stop:end,distance:t=>span*unit(t/end)},attacks)
- return [front(clock(1268/60)/span),front(clock(1416/60)/span),vessels]
-}
 function drawing(svg,plan,letters){
  const {lines,ring,upper,lower,origin,first,clock,upperBeat,lowerBeat}=anatomy(letters,plan)
- const [coverStart,coverEnd,vessels]=conduct(lines,plan,letters,clock)
- const trunks=plan.nocturne&&vessels?vessels.filter(v=>v.ink.role==='trunk')
-  .map(v=>v.ink).sort((a,b)=>a.a-b.a):[]
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -840,37 +529,11 @@ function drawing(svg,plan,letters){
  }
  function stroke(ctx,l,u,beat){
   ctx.fillStyle=l.color;ctx.globalAlpha=l.alpha
-  if(u<1||beat)ctx.fill(outline(u<1&&l.backward||l,u,beat))
+  if(u<1||beat)ctx.fill(outline(l,u,beat))
   else ctx.fill(l.path??=outline(l,1,null))
  }
- // Trace the existing ink in long, staggered sweeps. The ends meet at
- // the root on the chord, then travel outward together as it rings.
- // This layer runs between heartbeats too, even when their light is off.
- function traceCrescendo({rise,release,lift,press},z,pos){
-  for(const [i,l] of trunks.entries()){
-   if(z<=l.b)continue
-   const start=.38*i/max(1,trunks.length-1)
-   const travel=unit((rise-start)/(1-start))
-   const head=release>0?1.17*release:sin(PI*travel)
-   const shine=smooth(travel/.13)*smooth((z-l.b)/(.045*(l.b-l.a)))*sqrt(lift)
-   if(shine<.01)continue
-   const n=l.p.length-1,lo=max(0,Math.floor((head-.3)*n)),hi=min(n,Math.ceil((head+.3)*n))
-   const p=l.p.slice(lo,hi+1).map(pos)
-   const width=p.map((_,j)=>(l.width[lo+j]+3.6)*bell(((lo+j)/n-head)/.157))
-   c.globalAlpha=shine;c.fillStyle=l.color;c.fill(outline({p,width},1,null))
-   const glint=width.map(w=>.34*w)
-   c.globalAlpha=.96*shine;c.fillStyle='#fff6e5';c.fill(outline({p,width:glint},1,null))
-   halo(pos(at(l.p,head)),16,l.color,.64*shine)
-  }
-  halo(pos(origin),38,'#e2994d',press*.59)
- }
- let times,music,echoes=[]
+ let times
  function penTime(t){
-  if(!music&&vessels&&plan.heartCycles){
-   music=musicClock(plan,clock(37))
-   if(music)echoes=alignVessels(vessels,music,plan.artScore.attacks)
-  }
-  if(music)return music.distance(t)
   if(plan.nocturne&&plan.pianoProgress)return plan.pianoProgress(t)*clock(37)
   if(plan.adagio)return clock(t)
   if(plan.artScore?.progress)return plan.artScore.progress(t)*clock(37)
@@ -896,22 +559,17 @@ function drawing(svg,plan,letters){
   const t=max(0,min(plan.end||37,value))
   if(t===prior)return
   const rewind=t<prior;prior=t
-  // The heartbeat begins before the strings. Advance just the drawing
-  // to the first pulse while the two contractions stay on the audio.
-  if(plan.adagio&&!music&&plan.heartCycles)penTime(0)
-  const inkTime=plan.adagio&&music?adagioOpeningTime(plan,t,music.start+.014):t
-  const z=penTime(inkTime),phrase=music?.finale?.(t,z)
-  const b=pulse(plan,t,music?.force(t)??0,phrase),deform=project?null:b
+  const b=pulse(plan,t),z=penTime(t),deform=project?null:b
   b.upper=upperBeat;b.lower=lowerBeat;b.root=origin
   const pos=project?q=>q:q=>flex(q,b)
-  const pens=[],light=[],accents=[]
+  const pens=[],light=[],branches=[]
   c.clearRect(-10,-20,825,840)
   let clipped=false,front=false
   for(const [k,s] of layers){
    if(k>=16&&!front){
     if(clipped){c.restore();clipped=false}
     front=true
-    const u=unit((z-coverStart)/(coverEnd-coverStart))
+    const u=unit((z-clock(1268/60))/(clock(1416/60)-clock(1268/60)))
     if(u>0){
      const j=Math.ceil(u*(upper.length-1))
      c.beginPath()
@@ -936,29 +594,20 @@ function drawing(svg,plan,letters){
     if(z<=l.a)continue
     const u=unit((z-l.a)/(l.b-l.a))
     stroke(c,l,u,deform)
-    // A tapered wet edge lets the eye follow even the fine strokes.
-    // It stays on the ink and disappears as the point lifts.
-    if(l.role&&u<1&&l.layer===({trunk:7,family:8,twig:9,distal:11})[l.role]){
-     const n=l.p.length-1,tail=min(u,.17,12/n)
-     c.strokeStyle=l.color;c.lineCap='round'
-     c.globalAlpha=.76*smooth((1-u)/.13)*smooth(u/.06)
-     c.lineWidth=(l.pen?2.05:1.26)*(.8+.3*b.surge)
-     c.beginPath();c.moveTo(...pos(at(l.p,u-tail)))
-     for(let i=Math.ceil((u-tail)*n);i<u*n;i++)c.lineTo(...pos(l.p[i]))
-     c.lineTo(...pos(at(l.p,u)));c.stroke()
-    }
     if(l.pen&&u<1){
-     const a=l.onset==null?smooth(u/.027)*smooth((1-u)/.053):
-      smooth((inkTime-l.onset)/.058)*smooth((l.release-inkTime)/.078)
-     if(a>.08)pens.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k,!!l.role])
+     const a=smooth(u/.027)*smooth((1-u)/.053)
+     if(a>.08)pens.push([pos(at(l.p,u)),a,l.color,k])
     }
-    if(l.wave&&b.weight>0&&(!l.role||u===1))light.push([u<1&&l.backward||l,u])
+    if(!l.pen&&k===8&&l.kind===2&&l.alpha>.89&&u<1){
+     const a=smooth(u/.085)*smooth((1-u)/.11)
+     if(a>.08)branches.push([pos(at(l.p,u)),a,l.color,k])
+    }
+    if(l.wave&&b.weight>0)light.push([l,u])
    }
   }
   if(clipped)c.restore()
-  const intro=(t-(music?.start??0))*37/(plan.end||37)
-  if(!vessels&&intro>0&&intro<2){
-   const a=smooth(intro/.035)*(1-smooth((intro-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(intro/.98))
+  if(b.time<2){
+   const a=smooth(b.time/.035)*(1-smooth((b.time-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(b.time/.98))
    halo(p,r*4,'#d48636',a*.64);dot(p,r,first==='#009c9c'?'#00634d':css(blend(parseInt(first.slice(1),16),deep,.39)),a)
    dot(p,r*.59,first==='#009c9c'?'#10ba93':first,a);dot(p,r*.27,'#ffe0c0',a)
   }
@@ -975,64 +624,16 @@ function drawing(svg,plan,letters){
     c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()
    }
   }
-  if(phrase)traceCrescendo(phrase,z,pos)
   if(b.time>.45){
    halo(pos(origin),38+10*b.surge,'#e2994d',(.34*b.lub+.21*b.dub)*smooth((b.time-.45)/.54))
    halo(pos(lowerBeat),27+19*b.vent,'#f89f44',.39*b.vent*smooth((b.time-2.19)/.93))
    halo(pos(upperBeat),25+17*b.atria,'#f19434',.48*b.atria*smooth((b.time-5.74)/1.1))
   }
-  // A moving nib retraces each artery as the last voices enter. Use the
-  // actual ink, taper the trail, and land at the outside ends on release.
-  for(const {l,a,b:until,x,y,inward,branches:forks} of echoes){
-   if(t<=a||t>=until)continue
-   const f=(t-a)/(until-a)
-   const u=mix(unit((z-x)/(y-x)),f,.38)
-   // Crossfade the shared retracing motion into Chopin's passage.
-   // Keep the actual drawing and the connected forks in place.
-   const alpha=smooth((t-a)/.075)*smooth((until-t)/.12)*(1-(phrase?.blend??0))
-   if(!alpha)continue
-   const power=alpha*(.46+.54*b.surge)
-   // Let the crest spread into each connected branch as it passes the
-   // junction. A quiet release leaves the engraved lines alone.
-   const head=u
-   for(const branch of forks){
-    if(z<branch.b||inward)continue
-    const d=(head-branch.u)/.26
-    if(d<=0||d>=1.4)continue
-    const n=branch.p.length-1
-    c.beginPath()
-    c.moveTo(...pos(at(branch.p,max(0,d-.40))))
-    for(let i=Math.ceil(max(0,d-.40)*n);i<d*n&&i<n;i++)c.lineTo(...pos(branch.p[i]))
-    c.lineTo(...pos(at(branch.p,d)))
-    c.lineWidth=branch.w*(.7+.67*b.surge)
-    c.globalAlpha=alpha*b.surge*.76*smooth(d/.16)*smooth((1.4-d)/.52)
-    c.strokeStyle=branch.color;c.stroke()
-   }
-   const position=h=>pos(at(l.p,inward?1-h:h))
-   const width=3.4+3.5*b.surge
-   c.lineCap='round'
-   for(let i=0;i<12;i++){
-    const h=u-.021*i
-    if(h<=0)break
-    const from=position(h),to=position(max(0,h-.022))
-    c.beginPath();c.moveTo(...from);c.lineTo(...to)
-    const lift=1-i/12
-    c.globalAlpha=power*lift*.94;c.strokeStyle=l.color;c.lineWidth=width*(.5+.62*lift);c.stroke()
-    c.globalAlpha=power*lift*.83;c.strokeStyle='#fff5d9';c.lineWidth=width*.32;c.stroke()
-   }
-   const point=position(u)
-   if(alpha>.08)accents.push([point,alpha,l.color,l.layer])
-  }
-  // Keep both moving tips attached to the two strokes being written.
-  // The score's returning light takes over only as each pen lifts.
-  const tips=[]
-  const writing=pens.filter(p=>p[4])
-  for(const item of [...writing,...accents,...pens.filter(p=>!p[4])]){
-   if(tips.every(([q])=>hypot(item[0][0]-q[0],item[0][1]-q[1])>36))tips.push(item)
-   if(tips.length>=(writing.length?2:4))break
-  }
+  const tips=pens.slice(-2)
+  const extra=[...pens.slice(0,-2),...branches].find(([p])=>tips.every(([q])=>hypot(p[0]-q[0],p[1]-q[1])>18))
+  if(extra)tips.push(extra)
   for(const [p,a,color,k] of tips){
-   const r=(4.62+.94*b.lub)*(k<5?.83:1)
+   const r=(4.62+.94*b.lub+.5*b.surge)*(k<5?.83:1)
    halo(p,r*3.8,color,a*.53);dot(p,r*1.18,'#ffefde',a);dot(p,r,color,a)
    dot([p[0]-.9,p[1]-1],r*.47,'#ffecd8',a*.95)
   }
