@@ -132,6 +132,58 @@ function flower(svg,plan,letters,paths){
  const jobs=[],tracks=[],ink=letters.map(drawingInk),N=letters.length
  const pi=Math.PI,rad=pi/180,curve=u=>u*u*(3-2*u)
  const layers=Array.from({length:5},()=>node('g',{},paper))
+ // The score clock leads the dance: outer folds turn with the waltz,
+ // while the smaller folds and stamens answer in the opposite direction.
+ function makeMagnoliaWaltz(events,end){
+ const notes=events.filter(e=>Number.isFinite(e.time)&&e.time>=0&&e.time<=end).slice().sort((a,b)=>a.time-b.time)
+ const first=notes[0]?.time??0,last=notes.at(-1)?.time??end
+ const duration=last-first,steps=720,acc=[0],cl=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x)
+ if(duration<.01)return ()=>0
+ const width=Math.max(.10,Math.min(.28,duration*.009))
+ const levels=[]
+ for(let i=0;i<steps;i++){
+  const t=first+duration*(i+.5)/steps
+  let energy=0
+  for(const e of notes){
+   if(e.time<t-width*3)continue
+   if(e.time>t+width*3)break
+   const x=(t-e.time)/width
+   energy+=Math.max(0,e.level??.4)*Math.exp(-.5*x*x)
+  }
+  levels.push(energy)
+ }
+ const peak=Math.max(.01,...levels)
+ const ramp=Math.min(1.15,duration*.14)
+ for(let i=0;i<steps;i++){
+  const elapsed=duration*(i+.5)/steps
+  const gate=ease(cl(elapsed/ramp))*ease(cl((duration-elapsed)/ramp))
+  const pulse=.22+1.78*Math.sqrt(levels[i]/peak)
+  acc.push(acc[i]+gate*pulse)
+ }
+ return time=>{
+  const x=cl((time-first)/duration)*steps
+  if(x<=0||x>=steps)return x<=0?0:360
+  const i=Math.floor(x),f=x-i
+  return 360*(acc[i]+(acc[i+1]-acc[i])*f)/acc[steps]
+ }
+}
+ function magnoliaRotatedPoint(p,degrees){
+ if(degrees===0||Math.abs(degrees)===360)return {x:p.x,y:p.y}
+ const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-400,y=p.y-400
+ return {x:400+x*c-y*s,y:400+x*s+y*c}
+}
+ const waltzAngle=makeMagnoliaWaltz(plan.events,plan.end)
+ const reducedWaltz=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ const layerTurns=[0,0,0,0,0]
+ function dance(t){
+  const angle=reducedWaltz?0:waltzAngle(t)
+  for(let i=0;i<layers.length;i++){
+   const a=i<2?angle:-angle
+   layerTurns[i]=a
+   if(a===0||Math.abs(a)===360)layers[i].removeAttribute('transform')
+   else layers[i].setAttribute('transform','rotate('+a+' 400 400)')
+  }
+ }
  const pen=node('circle',{r:4.15,stroke:ink[0],'stroke-width':2,fill:'none'},guides)
  // Four additional pens trace existing secondary paths. No new ink or musical cues.
  const extraTracks=[]
@@ -148,7 +200,7 @@ function flower(svg,plan,letters,paths){
  function paintExtraPens(at){
   const occupied=Number(pen.getAttribute('opacity'))>0?[{x:Number(pen.getAttribute('cx')),y:Number(pen.getAttribute('cy'))}]:[]
   const candidates=extraTracks.filter(q=>at>q.t&&at<q.b&&q.u>0&&q.u<1).sort((a,b)=>b.w*b.o-a.w*a.o).map(q=>{
-   const p=q.p.getPointAtLength(q.L*q.u)
+   const p=magnoliaRotatedPoint(q.p.getPointAtLength(q.L*q.u),layerTurns[q.layer])
    return {x:p.x,y:p.y,col:q.col,opacity:clamp(Math.min((at-q.t)/.07,(q.b-at)/.07))}
   })
   const chosen=chooseTips(candidates,occupied)
@@ -162,7 +214,7 @@ function flower(svg,plan,letters,paths){
  function draw(layer,d,col,w,o,t,b,lead=false){
   let p=node('path',{d,stroke:col,'stroke-width':w,opacity:o,visibility:'hidden'},layers[layer])
   const L=p.getTotalLength();p.setAttribute('pathLength',L);p.setAttribute('stroke-dasharray',L+' '+(L+1))
-  const extra=lead?null:{p,L,col,w,o,t,b,u:0}
+  const extra=lead?null:{p,L,col,w,o,t,b,u:0,layer}
   if(extra)extraTracks.push(extra)
   const cues=music.filter(q=>q[0]>=t&&q[0]<b)
   let steps=180,v=[0],last=-1
@@ -180,12 +232,13 @@ function flower(svg,plan,letters,paths){
   jobs.push(s=>{
    const k=clamp((s-t)/(b-t))*steps,i=Math.min(steps-1,Math.floor(k)),u=(v[i]+(v[i+1]-v[i])*(k-i))/v[steps]
    if(extra)extra.u=u
-   if(u===last)return
-   last=u
-   p.setAttribute('visibility',u?'visible':'hidden')
-   p.setAttribute('stroke-dashoffset',L*(1-u))
+   if(u!==last){
+    last=u
+    p.setAttribute('visibility',u?'visible':'hidden')
+    p.setAttribute('stroke-dashoffset',L*(1-u))
+   }
    if(lead&&s>=t&&s<b){
-    const q=p.getPointAtLength(L*u)
+    const q=magnoliaRotatedPoint(p.getPointAtLength(L*u),layerTurns[layer])
     pen.setAttribute('cx',q.x);pen.setAttribute('cy',q.y);pen.setAttribute('stroke',col)
     pen.setAttribute('opacity',clamp(Math.min((s-t)/.07,(b-s)/.07)))
    }
@@ -277,6 +330,7 @@ function flower(svg,plan,letters,paths){
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
   // Clamp in performance time before mapping back to the Magnolia reference.
   const at=map(Math.min(t,plan.end)/factor,true)
+  dance(Math.min(t,plan.end))
   pen.setAttribute('opacity',0)
   for(const j of jobs)j(at)
   paintExtraPens(at)
