@@ -1647,7 +1647,11 @@ function sharedPhrase(){
 function tuneLink(name){
  const encode=x=>encodeURIComponent(x).replaceAll('~','%7E').replaceAll("'",'%27')
  const label=sharedPhrase()
- return site+replay+(name||label?'~'+encode(name):'')+(label?'~q'+encode(label):'')
+ // The fragment stays in the browser. Preserve playback settings separately from the score.
+ const tempo=recordedAdagio()?adagioPercent:recordedVivaldi()?vivaldiPercent:Math.round(speed/.85*100)
+ const prefs=/~s[0-9]+$/.test(replay)?'~p'+tempo:''
+ const level=prefs?'~v'+Math.round(chosenVolume):''
+ return site+replay+prefs+(name||label?'~'+encode(name):'')+(label?'~q'+encode(label):'')+level
 }
 function centreWords(label){
  const units=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(label),s=>s.segment):Array.from(label)
@@ -1665,29 +1669,22 @@ function centreWords(label){
 function labelPlate(svg,events){
  const accent=jewel(events[0]),ink=callaView()?shadeNote(accent,.45):'#0e2032',edge=jewelEdge(events.at(-1))
  const ns='http://www.w3.org/2000/svg'
- const words=phraseTitle()||'My Orbit',rows=centreWords('Your Orbit')
- const radius=82,maxWidth=radius*1.80
+ const words=phraseTitle()||'My Harmonic Signature',rows=['Your','Harmonic','Signature']
+ const radius=82,maxWidth=radius*1.82
  const g=document.createElementNS(ns,'g')
  g.setAttribute('transform','translate(540 210)');g.setAttribute('class','dialName')
  g.innerHTML='<circle r="'+radius+'" fill="#fafcff" stroke="'+ink+'" stroke-width=".84"/><circle r="'+(radius-4)+'" fill="none" stroke="'+ink+'" stroke-width=".39" stroke-dasharray=".95 2.2"/><circle cy="-'+radius+'" r="2.7" fill="'+accent+'"/><circle cy="'+radius+'" r="2.7" fill="'+accent+'"/>'
  svg.append(g)
  const context=document.createElement('canvas').getContext('2d')
  context.font='100px '+getComputedStyle(svg).fontFamily
- const scale=Math.min(1,(radius*1.25)/(rows.length*24))
- const sizes=rows.map((t,i)=>{
-  const length=context.measureText(t).width/100+.054*t.length
-  const y=(i-(rows.length-1)/2)*24*scale
-  return Math.min(32,24*scale+(rows.length===1?10:0),Math.min(maxWidth,2*Math.sqrt(radius**2-y**2)-16)/length)
- })
- const lineHeight=Math.min(24*scale,Math.max(...sizes)*1.34)
  rows.forEach((t,i)=>{
-  const text=document.createElementNS(ns,'text'),amp=t==='&'
-  text.setAttribute('fill',amp?shadeNote(edge,.77):ink)
+  const text=document.createElementNS(ns,'text')
+  text.setAttribute('fill',ink)
   text.setAttribute('font-family','Georgia, serif');text.setAttribute('text-anchor','middle')
-  const size=amp?Math.min(16,sizes[i]):sizes[i]
-  text.setAttribute('font-size',size);text.setAttribute('letter-spacing',size*.045)
-  text.setAttribute('y',(i-(rows.length-1)/2)*lineHeight+size*.34)
-  if(amp)text.setAttribute('font-style','italic')
+  const size=i===0?22:Math.min(30,134/(context.measureText(t).width/100+.018*t.length))
+  text.setAttribute('font-size',size);text.setAttribute('letter-spacing',size*.012)
+  text.setAttribute('y',(i-1)*29+size*.30)
+  if(!i)text.setAttribute('font-style','italic')
   text.textContent=t;g.append(text)
  })
  if(rows.length<4){
@@ -2290,7 +2287,7 @@ if(harmony()&&box){
   node.style.setProperty('--petal-ink',petalLetter(e))
  }
 }
-$('caption').textContent=incoming?'Play your tune or make your own.':''
+$('caption').textContent=''
 }
 function showCalculation(e){
  const target=$('letterMath')
@@ -2506,6 +2503,7 @@ $('keysLink').onclick=()=>{
  $('composer').hidden=!open
 }
 function parkSections(){
+ if($('mathDetail')?.closest('#reading'))$('mathKey').append($('mathDetail'))
  $('skyHome').append($('star'),$('strings'))
  $('historyNotes')?.remove()
  $('inside')?.remove()
@@ -2530,7 +2528,7 @@ function orbitTitle(){
  try{names=input.split(/[+&]/).map(v=>pretty(splitDate(v).text.trim())).filter(Boolean)}catch{return}
  if(!input&&!incoming){title.innerHTML='The Architecture of <em>Harmony</em>';return}
  const word=document.createElement('em')
- word.textContent='Orbit'
+ word.textContent='Harmonic Signature'
  const label=input.trim().toUpperCase()==='LOVE'?'LOVE':names.join(' & ')
  if(label)title.replaceChildren(label+'’s ',word)
  else if(input){
@@ -2543,8 +2541,8 @@ function centerEntry(){
  orbitTitle()
  const node=document.querySelector('.invitationText strong')
  const v=[$('first').value,$('second').value].map(x=>x.trim()).filter(Boolean).join(' & ')||$('dateInput').value
- if(!v){node.className='';node.style.fontSize='';node.innerHTML='What does<br>your name<br><em>sound like?</em>';return}
- const rows=centreWords('Your Orbit')
+ if(!v&&!incoming){node.className='';node.style.fontSize='';node.innerHTML='What does<br>your name<br><em>sound like?</em>';return}
+ const rows=['Your','Harmonic','Signature']
  node.className='typed';node.textContent=rows.join('\n')
  let scale=Math.min(.084,.55/Math.max(1,...rows.map(row=>row.length)),.30/Math.max(1,rows.length))
  node.style.fontSize='calc(var(--size) * '+scale+')'
@@ -2563,10 +2561,13 @@ function orbitName(){
  return name===name.toUpperCase()||name===name.toLowerCase()?name[0]?.toUpperCase()+name.slice(1).toLowerCase()||'':name
 }
 function orbitNote(name){
- if(name&&sharedPhrase()&&name.toUpperCase()===sharedPhrase().toUpperCase())return name+', I thought you’d enjoy this.'
- if(sharedPhrase())return (name?name+', I':'I')+' made “'+sharedPhrase()+'” for you.'
- const pair=shownEvents.some(e=>e.v)&&shownEvents.some(e=>!e.v)
- return (name?name+', ':'')+(pair?(name?'this':'This')+' is our shared Orbit.':(name?'this':'This')+' is your personal Orbit.')
+ if(shownEvents.some(e=>e.v))return 'I wanted you to hear our two voices together and watch our duet unfold into art.'
+ if(sharedPhrase()&&!/^[\p{L} ’'‐-]+$/u.test(sharedPhrase()))return 'I wanted you to hear this and watch it unfold into art.'
+ return 'I wanted to give you something you’ve probably never heard or seen before. The sound and image of your own name.'
+}
+function readingMessage(){
+ const url=publicPage&&replay?tuneLink(shownEvents.some(e=>e.v)?'':orbitName()):''
+ return [$('written').value.trim(),url&&'Play your Harmonic Signature\n'+url].filter(Boolean).join('\n\n')
 }
 function deliverOrbit(channel,body,subject){
  const encoded=encodeURIComponent(body)
@@ -2578,7 +2579,7 @@ function deliverOrbit(channel,body,subject){
  }
 }
 for(const channel of ['text','wa','email']){
- $(channel+'Reading').onclick=()=>deliverOrbit(channel,$('written').value,'Your personal Orbit')
+ $(channel+'Reading').onclick=()=>deliverOrbit(channel,readingMessage(),'Your Harmonic Signature')
 }
 async function shareWrittenReading(){
  if(!incoming&&!entryText().trim()){$('first').focus();$('error').textContent='Enter a name, date or number first.';return}
@@ -2597,15 +2598,21 @@ async function shareWrittenReading(){
 $('sendThis').onclick=()=>{ $('readingShare').close();openTuneShare(true) }
 $('closeWritten').onclick=()=>$('readingShare').close()
 $('nativeSend').onclick=async()=>{
- try{await navigator.share({text:$('written').value})}
+ try{await navigator.share({text:readingMessage()})}
  catch(e){if(e.name!=='AbortError')$('copyStatus').textContent='Use Copy text to share your reading.'}
 }
 $('copyWritten').onclick=async()=>{
  const field=$('written')
- try{await navigator.clipboard.writeText(field.value);$('copyStatus').textContent='Copied.'}
+ try{await navigator.clipboard.writeText(readingMessage());$('copyStatus').textContent='Copied.'}
  catch{field.focus();field.select();$('copyStatus').textContent='Select Copy to copy the highlighted text.'}
 }
+function restoreDiscovery(){
+ if(!$('firstLook')?.firstChild)return
+ $('reading').prepend($('firstLook').querySelector('.orbitHeader'))
+ $('readingLeft').prepend($('discovery'))
+}
 function waitForPlay(){
+ restoreDiscovery()
  $('stage').classList.remove('finale')
 
  $('entry').classList.add('editing')
@@ -2641,11 +2648,12 @@ function showOrbitEnd(){
  else facts.push(document.querySelector('[data-view][aria-pressed="true"]').textContent)
  $('endFacts').textContent=facts.join(' · ')
  $('stage').classList.add('finale')
+ $('firstLook').append($('reading').querySelector('.orbitHeader'),$('discovery'))
 }
 $('endPlay').onclick=()=>startArtwork()
 $('makeGift').onclick=$('giftStart').onclick=()=>{
- if(incoming||!document.body.classList.contains('waiting'))resetPlayer()
- $('first').placeholder='Enter their name'
+ resetPlayer(true)
+ $('first').placeholder='Enter their name';$('first').scrollIntoView({block:'center'})
  $('first').focus()
  $('first').select()
 }
@@ -2694,7 +2702,7 @@ $('play').hidden=false;if($('hear'))$('hear').hidden=false
 playing=paused=pendingStart=wantPause=false;resumeTicket++;showPlay(false);$('position').textContent=$('reading').hidden?'':shownPlan?.idea?.caption||'';$('info').textContent=''
 for(let v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
 document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'))
-$('caption').textContent=incoming?'Play your tune or make your own.':''
+$('caption').textContent=''
 }
 // Render on the device, then play a single PCM track from the tap.
 // A chamber arrangement. Every name event keeps its own pitch and identity.
@@ -4175,7 +4183,7 @@ function showPlay(active){
  $('play').dataset.playing=String(active&&!lab)
  const running=active&&!lab
  $('play').textContent=running?'Pause':'Play'
- if($('hear'))$('hear').textContent=running?'Ⅱ Pause':'♪ Play your tune'
+ if($('hear'))$('hear').textContent=running?'Ⅱ Pause':'Play'
  $('listen').textContent=active&&lab?'Ⅱ Pause':'♪ Listen'
 }
 function progress(t){
@@ -4357,7 +4365,7 @@ SAMANTHA SAMUEL SANDRA SARA SARAH SCARLETT SCOTT SEBASTIAN SHARON SHIRLEY SIMON 
 })()
 async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=false,oldOpening=null,includeInk=true,remaining=null){
  if(!test&&!incoming&&!readOnly&&nameReview(()=>start(test,seek,keepPaused,readOnly,fromName,oldOpening,includeInk,remaining)))return
- if(!test)$('stage').classList.remove('finale')
+ if(!test){restoreDiscovery();$('stage').classList.remove('finale')}
  tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
 stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
@@ -4539,7 +4547,7 @@ $('entry').addEventListener('input',()=>queueMicrotask(primeTyped243))
 $('composerStyle').addEventListener('change',()=>queueMicrotask(primeTyped243))
 $('entry').oninput=(ev)=>{
  stop();forgetTune();waitForPlay()
- const showDuet=/[+&]/.test($('first').value)&&!$('second').value.trim()
+ const showDuet=/[+&]/.test($('first').value)&&$('secondBox').hidden
  $('duetOption').hidden=!showDuet
  if(!showDuet)$('asDuet').checked=false
  clearTimeout(refresh);refresh=setTimeout(live,60)
@@ -4682,7 +4690,7 @@ function resetPlayer(keepChoice=false){
  $('composerStyle').querySelector('[data-replay-only]')?.remove()
  beforeGrieg=null;legacyBowl=false;composerMix=true;classicRose=false;legacy=false;starChoice=null;oldArrangement=false;oldBeethoven=false;$('composerStyle').disabled=false;
  if($('composerStyle').value==='original'){$('composerStyle').selectedIndex=0;$('composerStyle').querySelector('[value=original]').remove()}
-if(incoming){sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
+if(incoming){$('entry').append($('error'));sharedName='';incoming=null;sharedSeed=null;recipient='';$('greeting').innerHTML='The Architecture of <em>Harmony</em>';$('greeting').style.color='';$('entry').hidden=false;$('play').after($('controlsLine'));$('received').remove();if(/^#t[123467]-/.test(location.hash))history.replaceState(null,'',location.pathname)}
 forgetTune()
 $('pattern').value='music';stop();$('gift').value='';$('entry').reset();$('duetOption').hidden=true;$('composerStyle').selectedIndex=0;if(composer&&composer!=='original')$('composerStyle').value=composer;showSecond(false);$('solo').hidden=true;$('solo').selectedIndex=0;$('tone').value='17';setInstrument();tune()
 $('plate').textContent='';$('info').textContent='';$('hz1').value=243;$('hz2').value=256;clearTimeout(refresh);seq=[];score=[];showSpeed(+$('tempo').value);syncViews();$('dateInput').value='';waitForPlay()}
@@ -4811,7 +4819,7 @@ for(const [id,channel] of [['mail','email'],['textTune','text'],['waTune','wa']]
  $(id).onclick=()=>{
  if(!publicPage||!latestFile||!$('gift').reportValidity())return
  const name=labelName($('gift').value)
- deliverOrbit(channel,giftText()+'\n\nPlay your Orbit: '+personalized(),name?name+'’s Orbit':'Your personal Orbit')
+ deliverOrbit(channel,giftText()+'\n\nPlay your Harmonic Signature — '+personalized(),name?name+'’s Harmonic Signature':'Your Harmonic Signature')
  }
 }
 $('share').onclick=()=>openTuneShare(false)
@@ -5457,10 +5465,11 @@ function personalizePage({events,duet,top,rose,total,range, readingLead,fullMess
  colors.append(right)
  const sky=foldSection('Your Notes and the Stars','starStudy')
  sky.append(star)
- explore.append($('keyEvidence'),details,colors)
+ details.append($('keyEvidence'));explore.append(details,colors)
  if($('viewStory'))explore.append($('viewStory'))
- explore.append(sky,philosophy)
- $('aboutHarmony').append(strings,$('inside'))
+ sky.append(philosophy);explore.append(sky)
+ if(document.body.classList.contains('learn243'))$('aboutHarmony').append(strings,$('inside'))
+ else details.append($('mathDetail'),strings,$('inside'))
  $('reading').append(pair,explore)
 
  for(const original of leadSection.querySelectorAll('.poem,.portrait')) {
@@ -5500,6 +5509,7 @@ window.addEventListener('afterprint',()=>{
 })
 // Each question opens a theme. Keep the two sentences together as a single scene.
 function reading(events){
+ restoreDiscovery()
  resetExplanation()
  const panel=$('reading'),range=$('rangeNotes')
  panel.replaceChildren(range)
@@ -5693,7 +5703,7 @@ function reading(events){
  dest=leadSection
  if(assigned.length){
   add('h3','Your notes')
-  add('p',incoming?(sharedName?'Tap a letter to hear both notes.':'Tap a number to hear both notes.'):spelling&&mirror?'Tap the letters from right to left. You’ll hear the very same tune.':events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter to hear both notes.':events.every(e=>/^\d+$/.test(e.c))?'Tap a number to hear both notes.':'Tap a letter or number to hear its two notes.')
+  add('p',incoming?(events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter to hear both notes.':'Tap a key to hear both notes.'):spelling&&mirror?'Tap the letters from right to left. You’ll hear the very same tune.':events.every(e=>/^[A-Z]$/.test(e.c))?'Tap a letter to hear both notes.':events.every(e=>/^\d+$/.test(e.c))?'Tap a number to hear both notes.':'Tap a letter or number to hear its two notes.')
   add('p',events.map(e=>e.c+' · '+calculation(e)).join('    ')).className='printNumbers'
  }else add('h3','Play your melody')
  dest=panel
@@ -5955,7 +5965,7 @@ function reading(events){
  }
  const lines=selector=>Array.from(panel.querySelectorAll(selector),n=>n.querySelector('strong + span')?n.querySelector('strong').textContent+' · '+n.querySelector('span').textContent:n.innerText.trim()).filter(Boolean).join('\n')
  const firstName=duet?'':orbitName()
- const replayLine=publicPage&&replay?'Play your Orbit\n'+tuneLink(firstName):''
+ const replayLine=''
  const fullMessage=()=>[lines('.colorLine'),events.map(e=>e.c+' · '+calculation(e)).join('\n'),recordedAdagio()?'The artwork follows the recorded Adagio. Tap the keys to hear your own note pairs.':''].filter(Boolean).join('\n\n')
  $('readingEnd').replaceChildren(extra)
  $('proofSlot').append(proof)
@@ -6067,8 +6077,10 @@ function changeSpeed(pct){
 $('tempo').oninput=()=>{showSpeed(+$('tempo').value);sample?.setSpeed?.(+$('tempo').value)}
 $('tempo').onchange=()=>changeSpeed(+$('tempo').value)
 function showSecond(show){
+ if($('addDuet'))$('addDuet').textContent=show?'Remove duet':'Add a duet'
  $('secondBox').hidden=!show
  if(!show)$('second').value=''
+ if($('addDuet'))$('addDuet').setAttribute('aria-expanded',String(show))
 }
 function entryText(){
  const raw=[$('first').value.trim(),$('second').value.trim()].filter(Boolean).join(' & '),d=$('dateInput').value.split('-')
@@ -6354,12 +6366,17 @@ let pigments=['#117777','#af3464','#484ba1','#bb6b19','#743e85']
 resetPlayer()
 if(/^#t[123467]-/.test(location.hash)){
  try{
-  const [code,second='',third='',fourth='',fifth='']=location.hash.split('~')
+  const parts=location.hash.split('~')
+  const level=parts.length>=3&&/^v(100|[0-9]{1,2})$/.test(parts.at(-1))&&/^p[0-9]{2,5}$/.test(parts[2])?Number(parts.pop().slice(1)):null
+  const [code,second='',third='',fourth='',fifth='']=parts
   const seeded=/^s[0-9]{1,3}$/.test(second),hasTempo=seeded&&/^p[0-9]{2,5}$/.test(third),tag=hasTempo?fourth:seeded?third:second
   sharedSeed=seeded?Number(second.slice(1)):null
  const name=labelName(decodeURIComponent(tag))
  recipient=validName(name)?name:''
- incoming=readTune(code);syncViews();refreshTempoControl()
+ incoming=readTune(code);syncViews()
+ if(hasTempo&&+third.slice(1)>=25&&+third.slice(1)<=180)changeSpeed(+third.slice(1))
+ if(level!==null)chosenVolume=level
+ restoreControls()
  const extra=hasTempo?fifth:fourth
  const decoded=extra.startsWith('q')?decodeURIComponent(extra.slice(1)):''
  const phrase=decoded.length<=200&&!/[\u0000-\u001f\u007f]/u.test(decoded)?decoded:''
@@ -6369,20 +6386,31 @@ if(/^#t[123467]-/.test(location.hash)){
   if(e.c==='♪')e.c=matches?letters[i]:String(e.digit??catalog[e.source]?.n??(i+1))
  })
  if(matches)sharedName=phrase||recipient
- if(!matches&&incoming.some(e=>e.v)&&incoming.every(e=>e.source!=null)){
+ if(!matches&&(/^#t[67]-/.test(code)||incoming.some(e=>e.v))&&incoming.every(e=>e.source!=null)){
   for(const e of incoming)if(e.c!=='✧')e.c=String(e.digit??(e.lily243?'243':String.fromCharCode(65+e.source)))
  }
  if(phrase&&letters==='243'&&incoming.length===1&&incoming[0].source===14)incoming[0].c='243'
  if(phrase&&letters==='243'&&incoming.length===1&&incoming[0].source===14)sharedName=phrase
+  if(!sharedName&&/^#t[67]-/.test(code)&&incoming.every(e=>e.source!=null)){
+   sharedName=[0,1].map(v=>incoming.filter(e=>e.v===v&&e.c!=='✧').map(e=>e.c).join('')).filter(Boolean).join(' & ')
+  }
   $('entry').hidden=true
   $('entry').insertAdjacentHTML('afterend','<div id="received"><button class="primary" id="hear">Play your tune</button> <button id="own">Make your own</button></div>')
   $('hear').after($('controlsLine'))
   $('hear').onclick=()=>toggle()
   $('own').onclick=()=>{resetPlayer();composerMix=true;setInstrument();$('first').focus()}
-  score=incoming;waitForPlay();if(sharedName||recipient){const label=document.querySelector('.invitationText strong');label.textContent=sharedName||'For '+recipient;label.style.fontSize='calc(var(--size) * '+Math.min(.103,1.12/((sharedName||recipient).length+4))+')'}
+  score=incoming;waitForPlay()
+  const giftName=document.createElement('h2')
+  giftName.id='giftName'
+  giftName.textContent=recipient?'For '+recipient:sharedName||'A musical gift for you'
+  const selection=document.createElement('p')
+  selection.id='giftSelection'
+  selection.textContent=[recipient&&sharedName&&sharedName.toLowerCase()!==recipient.toLowerCase()?sharedName:'',$('composerStyle').selectedOptions[0]?.text,$('pattern').selectedOptions[0]?.text].filter(Boolean).join(' · ')
+  $('received').prepend(giftName,selection)
+  $('received').append($('error'))
   orbitTitle()
   $('greeting').style.color=red
-  $('hear').textContent='♪ Play your tune';$('own').textContent='Try another name or number'
+  $('hear').textContent='Play';$('own').textContent='Try another name or number'
  }catch{$('error').textContent='This tune link is incomplete. Try making your own.'}
 }
 
@@ -6391,7 +6419,7 @@ harmonyDiscovery.guide()
 for(const [anchor,child] of [['learn','learn'],['story','originStory']]){
  const open=()=>{const el=$(child);el.open=true;el.querySelector('summary').focus({preventScroll:true});el.scrollIntoView({block:'start'})}
  document.querySelector('a[href="#'+anchor+'"]').onclick=e=>{e.preventDefault();open()}
- if(location.hash==='#'+anchor)open()
+ if(location.hash==='#'+anchor&&location.search.includes('inside=1'))open()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',()=>resetPlayer())

@@ -38,7 +38,7 @@ const harmonyDiscovery=(()=>{
    let prose=detail
    if(title==='A journey in reverse'){
     const interval=step(a[i])
-    prose=cap(label(i))+' '+(up(a[i])?'climbs':'falls')+' '+interval+', and '+label(j)+' travels exactly the same distance home.'
+    prose='Two pairs in '+subject+' are exact reflections of each other. '+cap(label(i))+' '+(up(a[i])?'climbs':'falls')+' '+interval+'. '+cap(label(j))+' plays those very notes in reverse.'
    }
    const ink=title==='A journey in reverse'&&hues.length===2&&a[i].c!==a[j].c&&/^[A-Z]+$/.test(raw)?
     'In Harmony 243, a mathematical color system Zephyre Weatherford developed gives those two letters their own colors, painting this little exchange in '+paints+'.':
@@ -103,8 +103,11 @@ const harmonyDiscovery=(()=>{
    const p=ids.find(i=>a[i].y===f&&up(a[i]))
    const q=ids.find(i=>a[i].x===f&&a[i].c!==a[p]?.c)
    const r=ids.find(i=>a[i].y===f&&!up(a[i])&&![a[p]?.c,a[q]?.c].includes(a[i].c))
-   if(p!=null&&q!=null&&r!=null&&r<p)return out('A meeting in orbit','Follow '+label(r)+' down to its last note. '+cap(label(p))+' arrives from below, and '+label(q)+' sets off from that very pitch. Three paths, one meeting place in '+subject+'.',[r,p,q])
-   if(p!=null&&q!=null&&r!=null)return out('A musical conjunction','Three paths meet on a single note in '+subject+'. '+cap(label(p))+' rises to it, '+label(q)+' begins there, and '+label(r)+' descends to meet it. A little musical conjunction.',[p,q,r])
+   if(p!=null&&q!=null&&r!=null){
+    const ids=[p,q,r].sort((i,j)=>i-j)
+    const paths=ids.map(i=>label(i)+(i===p?' rises to it':i===q?' begins there':' descends to it'))
+    return out('Three paths, one note','Three different paths in '+subject+' meet on exactly the same note. '+cap(list(paths))+'.',ids)
+   }
   }
   for(let i=0;i<z;i++)for(let j=i+1;j<n;j++){
    if(a[i].x===a[j].y&&a[i].y===a[j].x&&a[i].x<a[i].y&&a[i].c!==a[j].c&&/^[A-Z]+$/.test(raw)&&subject!=='your sequence'&&new Set(raw).size>=3)
@@ -115,6 +118,8 @@ const harmonyDiscovery=(()=>{
   if(n>=3&&a.every((e,i)=>e.y/e.x===a[z-i].y/a[z-i].x)&&a.some(e=>e.y/e.x!==first.y/first.x))
    return out('A mirror in the intervals','There’s a lovely symmetry in '+subject+'. Read the pairs from either end. Their exact pitches change, but the direction and distance of every step follow the same pattern. A mirror made of intervals.',n<=8?all:[0,1,z-1,z])
   const climbs=all.filter(i=>up(a[i]))
+  if(n>=4&&climbs.length*2===n&&a.every((e,i)=>!i||up(e)!==up(a[i-1])))
+   return out('A musical balance','Every rise in '+subject+' has a fall to match. Your pairs alternate direction from beginning to end.',all.slice(0,6))
   if(n>=4&&(climbs.length===1||climbs.length===n-1)){
    const rising=climbs.length===1,i=rising?climbs[0]:all.find(j=>!up(a[j]))
    const other=rising?'down':'up',e=a[i],keys=unique([Math.max(0,i-1),i,Math.min(z,i+1)])
@@ -130,7 +135,7 @@ const harmonyDiscovery=(()=>{
     return out('A pair of echoes',phrase+cap(label(i))+' and '+label(j)+' both '+(up(a[i])?'rise':'fall')+' through the very same notes. Two places, one little tune.',[i,j])
    }
   }
-  for(let i=0;i<z;i++)if(a[i].y===a[i+1].x)return out('A seamless handoff','There’s a lovely handoff from '+label(i)+' to '+label(i+1)+'. One leaves a note hanging in the air. The next picks it up.',[i,i+1])
+  for(let i=0;i<z;i++)if(a[i].y===a[i+1].x)return out('A seamless handoff','Two neighboring pairs in '+subject+' share a note. '+cap(label(i+1))+' begins on the very note where '+label(i)+' ends.',[i,i+1])
   const [f,ids]=ranked[0]
   if(ids.length>1){
    const chosen=ids.slice(0,4)
@@ -144,7 +149,7 @@ const harmonyDiscovery=(()=>{
   }
   const widest=all.reduce((i,j)=>ratio(a[j])>ratio(a[i])?j:i)
   const narrow=all.reduce((i,j)=>ratio(a[j])<ratio(a[i])?j:i)
-  if(widest!==narrow)return out('A leap and a step','There’s a lovely contrast in '+subject+'. '+cap(label(widest))+' '+motion(a[widest])+' '+step(a[widest])+', while '+label(narrow)+' '+motion(a[narrow])+' '+step(a[narrow])+'. A leap beside a smaller step.',[widest,narrow])
+  if(widest!==narrow)return out('A leap and a step','A leap and a small step meet in '+subject+'. '+cap(label(widest))+' '+motion(a[widest])+' '+step(a[widest])+', while '+label(narrow)+' '+motion(a[narrow])+' '+step(a[narrow])+'.',[widest,narrow])
   return out('A shared stride','Every pair travels the same musical distance, '+step(first)+'. Compare '+label(0)+' with '+label(z)+'. Different notes, one shared stride.',[0,z])
  }
  // Rank actual note occurrences before comparing them with stellar peaks.
@@ -217,6 +222,11 @@ const harmonyDiscovery=(()=>{
   const lead=node('section','','discovery')
   lead.id='discovery'
   const summary=node('p',text);summary.style.whiteSpace='pre-line';summary.id='hiddenHarmony'
+  const split=text.indexOf('. ')
+  if(split>0){
+   const headline=node('strong',text.slice(0,split+1))
+   summary.replaceChildren(headline,' '+text.slice(split+2))
+  }
   lead.append(summary)
   const actions=node('div','','listenDiscovery')
   const listen=node('button','♪ Hear the pattern')
@@ -279,13 +289,6 @@ const harmonyDiscovery=(()=>{
   $('keysLink').textContent='Compose with letters and numbers'
   group('exploreHarmony','Explore the music',$('quickComposer'),$('learn'),$('melodyIntro'),$('experiments'))
   group('aboutHarmony','About Harmony 243',$('originStory'),$('lab'),$('colors243'))
-  function visit(id){
-   const el=$(id)
-   el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'})
-  }
-  const link=node('button','Read your hidden harmony ↓','readJump')
-  link.type='button';link.onclick=()=>visit('reading')
-  $('instrumentPanel').after(link)
   const note=node('p','Your drawing changes with your notes. The Adagio recording stays the same.','adagioInfo')
   $('composerChoice').after(note)
   const refresh=()=>note.hidden=!recordedAdagio()
