@@ -251,7 +251,7 @@ function anatomy(letters,plan){
  function tracedVessel(path,a,b,w,c,tip,lag,layer,gain=1,shine=1){
   const at=lines.length
   vessel(path,a,b,w,c,tip,lag,layer,gain,shine)
-  for(let i=at;i<lines.length;i++){lines[i].owner=owner;lines[i].role=role}
+  for(let i=at;i<lines.length;i++){lines[i].owner=owner;lines[i].bundle=at;lines[i].role=role}
  }
  function tracedLeaf(path,a,b,w,c){
   const at=lines.length
@@ -460,8 +460,182 @@ function outline(l,u,b,path=new Path2D()){
  for(let j=2*k;j>=0;j-=2)path.lineTo(back[j],back[j+1])
  path.closePath();return path
 }
+// Integrate one continuous distance curve from the unmixed music. Each
+// attack gives the pen a push, shorter in a fast run than over a held note.
+// The cumulative table makes seeking and replay independent of frame rate.
+function musicClock(plan,span){
+ const envelope=cardiac243.musicEnvelope?.(plan.heartCycles)
+ const notes=plan.artScore?.attacks
+ if(!envelope||!notes?.length)return
+ const {levels,step}=envelope
+ let peak=0
+ for(const x of levels)peak=max(peak,x)
+ if(!peak)return
+ const lo=levels.findIndex(x=>x>=peak*.01)
+ const hi=levels.findLastIndex(x=>x>=peak*.005)+1
+ const start=lo*step,stop=min(plan.end,hi*step)
+ if(stop-start<.08)return
+ const speed=new Float64Array(hi-lo)
+ for(let j=0;j<speed.length;j++){
+  // Smooth the note body without smoothing away the attacks.
+  let power=0
+  for(let k=-3;k<=3;k++)power+=(4-Math.abs(k))*(levels[lo+j+k]||0)
+  speed[j]=.125+1.08*sqrt(power/(16*peak))
+ }
+ for(let i=0;i<notes.length;i++){
+  const q=notes[i],at=(q.time-start)/step
+  const gap=(notes[i+1]?.time??stop)-q.time
+  const width=min(.105,max(.024,gap*.39))/step
+  const force=.57+1.22*q.level
+  for(let j=max(0,Math.floor(at)-4);j<min(speed.length,at+2.5*width);j++){
+   const d=j+.5-at
+   speed[j]+=force*bell(d/(d<0?1.5:width))
+  }
+ }
+ const path=new Float64Array(speed.length+1)
+ for(let i=0;i<speed.length;i++)path[i+1]=path[i]+speed[i]
+ function distance(t){
+  if(t<=start)return 0
+  if(t>=stop)return span
+  const x=(t-start)/step,i=min(speed.length-1,Math.floor(x))
+  return span*unit(mix(path[i],path[i+1],x-i)/path.at(-1))
+ }
+ return {distance,start,stop}
+}
+// Preserve the engraved paths, widths, entry order and direction. Convert
+// both ends of every vessel to distance after the audio becomes available.
+function alignVessels(vessels,music){
+ const {start,stop,distance}=music
+ const tips=vessels.filter(v=>v.ink.pen).sort((v,w)=>v.ink.a-w.ink.a)
+ // Carry the previous pen through the next entrance. Only adjust a release
+ // when the tips would otherwise disappear between two scheduled notes.
+ let held
+ for(const v of tips){
+  if(held&&held.ink.b<v.ink.a+.065){
+   for(const l of held.stack)l.b=v.ink.a+.065
+  }
+  if(!held||v.ink.b>held.ink.b)held=v
+ }
+ if(held)for(const l of held.stack)l.b=max(l.b,stop)
+ for(const {stack} of vessels){
+  const first=stack[0]
+  const a=min(stop-.04,max(start,first.a)),b=min(stop,max(a+.04,first.b))
+  const begin=distance(a),end=distance(b)
+  for(const l of stack){
+   l.a=begin;l.b=end;l.sec=false
+   if(l.pen){l.onset=a;l.release=b}
+  }
+ }
+}
+function conduct(lines,plan,letters,clock){
+ const attacks=plan.artScore?.attacks,end=plan.end,span=clock(37)
+ if(!attacks?.length||!end)return [clock(1268/60),clock(1416/60)]
+ const style=document.getElementById('composerStyle')?.value
+ const rag=style==='11',sweep=style==='5',drift=style==='1',legato=style==='14'
+ const opening=attacks.slice(0,6),closing=attacks.slice(-6)
+ const contour=a=>a.reduce((v,q,i)=>v+(q.direction+.35*q.register)*(i+1)*(1+q.level),0)/a.length
+ const name=letters.reduce((v,e,i)=>v+(i+1)*((e.source??0)+1),0)
+ const turn=opening.find(q=>Math.abs(q.direction)>.15)?.direction??opening[0].register
+ const lead=turn+.45*sin(name*.37)+.13*contour(opening)>0?1:-1
+ const cadence=contour(closing)+name*.21
+ const insideFirst=rag||style==='3'||style==='6'
+ const gap=drift?.012:legato?.054:rag?.036:.09+.12*opening.at(-1).density
+ const cross=.22+.32*unit(.5+contour(opening)/8)
+ const bridge=.17+.38*unit(.5+contour(attacks.slice(Math.floor(attacks.length/2),Math.floor(attacks.length/2)+5))/8)
+ const front=t=>span*(bridge+.82*(t-.513))
+ const groups=new Map()
+ function reverse(l){
+  l.backward={p:l.p.slice().reverse(),width:l.width.slice().reverse(),kind:l.kind,lag:l.lag,color:l.color}
+ }
+ for(const l of lines){
+  if(l.role){
+   const key=l.bundle??l
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(l)
+   continue
+  }
+  const a=l.a/span,b=l.b/span,side=at(l.p,.5)[0]<405?-1:1
+  if(l.layer>=17){
+   l.a=front(a);l.b=front(b)
+  }else if(l.layer===7&&l.pen){
+   l.a=span*cross;l.b=span*(cross+(rag?.072:legato?.21:.135))
+   if(cadence>0)reverse(l)
+  }else if(l.layer===6&&l.pen){
+   l.a=span*cross;l.b=l.a+span*.04
+  }else if(l.layer===1){
+   const delay=side===lead?.012:gap
+   l.a=span*(delay+(.955-delay)*a);l.b=span*(delay+(.955-delay)*b)
+  }else{
+   const wall=l.layer<=3,delay=(side===lead?0:gap)+(wall?(insideFirst?.083:0):.038)
+   const rate=wall?1.16:.84
+   const offset=wall?.04281:0
+   l.a=span*(delay+rate*max(0,a-offset))
+   l.b=max(l.a+.001*span,span*(delay+rate*max(0,b-offset)))
+   if(wall&&l.pen&&a<.05&&(side===lead||drift))reverse(l)
+  }
+ }
+ const vessels=Array.from(groups.values(),stack=>{
+  const ink=stack.find(l=>l.layer===({trunk:7,family:8,twig:9,distal:11})[l.role])
+  const side=at(ink.p,.65)[0]<405?-1:1
+  return {stack,ink,side}
+ })
+ function play(v,t,d,back,tip=false){
+  for(const l of v.stack){
+   l.sec=true;l.a=t;l.b=min(end,t+d)
+   if(back)reverse(l)
+   else l.backward=null
+  }
+  if(tip)v.ink.pen=1
+ }
+ // Alternate the two sides without splitting the colored stroke from
+ // its underpainting. The score determines the space between replies.
+ for(const role of ['trunk','family','twig','distal']){
+  const set=vessels.filter(v=>v.ink.role===role).sort((a,b)=>a.ink.a-b.ink.a)
+  const hands=[lead,-lead].map(s=>set.filter(v=>v.side===s))
+  const short=role==='twig'||role==='distal',root=role==='trunk'
+  const start=root?(insideFirst?0:.012):short?(sweep?.018:.066)+(role==='distal'?.025:0):.036
+  const stop=root?.53:short?.93:.87
+  const beats=attacks.filter(q=>q.time>=end*start&&q.time<=end*stop)
+  // On ragtime, the bass marks the beat and the treble answers between beats.
+  const bass=q=>q.notes.some(n=>n.pan<=-.3)
+  const calls=rag?beats.filter(bass):[]
+  const pairs=calls.map((q,j)=>[q,beats.find(r=>r.time>q.time&&r.time<(calls[j+1]?.time??end*stop)&&!bass(r))]).filter(pair=>pair[1])
+  const cursor=[0,0]
+  for(let i=0;i<set.length;i++){
+   const x=i/max(1,set.length-1)
+   const phase=sweep&&short?x**1.48:style==='2'&&!root?.5*x+.5*x*x:x
+   const pair=Math.floor(i/2)/max(1,Math.ceil(set.length/2)-1)
+   const q=pairs.length>1?pairs[Math.round(pair*(pairs.length-1))][i%2]:beats[Math.round(phase*(beats.length-1))]
+   let hand=rag||sweep?i%2:i===0?0:q?.direction*lead>0?0:1
+   if(!hands[hand][cursor[hand]])hand=1-hand
+   const v=hands[hand][cursor[hand]++]
+   const t=root&&insideFirst&&!i?attacks[0].time:(q?.time??end*mix(start,stop,phase))
+   const duration=root?(rag?.067:drift?.20:.145):short?(rag?.009:sweep?.014:.024):(rag?.018:legato?.086:drift?.072:.042)
+   const back=(q?.direction||sin(i+cadence))*v.side<0
+   play(v,t,min(end*.968-t,end*duration*(1.16-.45*(q?.leap||0))),back,!short||sweep&&role==='twig'&&i%3===0)
+  }
+ }
+ const branches=vessels.filter(v=>v.ink.role==='family').sort((a,b)=>b.ink.p.length-a.ink.p.length)
+ const side=sin(cadence)>0?1:-1
+ const finish=branches.filter(v=>v.side===side)
+ const pool=finish.length?finish:branches
+ const last=pool[Math.floor(unit(.5+.49*cos(cadence))*min(5,pool.length))]
+ if(last){
+  // The recording may have several seconds of decay. Close on the
+  // actual cadence and let the last stroke follow that decay.
+  const t=attacks.at(-1).time
+  const answer=branches.find(v=>v.side!==last.side)
+  if(answer&&(sweep||drift||rag)){
+   const onset=rag?(attacks.at(-2)?.time??t):t
+   play(answer,onset,(rag?t:end)-onset,true,true)
+  }
+  play(last,t,end-t,sweep||cos(cadence)<0,true)
+ }
+ return [front(clock(1268/60)/span),front(clock(1416/60)/span),vessels]
+}
 function drawing(svg,plan,letters){
  const {lines,ring,upper,lower,origin,first,clock,upperBeat,lowerBeat}=anatomy(letters,plan)
+ const [coverStart,coverEnd,vessels]=conduct(lines,plan,letters,clock)
  const size=min(1440,max(900,Math.ceil((svg.clientWidth||540)*devicePixelRatio))),scale=size/800
  function canvas(){
   const el=document.createElement('canvas')
@@ -529,11 +703,16 @@ function drawing(svg,plan,letters){
  }
  function stroke(ctx,l,u,beat){
   ctx.fillStyle=l.color;ctx.globalAlpha=l.alpha
-  if(u<1||beat)ctx.fill(outline(l,u,beat))
+  if(u<1||beat)ctx.fill(outline(u<1&&l.backward||l,u,beat))
   else ctx.fill(l.path??=outline(l,1,null))
  }
- let times
+ let times,music
  function penTime(t){
+  if(!music&&vessels&&plan.heartCycles){
+   music=musicClock(plan,clock(37))
+   if(music)alignVessels(vessels,music)
+  }
+  if(music)return music.distance(t)
   if(plan.nocturne&&plan.pianoProgress)return plan.pianoProgress(t)*clock(37)
   if(plan.adagio)return clock(t)
   if(plan.artScore?.progress)return plan.artScore.progress(t)*clock(37)
@@ -569,7 +748,7 @@ function drawing(svg,plan,letters){
    if(k>=16&&!front){
     if(clipped){c.restore();clipped=false}
     front=true
-    const u=unit((z-clock(1268/60))/(clock(1416/60)-clock(1268/60)))
+    const u=unit((z-coverStart)/(coverEnd-coverStart))
     if(u>0){
      const j=Math.ceil(u*(upper.length-1))
      c.beginPath()
@@ -591,23 +770,26 @@ function drawing(svg,plan,letters){
     continue
    }
    for(const l of s.strokes){
-    if(z<=l.a)continue
-    const u=unit((z-l.a)/(l.b-l.a))
+    const now=l.sec?t:z
+    if(now<=l.a)continue
+    const u=unit((now-l.a)/(l.b-l.a))
     stroke(c,l,u,deform)
     if(l.pen&&u<1){
-     const a=smooth(u/.027)*smooth((1-u)/.053)
-     if(a>.08)pens.push([pos(at(l.p,u)),a,l.color,k])
+     const a=l.onset==null?smooth(u/.027)*smooth((1-u)/.053):
+      smooth((t-l.onset)/.029)*smooth((l.release-t)/.042)
+     if(a>.08)pens.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k])
     }
     if(!l.pen&&k===8&&l.kind===2&&l.alpha>.89&&u<1){
      const a=smooth(u/.085)*smooth((1-u)/.11)
-     if(a>.08)branches.push([pos(at(l.p,u)),a,l.color,k])
+     if(a>.08)branches.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k])
     }
-    if(l.wave&&b.weight>0)light.push([l,u])
+    if(l.wave&&b.weight>0)light.push([u<1&&l.backward||l,u])
    }
   }
   if(clipped)c.restore()
-  if(b.time<2){
-   const a=smooth(b.time/.035)*(1-smooth((b.time-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(b.time/.98))
+  const intro=(t-(music?.start??0))*37/(plan.end||37)
+  if(intro>0&&intro<2){
+   const a=smooth(intro/.035)*(1-smooth((intro-.48)/1.4)),p=pos(origin),r=(6+.9*b.dub+4*b.lub)*(1-.4*smooth(intro/.98))
    halo(p,r*4,'#d48636',a*.64);dot(p,r,first==='#009c9c'?'#00634d':css(blend(parseInt(first.slice(1),16),deep,.39)),a)
    dot(p,r*.59,first==='#009c9c'?'#10ba93':first,a);dot(p,r*.27,'#ffe0c0',a)
   }
