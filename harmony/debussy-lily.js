@@ -134,11 +134,10 @@ function waterIris(svg,plan,paths){
  }
  // Integrate the local note accents. Held notes keep moving and the next
  // attack changes the speed without skipping any of the contour.
- function line(g,pts,color,w,alpha,a,b,priority=0){
+ function line(g,pts,color,w,alpha,a,b,priority=0,clock=penTempo(a,Math.min(end,b),notes,rate)){
   b=Math.min(end,b)
   const p=node(g,'path',{d:path(pts),stroke:color,'stroke-width':w,opacity:alpha,
    pathLength:1,'stroke-dasharray':'1 1','data-start':a,'data-end':b})
-  const clock=penTempo(a,b,notes,rate)
   let f=0
   animate(a,b,u=>{
    f=clock(u)
@@ -176,18 +175,26 @@ function waterIris(svg,plan,paths){
   const v=voices[owner(j)]
   return owner(j)===owner(j-1)?v.answer:v.call
  })
- const seats=[0,3,2,5,4,1]
+ // The two open spaces in the iris close on separate piano attacks.
+ const ripples=notes.slice(plan.closingIndex)
+ entries.push(ripples[0],ripples[3])
+ const seats=[0,4,3,7,2,5,1,6]
+ // Unequal gaps, heights and folds keep the silhouette off the grid.
+ const angles=[0,.91,1.56,2.21,3.09,3.99,4.85,5.53]
+ const heights=[11,-41,-6,-17,-21,-47,14,-8]
+ const breadth=[.57,.31,.41,.34,.52,.33,.56,.32]
  const parts=[]
- for(let j=0;j<6;j++){
+ for(let j=0;j<entries.length;j++){
+  const closing=j>=6
   const slot=seats[j],broad=slot%2===0,ev=entries[j],id=ev.owner
   const v=voices[id],prev=voices[(id+n-1)%n],next=voices[(id+1)%n]
-  const base=rotation+turn*slot*PI/3
+  const base=rotation+turn*angles[slot]
   const delta=log2(v.call.f/prev.answer.f),lift=log2(next.call.f/v.answer.f)
   const phase=1.71*slot+phrase+v.arc*3.7+delta*2.2+v.span
-  const side=turn*(broad?1:-1)
+  const side=turn*([2,3,6,7].includes(slot)?-1:1)
   const axis=base+.094*sin(phase)+.069*v.arc
-  const width=(broad?.581:.355)*(1+.11*sin(phase*.75+lift)+.065*abs(v.arc))
-  const length=(broad?289:265)+(broad?13:22)*cos(phase)+10*sin(v.span+delta*2)+9*(v.answer.level-.6)
+  const width=breadth[slot]*(1+.11*sin(phase*.75+lift)+.065*abs(v.arc))
+  const length=(broad?288:274)+heights[slot]+(broad?12:17)*cos(phase)+10*sin(v.span+delta*2)+9*(v.answer.level-.6)
   const curl=side*(broad?.164:.225)+.076*sin(phase+.6)
   const yaw=.19*sin(phase+v.arc)+.085*lift
   const limit=plan.idea.duet?236:296
@@ -198,7 +205,7 @@ function waterIris(svg,plan,paths){
    const fan=z*(puff+(broad?.5:.81)*(1-t)**4)
    const ripple=sin(phase+10*fan+5*t)+.45*cos(18*fan-7*t+phase)
    const lip=sin(phase+12*fan+3*t)+.48*sin(phase*1.2-23*fan+5*t)
-   const bow=turn*(.44*t-.26)+curl*sin(PI*(1.47*t-.29))+.07*side*sin(PI*2*t)+yaw*(t-.4)
+   const bow=turn*(.22*t-.14)+side*.21*sin(PI*t)+curl*sin(PI*(1.47*t-.29))+.07*side*sin(PI*2*t)+yaw*(t-.4)
    const a=axis+bow+width*fan*(1+.064*sin(phase+10*t+z)+.033*ripple)+.024*puff*sin(phase+t*9)
    const reach=(length-80)*t+(broad?9:3)*t**3*lip+4*fan*ripple*t+7*fan*sin(phase+4*t)*t
    // Compress the last part of the longest falls smoothly, clear of the letters.
@@ -224,18 +231,19 @@ function waterIris(svg,plan,paths){
   }
   const start=ev.time,following=entries[j+1]?.time??coda
   const gap=following-start
-  const run=j===0?Math.min(2.95*rate,Math.max(rate,gap*1.31))
+  const run=j===0?Math.min(2.12*rate,Math.max(1.15*rate,gap*1.12))
    :Math.min((broad?5.45:5.12)*rate,Math.max(1.42*rate,gap*.96))
-  const stop=Math.min(coda+rate*.55,start+run)
+  const stop=closing?mix(start,end,j===6?.72:.87):Math.min(coda+rate*.55,start+run)
   const duration=stop-start
   const open=start+duration*.87
-  const beat=f=>Math.max(start,Math.min(open,nearest(start+duration*f).time))
+  const beat=f=>closing?ripples[Math.min(6,(j===6?0:3)+Math.round(f*5))].time
+   :Math.max(start,Math.min(open,nearest(start+duration*f).time))
   const answer=j===0?first.call.time:beat(.17)
-  line(inkwork,left,light,3.55,.96,start,open,3)
-  line(inkwork,right.slice().reverse(),dark,2.18,.97,answer,stop,2)
+  line(inkwork,left,light,j===0||closing?4.25:3.55,.96,start,open,closing?5:3)
+  line(inkwork,right.slice().reverse(),dark,2.37,.97,answer,stop,closing?4:2)
   line(inkwork,lane(-side*.972),dark,1.35,.94,start,open)
   line(inkwork,lane(t=>side*(.92-.095*sin(PI*t)),1,0),light,2.75,.88,answer,stop)
-  fade(wash,start+duration*.39,stop)
+  fade(wash,start+duration*(j===0?.18:.34),stop)
   fade(folds,start+duration*.5,stop+duration*.24)
   // The narrow bands give the pen pressure without an opaque petal fill.
   silk(-side,t=>-side*(1-.14*sin(PI*t)**2),light,.41)
@@ -253,11 +261,26 @@ function waterIris(svg,plan,paths){
    const rib=t=>q*(.58+.41*smooth(t))+.088*sin(phase+5*t+q)*sin(PI*t)
    const a=beat(.12+.63*abs(q)+(k>0?.08:0))
    const b=Math.min(end,a+duration*(.81-.24*abs(q)))
-   line(inkwork,lane(rib,.018,reach),k%3?light:dark,k===0?2.1:k%3?1.25:1.55,k===0?.94:.81,a,b,k===0?1:abs(k)===3?.5:0)
+   const spine=lane(rib,.018,reach),tempo=penTempo(a,b,notes,rate)
+   line(inkwork,spine,k%3?light:dark,k===0?2.1:k%3?1.25:1.55,k===0?.94:.81,a,b,k===0?1:abs(k)===3?.5:0,tempo)
    if(k!==0){
     const cut=.38+.21*(.5+.5*cos(phase+k*2))
     const fork=t=>rib(t)+Math.sign(k)*(.11+.055*cos(phase+k))*smooth((t-cut)/(reach-cut))
-    line(inkwork,lane(fork,cut,reach,26),dark,.93,.56,mix(a,b,.51),b)
+    // Let a fork start when the main vein reaches the junction.
+    const split=(spine.length-1)*(cut-.018)/(reach-.018)
+    let full=0,run=0
+    for(let h=1;h<spine.length;h++){
+     const ds=Math.hypot(spine[h][0]-spine[h-1][0],spine[h][1]-spine[h-1][1])
+     full+=ds
+     run+=ds*clamp(split-h+1)
+    }
+    let lo=0,hi=1
+    for(let m=0;m<12;m++){
+     const u=(lo+hi)/2
+     if(tempo(u)*full<run)lo=u
+     else hi=u
+    }
+    line(inkwork,lane(fork,cut,reach,26),dark,1.02,.67,mix(a,b,hi),b)
    }
   }
   // An arched style lies over each fall. Its two lips turn outward
@@ -265,7 +288,7 @@ function waterIris(svg,plan,paths){
   if(broad){
    const curl=t=>side*(.74*sin(PI*1.23*t-.63)-.012)
    const lip=t=>side*(.74*sin(PI*1.23*t-.63)-.012-.46*sin(PI*t/.85))
-   const a=beat(.44),b=Math.min(coda+rate,a+duration*.94)
+   const a=beat(.44),b=closing?end:Math.min(coda+rate,a+duration*.94)
    const fold=group(g)
    silk(curl,lip,paper,.94,0,.85)
    silk(t=>mix(curl(t),lip(t),.18),lip,light,.33,0,.85)
@@ -283,8 +306,8 @@ function waterIris(svg,plan,paths){
   }
   // A quieter reflection of each broad petal starts on the other
   // side of the instrument. Its outward stroke passes the returning one.
-  if(broad){
-   const v0=Math.max(start,v.call.time)
+  if(broad&&!closing){
+   const v0=j===0?start:Math.max(start,v.call.time)
    const v1=v.answer.time>v0?v.answer.time:v0+.44*duration
    const v2=Math.max(v1+.35*rate,starts[id+1])
    const bend=.27+.19*sin(phase)+.08*delta
@@ -292,7 +315,7 @@ function waterIris(svg,plan,paths){
     axis+PI+turn*(.14+.75*u-.72*sin(PI*u)+bend*sin(2*PI*u)+k*.29*sin(PI*u)**.81))
    const outgoing=sample(t=>reflect(t,0),0,1,100)
    const incoming=sample(t=>reflect(t,1),1,0,100)
-   line(water,incoming,dark,1.52,.78,v0,v1+.72*rate,1)
+   line(water,incoming,dark,j===0?2.75:1.52,.84,v0,j===0?Math.min(v1+.72*rate,start+2.4*rate):v1+.72*rate,2)
    line(water,outgoing,light,2.21,.88,v1,v2+.25*rate,2)
    line(water,sample(t=>reflect(t,.13),0,.96,96),dark,1.08,.74,v1,v2+.3*rate)
   }
@@ -312,9 +335,8 @@ function waterIris(svg,plan,paths){
  }
  // Each note of the closing arpeggio carries a long return across a fold.
  // The final one settles into the centre as the piano dies away.
- const ripples=notes.slice(plan.closingIndex)
  for(const [i,q] of ripples.entries()){
-  const part=parts[(5+i*5)%6],s=part.side*(i===6?-1:1)
+  const part=parts[[2,4,0,3,5,1,7][i]],s=part.side*(i===6?-1:1)
   const ridge=t=>s*(.36+.58*t+.12*sin(PI*2*t+q.f*.018)*sin(PI*t))
   const a=i%2===0?1:0
   const b=mix(q.time,end,.46+.54*i/Math.max(1,ripples.length-1))
@@ -338,10 +360,10 @@ function waterIris(svg,plan,paths){
   return Math.hypot(x,y+362)>45&&Math.hypot(x,y-362)>20&&
    labels.every(l=>Math.hypot(x-l.x,y-l.y)>l.space)
  }
- // Each petal leaves two short runs of three balls. Offset the runs into
+ // Each of the six main petals leaves two short runs of three balls. Offset the runs into
  // open space so they read as arcs without covering a name or a duet.
- for(const [j,part] of parts.entries()){
-  const centre=part.slot*PI/3+PI/12
+ for(const [j,part] of parts.slice(0,6).entries()){
+  const centre=[0,3,2,5,4,1][j]*PI/3+PI/12
   const points=angle=>Array.from({length:6},(_,i)=>{
    const row=i%2
    // With many letters, centre the pairs on the gaps between labels.
