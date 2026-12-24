@@ -4487,7 +4487,7 @@ if(readOnly){
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
 if(!test)compactNameEntry()
 player.src=track
-if(box?.adagio){player.preservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
+if(box?.adagio){player.preservesPitch=true;if('webkitPreservesPitch' in player)player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
 if(seek>0&&!offset)player.currentTime=Math.min(seek,finish-.08)
 // Keep the controls in step with system interrupts and media controls.
@@ -5978,7 +5978,7 @@ let speed=.85*.90,manualTempo=false
 // The tulip uses the playhead in the original recording, including after seeks.
 let vivaldiPercent=121
 // Albinoni uses one unmodified master. Only the drawing cues vary by entry.
-let adagioLoad,adagioPercent=100
+let adagioLoad,adagioPercent=105
 function recordedAdagio(){
  return !legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='14'
 }
