@@ -193,6 +193,7 @@ function shadedSpirals(svg,plan,letters,paths){
   s.go=sweep(s.out,s.t,s.mid);s.ret=sweep(s.back,s.mid,s.end)
   const group=node(g,'g',{'data-coil':s.id,'data-tone':s.col,'data-major':s.big,stroke:s.edge,'stroke-width':1.9,'stroke-linejoin':'round',fill:'none'})
   s.front=node(group,'path',{});s.strip=node(group,'path',{fill:'url(#coil'+s.id+')','fill-opacity':.94})
+  s.detail=coilDetail(s,group.namespaceURI,group);s.detail(0)
  }
  const marker=node(g,'circle',{r:6,fill:'#fafcff','stroke-width':2.2})
  paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
@@ -201,13 +202,85 @@ function shadedSpirals(svg,plan,letters,paths){
    const state=t<s.t?-1:t>=s.end?1:0
    if(state&&state===s.state)continue
    s.state=state
-   if(state<0){s.front.removeAttribute('d');s.strip.removeAttribute('d');continue}
+   if(state<0){s.front.removeAttribute('d');s.strip.removeAttribute('d');s.detail(0);continue}
    const front=path(s.out,s.go(t)),u=s.ret(t),rev=path(s.back,u)
    s.front.setAttribute('d',front.d)
+   s.detail((s.go(t)+u)/360)
    s.strip.setAttribute('d',u>0?'M'+s.out.slice(Math.floor(180-u)).map(xy).join('L')+'L'+rev.d.slice(1)+'Z':'')
    if(!state&&(s.big||!pen||s.id===all.length-1))pen={pt:t<s.mid?front.tip:rev.tip,edge:s.edge}
   }
   marker.setAttribute('visibility',pen?'visible':'hidden')
   if(pen){marker.setAttribute('stroke',pen.edge);marker.setAttribute('cx',pen.pt[0]);marker.setAttribute('cy',pen.pt[1])}
  }}
+}
+
+// Fine threads, woven lace, echo lines and small curling shoots for each spiral.
+// Each follows its own spiral's pen: u runs 0 to 1 as the outline goes out and back.
+function coilDetail(s,ns,parent){
+ const A=s.out,B=s.back.slice().reverse(),h=A.length,pts=A.concat(s.back)
+ const hue=s.col,ink=s.edge
+ const width=A.map((a,i)=>Math.hypot(a[0]-B[i][0],a[1]-B[i][1])),wmax=Math.max(...width),big=wmax>12
+ const group=document.createElementNS(ns,'g'),parts=[]
+ group.setAttribute('pointer-events','none')
+ const line=q=>'M'+q.map(v=>v[0].toFixed(2)+' '+v[1].toFixed(2)).join('L')
+ const mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]
+ // from and span are fractions of this spiral's own drawing time.
+ const add=(d,attrs,from,span,trace=true)=>{
+  const e=document.createElementNS(ns,'path')
+  e.setAttribute('d',d)
+  for(const x in attrs)e.setAttribute(x,attrs[x])
+  if(trace){e.setAttribute('pathLength',1);e.setAttribute('stroke-dasharray','1 1')}
+  group.appendChild(e);parts.push({e,from,span,trace})
+ }
+ for(const f of big?[.18,.3,.42,.54,.66,.78]:[.3,.55])
+  add(line(A.map((a,i)=>mix(a,B[i],f+.07*Math.sin(i*.16+f*9))).reverse()),{fill:'none',stroke:'#fff','stroke-width':.75,opacity:.85},.5,.5)
+ if(big)for(const dir of [1,-1]){
+  let d=''
+  for(let i=4;i<h-12;i+=3){const j=Math.max(0,Math.min(h-1,i+dir*7));d+=line([mix(A[i],B[i],.08),mix(A[j],B[j],.92)])}
+  add(d,{fill:'none',stroke:'#fff','stroke-width':.45},.6,.4,false)
+ }
+ const off=(E,O,gap,i)=>{const dx=E[i][0]-O[i][0],dy=E[i][1]-O[i][1],n=Math.hypot(dx,dy)||1,t=Math.min(1,width[i]/7);return [E[i][0]+dx/n*gap*t,E[i][1]+dy/n*gap*t]}
+ for(const [E,O,back] of [[A,B,false],[B,A,true]])for(const [gap,w,o] of big?[[5,1.3,1],[10.5,.8,.8],[15.5,.55,.55]]:[[4,.8,.8]]){
+  const q=E.map((_,i)=>off(E,O,gap,i))
+  add(line(back?q.reverse():q),{fill:'none',stroke:hue,'stroke-width':w,opacity:o},back?.5:0,.5)
+ }
+ if(big){
+  const mid=pts.reduce((s,q)=>[s[0]+q[0]/pts.length,s[1]+q[1]/pts.length],[0,0])
+  const reach=(Q,i)=>Math.hypot(Q[i][0]-mid[0],Q[i][1]-mid[1])
+  const outA=A.reduce((s,q,i)=>s+reach(A,i)-reach(B,i),0)>0,E=outA?A:B,O=outA?B:A
+  for(const [f,size,turn] of [[.08,1,1],[.19,.95,-1],[.30,.86,1],[.41,.74,-1],[.52,.62,1],[.63,.5,-1]]){
+   const i=Math.floor(h*f),start=off(E,O,5,i),q=E[Math.min(h-1,i+5)]
+   for(const [dir,shrink] of [[turn,1],[-turn,1],[turn,.7],[-turn,.7],[turn,.48],[-turn,.48]]){
+    const R=Math.min(30,wmax*1.05)*size*shrink,spine=[start]
+    let [x,y]=start,th=Math.atan2(q[1]-E[i][1],q[0]-E[i][0])+dir*.75,ok=true
+    for(let k=0;k<80;k++){
+     th+=dir*(.012+.0032*k)
+     const step=R*.072*(1-k/100)
+     x+=Math.cos(th)*step;y+=Math.sin(th)*step
+     const r=Math.hypot(x,y)
+     if(r>462||r<204){ok=false;break}
+     spine.push([x,y])
+    }
+    if(!ok)continue
+    // The shoot starts as the pen passes its place on the parent spiral.
+    const at=outA?f*.5:1-f*.5
+    for(const [from,to,w,n] of [[0,24,3.6,0],[23,48,2.4,1],[47,68,1.5,2],[67,81,.9,3]])
+     add(line(spine.slice(from,to)),{fill:'none',stroke:hue,'stroke-width':w*(.55+.45*shrink),'stroke-linecap':'round'},Math.min(.78,at)+n*.05,.06)
+    add(line(spine),{fill:'none',stroke:ink,'stroke-width':.8,opacity:.9},Math.min(.78,at),.21)
+    break
+   }
+  }
+ }
+ parent.appendChild(group)
+ let last=null
+ return u=>{
+  if(u===last)return
+  last=u
+  for(const q of parts){
+   const v=Math.min(1,Math.max(0,(u-q.from)/q.span))
+   q.e.style.display=v?'':'none'
+   if(q.trace)q.e.style.strokeDashoffset=1-v
+   else q.e.style.opacity=.6*v
+  }
+ }
 }
