@@ -6509,11 +6509,22 @@ if(!/^#t[123467]-/.test(location.hash)){
 
 ;(()=>{
  const trigger=$('toggleMix'),panel=$('mixSettings')
+ const send=document.createElement('button')
+ send.type='button'
+ send.id='sendSignature'
+ send.className='primary'
+ send.textContent='Send my Harmonic Signature'
+ send.style.cssText='grid-column:1/-1;justify-self:center;min-height:44px;max-width:100%;white-space:normal;padding:8px 16px'
+ send.onclick=()=>openTuneShare(true)
+ panel.append(send)
+ const syncSend=()=>{send.hidden=!latestFile||$('sendThis').hidden}
+ new MutationObserver(syncSend).observe($('sendThis'),{attributes:true,attributeFilter:['hidden']})
+ syncSend()
  function show(open){
   trigger.setAttribute('aria-expanded',String(open))
   panel.hidden=!open
   // Reveal both sliders with the smallest movement needed on shorter screens.
-  if(open)$('level').scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+  if(open)(send.hidden?$('level'):send).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
  }
  trigger.onclick=()=>show(panel.hidden)
  trigger.closest('.invitation').addEventListener('keydown',e=>{
