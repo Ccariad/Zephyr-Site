@@ -896,7 +896,11 @@ function drawing(svg,plan,letters){
   const t=max(0,min(plan.end||37,value))
   if(t===prior)return
   const rewind=t<prior;prior=t
-  const z=penTime(t),phrase=music?.finale?.(t,z)
+  // The heartbeat begins before the strings. Advance just the drawing
+  // to the first pulse while the two contractions stay on the audio.
+  if(plan.adagio&&!music&&plan.heartCycles)penTime(0)
+  const inkTime=plan.adagio&&music?adagioOpeningTime(plan,t,music.start+.014):t
+  const z=penTime(inkTime),phrase=music?.finale?.(t,z)
   const b=pulse(plan,t,music?.force(t)??0,phrase),deform=project?null:b
   b.upper=upperBeat;b.lower=lowerBeat;b.root=origin
   const pos=project?q=>q:q=>flex(q,b)
@@ -945,7 +949,7 @@ function drawing(svg,plan,letters){
     }
     if(l.pen&&u<1){
      const a=l.onset==null?smooth(u/.027)*smooth((1-u)/.053):
-      smooth((t-l.onset)/.058)*smooth((l.release-t)/.078)
+      smooth((inkTime-l.onset)/.058)*smooth((l.release-inkTime)/.078)
      if(a>.08)pens.push([pos(at(l.p,l.backward?1-u:u)),a,l.color,k,!!l.role])
     }
     if(l.wave&&b.weight>0&&(!l.role||u===1))light.push([u<1&&l.backward||l,u])

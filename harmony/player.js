@@ -1448,6 +1448,13 @@ function roseFinal(t,score){
  }
  g.style.filter='brightness('+(1+.14*glow)+') drop-shadow(0 0 '+(3*glow)+'px rgba(254,182,63,'+(.6*glow)+'))'
 }
+// Keep the media clock authoritative. The small visual lead vanishes
+// at the second Adagio accent, including on replay or a change of view.
+function adagioOpeningTime(plan,t,lead){
+ const end=plan.adagioAccents[1].time
+ if(t<=0||t>=end)return t
+ return t+lead*(1-t/end)**2
+}
 function reveal(t,withIntro=false){
  box?.paintName?.(t)
  const pen=strokes.rosePen
@@ -1457,11 +1464,20 @@ function reveal(t,withIntro=false){
  let tip=null
  if(motionPreference.matches&&t>=0)t=Infinity
  if(illuminate)illuminate(t)
- if(box?.paintArt){box.paintArt(t);return}
+ if(box?.paintArt){
+  const lead=box.adagio&&$('pattern').value!=='waves'
+  box.paintArt(lead?adagioOpeningTime(box,t,.045):t)
+  return
+ }
  if(t===Infinity)$('drawing').classList.add('finished')
  for(const v of [0,1])$('pen'+v)?.setAttribute('visibility','hidden')
  if(pen){
-  if(pen.paint)pen.paint(t)
+  if(pen.paint){
+   // A name has a slow pickup. The single 243 already has two fast tips.
+   const single=seq.length===1&&seq[0].c==='243'
+   const lead=single ? .045:.045+.22*(1-Math.exp(-Math.max(0,t)/.10))
+   pen.paint(box?.adagio?adagioOpeningTime(box,t,lead):t)
+  }
   else inkRose(pen,t)
   if(!pen.fineFlower)roseFinal(t,box)
  }
