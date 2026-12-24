@@ -1455,6 +1455,66 @@ function adagioOpeningTime(plan,t,lead){
  if(t<=0||t>=end)return t
  return t+lead*(1-t/end)**2
 }
+// The piano's own lines and beads, over the continuous drawing. The first notes
+// draw petals outward from the centre. Later notes set beads along them, and a
+// last ring of beads closes the flower.
+let noteLayer
+function noteLines(t){
+ const notes=$('pattern').value!=='waves'&&box?.nameNotes,svg=$('drawing'),view=svg.getAttribute('viewBox')
+ // The flower sits just inside the circle while the piano's lines are drawn.
+ for(const id of ['melody','roseGuide']){
+  const e=$(id),fit=notes&&$('pattern').value==='music'
+  if(!e)continue
+  if(fit&&!e.hasAttribute('transform')){e.setAttribute('transform','translate(400 400) scale(.96) translate(-400 -400)');e.dataset.fit='1'}
+  else if(!fit&&e.dataset.fit){e.removeAttribute('transform');delete e.dataset.fit}
+ }
+ if(!notes){noteLayer?.node.remove();noteLayer=null;return}
+ if(!noteLayer||!noteLayer.node.isConnected||noteLayer.notes!==notes||noteLayer.view!==view){
+  noteLayer?.node.remove()
+  const make=(tag,parent,attrs)=>{
+   const e=document.createElementNS(svg.namespaceURI,tag)
+   for(const k in attrs)e.setAttribute(k,attrs[k])
+   parent.append(e);return e
+  }
+  const [x,y,w,h]=view.split(' ').map(Number),R=Math.min(w,h)/2
+  const cx=x+w/2,cy=y+h*.5,unit=R/400
+  const node=make('g',svg,{id:'noteLines',fill:'none','stroke-linecap':'round','pointer-events':'none'})
+  const count=Math.min(10,2*seq.length),lines=[],beads=[]
+  const bead=(time,px,py,size,color)=>beads.push({time,size:size*unit,e:make('circle',node,{cx:px.toFixed(2),cy:py.toFixed(2),r:0,fill:color,stroke:'none'})})
+  notes.forEach((q,k)=>{
+   const color=inkFor(seq[q.id])
+   if(k<count){
+    const turn=Math.floor(k/2)*2*Math.PI/Math.ceil(count/2)-Math.PI/2+.3,side=k%2?1:-1,reach=R*(k%4<2?.79:.69)
+    const at=(r,a)=>(cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2)
+    const g=make('g',node,{stroke:color,visibility:'hidden'})
+    const strands=[0,1].map(j=>make('path',g,{d:'M'+at(R*.19,turn+side*.06)+'C'+at(reach*.45,turn+side*(.46-.07*j))+' '+at(reach*(.86-.05*j),turn+side*(.28-.05*j))+' '+at(reach,turn),
+     'stroke-width':unit*[2,.9][j],opacity:[.85,.4][j],pathLength:1,'stroke-dasharray':'1 1'}))
+    lines.push({time:q.time,g,strands,turn,reach,color})
+    bead(q.time+1.1,cx+reach*Math.cos(turn),cy+reach*Math.sin(turn),5,color)
+   }else{
+    const line=lines[k%count],path=line.strands[0],pass=Math.floor(k/count)
+    const point=path.getPointAtLength(path.getTotalLength()*Math.max(.3,1-.17*pass-.06*(k%2)))
+    bead(q.time,point.x,point.y,4.2,color)
+   }
+  })
+  // The closing ring blooms bead by bead through the last seconds.
+  const last=36
+  for(let i=0;i<last;i++){
+   const a=i*2*Math.PI/last-Math.PI/2,r=R*(i%2?.82:.75),color=lines[i%lines.length].color
+   bead(box.end-5+i*4/last,cx+r*Math.cos(a),cy+r*Math.sin(a),i%2?4:6,color)
+  }
+  noteLayer={node,notes,view,lines,beads}
+ }
+ for(const l of noteLayer.lines){
+  const u=Math.min(1,Math.max(0,(t-l.time)/1.8))
+  l.g.setAttribute('visibility',u>0?'visible':'hidden')
+  for(const path of l.strands)path.style.strokeDashoffset=1-Math.sin(u*Math.PI/2)
+ }
+ for(const b of noteLayer.beads){
+  const u=Math.min(1,Math.max(0,(t-b.time)/.6))
+  b.e.setAttribute('r',(b.size*Math.sin(u*Math.PI/2)*(1+.35*Math.sin(u*Math.PI))).toFixed(2))
+ }
+}
 function reveal(t,withIntro=false){
  const pen=strokes.rosePen
  if(!pen)phraseLight(t)
@@ -1463,6 +1523,7 @@ function reveal(t,withIntro=false){
  let tip=null
  if(motionPreference.matches&&t>=0)t=Infinity
  if(illuminate)illuminate(t)
+ noteLines(t)
  if(box?.paintArt){
   const lead=box.adagio&&$('pattern').value!=='waves'
   box.paintArt(lead?adagioOpeningTime(box,t,.045):t)
@@ -3851,7 +3912,7 @@ const lisztPiano=(()=>{
    })().finally(()=>loading=null))
   },
   // A single note at any pitch, released over its last third of a second.
-  sample(f,duration,velocity,rate){
+  sample(f,duration,velocity,rate,release=.35){
    let best=Infinity,take
    for(const t of takes){
     const d=Math.abs(Math.log2(f/t[2]))*12+.056*Math.abs(velocity-t[3])
@@ -3862,7 +3923,7 @@ const lisztPiano=(()=>{
    const out=new Float32Array(n)
    for(let j=0;j<n;j++){
     const q=off+j*inc,a=Math.floor(q),w=q-a
-    out[j]=(buf[a]+w*(buf[a+1]-buf[a]))*Math.min(1,(n-j)/(.35*rate))
+    out[j]=(buf[a]+w*(buf[a+1]-buf[a]))*Math.min(1,(n-j)/(release*rate))
    }
    return out
   },
@@ -6058,6 +6119,8 @@ let speed=.85*.90,manualTempo=false
 let vivaldiPercent=121
 // Albinoni uses one unmodified master. Only the drawing cues vary by entry.
 let adagioLoad,adagioPercent=105
+// The performance starts five seconds into the composition.
+const adagioCut=5
 function recordedAdagio(){
  return !legacy&&!oldArrangement&&choiceId()==='17'&&$('composerStyle').value==='14'
 }
@@ -6071,10 +6134,16 @@ function adagioMaster(){
   const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext
   const decoded=await new Offline(2,1,24000).decodeAudioData(bytes)
   if(Math.abs(decoded.duration-37)>.12||decoded.numberOfChannels!==2)throw Error('Albinoni audio unavailable.')
-  const right=decoded.getChannelData(1)
-  const mono=decoded.getChannelData(0).map((x,i)=>(x+right[i])*.5)
+  // Drop the opening, with a short fade so the new first sound does not click.
+  const trim=(x,rate)=>{
+   const y=x.slice(adagioCut*rate)
+   for(let i=0;i<rate*.4;i++)y[i]*=i/(rate*.4)
+   return y
+  }
+  const left=trim(decoded.getChannelData(0),24000),right=trim(decoded.getChannelData(1),24000)
+  const mono=left.map((x,i)=>(x+right[i])*.5)
   const full=await new Offline(2,1,44100).decodeAudioData((await file.arrayBuffer()))
-  return {file:()=>file,pcm:()=>mono,channels:()=>[decoded.getChannelData(0).slice(),right.slice()],full:()=>[full.getChannelData(0),full.getChannelData(1)]}
+  return {file:()=>file,pcm:()=>mono,channels:()=>[left.slice(),right.slice()],full:()=>[0,1].map(c=>trim(full.getChannelData(c),44100))}
  })().catch(e=>{adagioLoad=null;throw e})
  return adagioLoad
 }
@@ -6083,14 +6152,14 @@ function adagioMaster(){
 function adagioNotes(plan,letters){
  const times=plan.adagioAccents.map(a=>a.time),out=[]
  const slots=[]
- for(let i=2;i+1<times.length;i+=2)slots.push([times[i],times[i+1],times[i+2]??plan.end])
+ for(let i=0;i+1<times.length;i+=2)slots.push([times[i],times[i+1],times[i+2]??plan.end])
  // Short names return several times. Long names share the span evenly.
  let units=slots
  if(letters.length>slots.length){
   // A long name takes one accent per letter.
-  units=times.slice(2).map((a,i)=>{const b=times[i+3]??plan.end;return [a,(a+b)/2,b]})
+  units=times.map((a,i)=>{const b=times[i+1]??plan.end;return [a,(a+b)/2,b]})
   if(letters.length>units.length){
-   const a=times[2],step=(times.at(-1)-a)/letters.length
+   const a=times[0],step=(times.at(-1)-a)/letters.length
    units=letters.map((_,i)=>[a+i*step,a+(i+.5)*step,a+(i+1)*step])
   }
  }
@@ -6098,20 +6167,47 @@ function adagioNotes(plan,letters){
  for(let k=0;k<total;k++){
   const [t0,t1,t2]=units[k],e=letters[k%letters.length]
   const [n,m]=catalog[e.source]?[catalog[e.source].n,catalog[e.source].m]:heard(e)
-  out.push({time:t0,f:n*2,d:t1-t0+1.1,velocity:76,level:1,id:k%letters.length})
-  out.push({time:t1,f:m*2,d:t2-t1+1.1,velocity:64,level:.82,id:k%letters.length})
+  out.push({time:t0,f:n*2,d:t1-t0+2.2,velocity:76,level:1,id:k%letters.length})
+  out.push({time:t1,f:m*2,d:t2-t1+2.2,velocity:64,level:.82,id:k%letters.length})
  }
  return out
+}
+// A small concert room: damped echoes, then diffusion, slightly wider on one side.
+function pianoRoom(dry,rate,spread){
+ const wet=new Float32Array(dry.length)
+ for(const size of [1557,1617,1491,1422,1277,1356]){
+  const line=new Float32Array(size+spread)
+  let at=0,low=0
+  for(let i=0;i<dry.length;i++){
+   const y=line[at]
+   low=y*.7+low*.3
+   line[at]=dry[i]+low*.82
+   if(++at===line.length)at=0
+   wet[i]+=y*.055
+  }
+ }
+ for(const size of [556,441,341]){
+  const line=new Float32Array(size+spread)
+  let at=0
+  for(let i=0;i<wet.length;i++){
+   const y=line[at],x=wet[i]
+   line[at]=x+y*.5
+   wet[i]=y-x
+   if(++at===line.length)at=0
+  }
+ }
+ return wet
 }
 function adagioWithName(base,notes){
  const rate=44100,[L,R]=base.full(),mel=new Float32Array(L.length)
  for(const q of notes){
-  const y=lisztPiano.sample(q.f,q.d,q.velocity,rate),head=Math.min(y.length,Math.round(rate/3))
+  const y=lisztPiano.sample(q.f,q.d,q.velocity,rate,.9),head=Math.min(y.length,Math.round(rate/3))
   let p=0
   for(let j=0;j<head;j++)p+=y[j]*y[j]
   const gain=.075*q.level/Math.max(1e-6,Math.sqrt(p/head)),at=Math.round(q.time*rate)
   for(let j=0;j<y.length&&at+j<mel.length;j++)mel[at+j]+=y[j]*gain
  }
+ const room=[0,23].map(spread=>pianoRoom(mel,rate,spread))
  // Balance the name against the composition wherever the name is sounding.
  let under=0,over=0,count=0
  for(let i=0;i<mel.length;i++)if(Math.abs(mel[i])>1e-4){under+=(L[i]*L[i]+R[i]*R[i])/2;over+=mel[i]*mel[i];count++}
@@ -6119,7 +6215,7 @@ function adagioWithName(base,notes){
  const out=[new Float32Array(L.length),new Float32Array(L.length)]
  let power=0
  for(let i=0;i<L.length;i++){
-  const a=out[0][i]=L[i]+mel[i]*g,b=out[1][i]=R[i]+mel[i]*g
+  const a=out[0][i]=L[i]+(mel[i]+room[0][i])*g,b=out[1][i]=R[i]+(mel[i]+room[1][i])*g
   power+=(a*a+b*b)/2
  }
  // Level with the other composers, rounding off only the highest peaks.
@@ -6157,12 +6253,19 @@ function timeAdagio(plan){
  }
  // Measured accent times drive the pen, independently of the letter count.
  const accents=[.04,1.47,2.28,3.65,4.92,5.93,7.2,7.93,8.88,9.7,11.02,12.39,13.08,13.89,15.07,16.32,17.01,18.09,18.75,19.48,20.79,21.45,22.12,22.9,23.63,24.63,25.93,27.07,27.89,28.85,29.52,30.16,30.81,31.47,32.21,34.66]
- plan.adagioAccents=accents.map(time=>({time,level:time>=30&&time<33?.48:time>21.45&&time<25.93?.08:.28}))
- plan.beat*=resolve/old
- plan.opening=plan.lead=map(plan.opening)
- plan.coda=plan.resolution=resolve
+ // The drawing keeps its whole shape in the shorter time. The accents move with the sound.
+ const fit=x=>x*(37-adagioCut)/37
+ for(const e of new Set([...seq,...plan.cues,...plan.keys,...plan.events])){
+  if(e.downbeat!=null)e.downbeat=fit(e.downbeat)
+  if(e.len!=null)e.len=fit(e.len)
+  e.time=fit(e.time)
+ }
+ plan.adagioAccents=accents.filter(x=>x>=adagioCut).map(time=>({time,level:time>=30&&time<33?.48:time>21.45&&time<25.93?.08:.28})).map(a=>({...a,time:a.time-adagioCut}))
+ plan.beat*=fit(resolve)/old
+ plan.opening=plan.lead=fit(map(plan.opening))
+ plan.coda=plan.resolution=fit(resolve)
  plan.stretch=1
- plan.end=37
+ plan.end=37-adagioCut
  plan.adagio=true
 }
 function recordedVivaldi(){
