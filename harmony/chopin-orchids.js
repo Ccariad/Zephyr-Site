@@ -103,11 +103,20 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   const tip=pen?luminousTip(guideLayer,col.col,col.ink,noteRange||w<1.8?3:w>3?0:w>2?1:2,notes.find(q=>q.time===times[a]).level,size):null
   if(tip)path.setAttribute('data-led','true')
   let previous=-1
+  // The pen advances once for each note its hand strikes, and rests between them.
+  const strikes=pulses[+bass].filter(i=>i>=a&&i<b)
+  if(strikes[0]!==a)strikes.unshift(a)
+  const steps=strikes.map((i,k)=>({at:times[i],d:Math.min(.45,Math.max(.09,times[strikes[k+1]??b]-times[i]))}))
   jobs.push(t=>{
-   const u=t<=times[a]?0:t>=times[b]?1:.4*(t-times[a])/(times[b]-times[a])+.6*(h.now-h.d[a])/(h.d[b]-h.d[a])
+   let u=0
+   if(t>=times[b])u=1
+   else if(t>times[a]){
+    for(const s of steps){const x=clamp((t-s.at)/s.d);u+=1-(1-x)*(1-x)}
+    u/=steps.length
+   }
    if(u===previous)return
    previous=u
-   const f=u+u*u*(1-u)*.78
+   const f=u
    path.setAttribute('visibility',u?'visible':'hidden')
    path.setAttribute('stroke-dashoffset',length*(1-f))
    if(paint)path.setAttribute('fill-opacity',clamp((f-.58)/.42)**1.5)
@@ -441,7 +450,7 @@ function drawChopinOrchids(paper,guides,notes,plan,letters,paths,node){
   }
  }
  let orbit
- paths.rosePen={fineFlower:true,list:[{alpha:1}],paint(t){
+ paths.rosePen={fineFlower:true,ownClock:true,list:[{alpha:1}],paint(t){
   t=Math.min(t,finish)
   let lo=0,hi=last
   while(lo<hi){const m=(lo+hi+1)>>1;if(times[m]<=t)lo=m;else hi=m-1}

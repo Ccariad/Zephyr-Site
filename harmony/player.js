@@ -1570,7 +1570,7 @@ function reveal(t,withIntro=false){
    // A name has a slow pickup. The single 243 already has two fast tips.
    const single=seq.length===1&&seq[0].c==='243'
    const lead=single ? .045:.045+.22*(1-Math.exp(-Math.max(0,t)/.10))
-   pen.paint(box?.nocturne&&box.onsets&&$('pattern').value==='music'?onsetClock(box,t):box?.nameNotes&&$('pattern').value==='music'?t:box?.adagio?adagioOpeningTime(box,t,lead):t)
+   pen.paint(!pen.ownClock&&box?.nocturne&&box.onsets&&$('pattern').value==='music'?onsetClock(box,t):box?.nameNotes&&$('pattern').value==='music'?t:box?.adagio?adagioOpeningTime(box,t,lead):t)
   }
   else inkRose(pen,t)
   if(!pen.fineFlower)roseFinal(t,box)
