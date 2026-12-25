@@ -13,7 +13,7 @@ function clear(){
  const m=document.getElementById('melody');if(!m)return;m.style.filter='';if(m.dataset.zimmer){m.removeAttribute('transform');delete m.dataset.zimmer}
 }
 function build(){
-const {ev,sections,hits,turn}=data
+const {sections,hits,turn}=data
 const svg=document.getElementById('drawing'),m=document.getElementById('melody'),NS=svg.namespaceURI;document.getElementById('phrasePearl')?.remove();
 const els=[...m.querySelectorAll('path,circle,ellipse')].filter(e=>!e.closest('defs'));
 const top=document.createElementNS(NS,'g');top.id='zimmerDots';m.append(top);
@@ -45,21 +45,21 @@ for(let j=0;j<81;j++){const a=j*2.399963,len=38+92*Math.sqrt((j+1)/81),P=(r,t)=>
 const ids=[...new Set(items.filter(i=>i.role!=='resolution'&&i.role!=='heart').map(i=>i.p))];
 const size=p=>Math.max(...items.filter(i=>i.p===p&&i.role==='call').map(i=>i.L||0));
 const bySize=[...ids].sort((a,b)=>size(b)-size(a)),slow=bySize.slice(0,6),quick=bySize.slice(6);
-const moments=(a,b,who)=>{const g=[];for(const e of ev){if(e[0]<a||e[0]>=b||(who&&!who.includes(e[4])))continue;if(!g.length||e[0]-g.at(-1)[0]>.045)g.push(e)}return g};
-const lead=['cello','oboe','violins','horn','flute','brass'];let sn=0,q=0;const order=[];
-// every note moves the pen: a line advances one step on each note it is given
+// Lines move only on notes that can be heard: the attacks measured from the recording itself.
+const strikes=(a,b)=>data.heard.filter(t=>t>=a-.02&&t<b-.02).map(t=>[t,.3,100])
+let sn=0,q=0;const order=[];
+// Each fine line begins on its own note and flows on through the next few, so no stroke snaps into place.
+const flow=(notes,j)=>{const t=notes[j][0],next=notes[j+1]?.[0]??t+.45;return {t,d:Math.min(1,Math.max(.55,2*(next-t))),v:notes[j][2]}}
 const sew=(lines,notes)=>{const n=lines.length,N=notes.length;if(!N)return;
- const step=j=>{const t=notes[j][0],next=notes[j+1]?.[0]??t+.45;return {t,d:Math.min(.6,Math.max(.12,next-t)),v:notes[j][2]}};
- lines.forEach((it,i)=>{it.steps=[];
-  if(N>=n)for(let j=Math.floor(i*N/n);j<Math.floor((i+1)*N/n);j++)it.steps.push(step(j));
-  else it.steps.push(step(Math.floor(i*N/n)))})};
+ lines.forEach((it,i)=>{const from=Math.floor(i*N/n),to=Math.min(N,Math.max(from+4,Math.floor((i+1)*N/n)));it.steps=[];
+  for(let j=Math.max(0,Math.min(from,to-4));j<to;j++)it.steps.push(flow(notes,j))})};
 sections.forEach(([a,b,kind])=>{const p=kind==='S'?slow[sn++]:quick[q++];order.push(p);
  const of=roles=>items.filter(i=>i.p===p&&roles.includes(i.role));
- const tune=moments(a,b+.05,lead),fan=of(['contour','vein','rib','anat']);
- // the two heavy outlines follow the melody, a stretch of line for every melody note
- for(const it of of(['call','answer','flourish'])){it.steps=tune.map((g,j)=>({t:g[0],d:Math.min(1.1,Math.max(.16,(tune[j+1]?.[0]??g[0]+g[1])-g[0])),v:g[2]}))}
- // the fine lines follow the running notes
- sew(fan,moments(a+.02,b+.05,kind==='S'?['piano']:null));
+ const notes=strikes(a,b),fan=of(['contour','vein','rib','anat'])
+ // the two heavy outlines take a stretch of line for every note
+ for(const it of of(['call','answer','flourish'])){it.steps=notes.map((g,j)=>({t:g[0],d:Math.min(.7,Math.max(.35,1.4*((notes[j+1]?.[0]??g[0]+g[1])-g[0]))),v:g[2]}))}
+ // the fine lines share those notes out in order
+ sew(fan,notes)
  const f=of(['fold'])[0];if(f){const all=fan.flatMap(i=>i.steps||[]);f.steps=all.sort((x,y)=>x.t-y.t)}});
 items.filter(i=>i.role==='resolution').forEach((it,j)=>{it.steps=[{t:hits[j%hits.length],d:.5,v:110}]});
 items.filter(i=>i.role==='heart').forEach((it,j)=>{it.steps=[{t:hits[Math.floor(j/81*hits.length)]+(j%20)*.018,d:.8,v:100}]});
@@ -99,7 +99,7 @@ return {
  end:END,clear,
  wanted:()=>document.getElementById('composerStyle').selectedOptions[0]?.dataset.piece==='zimmer',
  async load(){
-  data||=await get('/harmony/zimmer-243-v1.json','json')
+  data||=await get('/harmony/zimmer-243-v1.json?v=2','json')
   audio||=new Blob([await get('/harmony/zimmer-243-v1.m4a','arrayBuffer')],{type:'audio/mp4'})
   // the player releases its address when it stops, so each play gets a new one
   return URL.createObjectURL(audio)
