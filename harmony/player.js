@@ -2777,6 +2777,7 @@ function release(){
  if(track){URL.revokeObjectURL(track);track=null}
 }
 function stop(keep=false){
+ window.film243?.stop()
  if(playing&&!lab&&!$('reading').hidden&&!$('drawing').classList.contains('finished')&&!box?.restarting)reveal(Infinity)
  if(!$('stage').classList.contains('finale')){
   $('position').classList.remove('revealed')
@@ -4363,6 +4364,7 @@ function pauseNow(){
  sample?.stop();resumeTicket++;paused=true;cancelAnimationFrame(frame);player.pause();showPlay(false)
 }
 async function toggle(test=false){
+ if(!test&&window.film243?.active)return window.film243.toggle()
  if(!test&&!incoming&&!entryText()&&composerMix)$('first').value='LOVE'
  if(!test&&!incoming&&!entryText()){
   if($('hearStudy').textContent!=='Listen'){sample?.stop();return}
@@ -4538,7 +4540,9 @@ async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=
  if(!test){restoreDiscovery();$('stage').classList.remove('finale')}
  tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
-stop();window.zimmer243.clear();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
+stop();window.zimmer243.clear();box=null;lab=test;
+if(!test&&!readOnly&&window.film243?.wanted()){window.film243.play();return}
+pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
 try{
 if(!test){
  $('play').textContent='Loading…'
@@ -4779,6 +4783,7 @@ function showDrawing(){
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
  const before=$('pattern').value,next=b.dataset.view
  $('pattern').value=next;syncViews()
+ if(window.film243?.active){start();return}
  if(!incoming&&!entryText()){$('first').focus();return}
  if(!lab&&(playing||pendingStart)){
   if(before===next){showDrawing();return}
