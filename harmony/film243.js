@@ -38,5 +38,13 @@ window.film243=(()=>{
  addEventListener('resize',place)
  // picking another composer hands the stage back to that composer
  el('composerStyle').addEventListener('change',()=>{if(!video||wanted())return;const going=!video.paused;stop();if(going)start()})
+ // 243 is its own piece, so the composer box names Zephyre while that piece is what plays
+ const own=el('composerStyle').options[0],usual=own.textContent
+ function label(){
+  const mine=el('first').value.trim()==='243'&&!el('second').value.trim()&&!el('dateInput').value&&el('pattern').value==='music'
+  const text=mine?'Zephyre Weatherford':usual;if(own.textContent!==text)own.textContent=text
+ }
+ for(const type of ['input','change','click','keyup'])document.addEventListener(type,()=>setTimeout(label),true)
+ addEventListener('pageshow',label);setTimeout(label);setTimeout(label,800)
  return {wanted,play,toggle,stop,get active(){return !!video}}
 })()
