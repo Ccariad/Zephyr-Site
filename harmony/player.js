@@ -4678,6 +4678,7 @@ if(filled){
  track=orchestra;finish=window.zimmer243.end;player.roundsLeft=1;player.renderSpeed=1;player.scoreOffset=0
  latestFile=null;replay='';if($('sendThis'))$('sendThis').hidden=true
 }
+$('tryName').hidden=entryText().trim().toUpperCase()!=='LOVE'
 player.src=track
 if(box?.adagio){player.preservesPitch=true;if('webkitPreservesPitch' in player)player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
@@ -7264,3 +7265,7 @@ plan.paintArt=t=>{
 // Zimmer draws the flower only. Choosing another view returns to Liszt.
 $('pattern').addEventListener('change',()=>{if(window.zimmer243.wanted()&&$('pattern').value!=='music'){$('composerStyle').value='6';window.zimmer243.clear()}},true)
 for(const id of ['composerStyle','first','second'])$(id).addEventListener(id==='composerStyle'?'change':'input',()=>window.zimmer243.clear(),true)
+
+// after the LOVE sample, invite the visitor to hear their own name
+$('tryName').onclick=()=>{const box=$('first');box.value='';box.dispatchEvent(new Event('input',{bubbles:true}));$('tryName').hidden=true;box.focus()}
+$('first').addEventListener('input',()=>{$('tryName').hidden=true})
