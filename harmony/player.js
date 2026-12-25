@@ -4932,7 +4932,7 @@ function readTune(hash){
   // Keep old ID 9 links readable with the default composer. Never renumber other scores.
   const composer=$('composerStyle'),savedId=packedFlags>>4,id=String(savedId===9?1:savedId)
   // Old gifts retain their saved arrangement only while the entry form is closed.
-  if(['0','4','8','10','11','12','13','15'].includes(id)){
+  if(['0','4','6','8','10','11','12','13','15'].includes(id)){
    const original=new Option('Original',id,false,true)
    original.dataset.replayOnly='true'
    composer.add(original)
@@ -7269,7 +7269,7 @@ plan.paintArt=t=>{
 }
 
 // Zimmer draws the flower only. Choosing another view returns to Liszt.
-$('pattern').addEventListener('change',()=>{if(window.zimmer243.wanted()&&$('pattern').value!=='music'){$('composerStyle').value='6';window.zimmer243.clear()}},true)
+$('pattern').addEventListener('change',()=>{if(window.zimmer243.wanted()&&$('pattern').value!=='music'){$('composerStyle').selectedIndex=0;window.zimmer243.clear()}},true)
 for(const id of ['composerStyle','first','second'])$(id).addEventListener(id==='composerStyle'?'change':'input',()=>window.zimmer243.clear(),true)
 
 // after the LOVE sample, invite the visitor to hear their own name
