@@ -1529,8 +1529,17 @@ function noteLines(t){
   })
   noteLayer={node,notes,lines}
  }
+ if(noteLayer.heard!==box.heardNotes){
+  noteLayer.heard=box.heardNotes
+  const times=(box.heardNotes||[]).map(q=>q.time)
+  for(const l of noteLayer.lines){
+   const i=times.findIndex(x=>x>=l.time-.12)
+   if(i<0){l.from=l.time;l.to=l.time+1.2;continue}
+   l.from=times[i];l.to=times.slice(i+1).find(x=>x>=l.from+.6)??l.from+1.2
+  }
+ }
  for(const l of noteLayer.lines){
-  const u=Math.min(1,Math.max(0,(t-l.time)/1.2)),flare=t<l.time?0:Math.max(0,1-(t-l.time)/.55)
+  const u=Math.min(1,Math.max(0,(t-l.from)/(l.to-l.from))),flare=t<l.from?0:Math.max(0,1-(t-l.from)/.55)
   l.strands.forEach((path,j)=>{
    path.style.visibility=u>0?'visible':'hidden'
    path.style.strokeDashoffset=1-Math.sin(u*Math.PI/2)
@@ -4632,6 +4641,7 @@ if(recording&&box.adagio&&$('pattern').value==='waves'){
  if(signature)lastRender={signature,pcm:melodyPCM,file:latestFile,heartCycles:box.heartCycles}
 }
 if(!test&&$('sendThis'))$('sendThis').hidden=!latestFile
+ if(melodyPCM&&box?.nameNotes){box.heardNotes=audioOnsets(melodyPCM)}
 if(melodyPCM&&$('pattern').value!=='waves'&&(box?.nocturne&&!test||$('composerStyle').value==='3')){box.onsets=audioOnsets(melodyPCM)}
 if(!test&&box?.twoPass&&melodyPCM){
  if(pendingInk)box.ink=openingInk(melodyPCM,box.opening)

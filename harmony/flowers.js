@@ -484,20 +484,30 @@ function adagio243Stroke(path,len,role,plan){
   return from+(to-from)*clamp(.62*clock(u)+.38*distance)
  }
 }
-// Strokes keep their drawing order. They are shared out over every piano note,
-// start on its attack, and are still moving when the next notes arrive.
+// Strokes keep their drawing order. They are shared out over every note that is
+// heard. A stroke begins on a note, moves again on each of its notes and is
+// finished before the next stroke's note.
 function noteStroke(trace,traces){
  let cache
  return t=>{
-  if(cache?.of!==box.nameNotes){
-   const times=[...new Set(box.nameNotes.map(q=>q.time))].sort((a,b)=>a-b)
-   const k=traces.slice().sort((a,b)=>a.start-b.start).indexOf(trace)
-   const j=Math.floor(k*times.length/traces.length),from=times[j]
-   cache={of:box.nameNotes,from,to:Math.min(box.end-.4,times[j+3]??box.end-.4)}
-   if(cache.to<from+.8)cache.to=Math.min(box.end,from+.8)
+  const heard=box.heardNotes||box.nameNotes
+  if(cache?.of!==heard){
+   const times=heard.map(q=>q.time).sort((a,b)=>a-b).filter((x,i,all)=>!i||x-all[i-1]>=.09)
+   const n=traces.length,k=traces.slice().sort((a,b)=>a.start-b.start).indexOf(trace)
+   const from=Math.floor(k*times.length/n),to=Math.max(from+1,Math.floor((k+1)*times.length/n))
+   const steps=[]
+   for(let j=from;j<to;j++){
+    const at=times[Math.min(j,times.length-1)],next=times[j+1]??box.end
+    steps.push({at,d:Math.min(.8,Math.max(.09,next-at))})
+   }
+   cache={of:heard,steps}
   }
-  const f=clamp((t-cache.from)/(cache.to-cache.from))
-  return .4*f+.6*Math.sin(f*Math.PI/2)
+  let u=0
+  for(const s of cache.steps){
+   const x=clamp((t-s.at)/s.d)
+   u+=1-(1-x)*(1-x)
+  }
+  return u/cache.steps.length
  }
 }
 function drawAdagio(paper,guides,notes,plan,letters,paths,node){
