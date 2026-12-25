@@ -1548,6 +1548,7 @@ function noteLines(t){
  }
 }
 function reveal(t,withIntro=false){
+ if(window.zimmer243.active){window.zimmer243.paint(t);return}
  const pen=strokes.rosePen
  if(!pen)phraseLight(t)
  const intro=withIntro&&box?.ink&&Number.isFinite(t)&&!motionPreference.matches?box.ink:null
@@ -4433,6 +4434,7 @@ frame=requestAnimationFrame(tick)
 }
 function paintAt(t){
 progress(t)
+if(window.zimmer243.active){reveal(t);return}
 if(!lab){
 document.querySelectorAll('#pairs .active').forEach(el=>el.classList.remove('active'));document.querySelectorAll('.on').forEach(el=>el.classList.remove('on'));let words=[]
 if(box?.twoPass||!motionPreference.matches||!$('drawing').classList.contains('finished'))reveal(t,true);
@@ -4536,7 +4538,7 @@ async function start(test=false,seek=0,keepPaused=false,readOnly=false,fromName=
  if(!test){restoreDiscovery();$('stage').classList.remove('finale')}
  tune();clearTimeout(refresh);
 pendingOpening=oldOpening;pendingName=fromName;pendingInk=includeInk&&!fromName
-stop();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
+stop();window.zimmer243.clear();box=null;lab=test;pendingStart=true;wantPause=keepPaused;requestedSeek=seek;$('error').textContent='';let token=run
 try{
 if(!test){
  $('play').textContent='Loading…'
@@ -4550,6 +4552,7 @@ if(!test){
   $('caption').textContent=''
  }
 }
+let filled=false,orchestra=null,fields=[],typed=[],shown=''
 if(test){
 let a=+$('hz1').value,b=+$('hz2').value
 if(![a,b].every(x=>x>=80&&x<=1200))throw Error('Choose frequencies from 80 to 1200 Hz.')
@@ -4558,6 +4561,10 @@ $('info').textContent=a+' Hz'
 }else{
 // Heartbeat sets its own pulse in cardiac.js. Keep the selected music tempo.
 if(!manualTempo||recordedVivaldi())setTempo(.85*.90)
+fields=['first','second','dateInput'];typed=fields.map(id=>$(id).value)
+filled=window.zimmer243.wanted()&&!incoming
+shown=entryText()
+if(filled){const long=window.zimmer243.letters(shown);$('pattern').value='music';$('second').value=$('dateInput').value='';$('first').value=long}
 score=incoming?incoming.map(e=>({...e})):compose()
 let dance=false
 step=60/(dance?116:88)/4*(1/speed)
@@ -4566,6 +4573,8 @@ score.forEach(e=>{
  e.time=(e.t+(dance?Math.min(swing,8-swing)*.32:0))*step
  e.len=e.dur*step*(dance&&e.c!=='✧'?(swing>=4?.46:.84):1)
 })
+orchestra=window.zimmer243.wanted()&&!incoming?await window.zimmer243.load():null
+if(token!==run)return
 let solo=$('solo').selectedIndex
 seq=score.filter(e=>!solo||e.v===solo-1)
 if(useMidnight()){await midnight243.prepare(seq);if(token!==run)return}
@@ -4662,6 +4671,13 @@ if(readOnly){
  return
 }
 if(!test&&$('reading').hidden&&shownEvents.length)reading(shownEvents)
+if(filled){
+ fields.forEach((id,i)=>$(id).value=typed[i]);$('plate').textContent=shown
+ paintAt(box.end)
+ window.zimmer243.begin()
+ track=orchestra;finish=window.zimmer243.end;player.roundsLeft=1;player.renderSpeed=1;player.scoreOffset=0
+ latestFile=null;replay='';if($('sendThis'))$('sendThis').hidden=true
+}
 player.src=track
 if(box?.adagio){player.preservesPitch=true;if('webkitPreservesPitch' in player)player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=adagioPercent/100}
 if(!test&&box?.vivaldiMichaelMaster)applyVivaldiSpeed(player)
@@ -7244,3 +7260,7 @@ plan.paintArt=t=>{
  render(t===Infinity?plan.end+4:t)
 }
 }
+
+// Zimmer draws the flower only. Choosing another view returns to Liszt.
+$('pattern').addEventListener('change',()=>{if(window.zimmer243.wanted()&&$('pattern').value!=='music'){$('composerStyle').value='6';window.zimmer243.clear()}},true)
+for(const id of ['composerStyle','first','second'])$(id).addEventListener(id==='composerStyle'?'change':'input',()=>window.zimmer243.clear(),true)
