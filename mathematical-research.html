@@ -552,7 +552,7 @@ body main .harmony-entry:is(:hover,:focus-visible){color:#841717!important;text-
 
 </div>
 </section>
-<div class="wrap research-areas"><section id="key-findings" aria-labelledby="findings-heading">
+<div class="wrap research-areas"><section id="key-findings" style="grid-column:1/-1" aria-labelledby="findings-heading">
 <h2 id="findings-heading">Key findings</h2>
 <p>Among all pairs of consecutive positive integers that each have exactly six divisors, only 242 and 243 form an abc triple with 1 (Theorem 1 of my working paper).</p>
 <p>The divisors of 243 below its square root are 1, 3 and 9. They add to 13, and 243 + 13 = 256.</p>
@@ -663,13 +663,14 @@ body main .harmony-entry:is(:hover,:focus-visible){color:#841717!important;text-
 <tr><th scope="row">243, 244</th><td>366 &gt; 244</td><td>No</td></tr>
 <tr><th scope="row">244, 245</th><td>4,270 &gt; 245</td><td>No</td></tr></tbody></table>
 </div></section>
-<section id="short-faq" aria-labelledby="short-faq-heading">
-<h2 id="short-faq-heading">Common questions</h2>
-<h3>What is special about 243?</h3>
-<p>243 is 3 to the fifth power, so it has exactly six divisors: 1, 3, 9, 27, 81 and 243. Its neighbor 242 also has six, and (1, 242, 243) is an abc triple. Theorem 1 of my working paper shows that no other pair of consecutive six-divisor integers forms an abc triple with 1.</p>
-<h3>What is a six-divisor pair?</h3>
-<p>Two consecutive positive integers that each have exactly six divisors, such as 242 and 243. A number has exactly six divisors when it is the fifth power of a prime, or the square of one prime times a different prime.</p>
+<section class="section" id="short-faq" aria-labelledby="short-faq-heading">
+<div class="wrap">
+<div class="context"><div><h2 id="short-faq-heading">Common questions</h2>
+<details class="fold"><summary>What is special about 243?</summary><p>243 is 3 to the fifth power, so it has exactly six divisors: 1, 3, 9, 27, 81 and 243. Its neighbor 242 also has six, and (1, 242, 243) is an abc triple. Theorem 1 of my working paper shows that no other pair of consecutive six-divisor integers forms an abc triple with 1.</p></details>
+<details class="fold"><summary>What is a six-divisor pair?</summary><p>Two consecutive positive integers that each have exactly six divisors, such as 242 and 243. A number has exactly six divisors when it is the fifth power of a prime, or the square of one prime times a different prime.</p></details>
 <p><a href="/abc-triples-and-the-number-243.html">The number 243, explained in plain language →</a></p>
+</div></div>
+</div>
 </section><section class="section" id="more" aria-labelledby="more-heading"><div class="wrap">
 <div class="context"><div><h2 id="more-heading">Explore the mathematics</h2>
 <details class="fold"><summary>What does it mean for a number to have six divisors?</summary><p>The divisor function τ(n) counts a positive integer’s positive divisors. An integer has exactly six divisors when its prime factorization is either p<sup>5</sup> or p<sup>2</sup>q, for distinct primes p and q. For example, 243 = 3<sup>5</sup> has the divisors 1, 3, 9, 27, 81, and 243.</p></details>
