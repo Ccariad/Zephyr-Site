@@ -4858,7 +4858,8 @@ $('composerPlay').onclick=()=>playChoice(true)
 $('instrumentStyle').onchange=$('composerStyle').onchange=ev=>{
  const instrument=ev.target===$('instrumentStyle')
  const study=$('hearStudy').textContent!=='Listen'
- const restart=(playing||pendingStart)&&!paused&&!lab&&!study
+ // picking a composer always shows and plays that composer, even when paused or finished
+ const restart=(instrument?(playing||pendingStart)&&!paused:true)&&!lab&&!study
  sample?.stop()
  if(player||pendingStart)stop()
  if(instrument){composerMix=false;beforeGrieg=null}

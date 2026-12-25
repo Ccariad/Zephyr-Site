@@ -2,7 +2,7 @@
 window.film243=(()=>{
  const el=id=>document.getElementById(id)
  let video=null
- const wanted=()=>el('first').value.trim()==='243'&&!el('second').value.trim()&&!el('dateInput').value&&el('pattern').value==='music'
+ const wanted=()=>el('first').value.trim()==='243'&&!el('second').value.trim()&&!el('dateInput').value&&el('pattern').value==='music'&&el('composerStyle').selectedIndex===0
  const hidden=()=>[el('drawing'),document.querySelector('#stage .plateField')].filter(Boolean)
  function place(){
   if(!video)return
@@ -36,5 +36,7 @@ window.film243=(()=>{
   showPlay(false)
  }
  addEventListener('resize',place)
+ // picking another composer hands the stage back to that composer
+ el('composerStyle').addEventListener('change',()=>{if(!video||wanted())return;const going=!video.paused;stop();if(going)start()})
  return {wanted,play,toggle,stop,get active(){return !!video}}
 })()
