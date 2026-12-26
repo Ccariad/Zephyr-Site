@@ -16,7 +16,7 @@ window.film243=(()=>{
   const guide=document.querySelector('.guide');if(guide)guide.hidden=true
   el('first').blur();el('reading').hidden=true;el('position').textContent='';el('drawing').classList.add('rose');el('stage').classList.remove('alternate')
   video=document.createElement('video')
-  video.src='/harmony/243-pull.mp4?v=1';video.playsInline=true;video.preload='auto';video.muted=!+el('level').value
+  video.src='/harmony/243-pull.mp4?v=2';video.playsInline=true;video.preload='auto';video.muted=!+el('level').value
   video.setAttribute('playsinline','');video.setAttribute('aria-label','The 243 flower drawn to The 243 Pull')
   video.style.cssText='position:absolute;z-index:3;object-fit:contain;cursor:pointer'
   video.onplay=()=>showPlay(true)
